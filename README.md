@@ -13,9 +13,8 @@ Vercel, Neon and Resend, with Claude writing the lessons (see
 ## The brand
 
 Professor Poo, the mint tile, the paper roll and "Know your shit." are the
-owner's. `apps/site/public/brand/professor-poo.png` was cut out of a brand
-board as a stand-in until the artwork is exported on its own: replace the
-file and nothing else changes.
+owner's. `apps/site/public/brand/professor-poo.webp` is his artwork with its
+white background cut away. To change the picture, replace that file.
 
 ## Run it
 

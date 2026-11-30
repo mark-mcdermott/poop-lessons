@@ -68,7 +68,7 @@ export function Home({ me, refresh }: Account) {
   return (
     <main className="wrap stack" style={{ '--gap': '2.5rem' } as React.CSSProperties}>
       <section className="hero">
-        <img className="professor" src="/brand/professor-poo.png" width={370} height={460} alt="Professor Poo, a cheerful poop in glasses and a varsity sweater, holding a book" />
+        <img className="professor" src="/brand/professor-poo.webp" width={728} height={900} alt="Professor Poo, a cheerful poop in glasses and a varsity sweater, holding a book" />
         <div className="banner">
           <h1>
             Learn anything, one sitting <span className="swash">at a time.</span>
