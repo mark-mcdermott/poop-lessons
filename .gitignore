@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+*.log
+.DS_Store
+coverage/
+
+# Secrets. Only the example, which holds names and no values, is committed.
+.env
+.env.*
+!.env.example
+.data/

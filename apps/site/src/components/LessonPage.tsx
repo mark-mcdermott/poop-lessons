@@ -1,0 +1,260 @@
+import type { AnswerResult, LessonCompletion, LessonView } from '@pooplessons/lessons';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { api, said } from '../client/api';
+import { useQuery, type Account } from '../client/useMe';
+import { Markdown } from './Markdown';
+import { Question, type Given } from './Question';
+import { TutorPanel } from './TutorPanel';
+
+/** How often the page asks after a lesson that is still being written. */
+const POLL_MS = 2500;
+
+const WAITING = ['Writing your lesson', 'Unrolling a fresh sheet', 'Checking the facts twice', 'Nearly there'];
+
+/** Where to open a lesson: at the top, or, once it has been started, at the first part with a question still to answer. */
+function resumeAt(lesson: LessonView): number {
+  const questions = lesson.segments.flatMap((segment) => segment.questions);
+  if (!questions.some((question) => question.answered)) return 0;
+  const open = lesson.segments.findIndex((segment) => segment.questions.some((question) => !question.answered));
+  return open === -1 ? 0 : open;
+}
+
+/** A lesson, one part to a sheet. Each part's questions are answered before the next part is torn off. */
+export function LessonPage({ me, refresh }: Account) {
+  const id = useQuery('lesson');
+  const [lesson, setLesson] = useState<LessonView | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [at, setAt] = useState(0);
+  const [results, setResults] = useState<Record<string, AnswerResult>>({});
+  const [done, setDone] = useState<LessonCompletion | null>(null);
+  const [finishing, setFinishing] = useState(false);
+  const [tutor, setTutor] = useState(false);
+  const [waited, setWaited] = useState(0);
+  const sheet = useRef<HTMLElement>(null);
+
+  const load = useCallback(
+    async (retry = false) => {
+      if (!id) return;
+      try {
+        const { lesson: loaded } = await api.get<{ lesson: LessonView }>(`/api/lessons/${id}${retry ? '?retry=1' : ''}`);
+        setLesson(loaded);
+        if (loaded.status === 'ready') {
+          setAt(resumeAt(loaded));
+          setResults(Object.fromEntries(loaded.segments.flatMap((segment) => segment.questions.flatMap((question) => (question.answered ? [[question.id, question.answered]] : [])))));
+        }
+      } catch (thrown) {
+        setError(said(thrown));
+      }
+    },
+    [id],
+  );
+
+  useEffect(() => {
+    if (me && id) void load();
+  }, [me, id, load]);
+
+  // A lesson somebody else is writing: ask again shortly, and change what the wait says.
+  useEffect(() => {
+    if (lesson?.status !== 'writing' && lesson?.status !== 'pending') return;
+    const timer = window.setTimeout(() => {
+      setWaited((count) => count + 1);
+      void load();
+    }, POLL_MS);
+    return () => window.clearTimeout(timer);
+  }, [lesson, load, waited]);
+
+  useEffect(() => {
+    sheet.current?.focus({ preventScroll: true });
+    setTutor(false);
+  }, [at, done]);
+
+  if (id === null || error) {
+    return (
+      <main className="wrap">
+        <p className="sheet">
+          {error ?? 'No lesson was named.'} <a href="/">Back to your courses</a>
+        </p>
+      </main>
+    );
+  }
+  if (!lesson) return <main className="wrap" aria-busy="true" />;
+
+  const heading = (
+    <header className="stack" style={{ '--gap': '0.4rem', paddingTop: '0.5rem' } as React.CSSProperties}>
+      <p className="note">
+        <a href={`/course/?id=${lesson.courseId}`}>{lesson.courseTitle}</a>, lesson {lesson.position + 1} of {lesson.lessonsTotal}
+      </p>
+      <h1 style={{ fontSize: 'clamp(1.5rem, 5vw, 2rem)' }}>{lesson.title}</h1>
+    </header>
+  );
+
+  if (lesson.status === 'failed') {
+    return (
+      <main className="wrap stack">
+        {heading}
+        <section className="sheet stack">
+          <h2>This lesson did not get written</h2>
+          <p>The model that writes lessons did not answer. Nothing you have done is lost.</p>
+          <div>
+            <button className="button" type="button" onClick={() => { setLesson({ ...lesson, status: 'writing' }); void load(true); }}>
+              Write it again
+            </button>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  if (lesson.status !== 'ready') {
+    return (
+      <main className="wrap stack">
+        {heading}
+        <section className="sheet stack" aria-live="polite">
+          <h2>
+            <i className="waiting" /> {WAITING[Math.min(waited, WAITING.length - 1)]}
+          </h2>
+          <p>
+            Each lesson is written fresh, just before you read it, so it can build on how the last one went. It usually takes
+            under half a minute.
+          </p>
+          <p className="note">This lesson: {lesson.aim}</p>
+        </section>
+      </main>
+    );
+  }
+
+  if (done) {
+    return (
+      <main className="wrap stack">
+        {heading}
+        <section className="sheet stack unroll" ref={sheet} tabIndex={-1} style={{ '--gap': '1.25rem' } as React.CSSProperties}>
+          <h2>{done.courseFinished ? 'That was the last sheet on the roll' : 'Done. You can flush now.'}</h2>
+          <p className="score">{done.score}%</p>
+          <dl className="facts">
+            <div>
+              <dt>Questions right</dt>
+              <dd>
+                {done.correct} of {done.total}
+              </dd>
+            </div>
+            <div>
+              <dt>XP earned</dt>
+              <dd>+{done.xp}</dd>
+            </div>
+            <div>
+              <dt>Streak</dt>
+              <dd>
+                {done.streak} {done.streak === 1 ? 'day' : 'days'}
+              </dd>
+            </div>
+          </dl>
+          {done.badges.map((badge) => (
+            <p key={badge.slug} className="said" data-tone="good">
+              <strong>New badge: {badge.name}.</strong> {badge.description}
+            </p>
+          ))}
+          <p className="note">The questions you answered will come back in Review, spaced out so they stick.</p>
+          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+            {done.nextLessonId ? (
+              <>
+                <a className="button" href={`/learn/?lesson=${done.nextLessonId}`}>
+                  Read the next lesson
+                </a>
+                <a className="button quiet" href="/">
+                  That is enough for now
+                </a>
+              </>
+            ) : (
+              <a className="button" href="/">
+                Start another course
+              </a>
+            )}
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  const segment = lesson.segments[at];
+  if (!segment) return null;
+  const last = at === lesson.segments.length - 1;
+  const answered = segment.questions.every((question) => results[question.id]);
+
+  async function answer(questionId: string, given: Given) {
+    const result = await api.post<AnswerResult>('/api/answers', { questionId, ...given });
+    setResults((current) => ({ ...current, [questionId]: result }));
+  }
+
+  async function finish() {
+    setFinishing(true);
+    try {
+      setDone(await api.post<LessonCompletion>(`/api/lessons/${lesson!.id}/complete`));
+      void refresh();
+    } catch (thrown) {
+      setError(said(thrown));
+    } finally {
+      setFinishing(false);
+    }
+  }
+
+  return (
+    <main className="wrap stack">
+      {heading}
+      <div className="squares" role="img" aria-label={`Part ${at + 1} of ${lesson.segments.length}`}>
+        {lesson.segments.map((entry, index) => (
+          <i key={entry.id} data-state={index < at ? 'done' : index === at ? 'here' : undefined} />
+        ))}
+      </div>
+      {at === 0 && lesson.pacingReason && <p className="said">{lesson.pacingReason}</p>}
+      <section key={segment.id} className="sheet stack unroll" ref={sheet} tabIndex={-1} style={{ '--gap': '1.4rem', outline: 'none' } as React.CSSProperties}>
+        <h2 className="segment-title">{segment.title}</h2>
+        {segment.body && <Markdown>{segment.body}</Markdown>}
+        {segment.questions.map((question) => (
+          <Question
+            key={question.id}
+            question={question}
+            scored={segment.scored}
+            result={results[question.id] ?? null}
+            onAnswer={(given) => answer(question.id, given)}
+          />
+        ))}
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          {at > 0 && (
+            <button className="button quiet" type="button" onClick={() => setAt(at - 1)}>
+              Back
+            </button>
+          )}
+          {last ? (
+            <button className="button" type="button" disabled={!answered || finishing} onClick={finish}>
+              {finishing ? <i className="waiting" /> : null}
+              {lesson.completed ? 'See my score' : 'Finish the lesson'}
+            </button>
+          ) : (
+            <button className="button" type="button" disabled={!answered} onClick={() => setAt(at + 1)}>
+              Next
+            </button>
+          )}
+          {!answered && <span className="note">Answer to carry on.</span>}
+        </div>
+      </section>
+      {segment.body &&
+        (me?.tier === 'pro' ? (
+          tutor ? (
+            <section className="sheet unroll">
+              <TutorPanel key={segment.id} segmentId={segment.id} />
+            </section>
+          ) : (
+            <p>
+              <button type="button" className="textlink" onClick={() => setTutor(true)}>
+                Stuck? Ask the tutor about this part
+              </button>
+            </p>
+          )
+        ) : (
+          <p className="note">
+            Stuck? <a href="/account/">Pro has a tutor</a> that answers questions about the part you are on.
+          </p>
+        ))}
+    </main>
+  );
+}

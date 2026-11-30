@@ -1,0 +1,245 @@
+import type { GeneratedLesson, LessonRequest, LessonWriter } from '@pooplessons/lessons';
+import { eq } from 'drizzle-orm';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { createCourse, deleteCourse, getCourse, getLessonView, listCourses } from '../src/server/courses';
+import { getDb } from '../src/server/db';
+import { lesson, question, reviewCard, subscription, user } from '../src/server/db/schema';
+import { completeLesson, getMe, getProgress, submitAnswer } from '../src/server/learning';
+import { getReviewQueue, gradeReview } from '../src/server/review';
+import type { SignedInUser } from '../src/server/session';
+import { Refused } from '../src/server/site';
+import { useWriter } from '../src/server/writer';
+
+// The whole loop against a real Postgres in memory, built from the committed
+// migration: a course is planned, a lesson written, answered, finished and
+// reviewed. The writer is a stand-in, so no model is called.
+
+const asked: LessonRequest[] = [];
+
+function written(request: LessonRequest): GeneratedLesson {
+  const title = request.outline[request.position]?.title ?? 'Untitled';
+  const mcq = (prompt: string) => ({ type: 'mcq' as const, prompt, options: ['wrong', 'right', 'also wrong'], correctIndex: 1, explanation: 'Because.' });
+  return {
+    title,
+    estMinutes: 3,
+    takeaway: `What "${title}" taught.`,
+    segments: [
+      { title: 'Hook', type: 'hook', body: 'A puzzle.', questions: [] },
+      { title: 'How', type: 'mechanism', body: 'The idea, shown.', questions: [] },
+      { title: 'Guess', type: 'predict', body: 'What next?', questions: [mcq('Guess?')] },
+      { title: 'Answer', type: 'reveal', body: 'This, and why.', questions: [] },
+      {
+        title: 'Check',
+        type: 'check',
+        body: '',
+        questions: [mcq('First?'), { type: 'short_answer', prompt: 'Why?', expectedAnswer: 'Yeast makes gas that gluten traps.' }],
+      },
+    ],
+  };
+}
+
+const writer: LessonWriter = {
+  outline: async ({ topic }) => ({
+    title: topic,
+    blurb: `All about ${topic}.`,
+    lessons: [
+      { title: 'One', aim: 'Know one.' },
+      { title: 'Two', aim: 'Know two.' },
+    ],
+  }),
+  lesson: async (request) => {
+    asked.push(request);
+    return written(request);
+  },
+};
+
+let account: SignedInUser;
+let other: SignedInUser;
+
+async function addUser(email: string): Promise<SignedInUser> {
+  const db = await getDb();
+  const [row] = await db.insert(user).values({ name: email, email, emailVerified: true }).returning();
+  if (!row) throw new Error('no user');
+  return { id: row.id, uuid: row.uuid, name: row.name, email: row.email };
+}
+
+/** A lesson once whoever is writing it has finished. */
+async function ready(who: SignedInUser, lessonId: string) {
+  for (let tries = 0; tries < 50; tries += 1) {
+    const view = await getLessonView(who, lessonId);
+    if (view.status === 'ready') return view;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  throw new Error('The lesson was never written.');
+}
+
+async function refusal(work: Promise<unknown>): Promise<string> {
+  const error = await work.then(
+    () => null,
+    (thrown: unknown) => thrown,
+  );
+  if (!(error instanceof Refused)) throw new Error(`Expected a refusal, got ${String(error)}`);
+  return error.code;
+}
+
+beforeAll(async () => {
+  useWriter({ writer, model: 'stand-in' });
+  account = await addUser('learner@example.com');
+  other = await addUser('other@example.com');
+});
+
+describe('a course, from topic to review', () => {
+  let courseId: string;
+  let firstId: string;
+  let secondId: string;
+
+  it('plans a course and writes its first lesson', async () => {
+    const course = await createCourse(account, { topic: 'Bread', difficulty: 'beginner' }, 'free');
+    courseId = course.id;
+    expect(course.lessons.map((entry) => [entry.title, entry.locked])).toEqual([
+      ['One', false],
+      ['Two', true],
+    ]);
+    firstId = course.lessons[0]!.id;
+    secondId = course.lessons[1]!.id;
+
+    const view = await ready(account, firstId);
+    expect(view.segments.map((segment) => segment.kind)).toEqual(['hook', 'mechanism', 'predict', 'reveal', 'check']);
+    expect(view.segments[2]?.scored).toBe(false);
+    // No answer key goes out with a lesson.
+    expect(JSON.stringify(view)).not.toContain('correctIndex":1');
+    expect(JSON.stringify(view)).not.toContain('Yeast makes gas');
+    expect(asked).toHaveLength(1);
+  });
+
+  it('keeps a lesson shut until the one before is finished, and from anybody else', async () => {
+    expect(await refusal(getLessonView(account, secondId))).toBe('locked');
+    expect(await refusal(getLessonView(other, firstId))).toBe('not_found');
+    expect(await refusal(getCourse(other, courseId))).toBe('not_found');
+  });
+
+  it('marks answers, pays for the first only, and never scores a guess', async () => {
+    const view = await ready(account, firstId);
+    const guess = view.segments[2]!.questions[0]!;
+    const [mcq, writtenQuestion] = view.segments[4]!.questions;
+
+    const guessed = await submitAnswer(account, { questionId: guess.id, selectedIndex: 0 });
+    expect(guessed).toMatchObject({ correct: false, correctIndex: 1, xp: 0 });
+
+    const right = await submitAnswer(account, { questionId: mcq!.id, selectedIndex: 1 });
+    expect(right).toMatchObject({ correct: true, xp: 10, explanation: 'Because.' });
+    const again = await submitAnswer(account, { questionId: mcq!.id, selectedIndex: 0 });
+    expect(again).toMatchObject({ correct: true, selectedIndex: 1, xp: 0 });
+
+    const wrote = await submitAnswer(account, { questionId: writtenQuestion!.id, answerText: 'the yeast makes gas and gluten traps it' });
+    expect(wrote).toMatchObject({ correct: true, xp: 10, expectedAnswer: 'Yeast makes gas that gluten traps.' });
+    expect(wrote.feedback).toBeTruthy();
+
+    expect(await refusal(submitAnswer(other, { questionId: mcq!.id, selectedIndex: 1 }))).toBe('not_found');
+    const db = await getDb();
+    expect(await db.$count(reviewCard, eq(reviewCard.userId, account.id))).toBe(2);
+  });
+
+  it('finishes a lesson once, and the next is written from what went before', async () => {
+    const done = await completeLesson(account, firstId);
+    expect(done).toMatchObject({ score: 100, correct: 2, total: 2, xp: 75 + 5, streak: 1, streakGrew: true, nextLessonId: secondId, courseFinished: false });
+    expect(done.badges.map((badge) => badge.slug)).toEqual(['first-flush', 'clean-sweep']);
+
+    const repeat = await completeLesson(account, firstId);
+    expect(repeat).toMatchObject({ xp: 0, streakGrew: false, badges: [] });
+
+    const second = await ready(account, secondId);
+    expect(second.position).toBe(1);
+    expect(asked[1]).toMatchObject({ position: 1, taught: ['What "One" taught.'], difficulty: 'beginner' });
+
+    const me = await getMe(account);
+    expect(me).toMatchObject({ xp: 10 + 10 + 75 + 5, streak: 1, tier: 'free', coursesUnderWay: 1, courseLimit: 3 });
+  });
+
+  it('pitches the next lesson down after a run of wrong answers', async () => {
+    const db = await getDb();
+    const tough = await createCourse(account, { topic: 'Knots', difficulty: 'intermediate' }, 'free');
+    const view = await ready(account, tough.lessons[0]!.id);
+    const check = view.segments[4]!.questions;
+    await submitAnswer(account, { questionId: check[0]!.id, selectedIndex: 0 });
+    await submitAnswer(account, { questionId: check[1]!.id, answerText: 'no idea' });
+    // Two more wrong answers in the course, so there are enough to go on.
+    const [segmentRow] = await db.select({ segmentId: question.segmentId }).from(question).where(eq(question.uuid, check[0]!.id));
+    const extra = await db
+      .insert(question)
+      .values([3, 4].map((position) => ({ segmentId: segmentRow!.segmentId, position, kind: 'mcq' as const, prompt: 'Extra?', options: ['a', 'b'], correctIndex: 1 })))
+      .returning({ uuid: question.uuid });
+    for (const { uuid } of extra) await submitAnswer(account, { questionId: uuid, selectedIndex: 0 });
+
+    const done = await completeLesson(account, tough.lessons[0]!.id);
+    expect(done.score).toBe(0);
+    const next = await ready(account, tough.lessons[1]!.id);
+    expect(next.pacingReason).toContain('slows down');
+    expect(asked.at(-1)).toMatchObject({ difficulty: 'beginner' });
+    expect(asked.at(-1)?.pacing).toContain('smaller step');
+    await deleteCourse(account, tough.id);
+    expect(await listCourses(account)).toHaveLength(1);
+  });
+
+  it('brings a question back when it is due, and schedules it on', async () => {
+    expect((await getReviewQueue(account)).due).toHaveLength(0);
+    const tomorrow = new Date(Date.now() + 25 * 60 * 60 * 1000);
+    const queue = await getReviewQueue(account, tomorrow);
+    expect(queue.due).toHaveLength(2);
+    expect(queue.due[0]).toMatchObject({ courseTitle: 'Bread', lessonTitle: 'One' });
+
+    const card = queue.due.find((item) => item.question.kind === 'mcq')!;
+    const result = await gradeReview(account, { cardId: card.cardId, selectedIndex: 1, responseMs: 9000 }, tomorrow);
+    expect(result).toMatchObject({ correct: true, intervalDays: 6 });
+    expect(await refusal(gradeReview(other, { cardId: card.cardId, selectedIndex: 1 }, tomorrow))).toBe('not_found');
+    expect((await getReviewQueue(account, tomorrow)).due).toHaveLength(1);
+  });
+
+  it('limits a free account and lets Pro past', async () => {
+    await createCourse(account, { topic: 'Two', difficulty: 'beginner' }, 'free');
+    await createCourse(account, { topic: 'Three', difficulty: 'beginner' }, 'free');
+    expect(await refusal(createCourse(account, { topic: 'Four', difficulty: 'beginner' }, 'free'))).toBe('course_limit');
+    const db = await getDb();
+    await db.insert(subscription).values({ userId: account.id, stripeCustomerId: 'cus_test', status: 'active' });
+    expect((await getMe(account)).tier).toBe('pro');
+    await createCourse(account, { topic: 'Four', difficulty: 'beginner' }, 'pro');
+    expect(await listCourses(account)).toHaveLength(4);
+  });
+
+  it('reports progress and says there is no writer when there is none', async () => {
+    const progress = await getProgress(account);
+    expect(progress.lessonsCompleted).toBe(1);
+    expect(progress.days).toHaveLength(14);
+    expect(progress.days.at(-1)?.lessons).toBe(1);
+    expect(progress.badges.find((badge) => badge.slug === 'first-flush')?.status).toBe('earned');
+    // With the stand-in gone there is no model key at all.
+    useWriter(null);
+    expect(await refusal(createCourse(other, { topic: 'Anything', difficulty: 'beginner' }, 'free'))).toBe('no_writer');
+  });
+
+  it('marks a lesson failed when its writer fails, and writes it when asked again', async () => {
+    let fail = true;
+    const flaky: LessonWriter = {
+      outline: writer.outline,
+      lesson: async (request) => {
+        if (fail) throw new Error('The model is down.');
+        return written(request);
+      },
+    };
+    useWriter({ writer: flaky, model: 'flaky' });
+    const course = await createCourse(other, { topic: 'Flaky', difficulty: 'beginner' }, 'free');
+    const id = course.lessons[0]!.id;
+    const db = await getDb();
+    for (let tries = 0; tries < 50; tries += 1) {
+      const [row] = await db.select({ status: lesson.status }).from(lesson).where(eq(lesson.uuid, id));
+      if (row?.status === 'failed') break;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    // Asking again without saying so leaves it failed: a page that polls must not hammer a model that is down.
+    expect((await getLessonView(other, id)).status).toBe('failed');
+    fail = false;
+    const view = await getLessonView(other, id, true);
+    expect(view.status).toBe('ready');
+    expect(view.segments).toHaveLength(5);
+  });
+});

@@ -1,0 +1,187 @@
+import { z } from 'zod';
+import type { Badge } from './badges';
+import { DIFFICULTIES, TOPIC_MAX_LENGTH, type Difficulty, type QuestionKind, type SegmentKind } from './generation';
+import type { LevelProgress } from './learning';
+import type { Tier } from './plan';
+
+// What the page and the server say to each other. Every id here is a row's
+// uuid: a row's number never leaves the server.
+
+// ---- Requests ------------------------------------------------------------------
+
+export const createCourseRequestSchema = z.object({
+  topic: z.string().trim().min(2).max(TOPIC_MAX_LENGTH),
+  difficulty: z.enum(DIFFICULTIES).default('beginner'),
+});
+export type CreateCourseRequest = z.infer<typeof createCourseRequestSchema>;
+
+const answer = {
+  /** For a multiple-choice question. */
+  selectedIndex: z.number().int().nonnegative().optional(),
+  /** For a written one. */
+  answerText: z.string().trim().min(1).max(2000).optional(),
+  /** How long the learner took, for telling an easy review from a good one. */
+  responseMs: z.number().int().nonnegative().optional(),
+};
+
+export const answerRequestSchema = z.object({ questionId: z.uuid(), ...answer });
+export type AnswerRequest = z.infer<typeof answerRequestSchema>;
+
+export const reviewRequestSchema = z.object({ cardId: z.uuid(), ...answer });
+export type ReviewRequest = z.infer<typeof reviewRequestSchema>;
+
+// ---- Answers ---------------------------------------------------------------------
+
+export type LessonStatus = 'pending' | 'writing' | 'ready' | 'failed';
+
+export interface LessonSummary {
+  id: string;
+  position: number;
+  title: string;
+  aim: string;
+  status: LessonStatus;
+  estMinutes: number;
+  completed: boolean;
+  /** Its score when completed, 0 to 100. */
+  score: number | null;
+  /** Not yet open: the lesson before it is not finished. */
+  locked: boolean;
+}
+
+export interface CourseSummary {
+  id: string;
+  topic: string;
+  title: string;
+  blurb: string;
+  difficulty: Difficulty;
+  lessonsTotal: number;
+  lessonsCompleted: number;
+  progressPct: number;
+  /** The lesson to open next, or null when the course is finished. */
+  nextLessonId: string | null;
+  updatedAt: string;
+}
+
+export interface CourseView extends CourseSummary {
+  lessons: LessonSummary[];
+}
+
+/** A question as the learner sees it: no answer key. */
+export interface QuestionView {
+  id: string;
+  kind: QuestionKind;
+  prompt: string;
+  options: string[] | null;
+  /** What this learner answered before, if they have, with how it was marked. */
+  answered: AnswerResult | null;
+}
+
+export interface SegmentView {
+  id: string;
+  kind: SegmentKind;
+  title: string;
+  body: string;
+  /** False for a guess made before the answer was taught. */
+  scored: boolean;
+  questions: QuestionView[];
+}
+
+export interface LessonView {
+  id: string;
+  courseId: string;
+  courseTitle: string;
+  position: number;
+  lessonsTotal: number;
+  title: string;
+  aim: string;
+  status: LessonStatus;
+  estMinutes: number;
+  completed: boolean;
+  /** Said to the learner when this lesson was pitched up or down from the last answers. */
+  pacingReason: string | null;
+  segments: SegmentView[];
+}
+
+export interface AnswerResult {
+  correct: boolean;
+  /** Which option was right, for a multiple-choice question. */
+  correctIndex: number | null;
+  /** What was chosen or written. */
+  selectedIndex: number | null;
+  answerText: string | null;
+  /** The reference answer, for a written question. */
+  expectedAnswer: string | null;
+  explanation: string | null;
+  /** The marker's words, for a written question. */
+  feedback: string | null;
+  xp: number;
+}
+
+export interface LessonCompletion {
+  score: number;
+  correct: number;
+  total: number;
+  xp: number;
+  streak: number;
+  /** True the first time today that anything was finished. */
+  streakGrew: boolean;
+  badges: Badge[];
+  nextLessonId: string | null;
+  courseFinished: boolean;
+}
+
+export interface ReviewItem {
+  cardId: string;
+  courseTitle: string;
+  lessonTitle: string;
+  question: Omit<QuestionView, 'answered'>;
+}
+
+export interface ReviewQueue {
+  due: ReviewItem[];
+  /** When the next card comes due, if none is now. */
+  nextDueAt: string | null;
+  total: number;
+}
+
+export interface ReviewResult extends AnswerResult {
+  /** When this question comes back. */
+  dueAt: string;
+  /** Whole days until then; 0 is later today. */
+  intervalDays: number;
+}
+
+export interface Me {
+  id: string;
+  name: string;
+  email: string;
+  tier: Tier;
+  xp: number;
+  level: LevelProgress;
+  streak: number;
+  /** Whether anything was finished today, so the streak is safe until tomorrow. */
+  doneToday: boolean;
+  bestStreak: number;
+  reviewsDue: number;
+  coursesUnderWay: number;
+  courseLimit: number | null;
+  /** Whether a paid plan can be bought here yet. */
+  billingOpen: boolean;
+}
+
+export interface Progress {
+  me: Me;
+  badges: Badge[];
+  lessonsCompleted: number;
+  coursesCompleted: number;
+  /** Share of scored answers that were right, 0 to 100, or null with none yet. */
+  accuracyPct: number | null;
+  /** The last 14 days, oldest first: how many lessons were finished on each. */
+  days: { day: string; lessons: number }[];
+}
+
+/** What a refusal says. `code` is for the page to act on; `message` is for the learner. */
+export interface Refusal {
+  code: string;
+  message: string;
+}

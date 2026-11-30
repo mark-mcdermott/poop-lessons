@@ -1,0 +1,762 @@
+@import 'tailwindcss';
+/* The two faces, served from this site like everything else. */
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+@import '@fontsource-variable/figtree/wght.css';
+
+/*
+  The room: mint tile on the walls, lessons on sheets of paper torn from a
+  roll. Paper is the only white thing on a page, so whatever is on paper is
+  the thing to read. The lock on the door (red or green) is the one loud
+  colour, and it is kept for state: right and wrong, done and not done.
+*/
+@theme {
+  --color-tile: #cfe8df;
+  --color-grout: #bfdfd4;
+  --color-paper: #fffdf8;
+  --color-crease: #e9e2d3;
+  --color-ink: #2b1d14;
+  --color-soft: #6b5a4e;
+  --color-brown: #7a4a2b;
+  --color-engaged: #d63f33;
+  --color-vacant: #1c7f55;
+  --color-vacant-wash: #dff3e8;
+  --color-engaged-wash: #fbe4e1;
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  color-scheme: light;
+  background: var(--color-tile);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  /* Tiles: a grout line every 64px, both ways. */
+  background:
+    linear-gradient(var(--color-grout) 2px, transparent 2px) 0 -1px / 64px 64px,
+    linear-gradient(90deg, var(--color-grout) 2px, transparent 2px) -1px 0 / 64px 64px,
+    var(--color-tile);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.wrap {
+  width: min(100% - 2rem, 44rem);
+  margin-inline: auto;
+}
+
+.wrap-wide {
+  width: min(100% - 2rem, 62rem);
+  margin-inline: auto;
+}
+
+/* ---- The masthead ---------------------------------------------------------- */
+
+.masthead {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  flex-wrap: wrap;
+  padding-block: 1.1rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  margin-right: auto;
+}
+
+.brand svg {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.masthead nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.masthead nav a {
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.masthead nav a:hover,
+.masthead nav a[aria-current='page'] {
+  background: var(--color-paper);
+}
+
+.count {
+  display: inline-block;
+  min-width: 1.4em;
+  margin-left: 0.3em;
+  padding: 0 0.4em;
+  border-radius: 999px;
+  background: var(--color-engaged);
+  color: var(--color-paper);
+  font-size: 0.8em;
+  text-align: center;
+}
+
+/* The lock on a cubicle door: a slider that shows red or green. */
+.lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.8rem 0.3rem 0.35rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-paper);
+  font-weight: 700;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.lock::before {
+  content: '';
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: var(--color-engaged);
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+
+.lock[data-done='true']::before {
+  background: var(--color-vacant);
+}
+
+/* ---- Paper -------------------------------------------------------------------- */
+
+/*
+  A sheet off the roll. Its top and bottom edges are perforations: a row of
+  small holes cut out of the paper by a mask, so the tile shows through.
+*/
+.sheet {
+  --hole: 7px;
+  position: relative;
+  background: var(--color-paper);
+  padding: 2.25rem clamp(1.25rem, 5vw, 2.5rem);
+  box-shadow: 0 1px 0 var(--color-crease), 0 14px 30px -18px rgb(43 29 20 / 0.45);
+  -webkit-mask:
+    radial-gradient(circle at 50% 0, transparent var(--hole), #000 calc(var(--hole) + 0.5px)) -11px 0 / 22px 51% repeat-x,
+    radial-gradient(circle at 50% 100%, transparent var(--hole), #000 calc(var(--hole) + 0.5px)) -11px 100% / 22px 51% repeat-x;
+  mask:
+    radial-gradient(circle at 50% 0, transparent var(--hole), #000 calc(var(--hole) + 0.5px)) -11px 0 / 22px 51% repeat-x,
+    radial-gradient(circle at 50% 100%, transparent var(--hole), #000 calc(var(--hole) + 0.5px)) -11px 100% / 22px 51% repeat-x;
+}
+
+/* Sheets still joined: only a faint dashed line between them. */
+.roll > * + * {
+  border-top: 2px dashed var(--color-crease);
+}
+
+.roll {
+  background: var(--color-paper);
+  box-shadow: 0 14px 30px -18px rgb(43 29 20 / 0.45);
+}
+
+.note {
+  color: var(--color-soft);
+  font-size: 0.95rem;
+}
+
+.stack > * + * {
+  margin-top: var(--gap, 1rem);
+}
+
+/* ---- Things to press ----------------------------------------------------------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.3rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--color-brown);
+  border-color: var(--color-brown);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.button.quiet {
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.button.quiet:hover:not(:disabled) {
+  background: var(--color-crease);
+  border-color: var(--color-ink);
+}
+
+.textlink {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.field {
+  display: block;
+}
+
+.field > span {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+}
+
+.field input,
+.field textarea,
+.topic-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.75rem 0.9rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.field textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.said {
+  padding: 0.75rem 1rem;
+  border-left: 5px solid var(--color-ink);
+  background: var(--color-crease);
+}
+
+.said[data-tone='bad'] {
+  border-color: var(--color-engaged);
+  background: var(--color-engaged-wash);
+}
+
+.said[data-tone='good'] {
+  border-color: var(--color-vacant);
+  background: var(--color-vacant-wash);
+}
+
+/* ---- The front page --------------------------------------------------------------- */
+
+.hero h1 {
+  font-size: clamp(2.6rem, 9vw, 5.2rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+  max-width: 11ch;
+}
+
+.hero p {
+  max-width: 34rem;
+  font-size: 1.2rem;
+}
+
+.topic-input {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 4vw, 1.75rem);
+  font-weight: 600;
+  padding: 0.9rem 1rem;
+}
+
+.levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.levels legend {
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+  padding: 0;
+}
+
+.levels label {
+  position: relative;
+  cursor: pointer;
+}
+
+.levels input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+}
+
+.levels span {
+  display: inline-block;
+  padding: 0.45rem 0.95rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.levels input:checked + span {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.levels input:focus-visible + span {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.tries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* ---- A course, as a roll ------------------------------------------------------------ */
+
+.course-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  padding: 1.1rem clamp(1.25rem, 5vw, 2rem);
+  text-decoration: none;
+}
+
+.course-card h3 a {
+  text-decoration: none;
+}
+
+.course-card h3 a:hover,
+a.course-card:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.course-card h3 {
+  font-size: 1.3rem;
+}
+
+/* How much of the roll is left: one square for each sheet. */
+.squares {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.squares i {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--color-ink);
+  background: transparent;
+}
+
+.squares i[data-state='done'] {
+  background: var(--color-ink);
+}
+
+.squares i[data-state='here'] {
+  background: var(--color-brown);
+  border-color: var(--color-brown);
+}
+
+.outline-row {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr auto;
+  gap: 0.2rem 0.75rem;
+  align-items: baseline;
+  padding: 1.1rem clamp(1.25rem, 5vw, 2rem);
+  text-decoration: none;
+}
+
+.outline-row .n {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.4rem;
+  color: var(--color-brown);
+}
+
+.outline-row h3 {
+  font-size: 1.2rem;
+}
+
+.outline-row[data-locked='true'] {
+  color: var(--color-soft);
+}
+
+.outline-row[data-locked='true'] .n {
+  color: var(--color-crease);
+}
+
+a.outline-row:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.tag {
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--color-crease);
+  white-space: nowrap;
+}
+
+.tag[data-tone='good'] {
+  background: var(--color-vacant-wash);
+  color: var(--color-vacant);
+}
+
+.tag[data-tone='next'] {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+/* ---- A lesson -------------------------------------------------------------------------- */
+
+.segment-title {
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+}
+
+.prose {
+  font-size: 1.125rem;
+  line-height: 1.65;
+  max-width: 62ch;
+}
+
+.prose > * {
+  margin: 0;
+}
+
+.prose > * + * {
+  margin-top: 0.9em;
+}
+
+.prose blockquote {
+  margin-inline: 0;
+  padding-left: 1rem;
+  border-left: 4px solid var(--color-crease);
+  color: var(--color-soft);
+}
+
+.prose code {
+  font-size: 0.92em;
+  background: var(--color-crease);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+
+.prose pre {
+  overflow-x: auto;
+  padding: 0.9rem 1rem;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  border-radius: 8px;
+}
+
+.prose pre code {
+  background: none;
+  padding: 0;
+}
+
+.prose table {
+  border-collapse: collapse;
+}
+
+.prose th,
+.prose td {
+  border: 1px solid var(--color-crease);
+  padding: 0.35rem 0.6rem;
+  text-align: left;
+}
+
+.question {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.question legend,
+.question .prompt {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1.25;
+  padding: 0;
+  margin-bottom: 0.75rem;
+}
+
+.options {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.option {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--color-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.option:hover:not(:disabled) {
+  background: var(--color-crease);
+}
+
+.option:disabled {
+  cursor: default;
+  color: var(--color-ink);
+}
+
+.option .letter {
+  font-weight: 800;
+  font-family: var(--font-display);
+}
+
+.option[data-state='right'] {
+  border-color: var(--color-vacant);
+  background: var(--color-vacant-wash);
+}
+
+.option[data-state='wrong'] {
+  border-color: var(--color-engaged);
+  background: var(--color-engaged-wash);
+}
+
+.option[data-state='other'] {
+  opacity: 0.55;
+}
+
+.option .mark {
+  margin-left: auto;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.score {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(3.5rem, 14vw, 6rem);
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin: 0;
+}
+
+.facts dt {
+  font-size: 0.9rem;
+  color: var(--color-soft);
+}
+
+.facts dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6rem;
+}
+
+.badge-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.badge {
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--color-crease);
+  border-radius: 12px;
+}
+
+.badge[data-status='earned'] {
+  border-color: var(--color-ink);
+  background: #fff;
+}
+
+.badge strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+
+.badge[data-status='locked'] {
+  color: var(--color-soft);
+}
+
+.meter {
+  height: 10px;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.meter > i {
+  display: block;
+  height: 100%;
+  background: var(--color-ink);
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 5px;
+  align-items: end;
+  height: 5rem;
+}
+
+.days i {
+  background: var(--color-crease);
+  min-height: 6px;
+  border-radius: 3px 3px 0 0;
+}
+
+.days i[data-on='true'] {
+  background: var(--color-ink);
+}
+
+.chat {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.chat p {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 12px;
+  max-width: 85%;
+  white-space: pre-wrap;
+}
+
+.chat .user {
+  justify-self: end;
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.chat .assistant {
+  background: var(--color-crease);
+}
+
+.waiting {
+  display: inline-block;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 3px solid var(--color-crease);
+  border-top-color: var(--color-ink);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+  vertical-align: -0.15em;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The one moment of motion: a new sheet comes down off the roll. */
+.unroll {
+  animation: unroll 0.28s ease-out;
+  transform-origin: top;
+}
+
+@keyframes unroll {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unroll,
+  .waiting {
+    animation: none;
+  }
+}
+
+.footer {
+  padding-block: 3rem 2rem;
+  display: flex;
+  gap: 0.5rem 1.25rem;
+  flex-wrap: wrap;
+  color: var(--color-soft);
+  font-size: 0.95rem;
+}
+
+/* Two questions on one sheet need more air between them than the parts of one question. */
+.question + .question {
+  margin-top: 2.25rem;
+}

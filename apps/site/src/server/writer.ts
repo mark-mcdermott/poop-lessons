@@ -1,0 +1,76 @@
+import {
+  buildLessonPrompt,
+  buildOutlinePrompt,
+  extractJson,
+  lessonIsUsable,
+  lessonStructureIssues,
+  parseGeneratedLesson,
+  parseGeneratedOutline,
+  TopicRefused,
+  WRITER_SYSTEM_PROMPT,
+  type GeneratedLesson,
+  type LessonWriter,
+} from '@pooplessons/lessons';
+import { modelFor, type Model } from './llm';
+
+/** How often a lesson is asked for again when what came back cannot be used. */
+const ATTEMPTS = 2;
+
+/**
+ * A writer on a model. A reply that is not JSON, or is a lesson with nothing
+ * to read or nothing to answer, is asked for once more before it counts as a
+ * failure. A refusal of the topic is never asked for again.
+ */
+export function writerOn(model: Pick<Model, 'complete'>): LessonWriter {
+  async function ask<T>(prompt: string, maxTokens: number, read: (raw: unknown) => T, usable: (value: T) => boolean): Promise<T> {
+    let last: unknown = new Error('The model was never asked.');
+    for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
+      try {
+        const text = await model.complete({
+          system: WRITER_SYSTEM_PROMPT,
+          messages: [{ role: 'user', content: prompt }],
+          maxTokens,
+          json: true,
+        });
+        const value = read(JSON.parse(extractJson(text)));
+        if (usable(value)) return value;
+        last = new Error('What the model wrote could not be used as it was.');
+      } catch (error) {
+        if (error instanceof TopicRefused) throw error;
+        last = error;
+      }
+    }
+    throw last;
+  }
+
+  return {
+    outline: (request) => ask(buildOutlinePrompt(request), 1500, parseGeneratedOutline, () => true),
+    lesson: async (request) => {
+      const lesson = await ask<GeneratedLesson>(buildLessonPrompt(request), 4000, parseGeneratedLesson, lessonIsUsable);
+      // Not a reason to refuse the lesson, but worth knowing about: this is where a prompt is going wrong.
+      const issues = lessonStructureIssues(lesson);
+      if (issues.length > 0) console.warn(`Lesson "${lesson.title}" came back with a shape problem: ${issues.join('; ')}`);
+      return lesson;
+    },
+  };
+}
+
+export interface NamedWriter {
+  writer: LessonWriter;
+  /** The name of the model behind it. */
+  model: string;
+}
+
+let standIn: NamedWriter | null = null;
+
+/** Puts a writer in the model's place, or takes it out again with null. Only tests call this. */
+export function useWriter(writer: NamedWriter | null): void {
+  standIn = writer;
+}
+
+/** The writer and the name of the model behind it, or null while the site has no model key. */
+export function getWriter(): NamedWriter | null {
+  if (standIn) return standIn;
+  const model = modelFor('lesson');
+  return model ? { writer: writerOn(model), model: model.name } : null;
+}

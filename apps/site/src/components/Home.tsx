@@ -1,0 +1,187 @@
+import { DIFFICULTIES, DIFFICULTY_LABEL, TOPIC_MAX_LENGTH, type CourseSummary, type CourseView, type Difficulty } from '@pooplessons/lessons';
+import { useEffect, useState, type SubmitEvent } from 'react';
+import { api, ApiError, said } from '../client/api';
+import type { Account } from '../client/useMe';
+import { AuthForm } from './AuthForm';
+
+const TRIES = ['How sourdough rises', 'Why the sky is blue', 'Compound interest', 'The French Revolution', 'How vaccines work', 'Reading sheet music'];
+
+/** Where a topic typed before logging in waits, so it is still there after the email link. */
+const PENDING = 'pooplessons:topic';
+
+function Squares({ course }: { course: CourseSummary }) {
+  return (
+    <span className="squares" aria-hidden="true">
+      {Array.from({ length: course.lessonsTotal }, (_, index) => (
+        <i key={index} data-state={index < course.lessonsCompleted ? 'done' : index === course.lessonsCompleted ? 'here' : undefined} />
+      ))}
+    </span>
+  );
+}
+
+/** The front page: the box a topic goes in, and under it the courses already started. */
+export function Home({ me, refresh }: Account) {
+  const [topic, setTopic] = useState('');
+  const [difficulty, setDifficulty] = useState<Difficulty>('beginner');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<ApiError | Error | null>(null);
+  const [wantsAccount, setWantsAccount] = useState(false);
+  const [courses, setCourses] = useState<CourseSummary[] | null>(null);
+
+  useEffect(() => {
+    const waiting = window.localStorage.getItem(PENDING);
+    if (waiting) setTopic(waiting);
+  }, []);
+
+  useEffect(() => {
+    if (!me) return;
+    api
+      .get<{ courses: CourseSummary[] }>('/api/courses')
+      .then((answer) => setCourses(answer.courses))
+      .catch(() => setCourses([]));
+  }, [me]);
+
+  async function start(event?: SubmitEvent) {
+    event?.preventDefault();
+    const asked = topic.trim();
+    if (asked.length < 2) return;
+    if (!me) {
+      window.localStorage.setItem(PENDING, asked);
+      setWantsAccount(true);
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const { course } = await api.post<{ course: CourseView }>('/api/courses', { topic: asked, difficulty });
+      window.localStorage.removeItem(PENDING);
+      window.location.assign(`/learn/?lesson=${course.nextLessonId}`);
+    } catch (thrown) {
+      setError(thrown instanceof Error ? thrown : new Error(said(thrown)));
+      setBusy(false);
+    }
+  }
+
+  const atLimit = error instanceof ApiError && error.code === 'course_limit';
+
+  return (
+    <main className="wrap stack" style={{ '--gap': '2.5rem' } as React.CSSProperties}>
+      <section className="hero stack" style={{ paddingTop: '1.5rem' }}>
+        <h1>Learn anything, one sitting at a time.</h1>
+        {!me && (
+          <p>
+            Name a topic. pooplessons turns it into a short course and hands you one lesson at a time. Each takes about three
+            minutes, which is about how long you have.
+          </p>
+        )}
+      </section>
+
+      <form className="sheet stack" onSubmit={start}>
+        <label className="field">
+          <span>What do you want to learn?</span>
+          <input
+            className="topic-input"
+            value={topic}
+            onChange={(event) => setTopic(event.target.value)}
+            maxLength={TOPIC_MAX_LENGTH}
+            placeholder="How sourdough rises"
+            disabled={busy}
+          />
+        </label>
+        <fieldset className="levels">
+          <legend>How much do you know already?</legend>
+          {DIFFICULTIES.map((level) => (
+            <label key={level}>
+              <input type="radio" name="level" checked={difficulty === level} onChange={() => setDifficulty(level)} disabled={busy} />
+              <span>{DIFFICULTY_LABEL[level]}</span>
+            </label>
+          ))}
+        </fieldset>
+        {error && (
+          <p className="said" data-tone="bad" role="alert">
+            {error.message} {atLimit && <a href="/account/">See Pro</a>}
+          </p>
+        )}
+        <div>
+          <button className="button" type="submit" disabled={busy || topic.trim().length < 2}>
+            {busy ? (
+              <>
+                <i className="waiting" /> Planning your course
+              </>
+            ) : (
+              'Start this course'
+            )}
+          </button>
+        </div>
+        {busy && <p className="note">This takes a few seconds. The plan comes first, then your first lesson.</p>}
+        {!topic && !busy && (
+          <ul className="tries note" aria-label="Topics to try">
+            {TRIES.map((example) => (
+              <li key={example}>
+                <button type="button" className="textlink" onClick={() => setTopic(example)}>
+                  {example}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </form>
+
+      {wantsAccount && !me && (
+        <section className="sheet unroll">
+          <AuthForm
+            lead={`Your lessons on "${topic.trim()}" need somewhere to be kept. It is free.`}
+            onSignedIn={() => void refresh().then(() => setWantsAccount(false))}
+          />
+        </section>
+      )}
+
+      {me && me.reviewsDue > 0 && (
+        <a className="sheet course-card" href="/review/">
+          <h3>
+            {me.reviewsDue} {me.reviewsDue === 1 ? 'question is' : 'questions are'} due to come back
+          </h3>
+          <span className="tag" data-tone="next">
+            Review now
+          </span>
+          <span className="note">A minute of review is how the last lessons stick.</span>
+        </a>
+      )}
+
+      {me && courses && courses.length > 0 && (
+        <section className="stack">
+          <h2>Your courses</h2>
+          <div className="roll">
+            {courses.map((course) => (
+              <div key={course.id} className="course-card">
+                <h3>
+                  <a href={course.nextLessonId ? `/learn/?lesson=${course.nextLessonId}` : `/course/?id=${course.id}`}>{course.title}</a>
+                </h3>
+                {course.nextLessonId ? (
+                  <span className="tag" data-tone="next">
+                    Lesson {course.lessonsCompleted + 1} of {course.lessonsTotal}
+                  </span>
+                ) : (
+                  <span className="tag" data-tone="good">
+                    Finished
+                  </span>
+                )}
+                <Squares course={course} />
+                <a className="note" href={`/course/?id=${course.id}`}>
+                  All lessons
+                </a>
+              </div>
+            ))}
+          </div>
+          {me.courseLimit !== null && (
+            <p className="note">
+              {me.coursesUnderWay} of {me.courseLimit} free courses under way.
+            </p>
+          )}
+        </section>
+      )}
+
+      {me && courses && courses.length === 0 && <p className="note">No courses yet. Name a topic above to start your first.</p>}
+    </main>
+  );
+}

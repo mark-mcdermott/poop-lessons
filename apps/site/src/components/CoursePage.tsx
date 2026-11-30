@@ -1,0 +1,95 @@
+import { DIFFICULTY_LABEL, type CourseView } from '@pooplessons/lessons';
+import { useEffect, useState } from 'react';
+import { api, said } from '../client/api';
+import { useQuery, type Account } from '../client/useMe';
+
+/** One course laid out as its roll: every lesson, which are done, and which is next. */
+export function CoursePage({ me }: Account) {
+  const id = useQuery('id');
+  const [course, setCourse] = useState<CourseView | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [removing, setRemoving] = useState(false);
+
+  useEffect(() => {
+    if (!me || !id) return;
+    api
+      .get<{ course: CourseView }>(`/api/courses/${id}`)
+      .then((answer) => setCourse(answer.course))
+      .catch((thrown) => setError(said(thrown)));
+  }, [me, id]);
+
+  async function remove() {
+    if (!course || !window.confirm(`Remove "${course.title}" and everything you have learned in it? This cannot be undone.`)) return;
+    setRemoving(true);
+    try {
+      await api.remove(`/api/courses/${course.id}`);
+      window.location.assign('/');
+    } catch (thrown) {
+      setError(said(thrown));
+      setRemoving(false);
+    }
+  }
+
+  if (error || id === null) {
+    return (
+      <main className="wrap">
+        <p className="sheet">{error ?? 'No course was named.'} <a href="/">Back to your courses</a></p>
+      </main>
+    );
+  }
+  if (!course) return <main className="wrap" aria-busy="true" />;
+
+  return (
+    <main className="wrap stack" style={{ '--gap': '1.5rem' } as React.CSSProperties}>
+      <header className="stack" style={{ paddingTop: '1rem' }}>
+        <h1 style={{ fontSize: 'clamp(2rem, 7vw, 3.2rem)' }}>{course.title}</h1>
+        <p>{course.blurb}</p>
+        <p className="note">
+          {course.lessonsCompleted} of {course.lessonsTotal} lessons done. Started at "{DIFFICULTY_LABEL[course.difficulty]}".
+        </p>
+      </header>
+      <ol className="roll" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+        {course.lessons.map((lesson) => {
+          const next = lesson.id === course.nextLessonId;
+          const inside = (
+            <>
+              <span className="n">{lesson.position + 1}</span>
+              <h3>{lesson.title}</h3>
+              {lesson.completed ? (
+                <span className="tag" data-tone="good">
+                  {lesson.score}%
+                </span>
+              ) : next ? (
+                <span className="tag" data-tone="next">
+                  Up next
+                </span>
+              ) : (
+                <span className="tag">Not yet</span>
+              )}
+              <span />
+              <span className="note">{lesson.aim}</span>
+            </>
+          );
+          return (
+            <li key={lesson.id}>
+              {lesson.locked ? (
+                <div className="outline-row" data-locked="true">
+                  {inside}
+                </div>
+              ) : (
+                <a className="outline-row" href={`/learn/?lesson=${lesson.id}`}>
+                  {inside}
+                </a>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      <p>
+        <button type="button" className="textlink note" onClick={remove} disabled={removing}>
+          Remove this course
+        </button>
+      </p>
+    </main>
+  );
+}

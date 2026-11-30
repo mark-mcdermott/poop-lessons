@@ -1,0 +1,435 @@
+import {
+  accuracyPct,
+  courseProgressPct,
+  FREE_COURSE_LIMIT,
+  mayStartCourse,
+  PACING_WINDOW,
+  pacingNote,
+  recommendDifficulty,
+  TopicRefused,
+  UNSCORED_KINDS,
+  type AnswerResult,
+  type CourseSummary,
+  type CourseView,
+  type CreateCourseRequest,
+  type Difficulty,
+  type GeneratedLesson,
+  type LessonSummary,
+  type LessonView,
+  type Tier,
+} from '@pooplessons/lessons';
+import { and, asc, desc, eq, inArray, lt, or, sql } from 'drizzle-orm';
+import { getDb } from './db';
+import { attempt, course, lesson, lessonProgress, question, segment } from './db/schema';
+import { consumeRateLimit } from './rate-limit';
+import type { SignedInUser } from './session';
+import { afterResponse, Refused } from './site';
+import { getWriter } from './writer';
+
+// Courses and the writing of their lessons. A course is planned when it is
+// asked for: a title and an aim for each lesson, and nothing more. A lesson's
+// text is written when its learner is about to reach it, which is when the
+// course is made (for the first) and when the lesson before is finished.
+
+/** A lesson that has been "being written" for this long was abandoned, and may be taken up again. */
+const WRITING_TIMEOUT_MS = 3 * 60 * 1000;
+
+const NOT_FOUND = () => new Refused('not_found', 'There is nothing here by that name.', 404);
+
+type CourseRow = typeof course.$inferSelect;
+type LessonRow = typeof lesson.$inferSelect;
+
+// ---- Reading -----------------------------------------------------------------
+
+function summarise(row: CourseRow, lessons: LessonRow[], scores: Map<number, number>): CourseView {
+  const ordered = [...lessons].sort((a, b) => a.position - b.position);
+  const summaries: LessonSummary[] = ordered.map((entry, index) => {
+    const before = ordered[index - 1];
+    return {
+      id: entry.uuid,
+      position: entry.position,
+      title: entry.title,
+      aim: entry.aim,
+      status: entry.status,
+      estMinutes: entry.estMinutes,
+      completed: scores.has(entry.id),
+      score: scores.get(entry.id) ?? null,
+      locked: before !== undefined && !scores.has(before.id),
+    };
+  });
+  const completed = summaries.filter((entry) => entry.completed).length;
+  return {
+    id: row.uuid,
+    topic: row.topic,
+    title: row.title,
+    blurb: row.blurb,
+    difficulty: row.difficulty,
+    lessonsTotal: summaries.length,
+    lessonsCompleted: completed,
+    progressPct: courseProgressPct(completed, summaries.length),
+    nextLessonId: summaries.find((entry) => !entry.completed)?.id ?? null,
+    updatedAt: row.updatedAt.toISOString(),
+    lessons: summaries,
+  };
+}
+
+/** Every course of an account with its lessons, the most lately touched first. */
+async function loadCourses(userId: number, only?: string): Promise<CourseView[]> {
+  const db = await getDb();
+  const rows = await db
+    .select()
+    .from(course)
+    .where(only ? and(eq(course.userId, userId), eq(course.uuid, only)) : eq(course.userId, userId))
+    .orderBy(desc(course.updatedAt), desc(course.id));
+  if (rows.length === 0) return [];
+  const ids = rows.map((row) => row.id);
+  const lessons = await db.select().from(lesson).where(inArray(lesson.courseId, ids));
+  const done = await db
+    .select({ lessonId: lessonProgress.lessonId, score: lessonProgress.score })
+    .from(lessonProgress)
+    .innerJoin(lesson, eq(lesson.id, lessonProgress.lessonId))
+    .where(and(eq(lessonProgress.userId, userId), inArray(lesson.courseId, ids)));
+  const scores = new Map(done.map((entry) => [entry.lessonId, entry.score]));
+  return rows.map((row) =>
+    summarise(
+      row,
+      lessons.filter((entry) => entry.courseId === row.id),
+      scores,
+    ),
+  );
+}
+
+export async function listCourses(account: SignedInUser): Promise<CourseSummary[]> {
+  return (await loadCourses(account.id)).map(({ lessons: _lessons, ...summary }) => summary);
+}
+
+export async function getCourse(account: SignedInUser, courseUuid: string): Promise<CourseView> {
+  const [found] = await loadCourses(account.id, courseUuid);
+  if (!found) throw NOT_FOUND();
+  return found;
+}
+
+/** How many of an account's courses are not finished. It is what the free plan limits. */
+export async function coursesUnderWay(userId: number): Promise<number> {
+  return (await loadCourses(userId)).filter((entry) => entry.lessonsCompleted < entry.lessonsTotal).length;
+}
+
+export async function deleteCourse(account: SignedInUser, courseUuid: string): Promise<void> {
+  const db = await getDb();
+  const gone = await db
+    .delete(course)
+    .where(and(eq(course.userId, account.id), eq(course.uuid, courseUuid)))
+    .returning({ id: course.id });
+  if (gone.length === 0) throw NOT_FOUND();
+}
+
+// ---- Starting a course -----------------------------------------------------------
+
+/**
+ * Plans a course on a topic and begins writing its first lesson. The plan is
+ * waited for, because without it there is no course to show; the lesson is
+ * not, and the page asks after it.
+ */
+export async function createCourse(account: SignedInUser, request: CreateCourseRequest, tier: Tier): Promise<CourseView> {
+  const made = getWriter();
+  if (!made) throw new Refused('no_writer', 'Lessons cannot be written yet: the site has no model key.', 503);
+  if (!mayStartCourse(tier, await coursesUnderWay(account.id))) {
+    throw new Refused(
+      'course_limit',
+      `A free account has ${FREE_COURSE_LIMIT} courses under way at a time. Finish or remove one, or go Pro for as many as you like.`,
+      403,
+    );
+  }
+  if (!(await consumeRateLimit(String(account.id), '/site/course/user'))) {
+    throw new Refused('slow_down', 'That is a lot of new courses in one hour. Try again in a while.', 429);
+  }
+
+  let outline;
+  try {
+    outline = await made.writer.outline({ topic: request.topic, difficulty: request.difficulty });
+  } catch (error) {
+    if (error instanceof TopicRefused) throw new Refused('topic_refused', error.message, 422);
+    console.error('An outline did not come back.', error);
+    throw new Refused('writer_failed', 'The plan for that course did not come back. Try again.', 502);
+  }
+
+  const db = await getDb();
+  const [saved] = await db
+    .insert(course)
+    .values({
+      userId: account.id,
+      topic: request.topic,
+      title: outline.title,
+      blurb: outline.blurb,
+      difficulty: request.difficulty,
+      model: made.model,
+    })
+    .returning();
+  if (!saved) throw new Error('The course was not saved.');
+  const lessons = await db
+    .insert(lesson)
+    .values(outline.lessons.map((entry, position) => ({ courseId: saved.id, position, title: entry.title, aim: entry.aim })))
+    .returning();
+
+  const first = lessons.find((entry) => entry.position === 0);
+  if (first) afterResponse(ensureWritten(first.id), 'Writing a first lesson');
+  return summarise(saved, lessons, new Map());
+}
+
+// ---- Writing a lesson ---------------------------------------------------------------
+
+interface WriteOptions {
+  /** Take up a lesson whose last writing failed. Otherwise a failed one is left for its learner to ask again. */
+  retry?: boolean;
+}
+
+/**
+ * Takes a lesson to write, if it is there to take: not yet begun, failed and
+ * asked for again, or begun so long ago that its writer is gone. It is one
+ * statement, so two requests cannot both take it.
+ */
+async function claim(lessonId: number, retry: boolean): Promise<LessonRow | null> {
+  const db = await getDb();
+  const now = new Date();
+  const abandoned = and(eq(lesson.status, 'writing'), lt(lesson.writingStartedAt, new Date(now.getTime() - WRITING_TIMEOUT_MS)));
+  const free = retry ? or(inArray(lesson.status, ['pending', 'failed']), abandoned) : or(eq(lesson.status, 'pending'), abandoned);
+  const [taken] = await db
+    .update(lesson)
+    .set({ status: 'writing', writingStartedAt: now })
+    .where(and(eq(lesson.id, lessonId), free))
+    .returning();
+  return taken ?? null;
+}
+
+/** How the learner's last scored answers in a course went: how many, and how many of them were right. */
+async function recentAnswers(courseId: number, userId: number): Promise<{ answers: number; accuracy: number }> {
+  const db = await getDb();
+  const recent = await db
+    .select({ correct: attempt.correct })
+    .from(attempt)
+    .innerJoin(question, eq(question.id, attempt.questionId))
+    .innerJoin(segment, eq(segment.id, question.segmentId))
+    .innerJoin(lesson, eq(lesson.id, segment.lessonId))
+    .where(and(eq(lesson.courseId, courseId), eq(attempt.userId, userId), eq(question.scored, true)))
+    .orderBy(desc(attempt.createdAt), desc(attempt.id))
+    .limit(PACING_WINDOW);
+  return { answers: recent.length, accuracy: accuracyPct(recent.filter((entry) => entry.correct).length, recent.length) };
+}
+
+async function saveLesson(lessonId: number, written: GeneratedLesson): Promise<void> {
+  const db = await getDb();
+  const segments = await db
+    .insert(segment)
+    .values(written.segments.map((entry, position) => ({ lessonId, position, kind: entry.type, title: entry.title, body: entry.body })))
+    .returning({ id: segment.id, position: segment.position });
+  const questions = segments.flatMap((saved) => {
+    const from = written.segments[saved.position];
+    if (!from) return [];
+    return from.questions.map((entry, position) => ({
+      segmentId: saved.id,
+      position,
+      kind: entry.type,
+      prompt: entry.prompt,
+      options: entry.options ?? null,
+      correctIndex: entry.correctIndex ?? null,
+      expectedAnswer: entry.expectedAnswer ?? null,
+      explanation: entry.explanation ?? null,
+      scored: !UNSCORED_KINDS.includes(from.type),
+    }));
+  });
+  if (questions.length > 0) await db.insert(question).values(questions);
+}
+
+/**
+ * Writes a lesson if nobody else is, and says how it stands afterwards. The
+ * lesson is pitched from how its learner's last answers went, and is told what
+ * the lessons before it taught.
+ */
+export async function ensureWritten(lessonId: number, options: WriteOptions = {}): Promise<LessonRow['status']> {
+  const db = await getDb();
+  const taken = await claim(lessonId, options.retry ?? false);
+  if (!taken) {
+    const [current] = await db.select({ status: lesson.status }).from(lesson).where(eq(lesson.id, lessonId)).limit(1);
+    return current?.status ?? 'failed';
+  }
+
+  try {
+    const made = getWriter();
+    if (!made) throw new Error('The site has no model key.');
+    const [parent] = await db.select().from(course).where(eq(course.id, taken.courseId)).limit(1);
+    if (!parent) throw new Error('The lesson has no course.');
+    const outline = await db.select().from(lesson).where(eq(lesson.courseId, parent.id)).orderBy(asc(lesson.position));
+
+    let difficulty: Difficulty = parent.difficulty;
+    let pacingReason: string | null = null;
+    let pacing: string | undefined;
+    if (taken.position > 0) {
+      const { answers, accuracy } = await recentAnswers(parent.id, parent.userId);
+      const recommended = recommendDifficulty(accuracy, parent.difficulty, answers);
+      difficulty = recommended.difficulty;
+      pacing = pacingNote(recommended, accuracy);
+      if (recommended.direction !== 'hold') pacingReason = recommended.reason;
+    }
+
+    // Anything left by a writing that failed part way goes first.
+    await db.delete(segment).where(eq(segment.lessonId, taken.id));
+    const written = await made.writer.lesson({
+      course: parent.title,
+      difficulty,
+      outline: outline.map((entry) => ({ title: entry.title, aim: entry.aim })),
+      position: taken.position,
+      taught: outline.filter((entry) => entry.position < taken.position && entry.takeaway).map((entry) => entry.takeaway),
+      pacing,
+    });
+    await saveLesson(taken.id, written);
+    await db
+      .update(lesson)
+      .set({
+        status: 'ready',
+        takeaway: written.takeaway,
+        estMinutes: Math.min(written.estMinutes, 10),
+        difficulty,
+        pacingReason,
+        model: made.model,
+      })
+      .where(eq(lesson.id, taken.id));
+    return 'ready';
+  } catch (error) {
+    console.error(`Lesson ${taken.uuid} was not written.`, error);
+    await db.delete(segment).where(eq(segment.lessonId, taken.id));
+    await db.update(lesson).set({ status: 'failed' }).where(eq(lesson.id, taken.id));
+    return 'failed';
+  }
+}
+
+// ---- Reading a lesson --------------------------------------------------------------
+
+/** A lesson and its course, if the lesson is this account's. */
+export async function ownedLesson(account: SignedInUser, lessonUuid: string): Promise<{ lesson: LessonRow; course: CourseRow }> {
+  const db = await getDb();
+  const [found] = await db
+    .select({ lesson, course })
+    .from(lesson)
+    .innerJoin(course, eq(course.id, lesson.courseId))
+    .where(and(eq(lesson.uuid, lessonUuid), eq(course.userId, account.id)))
+    .limit(1);
+  if (!found) throw NOT_FOUND();
+  return found;
+}
+
+/** How an attempt is shown to the learner who made it. Only then is the answer key given out. */
+export function shownAttempt(
+  made: Pick<typeof attempt.$inferSelect, 'correct' | 'selectedIndex' | 'answerText' | 'feedback'>,
+  asked: Pick<typeof question.$inferSelect, 'correctIndex' | 'expectedAnswer' | 'explanation'>,
+  xp = 0,
+): AnswerResult {
+  return {
+    correct: made.correct,
+    correctIndex: asked.correctIndex,
+    selectedIndex: made.selectedIndex,
+    answerText: made.answerText,
+    expectedAnswer: asked.expectedAnswer,
+    explanation: asked.explanation,
+    feedback: made.feedback,
+    xp,
+  };
+}
+
+/**
+ * A lesson as its learner sees it. One not yet written is written now, unless
+ * somebody is already at it, in which case it comes back as `writing` and the
+ * page asks again. No answer key is in it, except to questions already answered.
+ */
+export async function getLessonView(account: SignedInUser, lessonUuid: string, retry = false): Promise<LessonView> {
+  const db = await getDb();
+  let { lesson: row, course: parent } = await ownedLesson(account, lessonUuid);
+  const siblings = await db
+    .select({ id: lesson.id, position: lesson.position })
+    .from(lesson)
+    .where(eq(lesson.courseId, parent.id))
+    .orderBy(asc(lesson.position));
+  const before = siblings.find((entry) => entry.position === row.position - 1);
+  const done = await db
+    .select({ lessonId: lessonProgress.lessonId })
+    .from(lessonProgress)
+    .where(
+      and(
+        eq(lessonProgress.userId, account.id),
+        inArray(
+          lessonProgress.lessonId,
+          siblings.map((entry) => entry.id),
+        ),
+      ),
+    );
+  const completed = new Set(done.map((entry) => entry.lessonId));
+  if (before && !completed.has(before.id)) throw new Refused('locked', 'Finish the lesson before this one first.', 403);
+
+  if (row.status !== 'ready') {
+    const writable = row.status !== 'failed' || retry;
+    if (writable && !(await consumeRateLimit(String(account.id), '/site/lesson/user'))) {
+      throw new Refused('slow_down', 'That is a lot of lessons in one hour. Come back in a while.', 429);
+    }
+    const status = await ensureWritten(row.id, { retry });
+    row = { ...row, status };
+    if (status === 'ready') ({ lesson: row } = await ownedLesson(account, lessonUuid));
+  }
+
+  const view: LessonView = {
+    id: row.uuid,
+    courseId: parent.uuid,
+    courseTitle: parent.title,
+    position: row.position,
+    lessonsTotal: siblings.length,
+    title: row.title,
+    aim: row.aim,
+    status: row.status,
+    estMinutes: row.estMinutes,
+    completed: completed.has(row.id),
+    pacingReason: row.pacingReason,
+    segments: [],
+  };
+  if (row.status !== 'ready') return view;
+
+  const segments = await db.select().from(segment).where(eq(segment.lessonId, row.id)).orderBy(asc(segment.position));
+  const segmentIds = segments.map((entry) => entry.id);
+  const questions =
+    segmentIds.length > 0
+      ? await db.select().from(question).where(inArray(question.segmentId, segmentIds)).orderBy(asc(question.position))
+      : [];
+  const questionIds = questions.map((entry) => entry.id);
+  const attempts =
+    questionIds.length > 0
+      ? await db
+          .select()
+          .from(attempt)
+          .where(and(eq(attempt.userId, account.id), inArray(attempt.questionId, questionIds)))
+      : [];
+  const answered = new Map(attempts.map((entry) => [entry.questionId, entry]));
+
+  view.segments = segments.map((entry) => ({
+    id: entry.uuid,
+    kind: entry.kind,
+    title: entry.title,
+    body: entry.body,
+    scored: !UNSCORED_KINDS.includes(entry.kind),
+    questions: questions
+      .filter((asked) => asked.segmentId === entry.id)
+      .map((asked) => {
+        const made = answered.get(asked.id);
+        return {
+          id: asked.uuid,
+          kind: asked.kind,
+          prompt: asked.prompt,
+          options: asked.options,
+          answered: made ? shownAttempt(made, asked) : null,
+        };
+      }),
+  }));
+  return view;
+}
+
+/** Marks a course as lately touched, so it sorts to the top of its owner's list. */
+export async function touchCourse(courseId: number): Promise<void> {
+  const db = await getDb();
+  await db.update(course).set({ updatedAt: sql`now()` }).where(eq(course.id, courseId));
+}

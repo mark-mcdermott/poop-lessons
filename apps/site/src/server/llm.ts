@@ -1,0 +1,120 @@
+import {
+  ANTHROPIC_API_KEY,
+  ANTHROPIC_API_URL,
+  GRADER_MODEL,
+  LESSON_MODEL,
+  OPENAI_API_KEY,
+  OPENAI_API_URL,
+  TUTOR_MODEL,
+} from 'astro:env/server';
+
+// The two model providers, called with plain `fetch` and no SDK. Each call
+// gives back the model's text; whoever calls owns the prompt and the parsing.
+// From Fullstack Wolfpack's `server/llm.ts`. What is gone is the learner's own
+// key: here the site's key writes everything.
+
+export interface LlmMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface Completion {
+  system: string;
+  messages: LlmMessage[];
+  maxTokens?: number;
+  /** Holds the reply to this JSON Schema where the provider can, and asks for JSON where it cannot. */
+  jsonSchema?: object;
+  /** Asks for a JSON object of no fixed shape. */
+  json?: boolean;
+}
+
+/** The three jobs a model does here. Each can be given a model of its own. */
+export type Job = 'lesson' | 'grader' | 'tutor';
+
+export interface Model {
+  provider: 'anthropic' | 'openai';
+  /** The model's name, as the provider knows it. */
+  name: string;
+  complete(request: Completion): Promise<string>;
+}
+
+// The defaults, by job: something strong writes the lessons, something quick
+// and cheap marks answers, and the tutor sits between. LESSON_MODEL,
+// GRADER_MODEL and TUTOR_MODEL name another.
+const ANTHROPIC_DEFAULT: Record<Job, string> = {
+  lesson: 'claude-sonnet-5-5',
+  grader: 'claude-haiku-5-5',
+  tutor: 'claude-sonnet-5-5',
+};
+const OPENAI_DEFAULT: Record<Job, string> = { lesson: 'gpt-4o', grader: 'gpt-4o-mini', tutor: 'gpt-4o-mini' };
+
+function named(job: Job): string | undefined {
+  return { lesson: LESSON_MODEL, grader: GRADER_MODEL, tutor: TUTOR_MODEL }[job] || undefined;
+}
+
+async function refusedBy(provider: string, response: Response): Promise<Error> {
+  const detail = (await response.text().catch(() => '')).slice(0, 300);
+  return new Error(`${provider} answered ${response.status}. ${detail}`);
+}
+
+/** ANTHROPIC_API_URL points somewhere other than Anthropic: the fake model, for tests and for trying the site with no key. */
+async function anthropicComplete(apiKey: string, model: string, request: Completion): Promise<string> {
+  const body: Record<string, unknown> = {
+    model,
+    max_tokens: request.maxTokens ?? 1024,
+    system: request.system,
+    messages: request.messages,
+  };
+  if (request.jsonSchema) body.output_config = { format: { type: 'json_schema', schema: request.jsonSchema } };
+  const response = await fetch(`${ANTHROPIC_API_URL || 'https://api.anthropic.com'}/v1/messages`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw await refusedBy('Anthropic', response);
+  const data = (await response.json()) as { stop_reason?: string; content?: { type: string; text?: string }[] };
+  if (data.stop_reason === 'refusal') throw new Error('Anthropic declined the request.');
+  if (data.stop_reason === 'max_tokens') throw new Error('The reply was cut off before it finished.');
+  const text = data.content?.find((block) => block.type === 'text')?.text;
+  if (typeof text !== 'string') throw new Error('Anthropic sent a reply with no text in it.');
+  return text;
+}
+
+async function openAiComplete(apiKey: string, model: string, request: Completion): Promise<string> {
+  const body: Record<string, unknown> = {
+    model,
+    max_completion_tokens: request.maxTokens ?? 1024,
+    messages: [{ role: 'system', content: request.system }, ...request.messages],
+  };
+  if (request.jsonSchema || request.json) body.response_format = { type: 'json_object' };
+  const response = await fetch(`${OPENAI_API_URL || 'https://api.openai.com'}/v1/chat/completions`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw await refusedBy('OpenAI', response);
+  const data = (await response.json()) as { choices?: { finish_reason?: string; message?: { content?: string } }[] };
+  const choice = data.choices?.[0];
+  if (choice?.finish_reason === 'length') throw new Error('The reply was cut off before it finished.');
+  const content = choice?.message?.content;
+  if (typeof content !== 'string') throw new Error('OpenAI sent a reply with no text in it.');
+  return content;
+}
+
+/**
+ * The model for a job, or null while the site has no key. Claude when there
+ * is a key for it, OpenAI otherwise.
+ */
+export function modelFor(job: Job): Model | null {
+  if (ANTHROPIC_API_KEY) {
+    const key = ANTHROPIC_API_KEY;
+    const name = named(job) ?? ANTHROPIC_DEFAULT[job];
+    return { provider: 'anthropic', name, complete: (request) => anthropicComplete(key, name, request) };
+  }
+  if (OPENAI_API_KEY) {
+    const key = OPENAI_API_KEY;
+    const name = named(job) ?? OPENAI_DEFAULT[job];
+    return { provider: 'openai', name, complete: (request) => openAiComplete(key, name, request) };
+  }
+  return null;
+}

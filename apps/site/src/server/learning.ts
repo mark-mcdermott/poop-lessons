@@ -1,0 +1,226 @@
+import {
+  accuracyPct,
+  dayOf,
+  evaluateBadges,
+  FREE_COURSE_LIMIT,
+  lessonScore,
+  levelProgress,
+  liveStreak,
+  newlyEarned,
+  xpForLesson,
+  xpForQuiz,
+  type AnswerRequest,
+  type AnswerResult,
+  type LearnerStats,
+  type LessonCompletion,
+  type Me,
+  type Progress,
+} from '@pooplessons/lessons';
+import { and, asc, eq, gte, inArray } from 'drizzle-orm';
+import { billingOpen, tierOf } from './billing';
+import { ensureWritten, listCourses, ownedLesson, shownAttempt, touchCourse } from './courses';
+import { getDb } from './db';
+import { attempt, course, learner, lesson, lessonProgress, question, segment } from './db/schema';
+import { mark } from './grader';
+import { dueCount, seedReviewCard } from './review';
+import { grantXp, touchStreak } from './rewards';
+import type { SignedInUser } from './session';
+import { afterResponse, Refused } from './site';
+
+// The loop of a lesson: an answer is marked and paid for, and a finished
+// lesson is scored, counted towards the day's streak, and followed by the
+// writing of the next. The arithmetic is the lessons package's. From Fullstack
+// Wolfpack's `server/learning.ts`.
+
+/**
+ * Marks an answer to a question in a lesson. Only the first answer to a
+ * question counts: asking again gives back what was said the first time, and
+ * pays nothing, so a question cannot be farmed.
+ */
+export async function submitAnswer(account: SignedInUser, request: AnswerRequest, now: Date = new Date()): Promise<AnswerResult> {
+  const db = await getDb();
+  const [found] = await db
+    .select({ question, courseId: course.id })
+    .from(question)
+    .innerJoin(segment, eq(segment.id, question.segmentId))
+    .innerJoin(lesson, eq(lesson.id, segment.lessonId))
+    .innerJoin(course, eq(course.id, lesson.courseId))
+    .where(and(eq(question.uuid, request.questionId), eq(course.userId, account.id)))
+    .limit(1);
+  if (!found) throw new Refused('not_found', 'That question is not in your lessons.', 404);
+  const asked = found.question;
+
+  const before = and(eq(attempt.userId, account.id), eq(attempt.questionId, asked.id));
+  const [already] = await db.select().from(attempt).where(before).limit(1);
+  if (already) return shownAttempt(already, asked);
+
+  const marked = await mark(asked, request);
+  const [saved] = await db
+    .insert(attempt)
+    .values({ userId: account.id, questionId: asked.id, ...marked })
+    .onConflictDoNothing({ target: [attempt.userId, attempt.questionId] })
+    .returning();
+  // Two answers arrived together and the other was first. It is the one that stands.
+  if (!saved) {
+    const [first] = await db.select().from(attempt).where(before).limit(1);
+    if (first) return shownAttempt(first, asked);
+    throw new Error('An answer was neither saved nor found.');
+  }
+
+  // A guess made before the answer was taught earns nothing and is never brought back.
+  const xp = asked.scored ? xpForQuiz(marked.correct) : 0;
+  if (asked.scored) {
+    await grantXp(account.id, 'answer', xp);
+    await seedReviewCard(account.id, asked.id, marked.correct, now);
+  }
+  return shownAttempt(saved, asked, xp);
+}
+
+/** What the badges are worked out from, counted fresh. */
+export async function learnerStats(userId: number): Promise<LearnerStats & { xp: number; streak: number; lastActiveDay: string | null }> {
+  const db = await getDb();
+  const [totals] = await db.select().from(learner).where(eq(learner.userId, userId)).limit(1);
+  const done = await db
+    .select({ score: lessonProgress.score, courseId: lesson.courseId })
+    .from(lessonProgress)
+    .innerJoin(lesson, eq(lesson.id, lessonProgress.lessonId))
+    .where(eq(lessonProgress.userId, userId));
+  const sizes = await db
+    .select({ courseId: lesson.courseId })
+    .from(lesson)
+    .innerJoin(course, eq(course.id, lesson.courseId))
+    .where(eq(course.userId, userId));
+  const size = new Map<number, number>();
+  for (const { courseId } of sizes) size.set(courseId, (size.get(courseId) ?? 0) + 1);
+  const finished = new Map<number, number>();
+  for (const { courseId } of done) finished.set(courseId, (finished.get(courseId) ?? 0) + 1);
+
+  const xp = totals?.xp ?? 0;
+  return {
+    xp,
+    streak: totals?.streak ?? 0,
+    lastActiveDay: totals?.lastActiveDay ?? null,
+    lessonsCompleted: done.length,
+    coursesCompleted: [...size].filter(([courseId, lessons]) => (finished.get(courseId) ?? 0) >= lessons).length,
+    bestStreak: totals?.bestStreak ?? 0,
+    perfectLessons: done.filter((entry) => entry.score === 100).length,
+    reviewsDone: totals?.reviewsDone ?? 0,
+    level: levelProgress(xp).level,
+  };
+}
+
+/**
+ * Finishes a lesson. Its score is the learner's right answers over the
+ * questions that count; a question left unanswered counts as wrong. The first
+ * time, it pays the lesson's XP and the day's streak, and the lesson after it
+ * starts being written. Finishing it again changes nothing.
+ */
+export async function completeLesson(account: SignedInUser, lessonUuid: string, now: Date = new Date()): Promise<LessonCompletion> {
+  const db = await getDb();
+  const { lesson: row, course: parent } = await ownedLesson(account, lessonUuid);
+  if (row.status !== 'ready') throw new Refused('not_ready', 'That lesson is not written yet.', 409);
+
+  const scored = await db
+    .select({ id: question.id })
+    .from(question)
+    .innerJoin(segment, eq(segment.id, question.segmentId))
+    .where(and(eq(segment.lessonId, row.id), eq(question.scored, true)));
+  const ids = scored.map((entry) => entry.id);
+  const correct =
+    ids.length > 0
+      ? await db.$count(attempt, and(eq(attempt.userId, account.id), inArray(attempt.questionId, ids), eq(attempt.correct, true)))
+      : 0;
+  const score = lessonScore(correct, ids.length);
+
+  const statsBefore = await learnerStats(account.id);
+  const [first] = await db
+    .insert(lessonProgress)
+    .values({ userId: account.id, lessonId: row.id, score, completedAt: now })
+    .onConflictDoNothing({ target: [lessonProgress.userId, lessonProgress.lessonId] })
+    .returning({ id: lessonProgress.id });
+
+  const siblings = await db
+    .select({ id: lesson.id, uuid: lesson.uuid, position: lesson.position })
+    .from(lesson)
+    .where(eq(lesson.courseId, parent.id))
+    .orderBy(asc(lesson.position));
+  const next = siblings.find((entry) => entry.position === row.position + 1);
+  const completion = { score, correct, total: ids.length, nextLessonId: next?.uuid ?? null, courseFinished: !next };
+
+  if (!first) {
+    return { ...completion, xp: 0, streak: liveStreak(statsBefore.lastActiveDay, dayOf(now), statsBefore.streak), streakGrew: false, badges: [] };
+  }
+
+  const lessonXp = xpForLesson(score);
+  await grantXp(account.id, 'lesson', lessonXp);
+  const streak = await touchStreak(account.id, now);
+  await touchCourse(parent.id);
+  // So that it is there, or nearly, when the learner comes back for it.
+  if (next) afterResponse(ensureWritten(next.id), 'Writing the next lesson');
+
+  return {
+    ...completion,
+    xp: lessonXp + streak.xp,
+    streak: streak.streak,
+    streakGrew: streak.grew,
+    badges: newlyEarned(statsBefore, await learnerStats(account.id)),
+  };
+}
+
+/** The account asking, with what its pages show in their header. */
+export async function getMe(account: SignedInUser, now: Date = new Date()): Promise<Me> {
+  const [stats, tier, reviewsDue, courses] = await Promise.all([
+    learnerStats(account.id),
+    tierOf(account.id),
+    dueCount(account.id, now),
+    listCourses(account),
+  ]);
+  return {
+    id: account.uuid,
+    name: account.name,
+    email: account.email,
+    tier,
+    xp: stats.xp,
+    level: levelProgress(stats.xp),
+    streak: liveStreak(stats.lastActiveDay, dayOf(now), stats.streak),
+    doneToday: stats.lastActiveDay === dayOf(now),
+    bestStreak: stats.bestStreak,
+    reviewsDue,
+    coursesUnderWay: courses.filter((entry) => entry.lessonsCompleted < entry.lessonsTotal).length,
+    courseLimit: tier === 'pro' ? null : FREE_COURSE_LIMIT,
+    billingOpen: billingOpen(),
+  };
+}
+
+const DAYS_SHOWN = 14;
+
+/** Everything the progress page shows. */
+export async function getProgress(account: SignedInUser, now: Date = new Date()): Promise<Progress> {
+  const db = await getDb();
+  const [me, stats] = await Promise.all([getMe(account, now), learnerStats(account.id)]);
+  const answers = await db
+    .select({ correct: attempt.correct })
+    .from(attempt)
+    .innerJoin(question, eq(question.id, attempt.questionId))
+    .where(and(eq(attempt.userId, account.id), eq(question.scored, true)));
+  const since = new Date(now.getTime() - (DAYS_SHOWN - 1) * 86_400_000);
+  since.setUTCHours(0, 0, 0, 0);
+  const lately = await db
+    .select({ completedAt: lessonProgress.completedAt })
+    .from(lessonProgress)
+    .where(and(eq(lessonProgress.userId, account.id), gte(lessonProgress.completedAt, since)));
+  const perDay = new Map<string, number>();
+  for (const { completedAt } of lately) perDay.set(dayOf(completedAt), (perDay.get(dayOf(completedAt)) ?? 0) + 1);
+  const days = Array.from({ length: DAYS_SHOWN }, (_, index) => {
+    const day = dayOf(new Date(since.getTime() + index * 86_400_000));
+    return { day, lessons: perDay.get(day) ?? 0 };
+  });
+  return {
+    me,
+    badges: evaluateBadges(stats),
+    lessonsCompleted: stats.lessonsCompleted,
+    coursesCompleted: stats.coursesCompleted,
+    accuracyPct: answers.length > 0 ? accuracyPct(answers.filter((entry) => entry.correct).length, answers.length) : null,
+    days,
+  };
+}

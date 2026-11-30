@@ -1,0 +1,311 @@
+import type { Difficulty, LessonStatus, QuestionKind, ReviewRating, SegmentKind } from '@pooplessons/lessons';
+import { bigint, boolean, doublePrecision, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+
+// Every table has two keys. `id` is a plain integer for joins and never
+// leaves the server. `uuid` is the only name a row has outside it: in a URL,
+// an API response or an email.
+const rowId = () => integer('id').primaryKey().generatedByDefaultAsIdentity();
+const publicId = () => uuid('uuid').notNull().unique().defaultRandom();
+const moment = (name: string) => timestamp(name, { withTimezone: true });
+
+// The five tables Better Auth reads and writes. The columns are its contract:
+// one missing here fails at sign-in, not at compile time.
+
+export const user = pgTable('users', {
+  id: rowId(),
+  uuid: publicId(),
+  name: text('name').notNull(),
+  email: text('email').notNull().unique(),
+  emailVerified: boolean('email_verified').notNull().default(false),
+  image: text('image'),
+  createdAt: moment('created_at').notNull().defaultNow(),
+  updatedAt: moment('updated_at').notNull().defaultNow(),
+});
+
+const owner = () =>
+  integer('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' });
+
+export const session = pgTable(
+  'sessions',
+  {
+    id: rowId(),
+    uuid: publicId(),
+    userId: owner(),
+    token: text('token').notNull().unique(),
+    expiresAt: moment('expires_at').notNull(),
+    ipAddress: text('ip_address'),
+    userAgent: text('user_agent'),
+    createdAt: moment('created_at').notNull().defaultNow(),
+    updatedAt: moment('updated_at').notNull().defaultNow(),
+  },
+  (table) => [index('sessions_user_id_idx').on(table.userId)],
+);
+
+/** How a user signs in. For email and password, `password` holds the hash. */
+export const account = pgTable(
+  'accounts',
+  {
+    id: rowId(),
+    uuid: publicId(),
+    userId: owner(),
+    accountId: text('account_id').notNull(),
+    providerId: text('provider_id').notNull(),
+    accessToken: text('access_token'),
+    refreshToken: text('refresh_token'),
+    idToken: text('id_token'),
+    accessTokenExpiresAt: moment('access_token_expires_at'),
+    refreshTokenExpiresAt: moment('refresh_token_expires_at'),
+    scope: text('scope'),
+    password: text('password'),
+    createdAt: moment('created_at').notNull().defaultNow(),
+    updatedAt: moment('updated_at').notNull().defaultNow(),
+  },
+  (table) => [index('accounts_user_id_idx').on(table.userId)],
+);
+
+/** Email verification and password reset tokens. Both are short-lived. */
+export const verification = pgTable(
+  'verifications',
+  {
+    id: rowId(),
+    uuid: publicId(),
+    identifier: text('identifier').notNull(),
+    value: text('value').notNull(),
+    expiresAt: moment('expires_at').notNull(),
+    createdAt: moment('created_at').notNull().defaultNow(),
+    updatedAt: moment('updated_at').notNull().defaultNow(),
+  },
+  (table) => [index('verifications_identifier_idx').on(table.identifier)],
+);
+
+/**
+ * How often one address has lately asked for one route: `key` is the address
+ * and the route, `lastRequest` a time in milliseconds. It is counted here so
+ * that every server counts together. Better Auth writes its own rows and
+ * clears the old ones away; the site's counted routes share the table.
+ */
+export const rateLimit = pgTable('rate_limits', {
+  id: rowId(),
+  uuid: publicId(),
+  key: text('key').notNull().unique(),
+  count: integer('count').notNull(),
+  lastRequest: bigint('last_request', { mode: 'number' }).notNull(),
+});
+
+// ---- What is learned -----------------------------------------------------------
+
+
+/** One learner's course on one topic. Nobody else ever reads it. */
+export const course = pgTable(
+  'courses',
+  {
+    id: rowId(),
+    uuid: publicId(),
+    userId: owner(),
+    /** The topic as it was typed. */
+    topic: text('topic').notNull(),
+    /** The topic as the outline titled it. */
+    title: text('title').notNull(),
+    blurb: text('blurb').notNull().default(''),
+    difficulty: text('difficulty').$type<Difficulty>().notNull().default('beginner'),
+    /** Which model wrote the outline. */
+    model: text('model'),
+    createdAt: moment('created_at').notNull().defaultNow(),
+    updatedAt: moment('updated_at').notNull().defaultNow(),
+  },
+  (table) => [index('courses_user_id_idx').on(table.userId)],
+);
+
+/**
+ * One sitting. A row is made for every lesson of the outline when the course
+ * is, with a title and an aim and nothing else: its segments are written when
+ * the learner is about to reach it.
+ */
+export const lesson = pgTable(
+  'lessons',
+  {
+    id: rowId(),
+    uuid: publicId(),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => course.id, { onDelete: 'cascade' }),
+    /** Its place in the course, from 0. */
+    position: integer('position').notNull(),
+    title: text('title').notNull(),
+    aim: text('aim').notNull().default(''),
+    status: text('status').$type<LessonStatus>().notNull().default('pending'),
+    /** When writing began, so a writer that died can be told from one still at work. */
+    writingStartedAt: moment('writing_started_at'),
+    /** One sentence on what it taught, which the lessons after it are told. */
+    takeaway: text('takeaway').notNull().default(''),
+    estMinutes: integer('est_minutes').notNull().default(3),
+    /** What it was pitched at, which is the course's difficulty moved by how the last answers went. */
+    difficulty: text('difficulty').$type<Difficulty>(),
+    /** Why it was pitched there, in words for the learner. Null when the pace held. */
+    pacingReason: text('pacing_reason'),
+    model: text('model'),
+    createdAt: moment('created_at').notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('lessons_course_position_uq').on(table.courseId, table.position)],
+);
+
+export const segment = pgTable(
+  'segments',
+  {
+    id: rowId(),
+    uuid: publicId(),
+    lessonId: integer('lesson_id')
+      .notNull()
+      .references(() => lesson.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    kind: text('kind').$type<SegmentKind>().notNull(),
+    title: text('title').notNull(),
+    /** Markdown. */
+    body: text('body').notNull().default(''),
+  },
+  (table) => [index('segments_lesson_id_idx').on(table.lessonId)],
+);
+
+export const question = pgTable(
+  'questions',
+  {
+    id: rowId(),
+    uuid: publicId(),
+    segmentId: integer('segment_id')
+      .notNull()
+      .references(() => segment.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    kind: text('kind').$type<QuestionKind>().notNull(),
+    prompt: text('prompt').notNull(),
+    /** The choices of a multiple-choice question. */
+    options: jsonb('options').$type<string[]>(),
+    correctIndex: integer('correct_index'),
+    /** What a written answer is marked against. */
+    expectedAnswer: text('expected_answer'),
+    explanation: text('explanation'),
+    /** False for a guess asked before the answer was taught. Copied from the segment's kind when written. */
+    scored: boolean('scored').notNull().default(true),
+  },
+  (table) => [index('questions_segment_id_idx').on(table.segmentId)],
+);
+
+// ---- What a learner has done ------------------------------------------------------
+
+/** One answer to one question in a lesson. Only the first to a question is kept: a second try changes nothing. */
+export const attempt = pgTable(
+  'attempts',
+  {
+    id: rowId(),
+    uuid: publicId(),
+    userId: owner(),
+    questionId: integer('question_id')
+      .notNull()
+      .references(() => question.id, { onDelete: 'cascade' }),
+    selectedIndex: integer('selected_index'),
+    answerText: text('answer_text'),
+    correct: boolean('correct').notNull(),
+    /** A written answer's mark, 0 to 5. */
+    score: integer('score'),
+    /** The marker's words on a written answer. */
+    feedback: text('feedback'),
+    createdAt: moment('created_at').notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('attempts_user_question_uq').on(table.userId, table.questionId)],
+);
+
+/** A lesson a learner finished, and what they scored. */
+export const lessonProgress = pgTable(
+  'lesson_progress',
+  {
+    id: rowId(),
+    uuid: publicId(),
+    userId: owner(),
+    lessonId: integer('lesson_id')
+      .notNull()
+      .references(() => lesson.id, { onDelete: 'cascade' }),
+    /** 0 to 100. */
+    score: integer('score').notNull(),
+    completedAt: moment('completed_at').notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('lesson_progress_user_lesson_uq').on(table.userId, table.lessonId)],
+);
+
+/** A learner's running totals. One row each, made the first time they earn anything. */
+export const learner = pgTable('learners', {
+  id: rowId(),
+  uuid: publicId(),
+  userId: owner().unique(),
+  xp: integer('xp').notNull().default(0),
+  streak: integer('streak').notNull().default(0),
+  bestStreak: integer('best_streak').notNull().default(0),
+  /** The last day anything was finished, as YYYY-MM-DD in UTC. */
+  lastActiveDay: text('last_active_day'),
+  reviewsDone: integer('reviews_done').notNull().default(0),
+  updatedAt: moment('updated_at').notNull().defaultNow(),
+});
+
+/** Where each bit of XP came from. The total is on the learner's row; this is the record of it. */
+export const xpEvent = pgTable(
+  'xp_events',
+  {
+    id: rowId(),
+    uuid: publicId(),
+    userId: owner(),
+    kind: text('kind').$type<'answer' | 'lesson' | 'streak' | 'review'>().notNull(),
+    xp: integer('xp').notNull(),
+    createdAt: moment('created_at').notNull().defaultNow(),
+  },
+  (table) => [index('xp_events_user_id_idx').on(table.userId)],
+);
+
+/** What is remembered about one learner and one question, for bringing it back at the right time. */
+export const reviewCard = pgTable(
+  'review_cards',
+  {
+    id: rowId(),
+    uuid: publicId(),
+    userId: owner(),
+    questionId: integer('question_id')
+      .notNull()
+      .references(() => question.id, { onDelete: 'cascade' }),
+    interval: integer('interval').notNull().default(0),
+    repetitions: integer('repetitions').notNull().default(0),
+    efactor: doublePrecision('efactor').notNull().default(2.5),
+    reps: integer('reps').notNull().default(0),
+    lapses: integer('lapses').notNull().default(0),
+    due: moment('due').notNull().defaultNow(),
+    lastReviewedAt: moment('last_reviewed_at'),
+  },
+  (table) => [
+    uniqueIndex('review_cards_user_question_uq').on(table.userId, table.questionId),
+    index('review_cards_due_idx').on(table.userId, table.due),
+  ],
+);
+
+/** Every review, kept for good. */
+export const reviewLog = pgTable('review_logs', {
+  id: rowId(),
+  uuid: publicId(),
+  cardId: integer('card_id')
+    .notNull()
+    .references(() => reviewCard.id, { onDelete: 'cascade' }),
+  rating: text('rating').$type<ReviewRating>().notNull(),
+  interval: integer('interval').notNull(),
+  efactor: doublePrecision('efactor').notNull(),
+  reviewedAt: moment('reviewed_at').notNull().defaultNow(),
+});
+
+/** An account's Stripe customer and subscription. The plan is read from `status` each time; it is stored nowhere else. */
+export const subscription = pgTable('subscriptions', {
+  id: rowId(),
+  uuid: publicId(),
+  userId: owner().unique(),
+  stripeCustomerId: text('stripe_customer_id').unique(),
+  stripeSubscriptionId: text('stripe_subscription_id'),
+  /** Stripe's own word for it: active, past_due, canceled and the rest. */
+  status: text('status'),
+  currentPeriodEnd: moment('current_period_end'),
+  updatedAt: moment('updated_at').notNull().defaultNow(),
+});

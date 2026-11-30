@@ -1,0 +1,130 @@
+import type { AnswerResult, QuestionView } from '@pooplessons/lessons';
+import { useRef, useState } from 'react';
+import { said } from '../client/api';
+
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+export interface Given {
+  selectedIndex?: number;
+  answerText?: string;
+  responseMs: number;
+}
+
+interface Props {
+  question: Omit<QuestionView, 'answered'>;
+  /** How it was marked, once it has been. */
+  result: AnswerResult | null;
+  /** False for a guess made before the answer was taught: it is not called right or wrong so bluntly. */
+  scored: boolean;
+  /** Sends the answer to be marked. The result comes back through `result`. */
+  onAnswer: (given: Given) => Promise<void>;
+}
+
+/** One question, asked and then marked in place. Lessons and review both ask with it. */
+export function Question({ question, result, scored, onAnswer }: Props) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [text, setText] = useState('');
+  const shownAt = useRef(Date.now());
+
+  async function answer(given: Omit<Given, 'responseMs'>) {
+    setBusy(true);
+    setError(null);
+    try {
+      await onAnswer({ ...given, responseMs: Date.now() - shownAt.current });
+    } catch (thrown) {
+      setError(said(thrown));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const verdict = result && (
+    <div className="said unroll" data-tone={result.correct ? 'good' : scored ? 'bad' : undefined} role="status">
+      <strong>{result.correct ? (scored ? 'Right.' : 'Good guess.') : scored ? 'Not this time.' : 'Not what happens.'}</strong>{' '}
+      {result.feedback ?? result.explanation}
+      {result.feedback && result.expectedAnswer && (
+        <p style={{ margin: '0.5rem 0 0' }}>
+          <strong>A good answer:</strong> {result.expectedAnswer}
+        </p>
+      )}
+      {result.xp > 0 && <span className="note"> +{result.xp} XP</span>}
+    </div>
+  );
+
+  if (question.kind === 'mcq') {
+    return (
+      <fieldset className="question stack">
+        <legend>{question.prompt}</legend>
+        <div className="options">
+          {(question.options ?? []).map((option, index) => {
+            const state = !result
+              ? undefined
+              : index === result.correctIndex
+                ? 'right'
+                : index === result.selectedIndex
+                  ? 'wrong'
+                  : 'other';
+            return (
+              <button
+                key={index}
+                type="button"
+                className="option"
+                data-state={state}
+                disabled={busy || result !== null}
+                onClick={() => answer({ selectedIndex: index })}
+              >
+                <span className="letter">{LETTERS[index]}</span>
+                <span>{option}</span>
+                {state === 'right' && <span className="mark">Right answer</span>}
+                {state === 'wrong' && <span className="mark">Your answer</span>}
+              </button>
+            );
+          })}
+        </div>
+        {error && (
+          <p className="said" data-tone="bad" role="alert">
+            {error}
+          </p>
+        )}
+        {verdict}
+      </fieldset>
+    );
+  }
+
+  return (
+    <form
+      className="question stack"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (text.trim()) void answer({ answerText: text.trim() });
+      }}
+    >
+      <label className="field">
+        <span className="prompt">{question.prompt}</span>
+        {result ? (
+          <p className="said">{result.answerText}</p>
+        ) : (
+          <textarea value={text} onChange={(event) => setText(event.target.value)} maxLength={2000} placeholder="A sentence or two is plenty." />
+        )}
+      </label>
+      {!result && (
+        <button className="button" type="submit" disabled={busy || !text.trim()}>
+          {busy ? (
+            <>
+              <i className="waiting" /> Marking your answer
+            </>
+          ) : (
+            'Check my answer'
+          )}
+        </button>
+      )}
+      {error && (
+        <p className="said" data-tone="bad" role="alert">
+          {error}
+        </p>
+      )}
+      {verdict}
+    </form>
+  );
+}

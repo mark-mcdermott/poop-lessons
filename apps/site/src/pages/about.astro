@@ -1,0 +1,55 @@
+---
+import { COURSE_TARGET, FREE_COURSE_LIMIT } from '@pooplessons/lessons';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="About pooplessons" description="What pooplessons is and how its lessons are made.">
+  <header class="wrap-wide masthead">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="30" height="30" />pooplessons</a>
+    <nav aria-label="Main"><a href="/">Start learning</a></nav>
+  </header>
+  <main class="wrap">
+    <article class="sheet stack">
+      <h1 style="font-size: clamp(2rem, 7vw, 3.2rem)">About pooplessons</h1>
+      <div class="prose">
+        <p>
+          You have about three minutes, a few times a day, with nothing to do but look at your phone. pooplessons is for
+          those minutes.
+        </p>
+        <p>
+          Name anything you want to understand. An AI model plans a short course on it, {COURSE_TARGET.minLessons} to
+          {COURSE_TARGET.maxLessons} lessons long. Each lesson teaches one idea and takes about
+          {COURSE_TARGET.lessonMinutes} minutes.
+        </p>
+        <h2>How a lesson goes</h2>
+        <p>
+          It opens with a question you cannot answer yet. It shows you the idea with one example followed all the way
+          through. Then it asks you to guess what happens next, before telling you, because a guess you committed to is
+          what makes the answer stick. It ends with a couple of questions to check the idea landed.
+        </p>
+        <h2>How it keeps pace with you</h2>
+        <p>
+          Lessons are written one at a time, just before you read them. If the last questions were easy, the next lesson
+          assumes more. If they were hard, it takes a smaller step.
+        </p>
+        <p>
+          The questions you answered come back in Review, a day later, then six days, then further apart each time you
+          get them right. One you miss comes back in ten minutes.
+        </p>
+        <h2>What it costs</h2>
+        <p>
+          Every lesson, quiz and review is free, with {FREE_COURSE_LIMIT} courses under way at a time. Pro takes the limit
+          off and adds a tutor you can ask about the part of a lesson you are on.
+        </p>
+        <h2>What to keep in mind</h2>
+        <p>
+          The lessons are written by an AI model, and models are sometimes wrong and sure of themselves about it. Use
+          pooplessons to get your bearings in a subject. For anything that matters, such as health, money or the law,
+          check it with a source you trust.
+        </p>
+        <p>pooplessons is made by one person and a lot of coffee.</p>
+      </div>
+    </article>
+  </main>
+  <footer class="wrap-wide footer"><a href="/about/">About</a><a href="/policies/">Policies</a></footer>
+</Base>
