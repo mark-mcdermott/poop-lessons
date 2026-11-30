@@ -1,8 +1,11 @@
 ---
 import { App } from '../components/App';
+import { Masthead } from '../components/Masthead';
 import Base from '../layouts/Base.astro';
 ---
 
 <Base title="pooplessons" description="Learn anything, one sitting at a time.">
-  <App page="progress" client:only="react" />
+  <App page="progress" client:only="react">
+    <Masthead slot="fallback" me={undefined} page="progress" />
+  </App>
 </Base>

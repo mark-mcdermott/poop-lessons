@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from 'react';
 import { auth } from '../client/auth';
+import { remembered } from '../client/remembered';
 import { IN_APP } from '../client/server';
 
 type Mode = 'signup' | 'login' | 'forgot';
@@ -46,6 +47,7 @@ export function AuthForm({ start = 'signup', lead, onSignedIn }: Props) {
               : 'That email and password do not match an account.',
           );
         }
+        remembered.forget();
         onSignedIn();
       } else {
         await auth.requestPasswordReset({ email, redirectTo: "/account/" });

@@ -2,6 +2,7 @@ import { FREE_COURSE_LIMIT } from '@pooplessons/lessons';
 import { useEffect, useState, type SubmitEvent } from 'react';
 import { api, said } from '../client/api';
 import { auth } from '../client/auth';
+import { remembered } from '../client/remembered';
 import { IN_APP } from '../client/server';
 import type { Account } from '../client/useMe';
 import { AuthForm } from './AuthForm';
@@ -91,6 +92,7 @@ export function AccountPage({ me, refresh }: Account) {
 
   async function logOut() {
     await auth.signOut();
+    remembered.forget();
     window.location.assign('/');
   }
 
@@ -104,6 +106,7 @@ export function AccountPage({ me, refresh }: Account) {
       setBusy(false);
       return;
     }
+    remembered.forget();
     window.location.assign('/');
   }
 

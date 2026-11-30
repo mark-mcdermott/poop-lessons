@@ -1,23 +1,28 @@
 import type { Me } from '@pooplessons/lessons';
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from './api';
+import { remembered } from './remembered';
 
 export interface Account {
-  /** `undefined` while it is being asked, `null` when nobody is logged in. */
+  /** `undefined` while it is being asked for the first time, `null` when nobody is logged in. */
   me: Me | null | undefined;
   /** Asks again, after something that changes the numbers in the masthead. */
   refresh: () => Promise<void>;
 }
 
 export function useMe(): Account {
-  const [me, setMe] = useState<Me | null | undefined>(undefined);
+  const [me, setMe] = useState<Me | null | undefined>(() => remembered.get());
   const refresh = useCallback(async () => {
     try {
-      setMe(await api.get<Me>('/api/me'));
+      const me = await api.get<Me>('/api/me');
+      remembered.set(me);
+      setMe(me);
     } catch (error) {
       // Only "nobody is logged in" empties it. A hiccup leaves what was there.
-      if (error instanceof ApiError && error.status === 401) setMe(null);
-      else setMe((current) => current ?? null);
+      if (error instanceof ApiError && error.status === 401) {
+        remembered.set(null);
+        setMe(null);
+      } else setMe((current) => current ?? null);
     }
   }, []);
   useEffect(() => {
