@@ -516,11 +516,21 @@ a {
 /* Topics to try, in true columns: every one in a column starts at the same left edge. */
 .tries {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
-  gap: 0.7rem 1.25rem;
+  grid-template-columns: repeat(2, auto);
+  justify-content: start;
+  gap: 0.7rem 1.1rem;
   list-style: none;
   padding: 0;
   margin: 0;
+  font-size: 0.88rem;
+}
+
+@media (min-width: 720px) {
+  .tries {
+    grid-template-columns: repeat(3, auto);
+    gap: 0.7rem 2rem;
+    font-size: 0.95rem;
+  }
 }
 
 /* ---- A course, as a roll ------------------------------------------------------------ */
@@ -1027,4 +1037,9 @@ label.option {
 */
 .stack > * + * {
   margin-top: var(--gap, 1rem);
+}
+
+/* A topic too long for its column wraps from the left edge, like the rest of its column. */
+.tries button {
+  text-align: left;
 }
