@@ -85,7 +85,7 @@ export function Home({ me, refresh }: Account) {
 
       <div>
       <div className="holder" />
-      <form className="sheet stack" style={{ '--gap': '1.4rem' } as React.CSSProperties} onSubmit={start}>
+      <form className="sheet stack" style={{ '--gap': '1.75rem' } as React.CSSProperties} onSubmit={start}>
         <h2 className="form-title">
           <span className="swash">Start a course</span>
         </h2>
@@ -127,7 +127,7 @@ export function Home({ me, refresh }: Account) {
         </div>
         {busy && <p className="note">This takes a few seconds. The plan comes first, then your first lesson.</p>}
         {!topic && !busy && (
-          <ul className="tries note" aria-label="Topics to try">
+          <ul className="tries note" aria-label="Topics to try" style={{ marginTop: '2rem' }}>
             {TRIES.map((example) => (
               <li key={example}>
                 <button type="button" className="textlink" onClick={() => setTopic(example)}>

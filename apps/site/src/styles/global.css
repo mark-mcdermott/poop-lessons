@@ -465,7 +465,6 @@ a {
 
 .levels {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.5rem;
   border: 0;
   padding: 0;
@@ -474,12 +473,15 @@ a {
 
 .levels legend {
   font-weight: 700;
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.6rem;
   padding: 0;
 }
 
+/* Three across, sharing the row evenly, on a phone as much as anywhere. */
 .levels label {
   position: relative;
+  flex: 1 1 0;
+  min-width: 0;
   cursor: pointer;
 }
 
@@ -490,8 +492,11 @@ a {
 }
 
 .levels span {
-  display: inline-block;
-  padding: 0.5rem 1.1rem;
+  display: block;
+  padding: 0.55rem 0.3rem;
+  text-align: center;
+  white-space: nowrap;
+  font-size: clamp(0.88rem, 3.7vw, 1rem);
   border: 2.5px solid var(--color-ink);
   border-radius: 999px;
   background: var(--color-paper);
@@ -1012,4 +1017,13 @@ a.outline-row:hover h3 {
 
 label.option {
   cursor: pointer;
+}
+
+/*
+  Last in the file on purpose. A stack's spacing has to win over the
+  `margin: 0` that lists, fieldsets and paragraphs are given above, and the
+  two weigh the same, so the later one decides.
+*/
+.stack > * + * {
+  margin-top: var(--gap, 1rem);
 }
