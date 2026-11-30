@@ -114,7 +114,9 @@ export function AccountPage({ me, refresh }: Account) {
 
   return (
     <main className="wrap stack" style={{ '--gap': '1.5rem' } as React.CSSProperties}>
-      <h1 style={{ fontSize: 'clamp(2rem, 7vw, 3.2rem)', paddingTop: '1rem' }}>Account</h1>
+      <div>
+        <h1 className="page-title" style={{ fontSize: 'clamp(2rem, 7vw, 3rem)' }}>Account</h1>
+      </div>
 
       {checkout === 'done' && me.tier === 'free' && (
         <p className="said" data-tone="good">

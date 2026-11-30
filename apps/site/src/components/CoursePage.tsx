@@ -41,7 +41,7 @@ export function CoursePage({ me }: Account) {
 
   return (
     <main className="wrap stack" style={{ '--gap': '1.5rem' } as React.CSSProperties}>
-      <header className="stack" style={{ paddingTop: '1rem' }}>
+      <header className="stack page-head">
         <h1 style={{ fontSize: 'clamp(2rem, 7vw, 3.2rem)' }}>{course.title}</h1>
         <p>{course.blurb}</p>
         <p className="note">

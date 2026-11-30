@@ -4,9 +4,33 @@ import { api, ApiError, said } from '../client/api';
 import type { Account } from '../client/useMe';
 import { IN_APP } from '../client/server';
 import { AuthForm } from './AuthForm';
-import { RollEnd } from './Mascot';
+import { RollEnd, Strip } from './Mascot';
 
-const TRIES = ['How sourdough rises', 'Why the sky is blue', 'Compound interest', 'The French Revolution', 'How vaccines work', 'Reading sheet music'];
+/** Topics to show off what can be asked for. Six are offered at a time and one more sits in the box. */
+const TOPICS = [
+  'The French Revolution',
+  'Why we dream',
+  'Inside a black hole',
+  'How jazz works',
+  'How to spot a forgery',
+  'How computers think',
+  'Why money exists',
+  'The secret life of fungi',
+  'The history of hip-hop',
+  'How to read music',
+  'Why cats purr',
+  'How memory works',
+];
+
+/** Seven of the topics, in a new order each visit. */
+function someTopics(): string[] {
+  const all = [...TOPICS];
+  for (let index = all.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [all[index], all[other]] = [all[other]!, all[index]!];
+  }
+  return all.slice(0, 7);
+}
 
 /** Where a topic typed before logging in waits, so it is still there after the email link. */
 const PENDING = 'pooplessons:topic';
@@ -29,6 +53,7 @@ export function Home({ me, refresh }: Account) {
   const [error, setError] = useState<ApiError | Error | null>(null);
   const [wantsAccount, setWantsAccount] = useState(false);
   const [courses, setCourses] = useState<CourseSummary[] | null>(null);
+  const [[inTheBox, ...tries]] = useState(() => someTopics() as [string, ...string[]]);
 
   useEffect(() => {
     const waiting = window.localStorage.getItem(PENDING);
@@ -71,9 +96,8 @@ export function Home({ me, refresh }: Account) {
       <section className="hero">
         <img className="professor" src="/brand/professor-poo.webp?v=2" width={725} height={900} alt="Professor Poo, a cheerful poop in glasses and a varsity sweater, holding a book" />
         <div className="banner">
-          <h1>
-            Learn anything, one sitting <span className="swash">at a time.</span>
-          </h1>
+          <Strip className="strip" />
+          <h1>Learn anything, one sitting at a time.</h1>
           <RollEnd className="roll-end" />
         </div>
         {!me && (
@@ -87,9 +111,7 @@ export function Home({ me, refresh }: Account) {
       <div>
       <div className="holder" />
       <form className="sheet stack" style={{ '--gap': '1.75rem' } as React.CSSProperties} onSubmit={start}>
-        <h2 className="form-title">
-          <span className="swash">Start a course</span>
-        </h2>
+        <h2 className="form-title">Start a course</h2>
         <label className="field">
           <span>What do you want to learn?</span>
           <input
@@ -97,7 +119,7 @@ export function Home({ me, refresh }: Account) {
             value={topic}
             onChange={(event) => setTopic(event.target.value)}
             maxLength={TOPIC_MAX_LENGTH}
-            placeholder="How sourdough rises"
+            placeholder={inTheBox}
             disabled={busy}
           />
         </label>
@@ -115,7 +137,7 @@ export function Home({ me, refresh }: Account) {
             {error.message} {atLimit && !IN_APP && <a href="/account/">See Pro</a>}
           </p>
         )}
-        <div>
+        <div className="form-go">
           <button className="button big" type="submit" disabled={busy || topic.trim().length < 2}>
             {busy ? (
               <>
@@ -128,15 +150,18 @@ export function Home({ me, refresh }: Account) {
         </div>
         {busy && <p className="note">This takes a few seconds. The plan comes first, then your first lesson.</p>}
         {!topic && !busy && (
-          <ul className="tries note" aria-label="Topics to try" style={{ marginTop: '2rem' }}>
-            {TRIES.map((example) => (
-              <li key={example}>
-                <button type="button" className="textlink" onClick={() => setTopic(example)}>
-                  {example}
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div className="tries-block">
+            <p className="note">Or try one of these</p>
+            <ul className="tries note" aria-label="Topics to try">
+              {tries.map((example) => (
+                <li key={example}>
+                  <button type="button" className="textlink" onClick={() => setTopic(example)}>
+                    {example}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </form>
       </div>
@@ -163,9 +188,9 @@ export function Home({ me, refresh }: Account) {
       )}
 
       {me && courses && courses.length > 0 && (
-        <section className="stack">
-          <h2>Your courses</h2>
+        <section>
           <div className="roll">
+            <h2 className="roll-head">Your courses</h2>
             {courses.map((course) => (
               <div key={course.id} className="course-card">
                 <h3>
@@ -186,16 +211,16 @@ export function Home({ me, refresh }: Account) {
                 </a>
               </div>
             ))}
+            {me.courseLimit !== null && (
+              <p className="note roll-foot">
+                {me.coursesUnderWay} of {me.courseLimit} free courses under way.
+              </p>
+            )}
           </div>
-          {me.courseLimit !== null && (
-            <p className="note">
-              {me.coursesUnderWay} of {me.courseLimit} free courses under way.
-            </p>
-          )}
         </section>
       )}
 
-      {me && courses && courses.length === 0 && <p className="note">No courses yet. Name a topic above to start your first.</p>}
+      {me && courses && courses.length === 0 && <p className="note slip">No courses yet. Name a topic above to start your first.</p>}
     </main>
   );
 }

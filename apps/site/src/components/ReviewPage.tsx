@@ -92,7 +92,7 @@ export function ReviewPage({ me, refresh }: Account) {
 
   return (
     <main className="wrap stack">
-      <header className="stack" style={{ '--gap': '0.4rem', paddingTop: '0.5rem' } as React.CSSProperties}>
+      <header className="stack page-head" style={{ '--gap': '0.4rem' } as React.CSSProperties}>
         <h1 style={{ fontSize: 'clamp(1.5rem, 5vw, 2rem)' }}>Review</h1>
         <p className="note">
           Question {at + 1} of {queue.due.length}, from "{item.lessonTitle}" in {item.courseTitle}

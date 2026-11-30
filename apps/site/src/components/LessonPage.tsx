@@ -82,7 +82,7 @@ export function LessonPage({ me, refresh }: Account) {
   if (!lesson) return <main className="wrap" aria-busy="true" />;
 
   const heading = (
-    <header className="stack" style={{ '--gap': '0.4rem', paddingTop: '0.5rem' } as React.CSSProperties}>
+    <header className="stack page-head" style={{ '--gap': '0.4rem' } as React.CSSProperties}>
       <p className="note">
         <a href={`/course/?id=${lesson.courseId}`}>{lesson.courseTitle}</a>, lesson {lesson.position + 1} of {lesson.lessonsTotal}
       </p>
@@ -246,14 +246,14 @@ export function LessonPage({ me, refresh }: Account) {
               <TutorPanel key={segment.id} segmentId={segment.id} />
             </section>
           ) : (
-            <p>
+            <p className="slip">
               <button type="button" className="textlink" onClick={() => setTutor(true)}>
                 Stuck? Ask the tutor about this part
               </button>
             </p>
           )
         ) : IN_APP ? null : (
-          <p className="note">
+          <p className="note slip">
             Stuck? <a href="/account/">Pro has a tutor</a> that answers questions about the part you are on.
           </p>
         ))}

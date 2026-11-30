@@ -31,7 +31,9 @@ export function ProgressPage({ me }: Account) {
 
   return (
     <main className="wrap stack" style={{ '--gap': '1.5rem' } as React.CSSProperties}>
-      <h1 style={{ fontSize: 'clamp(2rem, 7vw, 3.2rem)', paddingTop: '1rem' }}>Progress</h1>
+      <div>
+        <h1 className="page-title" style={{ fontSize: 'clamp(2rem, 7vw, 3rem)' }}>Progress</h1>
+      </div>
       <section className="sheet stack" style={{ '--gap': '1.25rem' } as React.CSSProperties}>
         <div className="stack" style={{ '--gap': '0.5rem' } as React.CSSProperties}>
           <h2>Level {level.level}</h2>
