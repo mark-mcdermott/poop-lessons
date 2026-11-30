@@ -57,6 +57,14 @@ pnpm build
 
 `pnpm serve` runs the production build's Node server.
 
+## Deploy
+
+Vercel builds every push itself: one project, Root Directory `apps/site`,
+with the values from `apps/site/.env.example` set in the project. A push to
+a branch gets a preview address; a push to `main` goes live. Vercel never
+touches the database: the Migrate workflow applies `apps/site/drizzle/` to
+it, from a repository secret called `DATABASE_URL`.
+
 ## How it fits together
 
 - `packages/lessons/` is everything about learning that needs no database

@@ -1,0 +1,50 @@
+name: Migrate
+
+# Applies the committed migrations in apps/site/drizzle to the live database.
+# Vercel builds the site and never touches the database, so this is the only
+# thing that does. It runs when a migration lands on main, or by hand.
+#
+# Needs one repository secret: DATABASE_URL, the Neon connection string the
+# live site uses.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/site/drizzle/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrate-production
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: Apply migrations
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Apply migrations
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::The DATABASE_URL repository secret is not set. Add it under Settings, Secrets and variables, Actions."
+            exit 1
+          fi
+          pnpm db:migrate
