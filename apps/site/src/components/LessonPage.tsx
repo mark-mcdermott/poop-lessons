@@ -1,6 +1,7 @@
 import type { AnswerResult, LessonCompletion, LessonView } from '@pooplessons/lessons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, said } from '../client/api';
+import { LESSON_DONE } from '../brand';
 import { useQuery, type Account } from '../client/useMe';
 import { Markdown } from './Markdown';
 import { Question, type Given } from './Question';
@@ -128,7 +129,7 @@ export function LessonPage({ me, refresh }: Account) {
       <main className="wrap stack">
         {heading}
         <section className="sheet stack unroll" ref={sheet} tabIndex={-1} style={{ '--gap': '1.25rem' } as React.CSSProperties}>
-          <h2>{done.courseFinished ? 'That was the last sheet on the roll' : 'Done. Now you know your shit.'}</h2>
+          <h2>{done.courseFinished ? 'That was the last sheet on the roll' : LESSON_DONE}</h2>
           <p className="score">{done.score}%</p>
           <dl className="facts">
             <div>

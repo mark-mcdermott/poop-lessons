@@ -1,4 +1,5 @@
 import type { Me } from '@pooplessons/lessons';
+import { MOTTO } from '../brand';
 import { Mascot } from './Mascot';
 
 export type PageName = 'home' | 'course' | 'learn' | 'review' | 'progress' | 'account' | 'shop';
@@ -61,7 +62,7 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
 export function Footer() {
   return (
     <footer className="wrap-wide footer">
-      <span className="motto">Know your shit.</span>
+      <span className="motto">{MOTTO}</span>
       <a href="/about/">About</a>
       <a href="/shop/">Shop</a>
       <a href="/policies/">Policies</a>

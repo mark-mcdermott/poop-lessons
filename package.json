@@ -22,7 +22,8 @@
     "db:migrate": "pnpm --filter @pooplessons/site db:migrate",
     "fake:shop": "node scripts/fake-shop.mjs",
     "shop:sync": "node scripts/sync-shop.mjs",
-    "shop:webhook": "node scripts/register-printful-webhook.mjs"
+    "shop:webhook": "node scripts/register-printful-webhook.mjs",
+    "check:clean": "node scripts/check-clean.mjs"
   },
   "devDependencies": {
     "@types/node": "22.20.5",

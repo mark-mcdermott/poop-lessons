@@ -16,6 +16,10 @@ Professor Poo, the mint tile, the paper roll and "Know your shit." are the
 owner's. `apps/site/public/brand/professor-poo.webp` is his artwork with its
 white background cut away. To change the picture, replace that file.
 
+There are two editions. The website says "Know your shit." A build with
+`PUBLIC_EDITION=clean` is the one for the app stores and says "Know your
+stuff." `apps/site/src/brand.ts` holds every word that differs.
+
 ## Run it
 
 You need Node 22.23.4 (`.nvmrc`) and pnpm 10.28.0 (`corepack enable`

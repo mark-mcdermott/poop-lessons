@@ -41,3 +41,6 @@ jobs:
 
       - name: Production build
         run: pnpm build
+
+      - name: The app-store edition does not swear
+        run: pnpm check:clean

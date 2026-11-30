@@ -71,5 +71,13 @@ pnpm build
 - Versions are pinned exactly (`.npmrc`).
 - Comments say why, in plain sentences. Where code came from Wolfpack, the
   comment at the top of the file says which file.
+- There are two editions. The website's motto is "Know your shit."; a build
+  with `PUBLIC_EDITION=clean`, for the app stores, says "Know your stuff."
+  Every word that differs is in `apps/site/src/brand.ts`, and nowhere else
+  may the site swear: `pnpm check:clean` builds the clean edition and fails
+  on a curse. The edition is fixed when the site is built. A page never
+  decides it from a referrer or a user agent.
+- `/about/` and `/policies/` carry no motto in either edition: they are the
+  pages a store listing links to.
 - Words on a page are the learner's words: lesson, course, review. Buttons
   say what they do. The bathroom jokes are few, and never in a lesson.
