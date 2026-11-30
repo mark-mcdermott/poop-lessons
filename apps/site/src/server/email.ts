@@ -68,7 +68,7 @@ interface LinkEmail {
 
 const SIGN_OFF = 'pooplessons is one person and a lot of coffee.';
 const BODY_STYLE =
-  "font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.6;color:#2b1d14;max-width:480px";
+  "font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.6;color:#3a2416;max-width:480px";
 const NOTE_STYLE = 'font-size:14px;color:#6b5a4e';
 
 function linkEmail({ to, subject, lead, action, url, otherwise, expires = true }: LinkEmail): EmailMessage {
@@ -80,7 +80,7 @@ function linkEmail({ to, subject, lead, action, url, otherwise, expires = true }
     text: `${lead}\n\n${url}\n\n${note}\n\n${SIGN_OFF}\n`,
     html: `<div style="${BODY_STYLE}">
   <p>${escapeHtml(lead)}</p>
-  <p><a href="${href}" style="display:inline-block;background:#2b1d14;color:#fffdf8;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:600">${escapeHtml(action)}</a></p>
+  <p><a href="${href}" style="display:inline-block;background:#3a2416;color:#fff8ee;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:600">${escapeHtml(action)}</a></p>
   <p style="${NOTE_STYLE}">${escapeHtml(note)}</p>
   <p style="${NOTE_STYLE}">${SIGN_OFF}</p>
 </div>`,

@@ -55,6 +55,7 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
 export function Footer() {
   return (
     <footer className="wrap-wide footer">
+      <span className="motto">Know your shit.</span>
       <a href="/about/">About</a>
       <a href="/policies/">Policies</a>
       <span>Lessons are written by an AI model. It can be wrong, so check anything that matters.</span>

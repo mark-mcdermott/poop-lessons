@@ -3,6 +3,7 @@ import { useEffect, useState, type SubmitEvent } from 'react';
 import { api, ApiError, said } from '../client/api';
 import type { Account } from '../client/useMe';
 import { AuthForm } from './AuthForm';
+import { RollEnd } from './Mascot';
 
 const TRIES = ['How sourdough rises', 'Why the sky is blue', 'Compound interest', 'The French Revolution', 'How vaccines work', 'Reading sheet music'];
 
@@ -66,17 +67,28 @@ export function Home({ me, refresh }: Account) {
 
   return (
     <main className="wrap stack" style={{ '--gap': '2.5rem' } as React.CSSProperties}>
-      <section className="hero stack" style={{ paddingTop: '1.5rem' }}>
-        <h1>Learn anything, one sitting at a time.</h1>
+      <section className="hero">
+        <img className="professor" src="/brand/professor-poo.png" width={370} height={460} alt="Professor Poo, a cheerful poop in glasses and a varsity sweater, holding a book" />
+        <div className="banner">
+          <h1>
+            Learn anything, one sitting <span className="swash">at a time.</span>
+          </h1>
+          <RollEnd className="roll-end" />
+        </div>
         {!me && (
-          <p>
-            Name a topic. pooplessons turns it into a short course and hands you one lesson at a time. Each takes about three
-            minutes, which is about how long you have.
+          <p className="hero-copy">
+            Name a topic. Professor Poo turns it into a short course and hands you one lesson at a time. Each takes about three
+            minutes, which is just long enough for a productive bathroom break.
           </p>
         )}
       </section>
 
-      <form className="sheet stack" onSubmit={start}>
+      <div>
+      <div className="holder" />
+      <form className="sheet stack" style={{ '--gap': '1.4rem' } as React.CSSProperties} onSubmit={start}>
+        <h2 className="form-title">
+          <span className="swash">Start a course</span>
+        </h2>
         <label className="field">
           <span>What do you want to learn?</span>
           <input
@@ -103,7 +115,7 @@ export function Home({ me, refresh }: Account) {
           </p>
         )}
         <div>
-          <button className="button" type="submit" disabled={busy || topic.trim().length < 2}>
+          <button className="button big" type="submit" disabled={busy || topic.trim().length < 2}>
             {busy ? (
               <>
                 <i className="waiting" /> Planning your course
@@ -126,6 +138,7 @@ export function Home({ me, refresh }: Account) {
           </ul>
         )}
       </form>
+      </div>
 
       {wantsAccount && !me && (
         <section className="sheet unroll">

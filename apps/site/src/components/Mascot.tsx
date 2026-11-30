@@ -1,16 +1,27 @@
-/** The pooplessons mark. Drawn here so it takes the page's colours. */
-export function Mascot({ size = 30 }: { size?: number }) {
+/** The pooplessons mark: the Professor's head, glasses on. Drawn here so it takes the page's colours. */
+export function Mascot({ size = 36 }: { size?: number }) {
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
       <path
-        d="M32 6c5 4 8 7 6 12 7 1 11 5 10 11 6 2 9 6 9 11 0 8-7 14-25 14S7 48 7 40c0-5 3-9 9-11-1-6 3-10 10-11-2-5 1-8 6-12z"
-        fill="var(--color-brown)"
+        d="M33 5c5 4 7 7 5 12 7 1 11 5 10 11 6 2 10 6 10 12 0 9-8 15-26 15S6 49 6 40c0-6 4-10 10-12-1-6 3-10 10-11-2-5 1-8 7-12z"
+        fill="var(--color-ink)"
       />
-      <circle cx="25" cy="37" r="4.5" fill="var(--color-paper)" />
-      <circle cx="39" cy="37" r="4.5" fill="var(--color-paper)" />
-      <circle cx="26" cy="37.5" r="2" fill="var(--color-ink)" />
-      <circle cx="40" cy="37.5" r="2" fill="var(--color-ink)" />
-      <path d="M26 45c4 3.5 8 3.5 12 0" fill="none" stroke="var(--color-ink)" strokeWidth="2.4" strokeLinecap="round" />
+      <g fill="none" stroke="var(--color-paper)" strokeWidth="2.6" strokeLinecap="round">
+        <circle cx="23.5" cy="37" r="6.2" />
+        <circle cx="40.5" cy="37" r="6.2" />
+        <path d="M29.7 36.5c1.6-1.3 3-1.3 4.6 0" />
+        <path d="M26 48.5c4 3 8 3 12 0" />
+      </g>
+    </svg>
+  );
+}
+
+/** The roll a strip of paper comes off, seen end on. */
+export function RollEnd({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true">
+      <ellipse cx="30" cy="50" rx="27" ry="47" fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth="3.5" vectorEffect="non-scaling-stroke" />
+      <ellipse cx="30" cy="50" rx="10" ry="19" fill="var(--color-brown)" stroke="var(--color-ink)" strokeWidth="3.5" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

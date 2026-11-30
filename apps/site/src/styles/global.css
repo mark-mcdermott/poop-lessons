@@ -1,27 +1,30 @@
 @import 'tailwindcss';
 /* The two faces, served from this site like everything else. */
-@import '@fontsource-variable/bricolage-grotesque/wght.css';
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fraunces/full-italic.css';
 @import '@fontsource-variable/figtree/wght.css';
 
 /*
-  The room: mint tile on the walls, lessons on sheets of paper torn from a
-  roll. Paper is the only white thing on a page, so whatever is on paper is
-  the thing to read. The lock on the door (red or green) is the one loud
-  colour, and it is kept for state: right and wrong, done and not done.
+  The brand: Professor Poo's bathroom. Mint tile on the walls, everything to
+  read on cream paper off a roll, outlined in chocolate like a sticker.
+  Yellow is the highlighter: one swash under the words that matter. Red and
+  green are kept for state: wrong and right, not done and done.
 */
 @theme {
-  --color-tile: #cfe8df;
-  --color-grout: #bfdfd4;
-  --color-paper: #fffdf8;
-  --color-crease: #e9e2d3;
-  --color-ink: #2b1d14;
-  --color-soft: #6b5a4e;
-  --color-brown: #7a4a2b;
-  --color-engaged: #d63f33;
+  --color-tile: #d8efe6;
+  --color-grout: #eef9f4;
+  --color-paper: #fff8ee;
+  --color-crease: #efe3cf;
+  --color-ink: #3a2416;
+  --color-soft: #6f5a4a;
+  --color-brown: #8a5326;
+  --color-yellow: #f6c44f;
+  --color-terracotta: #d76b4a;
+  --color-engaged: #d2452f;
   --color-vacant: #1c7f55;
   --color-vacant-wash: #dff3e8;
-  --color-engaged-wash: #fbe4e1;
-  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-engaged-wash: #fbe4dc;
+  --font-display: 'Fraunces Variable', 'Cooper Black', Georgia, serif;
   --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -38,10 +41,10 @@ body {
   font-family: var(--font-sans);
   font-size: 1.0625rem;
   line-height: 1.55;
-  /* Tiles: a grout line every 64px, both ways. */
+  /* Tiles: a pale grout line every 56px, both ways. */
   background:
-    linear-gradient(var(--color-grout) 2px, transparent 2px) 0 -1px / 64px 64px,
-    linear-gradient(90deg, var(--color-grout) 2px, transparent 2px) -1px 0 / 64px 64px,
+    linear-gradient(var(--color-grout) 3px, transparent 3px) 0 -1px / 56px 56px,
+    linear-gradient(90deg, var(--color-grout) 3px, transparent 3px) -1px 0 / 56px 56px,
     var(--color-tile);
 }
 
@@ -49,11 +52,20 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 900;
+  font-variation-settings: 'SOFT' 100, 'WONK' 0;
   line-height: 1.08;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   margin: 0;
   text-wrap: balance;
+}
+
+/* The highlighter: one yellow stroke under a line. */
+.swash {
+  background: linear-gradient(transparent 78%, var(--color-yellow) 78%, var(--color-yellow) 94%, transparent 94%);
+  border-radius: 0.3em;
+  padding-inline: 0.08em;
+  margin-inline: -0.08em;
 }
 
 a {
@@ -92,16 +104,18 @@ a {
   align-items: center;
   gap: 0.5rem;
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.35rem;
-  letter-spacing: -0.03em;
+  font-weight: 900;
+  font-variation-settings: 'SOFT' 100, 'WONK' 0;
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
   text-decoration: none;
   margin-right: auto;
 }
 
-.brand svg {
-  width: 1.9rem;
-  height: 1.9rem;
+.brand svg,
+.brand img {
+  width: 2.3rem;
+  height: 2.3rem;
 }
 
 .masthead nav {
@@ -129,7 +143,7 @@ a {
   margin-left: 0.3em;
   padding: 0 0.4em;
   border-radius: 999px;
-  background: var(--color-engaged);
+  background: var(--color-terracotta);
   color: var(--color-paper);
   font-size: 0.8em;
   text-align: center;
@@ -141,7 +155,7 @@ a {
   align-items: center;
   gap: 0.45rem;
   padding: 0.3rem 0.8rem 0.3rem 0.35rem;
-  border: 2px solid var(--color-ink);
+  border: 2.5px solid var(--color-ink);
   border-radius: 999px;
   background: var(--color-paper);
   font-weight: 700;
@@ -165,21 +179,75 @@ a {
 /* ---- Paper -------------------------------------------------------------------- */
 
 /*
-  A sheet off the roll. Its top and bottom edges are perforations: a row of
-  small holes cut out of the paper by a mask, so the tile shows through.
+  A sheet off the roll, cut out like a sticker. The paper is a layer behind
+  the words: its bottom edge is torn into scallops by a mask, and the
+  chocolate outline is four hard shadows that follow whatever shape the mask
+  left. A dashed line under the top edge is the perforation.
 */
 .sheet {
-  --hole: 7px;
+  --scallop: 9px;
+  --line: 2.5px;
   position: relative;
+  isolation: isolate;
+  padding: 2.4rem clamp(1.25rem, 5vw, 2.5rem) 2.6rem;
+  filter: drop-shadow(var(--line) 0 0 var(--color-ink)) drop-shadow(calc(-1 * var(--line)) 0 0 var(--color-ink))
+    drop-shadow(0 var(--line) 0 var(--color-ink)) drop-shadow(0 calc(-1 * var(--line)) 0 var(--color-ink))
+    drop-shadow(0 7px 0 rgb(58 36 22 / 0.16));
+}
+
+.sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: var(--color-paper);
-  padding: 2.25rem clamp(1.25rem, 5vw, 2.5rem);
-  box-shadow: 0 1px 0 var(--color-crease), 0 14px 30px -18px rgb(43 29 20 / 0.45);
+  border-radius: 14px 14px 0 0;
   -webkit-mask:
-    radial-gradient(circle at 50% 0, transparent var(--hole), #000 calc(var(--hole) + 0.5px)) -11px 0 / 22px 51% repeat-x,
-    radial-gradient(circle at 50% 100%, transparent var(--hole), #000 calc(var(--hole) + 0.5px)) -11px 100% / 22px 51% repeat-x;
+    linear-gradient(#000, #000) top / 100% calc(100% - var(--scallop)) no-repeat,
+    radial-gradient(circle at 50% 0, #000 var(--scallop), transparent calc(var(--scallop) + 0.5px)) -2px 100% / calc(var(--scallop) * 2.6) var(--scallop) repeat-x;
   mask:
-    radial-gradient(circle at 50% 0, transparent var(--hole), #000 calc(var(--hole) + 0.5px)) -11px 0 / 22px 51% repeat-x,
-    radial-gradient(circle at 50% 100%, transparent var(--hole), #000 calc(var(--hole) + 0.5px)) -11px 100% / 22px 51% repeat-x;
+    linear-gradient(#000, #000) top / 100% calc(100% - var(--scallop)) no-repeat,
+    radial-gradient(circle at 50% 0, #000 var(--scallop), transparent calc(var(--scallop) + 0.5px)) -2px 100% / calc(var(--scallop) * 2.6) var(--scallop) repeat-x;
+}
+
+.sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0.95rem 1rem auto;
+  border-top: 2px dashed var(--color-ink);
+  opacity: 0.55;
+}
+
+/* The bar a roll hangs from, with a brass knob at each end. Goes right above a sheet. */
+.holder {
+  position: relative;
+  z-index: 1;
+  height: 16px;
+  margin: 0 -0.6rem -9px;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 999px;
+  background: linear-gradient(#e9c06a, #b98a2e);
+}
+
+.holder::before,
+.holder::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  translate: 0 -50%;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f3d58c, #b98a2e 70%);
+}
+
+.holder::before {
+  left: -12px;
+}
+
+.holder::after {
+  right: -12px;
 }
 
 /* Sheets still joined: only a faint dashed line between them. */
@@ -189,7 +257,10 @@ a {
 
 .roll {
   background: var(--color-paper);
-  box-shadow: 0 14px 30px -18px rgb(43 29 20 / 0.45);
+  border: 2.5px solid var(--color-ink);
+  border-radius: 14px;
+  box-shadow: 0 7px 0 rgb(58 36 22 / 0.16);
+  overflow: hidden;
 }
 
 .note {
@@ -208,8 +279,8 @@ a {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.75rem 1.3rem;
-  border: 2px solid var(--color-ink);
+  padding: 0.8rem 1.5rem;
+  border: 2.5px solid var(--color-ink);
   border-radius: 999px;
   background: var(--color-ink);
   color: var(--color-paper);
@@ -217,11 +288,27 @@ a {
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
+  box-shadow: 0 4px 0 rgb(58 36 22 / 0.28);
 }
 
 .button:hover:not(:disabled) {
-  background: var(--color-brown);
-  border-color: var(--color-brown);
+  background: #54341f;
+}
+
+.button:active:not(:disabled) {
+  translate: 0 3px;
+  box-shadow: 0 1px 0 rgb(58 36 22 / 0.28);
+}
+
+/* The one big thing to press on a page, lettered like the headline. */
+.button.big {
+  width: 100%;
+  padding: 1rem 1.5rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  font-variation-settings: 'SOFT' 100, 'WONK' 0;
+  font-size: 1.45rem;
 }
 
 .button:disabled {
@@ -230,7 +317,7 @@ a {
 }
 
 .button.quiet {
-  background: transparent;
+  background: var(--color-paper);
   color: var(--color-ink);
 }
 
@@ -266,8 +353,8 @@ a {
   width: 100%;
   box-sizing: border-box;
   padding: 0.75rem 0.9rem;
-  border: 2px solid var(--color-ink);
-  border-radius: 10px;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 14px;
   background: #fff;
   color: var(--color-ink);
   font: inherit;
@@ -296,22 +383,82 @@ a {
 
 /* ---- The front page --------------------------------------------------------------- */
 
-.hero h1 {
-  font-size: clamp(2.6rem, 9vw, 5.2rem);
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 0.95;
-  max-width: 11ch;
+/*
+  The hero: Professor Poo beside a strip of paper coming off a roll, with
+  the headline lettered on the strip.
+*/
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.52fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0;
+  padding-top: 0.5rem;
 }
 
-.hero p {
+.hero .professor {
+  width: 100%;
+  height: auto;
+  position: relative;
+  z-index: 1;
+  margin-right: -1.5rem;
+}
+
+.banner {
+  position: relative;
+  rotate: -3deg;
+  margin: 0 2.2rem 0 -1rem;
+  padding: 1rem 1.2rem 1.1rem 1.3rem;
+  background: var(--color-paper);
+  border: 2.5px solid var(--color-ink);
+  border-radius: 18px 6px 6px 22px;
+  box-shadow: 0 7px 0 rgb(58 36 22 / 0.16);
+}
+
+.banner h1 {
+  font-style: italic;
+  font-size: clamp(1.7rem, 7.2vw, 3.3rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
+/* The roll the strip comes off, seen end on. */
+.banner .roll-end {
+  position: absolute;
+  right: -2.6rem;
+  top: 50%;
+  translate: 0 -50%;
+  width: 4.2rem;
+  height: calc(100% + 1.6rem);
+  min-height: 5rem;
+}
+
+.hero-copy {
+  grid-column: 1 / -1;
   max-width: 34rem;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
+  margin: 1.4rem 0 0;
+}
+
+@media (min-width: 720px) {
+  .hero {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  .hero-copy {
+    grid-column: 2;
+    margin-top: 1.6rem;
+    padding-left: 1rem;
+  }
+}
+
+.form-title {
+  font-style: italic;
+  font-size: clamp(1.7rem, 6vw, 2.2rem);
+  text-align: center;
 }
 
 .topic-input {
-  font-family: var(--font-display);
-  font-size: clamp(1.3rem, 4vw, 1.75rem);
+  font-size: clamp(1.15rem, 4vw, 1.4rem);
   font-weight: 600;
   padding: 0.9rem 1rem;
 }
@@ -344,10 +491,11 @@ a {
 
 .levels span {
   display: inline-block;
-  padding: 0.45rem 0.95rem;
-  border: 2px solid var(--color-ink);
+  padding: 0.5rem 1.1rem;
+  border: 2.5px solid var(--color-ink);
   border-radius: 999px;
-  font-weight: 600;
+  background: var(--color-paper);
+  font-weight: 700;
 }
 
 .levels input:checked + span {
@@ -413,8 +561,7 @@ a.course-card:hover h3 {
 }
 
 .squares i[data-state='here'] {
-  background: var(--color-brown);
-  border-color: var(--color-brown);
+  background: var(--color-yellow);
 }
 
 .outline-row {
@@ -465,8 +612,8 @@ a.outline-row:hover h3 {
 }
 
 .tag[data-tone='next'] {
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--color-yellow);
+  color: var(--color-ink);
 }
 
 /* ---- A lesson -------------------------------------------------------------------------- */
@@ -537,7 +684,8 @@ a.outline-row:hover h3 {
 .question legend,
 .question .prompt {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 800;
+  font-variation-settings: 'SOFT' 100, 'WONK' 0;
   font-size: 1.2rem;
   line-height: 1.25;
   padding: 0;
@@ -555,8 +703,8 @@ a.outline-row:hover h3 {
   align-items: baseline;
   width: 100%;
   padding: 0.75rem 1rem;
-  border: 2px solid var(--color-ink);
-  border-radius: 10px;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 14px;
   background: #fff;
   color: var(--color-ink);
   font: inherit;
@@ -600,7 +748,8 @@ a.outline-row:hover h3 {
 
 .score {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 900;
+  font-variation-settings: 'SOFT' 100, 'WONK' 0;
   font-size: clamp(3.5rem, 14vw, 6rem);
   letter-spacing: -0.05em;
   line-height: 0.9;
@@ -747,7 +896,24 @@ a.outline-row:hover h3 {
   }
 }
 
+/* The motto, on its own little strip of paper. */
+.motto {
+  display: inline-block;
+  rotate: -2deg;
+  padding: 0.35rem 1rem 0.45rem;
+  background: var(--color-paper);
+  border: 2.5px solid var(--color-ink);
+  border-radius: 10px 4px 4px 12px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  font-variation-settings: 'SOFT' 100, 'WONK' 0;
+  font-size: 1.25rem;
+  color: var(--color-ink);
+}
+
 .footer {
+  align-items: center;
   padding-block: 3rem 2rem;
   display: flex;
   gap: 0.5rem 1.25rem;

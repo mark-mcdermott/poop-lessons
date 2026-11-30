@@ -10,6 +10,13 @@ This is **v0.1**, built in one go and not yet deployed anywhere. It has been
 run end to end against a stand-in for the model (see
 [What has and has not been checked](#what-has-and-has-not-been-checked)).
 
+## The brand
+
+Professor Poo, the mint tile, the paper roll and "Know your shit." are the
+owner's. `apps/site/public/brand/professor-poo.png` was cut out of a brand
+board as a stand-in until the artwork is exported on its own: replace the
+file and nothing else changes.
+
 ## Run it
 
 You need Node 22.23.4 (`.nvmrc`) and pnpm 10.28.0 (`corepack enable`
