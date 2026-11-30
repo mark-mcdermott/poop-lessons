@@ -1,0 +1,78 @@
+name: Shop
+
+# The two jobs the shop needs done with the Printful key, run by hand from
+# the Actions tab, so nobody needs the key on a laptop.
+#
+#   sync      reads the Printful store's products into the catalog the site
+#             sells from, and commits what changed. The push that follows
+#             puts it live.
+#   webhook   points Printful's shipping updates at the live site.
+#
+# Needs two repository secrets, the same values the live site has:
+# PRINTFUL_API_KEY and, for the webhook, PRINTFUL_WEBHOOK_SECRET.
+
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: What to do
+        type: choice
+        required: true
+        options:
+          - sync
+          - webhook
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shop
+  cancel-in-progress: false
+
+jobs:
+  shop:
+    name: ${{ inputs.job }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PRINTFUL_API_KEY: ${{ secrets.PRINTFUL_API_KEY }}
+      PRINTFUL_STORE_ID: ${{ secrets.PRINTFUL_STORE_ID }}
+      PRINTFUL_WEBHOOK_SECRET: ${{ secrets.PRINTFUL_WEBHOOK_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Read the products from Printful
+        if: inputs.job == 'sync'
+        run: pnpm shop:sync
+
+      - name: Check the catalog still passes its tests
+        if: inputs.job == 'sync'
+        run: pnpm exec vitest run packages/shop
+
+      # The commit is the owner's, as every commit here is (see CLAUDE.md).
+      - name: Commit the catalog
+        if: inputs.job == 'sync'
+        run: |
+          git config user.name "Mark McDermott"
+          git config user.email "mark@markmcdermott.io"
+          git add packages/shop/data/shop.json apps/site/public/shop
+          if git diff --cached --quiet; then
+            echo "The catalog is already up to date."
+          else
+            git commit -m "chore(shop): sync the catalog from Printful"
+            git push
+          fi
+
+      - name: Point Printful at the live site
+        if: inputs.job == 'webhook'
+        run: pnpm shop:webhook --register

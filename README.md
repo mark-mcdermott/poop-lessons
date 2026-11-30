@@ -79,6 +79,9 @@ something to sell and both services have keys.
 - Stripe's webhook is the one Pro uses, `/api/webhooks/stripe`. A checkout
   that names an order is the shop's and is sent to Printful; any other is
   for Pro.
+- Both commands can be run from GitHub with no key on a laptop: the Shop
+  workflow, from the Actions tab, with `PRINTFUL_API_KEY` and
+  `PRINTFUL_WEBHOOK_SECRET` as repository secrets.
 - To try it with nobody's account: `pnpm fake:shop`, with the lines from the
   top of `scripts/fake-shop.mjs` in `apps/site/.env`.
 
