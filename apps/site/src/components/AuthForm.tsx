@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from 'react';
 import { auth } from '../client/auth';
+import { IN_APP } from '../client/server';
 
 type Mode = 'signup' | 'login' | 'forgot';
 
@@ -33,7 +34,9 @@ export function AuthForm({ start = 'signup', lead, onSignedIn }: Props) {
       if (mode === 'signup') {
         const { error: refused } = await auth.signUp.email({ name: name.trim() || email.split('@')[0] || 'Learner', email, password, callbackURL: "/?verified=1" });
         if (refused) throw new Error(refused.message ?? 'That account could not be made.');
-        setSent(`Check ${email} for a link to confirm your address. It works for an hour.`);
+        setSent(
+          `Check ${email} for a link to confirm your address. It works for an hour.${IN_APP ? ' Then come back here and log in.' : ''}`,
+        );
       } else if (mode === 'login') {
         const { error: refused } = await auth.signIn.email({ email, password });
         if (refused) {

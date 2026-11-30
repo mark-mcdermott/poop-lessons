@@ -1,0 +1,12 @@
+import type { CapacitorConfig } from '@capacitor/cli';
+
+const config: CapacitorConfig = {
+  appId: 'com.pooplessons.app',
+  appName: 'pooplessons',
+  // Made by `pnpm build`: the site's pages in their clean edition. Not committed.
+  webDir: 'www',
+  // The tile, so nothing flashes white before the first page draws.
+  backgroundColor: '#d8efe6',
+};
+
+export default config;

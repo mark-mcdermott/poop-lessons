@@ -1,0 +1,23 @@
+{
+  "name": "@pooplessons/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The phone apps: the site's pages, in their clean edition, inside a Capacitor shell for iOS and Android.",
+  "scripts": {
+    "build": "node ../../scripts/build-app.mjs",
+    "sync": "pnpm build && cap sync",
+    "ios": "pnpm sync && cap run ios",
+    "android": "pnpm sync && cap run android",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.2",
+    "@capacitor/core": "8.6.2",
+    "@capacitor/ios": "8.6.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.2",
+    "typescript": "6.0.3"
+  }
+}

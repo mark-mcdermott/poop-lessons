@@ -2,6 +2,7 @@ import { FREE_COURSE_LIMIT } from '@pooplessons/lessons';
 import { useEffect, useState, type SubmitEvent } from 'react';
 import { api, said } from '../client/api';
 import { auth } from '../client/auth';
+import { IN_APP } from '../client/server';
 import type { Account } from '../client/useMe';
 import { AuthForm } from './AuthForm';
 
@@ -136,11 +137,13 @@ export function AccountPage({ me, refresh }: Account) {
         {me.tier === 'pro' ? (
           <>
             <p>As many courses as you like, and the tutor in every lesson.</p>
-            <div>
-              <button className="button quiet" type="button" disabled={busy} onClick={() => go('/api/billing/portal')}>
-                Change or cancel my plan
-              </button>
-            </div>
+            {!IN_APP && (
+              <div>
+                <button className="button quiet" type="button" disabled={busy} onClick={() => go('/api/billing/portal')}>
+                  Change or cancel my plan
+                </button>
+              </div>
+            )}
           </>
         ) : (
           <>
@@ -148,7 +151,7 @@ export function AccountPage({ me, refresh }: Account) {
               Free has every lesson, quiz and review, with {FREE_COURSE_LIMIT} courses under way at a time. Pro takes the limit
               off and adds a tutor you can ask about the part of a lesson you are on.
             </p>
-            {me.billingOpen ? (
+            {IN_APP ? null : me.billingOpen ? (
               <div>
                 <button className="button" type="button" disabled={busy} onClick={() => go('/api/billing/checkout')}>
                   Go Pro

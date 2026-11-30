@@ -100,7 +100,7 @@ export function ShopPage() {
       <main className="wrap">
         <section className="sheet stack">
           <h1 style={{ fontSize: 'clamp(2rem, 7vw, 3rem)' }}>Thank you. It is on its way to the printer.</h1>
-          <p>Stripe has emailed your receipt. Each thing is printed when it is ordered, so allow a few days before it ships.</p>
+          <p>A confirmation is on its way to your email. Each piece is printed when it is ordered, so allow a few days before it ships.</p>
           <p className="note">Your order is {order}. Keep that if you need to ask about it.</p>
           <div>
             <a className="button" href="/shop/">

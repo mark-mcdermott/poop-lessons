@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { EMAIL_FROM, EMAIL_OUTBOX, RESEND_API_KEY } from 'astro:env/server';
+import { formatPrice, type Address } from '@pooplessons/shop';
+import { EMAIL_FROM, EMAIL_OUTBOX, PUBLIC_SITE_URL, RESEND_API_KEY } from 'astro:env/server';
 import { Resend } from 'resend';
 
 /** How long a link in an email works. The emails say so, and the auth config uses it. */
@@ -130,4 +131,68 @@ export async function sendExistingAccountEmail(to: string, url: string): Promise
       expires: false,
     }),
   );
+}
+
+/** What an order confirmation says. The amounts are in cents, as the order keeps them. */
+export interface OrderEmail {
+  to: string;
+  /** The order's public id, which is what the buyer quotes if they write in. */
+  order: string;
+  items: Array<{ name: string; label: string; quantity: number; priceCents: number }>;
+  subtotalCents: number;
+  shippingCents: number;
+  totalCents: number;
+  address: Address;
+}
+
+function addressLines(address: Address): string[] {
+  const place = [address.city, address.state, address.postalCode].filter(Boolean).join(', ');
+  return [address.name, address.line1, address.line2, place, address.country].flatMap((line) => (line ? [line] : []));
+}
+
+/**
+ * To the buyer, once Stripe has their money: what they bought, what it cost
+ * and where it is going. It is the shop's own receipt, sent whether or not
+ * Stripe is set to send one of its own.
+ */
+export async function sendOrderEmail(order: OrderEmail): Promise<void> {
+  const lines = order.items.map((item) => ({
+    what: `${item.quantity} × ${item.name}${item.label ? `, ${item.label}` : ''}`,
+    cost: formatPrice(item.priceCents * item.quantity),
+  }));
+  const sums = [
+    { what: 'Subtotal', cost: formatPrice(order.subtotalCents) },
+    { what: 'Shipping', cost: formatPrice(order.shippingCents) },
+    { what: 'Total', cost: formatPrice(order.totalCents) },
+  ];
+  const lead = 'Thank you. Your order is paid and on its way to the printer.';
+  const wait = 'Each piece is printed when it is ordered, so allow a few days before it ships.';
+  const reference = `Your order is ${order.order}. Quote that if you need to ask about it.`;
+  const picture = PUBLIC_SITE_URL
+    ? `<p><img src="${escapeHtml(PUBLIC_SITE_URL)}/brand/professor-poo-email.png" width="120" height="149" alt="Professor Poo" style="display:block"></p>`
+    : '';
+  const row = ({ what, cost }: { what: string; cost: string }, bold = false) =>
+    `<tr><td style="padding:6px 16px 6px 0${bold ? ';font-weight:700' : ''}">${escapeHtml(what)}</td><td align="right" style="padding:6px 0${bold ? ';font-weight:700' : ''}">${escapeHtml(cost)}</td></tr>`;
+
+  await sendEmail({
+    to: order.to,
+    subject: 'Your pooplessons order',
+    text: [
+      lead,
+      '',
+      ...lines.map((line) => `${line.what}  ${line.cost}`),
+      '',
+      ...sums.map((sum) => `${sum.what}  ${sum.cost}`),
+      '',
+      'Going to:',
+      ...addressLines(order.address),
+      '',
+      wait,
+      '',
+      reference,
+      '',
+      SIGN_OFF,
+    ].join('\n'),
+    html: `<div style="${BODY_STYLE}">${picture}<p>${escapeHtml(lead)}</p><table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:420px">${lines.map((line) => row(line)).join('')}<tr><td colspan="2" style="border-top:2px solid #3a2416;padding:0;font-size:0;line-height:0">&nbsp;</td></tr>${sums.map((sum, index) => row(sum, index === sums.length - 1)).join('')}</table><p><strong>Going to</strong><br>${addressLines(order.address).map(escapeHtml).join('<br>')}</p><p>${escapeHtml(wait)}</p><p style="${NOTE_STYLE}">${escapeHtml(reference)}</p><p style="${NOTE_STYLE}">${escapeHtml(SIGN_OFF)}</p></div>`,
+  });
 }

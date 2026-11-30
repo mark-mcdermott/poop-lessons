@@ -2,6 +2,7 @@ import type { AnswerResult, LessonCompletion, LessonView } from '@pooplessons/le
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, said } from '../client/api';
 import { LESSON_DONE } from '../brand';
+import { IN_APP } from '../client/server';
 import { useQuery, type Account } from '../client/useMe';
 import { Markdown } from './Markdown';
 import { Question, type Given } from './Question';
@@ -251,7 +252,7 @@ export function LessonPage({ me, refresh }: Account) {
               </button>
             </p>
           )
-        ) : (
+        ) : IN_APP ? null : (
           <p className="note">
             Stuck? <a href="/account/">Pro has a tutor</a> that answers questions about the part you are on.
           </p>

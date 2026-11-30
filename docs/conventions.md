@@ -77,6 +77,13 @@ pnpm build
   may the site swear: `pnpm check:clean` builds the clean edition and fails
   on a curse. The edition is fixed when the site is built. A page never
   decides it from a referrer or a user agent.
+- The phone apps carry the site's own pages (`pnpm build:app`), served from
+  inside the app and not by the site. Such a page finds its server through
+  `client/server.ts` and logs in with a token in a header, never the cookie.
+  Every call to the server goes through `client/api.ts` or `client/auth.ts`
+  so that this holds; a bare `fetch('/api/...')` in a component would work
+  on the website and fail in the app. `IN_APP` hides the shop and anything
+  about buying Pro.
 - `/about/` and `/policies/` carry no motto in either edition: they are the
   pages a store listing links to.
 - Words on a page are the learner's words: lesson, course, review. Buttons

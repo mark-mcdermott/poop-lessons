@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { IN_APP } from '../client/server';
 import { useMe } from '../client/useMe';
 import { AccountPage } from './AccountPage';
 import { CoursePage } from './CoursePage';
@@ -16,8 +17,20 @@ const PRIVATE: readonly PageName[] = ['course', 'learn', 'review', 'progress'];
  * A page of the app. Each address is its own prerendered page that mounts
  * this with its name; who is logged in is asked once, here, and handed down.
  */
-export function App({ page }: { page: PageName }) {
+const PAGES: readonly PageName[] = ['course', 'learn', 'review', 'progress', 'account', 'shop'];
+
+/**
+ * The page an address names. A phone app may be handed the front page's file
+ * for every address it asks for, so there the address decides, not the file.
+ */
+function pageAt(pathname: string): PageName {
+  const first = pathname.split('/').find(Boolean);
+  return PAGES.find((name) => name === first) ?? 'home';
+}
+
+export function App({ page: built }: { page: PageName }) {
   const account = useMe();
+  const page = IN_APP ? pageAt(window.location.pathname) : built;
   const shut = PRIVATE.includes(page) && account.me === null;
 
   useEffect(() => {

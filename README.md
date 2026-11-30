@@ -80,6 +80,8 @@ something to sell and both services have keys.
 - `pnpm shop:webhook --register` gives Printful the address to send
   shipping updates to. It needs `PRINTFUL_WEBHOOK_SECRET` set on the live
   site first.
+- A paid order sends its buyer a confirmation from the site itself
+  (`sendOrderEmail`), once, whether or not Stripe is set to send a receipt.
 - Stripe's webhook is the one Pro uses, `/api/webhooks/stripe`. A checkout
   that names an order is the shop's and is sent to Printful; any other is
   for Pro.
@@ -135,6 +137,10 @@ Not checked yet:
   quotes, a draft order, the go-ahead and a shipping update. `shop:sync`
   and `shop:webhook` have never talked to the real Printful from here.
 
-Not built: phone and desktop apps, guest mode, browser tests, and any
-admin page. `apps/site/src/pages/policies.astro` is a first draft and says
+Begun and not finished: the phone apps. `apps/mobile/` is a Capacitor shell
+around the site's own pages, and logging in from it works in a browser
+standing in for a phone. It has never run on one. Its README says what is
+left.
+
+Not built: a desktop app, guest mode, browser tests, and any admin page. `apps/site/src/pages/policies.astro` is a first draft and says
 so.

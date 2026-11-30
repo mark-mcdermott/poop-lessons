@@ -28,6 +28,7 @@ export default defineConfig({
       EMAIL_FROM: atRunTime(),
       EMAIL_OUTBOX: atRunTime(),
       AUTH_RATE_LIMIT: atRunTime(),
+      APP_ORIGINS: atRunTime(),
       ANTHROPIC_API_KEY: atRunTime(),
       ANTHROPIC_API_URL: atRunTime(),
       OPENAI_API_KEY: atRunTime(),

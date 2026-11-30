@@ -14,7 +14,7 @@
     "build": "pnpm --filter @pooplessons/site build",
     "preview": "pnpm --filter @pooplessons/site preview",
     "serve": "pnpm --filter @pooplessons/site start",
-    "typecheck": "tsc --noEmit -p packages/lessons && tsc --noEmit -p packages/shop && pnpm --filter @pooplessons/site check",
+    "typecheck": "tsc --noEmit -p packages/lessons && tsc --noEmit -p packages/shop && pnpm --filter @pooplessons/mobile typecheck && pnpm --filter @pooplessons/site check",
     "test": "pnpm test:unit",
     "test:unit": "vitest run",
     "fake:llm": "node scripts/fake-llm.mjs",
@@ -23,7 +23,8 @@
     "fake:shop": "node scripts/fake-shop.mjs",
     "shop:sync": "node scripts/sync-shop.mjs",
     "shop:webhook": "node scripts/register-printful-webhook.mjs",
-    "check:clean": "node scripts/check-clean.mjs"
+    "check:clean": "node scripts/check-clean.mjs",
+    "build:app": "pnpm --filter @pooplessons/mobile build"
   },
   "devDependencies": {
     "@types/node": "22.20.5",

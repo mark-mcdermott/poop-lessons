@@ -2,6 +2,8 @@ import { BETTER_AUTH_SECRET } from 'astro:env/server';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { createAuthMiddleware } from 'better-auth/api';
+import { bearer } from 'better-auth/plugins';
+import { appOrigins } from './app-origins';
 import { getDb } from './db';
 import * as schema from './db/schema';
 import { LINK_LIFETIME_SECONDS, sendExistingAccountEmail, sendPasswordResetEmail, sendVerificationEmail } from './email';
@@ -68,7 +70,7 @@ async function build() {
     secret,
     // Where the links in an email point.
     baseURL: siteUrl(),
-    trustedOrigins: previewOrigins(),
+    trustedOrigins: [...previewOrigins(), ...appOrigins()],
     database: drizzleAdapter(await getDb(), { provider: 'pg', schema }),
 
     // Deleting needs the password again. The database takes the account's
@@ -115,6 +117,9 @@ async function build() {
 
     advanced: { database: { generateId: 'serial' } },
     hooks: { after: hideRowIds },
+    // The phone apps cannot hold the site's cookie, so a log-in is also
+    // answered with a token they send back in a header.
+    plugins: [bearer()],
   });
 }
 

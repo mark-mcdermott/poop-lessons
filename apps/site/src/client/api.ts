@@ -1,4 +1,5 @@
 import type { Refusal } from '@pooplessons/lessons';
+import { IN_APP, onServer, sessionHeaders } from './server';
 
 /** What the server said when it said no. */
 export class ApiError extends Error {
@@ -15,10 +16,12 @@ export class ApiError extends Error {
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(path, {
+    response = await fetch(onServer(path), {
       method,
-      headers: body === undefined ? undefined : { 'content-type': 'application/json' },
+      headers: { ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...sessionHeaders() },
       body: body === undefined ? undefined : JSON.stringify(body),
+      // An app's page is not the website's, so the website's cookie is not its to send.
+      credentials: IN_APP ? 'omit' : 'same-origin',
     });
   } catch {
     throw new ApiError('offline', 'The site could not be reached. Check your connection and try again.', 0);

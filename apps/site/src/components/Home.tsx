@@ -2,6 +2,7 @@ import { DIFFICULTIES, DIFFICULTY_LABEL, TOPIC_MAX_LENGTH, type CourseSummary, t
 import { useEffect, useState, type SubmitEvent } from 'react';
 import { api, ApiError, said } from '../client/api';
 import type { Account } from '../client/useMe';
+import { IN_APP } from '../client/server';
 import { AuthForm } from './AuthForm';
 import { RollEnd } from './Mascot';
 
@@ -111,7 +112,7 @@ export function Home({ me, refresh }: Account) {
         </fieldset>
         {error && (
           <p className="said" data-tone="bad" role="alert">
-            {error.message} {atLimit && <a href="/account/">See Pro</a>}
+            {error.message} {atLimit && !IN_APP && <a href="/account/">See Pro</a>}
           </p>
         )}
         <div>

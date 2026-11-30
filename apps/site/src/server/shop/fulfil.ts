@@ -1,12 +1,14 @@
 import type Stripe from 'stripe';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { getDb } from '../db';
 import { order } from '../db/schema';
+import { sendOrderEmail } from '../email';
+import { afterResponse } from '../site';
 import { confirmPrintfulOrder, createPrintfulOrder } from './printful';
 
 /**
- * Acts on a finished checkout: records the payment, then sends the order to
- * be printed. Stripe repeats a webhook that fails, so every step can be run
+ * Acts on a finished checkout: records the payment, tells the buyer, then
+ * sends the order to be printed. Stripe repeats a webhook that fails, so every step can be run
  * again without doing anything twice. An error here is meant to reach
  * Stripe: its retry is what gets a paid order printed after a bad moment.
  */
@@ -21,16 +23,37 @@ export async function fulfil(session: Stripe.Checkout.Session): Promise<void> {
 
   const email = session.customer_details?.email ?? found.email;
   const paymentIntent = session.payment_intent;
-  await db
+  const paid = {
+    status: 'paid' as const,
+    email,
+    stripePaymentIntentId: typeof paymentIntent === 'string' ? paymentIntent : paymentIntent?.id,
+    updatedAt: new Date(),
+  };
+  // Only one request ever moves an order from pending to paid, however many
+  // times Stripe tells us. That one sends the buyer their confirmation.
+  const [first] = await db
     .update(order)
-    .set({
-      status: 'paid',
-      email,
-      stripePaymentIntentId: typeof paymentIntent === 'string' ? paymentIntent : paymentIntent?.id,
-      updatedAt: new Date(),
-    })
-    .where(eq(order.id, found.id));
+    .set(paid)
+    .where(and(eq(order.id, found.id), eq(order.status, 'pending')))
+    .returning({ id: order.id });
+  if (!first) await db.update(order).set(paid).where(eq(order.id, found.id));
   if (!email) throw new Error(`Order ${uuid} is paid but Stripe gave no email for the buyer.`);
+  if (first) {
+    // After the answer, and never in the way of the printing: an email that
+    // fails is logged, and the order still goes to Printful.
+    afterResponse(
+      sendOrderEmail({
+        to: email,
+        order: uuid,
+        items: found.items,
+        subtotalCents: found.subtotalCents,
+        shippingCents: found.shippingCents,
+        totalCents: found.totalCents,
+        address: found.shippingAddress,
+      }),
+      'The confirmation email for an order',
+    );
+  }
 
   // The draft's id is kept before it is confirmed, so a retry confirms the
   // same draft instead of making a second one.

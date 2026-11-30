@@ -1,6 +1,8 @@
 node_modules/
 dist/
 dist-clean/
+dist-app/
+apps/mobile/www/
 .astro/
 .vercel/
 *.log
