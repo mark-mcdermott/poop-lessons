@@ -39,6 +39,11 @@ export default defineConfig({
       STRIPE_WEBHOOK_SECRET: atRunTime(),
       STRIPE_PRICE_ID: atRunTime(),
       STRIPE_API_URL: atRunTime(),
+      PRINTFUL_API_KEY: atRunTime(),
+      PRINTFUL_STORE_ID: atRunTime(),
+      PRINTFUL_WEBHOOK_SECRET: atRunTime(),
+      PRINTFUL_API_URL: atRunTime(),
+      SHOP_CATALOG: atRunTime(),
     },
   },
   vite: {

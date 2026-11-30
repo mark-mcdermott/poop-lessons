@@ -1,0 +1,91 @@
+{
+  "syncedAt": "2026-01-01T00:00:00.000Z",
+  "countries": [
+    {
+      "code": "CA",
+      "name": "Canada",
+      "states": [
+        {
+          "code": "ON",
+          "name": "Ontario"
+        },
+        {
+          "code": "QC",
+          "name": "Quebec"
+        }
+      ]
+    },
+    {
+      "code": "DE",
+      "name": "Germany",
+      "states": []
+    },
+    {
+      "code": "US",
+      "name": "United States",
+      "states": [
+        {
+          "code": "CA",
+          "name": "California"
+        },
+        {
+          "code": "TX",
+          "name": "Texas"
+        }
+      ]
+    }
+  ],
+  "products": [
+    {
+      "id": "100",
+      "name": "Pooplessons University Hoodie",
+      "image": null,
+      "variants": [
+        {
+          "id": "1001",
+          "catalogVariantId": 501,
+          "label": "M",
+          "priceCents": 4800
+        },
+        {
+          "id": "1002",
+          "catalogVariantId": 502,
+          "label": "L",
+          "priceCents": 4800
+        },
+        {
+          "id": "1003",
+          "catalogVariantId": 503,
+          "label": "XL",
+          "priceCents": 5000
+        }
+      ]
+    },
+    {
+      "id": "200",
+      "name": "Professor Poo Sticker Sheet",
+      "image": null,
+      "variants": [
+        {
+          "id": "2001",
+          "catalogVariantId": 601,
+          "label": "One size",
+          "priceCents": 900
+        }
+      ]
+    },
+    {
+      "id": "300",
+      "name": "Know Your Shit Mug",
+      "image": null,
+      "variants": [
+        {
+          "id": "3001",
+          "catalogVariantId": 701,
+          "label": "11 oz",
+          "priceCents": 1600
+        }
+      ]
+    }
+  ]
+}

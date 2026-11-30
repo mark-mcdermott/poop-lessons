@@ -1,7 +1,7 @@
 import type { Me } from '@pooplessons/lessons';
 import { Mascot } from './Mascot';
 
-export type PageName = 'home' | 'course' | 'learn' | 'review' | 'progress' | 'account';
+export type PageName = 'home' | 'course' | 'learn' | 'review' | 'progress' | 'account' | 'shop';
 
 function streakWords(me: Me): string {
   if (me.streak === 0) return 'No streak yet';
@@ -33,6 +33,9 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
             <a href="/progress/" aria-current={here('progress')}>
               Progress
             </a>
+            <a href="/shop/" aria-current={here('shop')}>
+              Shop
+            </a>
             <a href="/account/" aria-current={here('account')}>
               Account
             </a>
@@ -42,6 +45,9 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
         me === null && (
           <nav aria-label="Main">
             <a href="/about/">About</a>
+            <a href="/shop/" aria-current={here('shop')}>
+              Shop
+            </a>
             <a href="/account/" aria-current={here('account')}>
               Log in
             </a>
@@ -57,6 +63,7 @@ export function Footer() {
     <footer className="wrap-wide footer">
       <span className="motto">Know your shit.</span>
       <a href="/about/">About</a>
+      <a href="/shop/">Shop</a>
       <a href="/policies/">Policies</a>
       <span>Lessons are written by an AI model. It can be wrong, so check anything that matters.</span>
     </footer>

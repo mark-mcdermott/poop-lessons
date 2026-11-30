@@ -54,6 +54,12 @@ pnpm build
   down.
 - The database driver is Neon over HTTP, which has no transactions. Writes
   are single statements, in an order that leaves nothing wrong if one fails.
+- `packages/shop/` is the shop's catalog, cart and address schemas, and
+  `apps/site/src/server/shop/` what the server does with them. Both came
+  from boombapbot and should stay close to it, so a fix there can be
+  brought here. Prices are only ever read from the catalog on the server,
+  and shipping only ever from Printful: nothing about money is taken from
+  a request.
 - Settings come from `astro:env/server` and are read when a request needs
   them, never at build time. The database and Better Auth are made on first
   use for the same reason.

@@ -1,0 +1,14 @@
+{
+  "name": "@pooplessons/shop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The merchandise shop's catalog, cart and address schemas.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./data/*": "./data/*"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

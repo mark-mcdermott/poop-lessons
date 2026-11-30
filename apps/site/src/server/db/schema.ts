@@ -1,4 +1,5 @@
 import type { Difficulty, LessonStatus, QuestionKind, ReviewRating, SegmentKind } from '@pooplessons/lessons';
+import type { Address } from '@pooplessons/shop';
 import { bigint, boolean, doublePrecision, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 // Every table has two keys. `id` is a plain integer for joins and never
@@ -309,3 +310,49 @@ export const subscription = pgTable('subscriptions', {
   currentPeriodEnd: moment('current_period_end'),
   updatedAt: moment('updated_at').notNull().defaultNow(),
 });
+
+// ---- The shop ------------------------------------------------------------------
+
+/** What was bought, as it was priced when the order was made. */
+export interface OrderItem {
+  /** Printful's sync variant id. */
+  variantId: string;
+  name: string;
+  label: string;
+  quantity: number;
+  priceCents: number;
+}
+
+/**
+ * pending: checkout started. paid: Stripe took the money. processing: sent to
+ * be printed. Then shipped, or failed or canceled if the printer said so.
+ */
+export const ORDER_STATUSES = ['pending', 'paid', 'processing', 'shipped', 'failed', 'canceled'] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+/** A shop order. The buyer need not have an account. */
+export const order = pgTable(
+  'orders',
+  {
+    id: rowId(),
+    uuid: publicId(),
+    userId: integer('user_id').references(() => user.id, { onDelete: 'set null' }),
+    email: text('email'),
+    status: text('status').$type<OrderStatus>().notNull().default('pending'),
+    items: jsonb('items').$type<OrderItem[]>().notNull(),
+    subtotalCents: integer('subtotal_cents').notNull(),
+    shippingCents: integer('shipping_cents').notNull(),
+    totalCents: integer('total_cents').notNull(),
+    shippingAddress: jsonb('shipping_address').$type<Address>().notNull(),
+    /** Printful's name for the delivery method the buyer chose. */
+    shippingMethod: text('shipping_method').notNull(),
+    stripeSessionId: text('stripe_session_id').unique(),
+    stripePaymentIntentId: text('stripe_payment_intent_id'),
+    printfulOrderId: text('printful_order_id'),
+    trackingNumber: text('tracking_number'),
+    trackingUrl: text('tracking_url'),
+    createdAt: moment('created_at').notNull().defaultNow(),
+    updatedAt: moment('updated_at').notNull().defaultNow(),
+  },
+  (table) => [index('orders_user_id_idx').on(table.userId)],
+);

@@ -41,6 +41,9 @@ importers:
       '@pooplessons/lessons':
         specifier: workspace:*
         version: link:../../packages/lessons
+      '@pooplessons/shop':
+        specifier: workspace:*
+        version: link:../../packages/shop
       '@tailwindcss/vite':
         specifier: 4.3.5
         version: 4.3.5(vite@8.4.0(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -104,6 +107,12 @@ importers:
         version: 6.0.3
 
   packages/lessons:
+    dependencies:
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
+  packages/shop:
     dependencies:
       zod:
         specifier: 4.6.7

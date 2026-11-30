@@ -1,0 +1,8 @@
+---
+import { App } from '../components/App';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="The shop: pooplessons" description="Pooplessons University hoodies, stickers and mugs, printed when you order.">
+  <App page="shop" client:only="react" />
+</Base>

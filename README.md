@@ -6,8 +6,8 @@ each, one idea each, with a guess to commit to and a few questions at the
 end. Answers earn XP and keep a streak, and the questions come back later in
 Review, spaced out so they stick.
 
-This is **v0.1**, built in one go and not yet deployed anywhere. It has been
-run end to end against a stand-in for the model (see
+This is **v0.1**, live at [pooplessons.com](https://pooplessons.com) on
+Vercel, Neon and Resend, with Claude writing the lessons (see
 [What has and has not been checked](#what-has-and-has-not-been-checked)).
 
 ## The brand
@@ -64,6 +64,25 @@ pnpm build
 
 `pnpm serve` runs the production build's Node server.
 
+## The shop
+
+Merchandise, printed and sent by Printful and paid for through Stripe, as
+boombapbot's is: the code came from there. It stays shut until it has
+something to sell and both services have keys.
+
+- `pnpm shop:sync` reads the products of the Printful store into
+  `packages/shop/data/shop.json`, with a picture of each under
+  `apps/site/public/shop/`. Commit what it writes. The page shows prices
+  from that file and the server charges from it.
+- `pnpm shop:webhook --register` gives Printful the address to send
+  shipping updates to. It needs `PRINTFUL_WEBHOOK_SECRET` set on the live
+  site first.
+- Stripe's webhook is the one Pro uses, `/api/webhooks/stripe`. A checkout
+  that names an order is the shop's and is sent to Printful; any other is
+  for Pro.
+- To try it with nobody's account: `pnpm fake:shop`, with the lines from the
+  top of `scripts/fake-shop.mjs` in `apps/site/.env`.
+
 ## Deploy
 
 Vercel builds every push itself: one project, Root Directory `apps/site`,
@@ -93,22 +112,22 @@ Wolfpack and what was changed on the way.
 
 ## What has and has not been checked
 
-Checked: the typecheck, 40 unit tests (nine of them run the whole loop
+Checked: the typecheck, 65 unit tests (nine of them run the whole loop
 against a real Postgres in memory), the production build, and a pass through
 the built site in a browser at phone and desktop widths with the stand-in
 model: sign-up, the emailed link, starting a course, a lesson, answers, the
 score, the course page, review, progress and the account page.
 
-Not checked, because it needs keys this was built without:
+Not checked yet:
 
-- **A real model.** The prompts have never been answered by Claude or
-  OpenAI. The default model names in `apps/site/src/server/llm.ts` are a
-  best guess and should be checked against the provider's current list.
-  Expect to tune the prompts after reading the first few real lessons.
-- **Stripe.** Checkout, the portal and the webhook are written and
-  typechecked, and never called.
-- **Neon and Vercel.** Only PGlite and the Node server have run.
-- **Resend.** Only the outbox folder has been used.
+- **Most models.** The live site has written lessons with Claude Haiku
+  (`LESSON_MODEL`). The Sonnet default and OpenAI have never been tried.
+- **Stripe.** Pro's checkout and portal are written and typechecked, and
+  never called. The shop's checkout and its webhook have run against a
+  stand-in for Stripe, never the real one.
+- **Printful.** The shop has taken an order end to end against a stand-in:
+  quotes, a draft order, the go-ahead and a shipping update. `shop:sync`
+  and `shop:webhook` have never talked to the real Printful from here.
 
 Not built: phone and desktop apps, guest mode, browser tests, and any
 admin page. `apps/site/src/pages/policies.astro` is a first draft and says

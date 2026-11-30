@@ -7,6 +7,7 @@ import { LessonPage } from './LessonPage';
 import { Footer, Masthead, type PageName } from './Masthead';
 import { ProgressPage } from './ProgressPage';
 import { ReviewPage } from './ReviewPage';
+import { ShopPage } from './ShopPage';
 
 /** Pages that are only for somebody logged in. Anybody else is sent to log in. */
 const PRIVATE: readonly PageName[] = ['course', 'learn', 'review', 'progress'];
@@ -26,7 +27,9 @@ export function App({ page }: { page: PageName }) {
   return (
     <>
       <Masthead me={account.me} page={page} />
-      {shut || (account.me === undefined && page !== 'home') ? (
+      {page === 'shop' ? (
+        <ShopPage />
+      ) : shut || (account.me === undefined && page !== 'home') ? (
         <main className="wrap" aria-busy="true" />
       ) : page === 'home' ? (
         <Home {...account} />
