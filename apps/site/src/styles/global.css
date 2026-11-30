@@ -513,10 +513,11 @@ a {
   outline-offset: 2px;
 }
 
+/* Topics to try, in true columns: every one in a column starts at the same left edge. */
 .tries {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 0.9rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+  gap: 0.7rem 1.25rem;
   list-style: none;
   padding: 0;
   margin: 0;
