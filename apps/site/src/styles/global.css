@@ -891,6 +891,12 @@ body > main {
   font: inherit;
 }
 
+/* A hint under a box, far enough down that the ring drawn round the box when it is in use does not touch it. */
+.field small {
+  display: block;
+  margin-top: 0.55rem;
+}
+
 .field textarea {
   min-height: 6rem;
   resize: vertical;
@@ -2083,7 +2089,7 @@ a.outline-row:hover h3 {
 */
 .cart-lines {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: 1fr auto auto auto;
   column-gap: 1rem;
   list-style: none;
   padding: 0;
@@ -2100,17 +2106,55 @@ a.outline-row:hover h3 {
   border-bottom: 2px dashed var(--color-crease);
 }
 
-.cart-lines li > :last-child,
-.cart-total strong:last-child {
+.cart-price {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-/* The subtotal reads as the last line of the list: its amount sits under the prices. */
-.cart-total {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
+/* The subtotal is the last line of the list: its amount sits under the prices, and nothing is ruled off below it. */
+.cart-lines li.cart-total {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+/* Takes a line out of the cart. Set a little apart from the price, so the two do not crowd each other. */
+.cart-bin {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  margin-left: 0.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-soft);
+  cursor: pointer;
+}
+
+/* On a phone a line is two rows: what it is, then how many, what that costs and the way to take it out. */
+@media (max-width: 34rem) {
+  .cart-lines {
+    grid-template-columns: 1fr auto auto;
+  }
+
+  .cart-lines li > :first-child:not(strong) {
+    grid-column: 1 / -1;
+  }
+
+  .cart-total > span:first-of-type {
+    display: none;
+  }
+}
+
+.cart-bin:hover {
+  background: var(--color-engaged-wash);
+  color: var(--color-engaged);
+}
+
+.cart-bin svg {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 .stepper {

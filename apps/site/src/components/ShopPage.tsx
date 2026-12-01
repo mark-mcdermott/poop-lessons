@@ -194,14 +194,22 @@ export function ShopPage() {
                     +
                   </button>
                 </span>
-                <span>{formatPrice(variant.priceCents * quantity)}</span>
+                <span className="cart-price">{formatPrice(variant.priceCents * quantity)}</span>
+                <button type="button" className="cart-bin" aria-label={`Remove ${product.name} from your cart`} onClick={() => cart.setQuantity(variant.id, 0)}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 7h16M10 4h4M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12M10 11v5.5M14 11v5.5" />
+                  </svg>
+                </button>
               </li>
             ))}
+            {/* The last line of the list, so its amount stands in the same column as the prices. */}
+            <li className="cart-total">
+              <strong>Subtotal</strong>
+              <span />
+              <strong className="cart-price">{formatPrice(subtotal)}</strong>
+              <span />
+            </li>
           </ul>
-          <p className="cart-total" style={{ marginTop: '0.9rem' }}>
-            <strong>Subtotal</strong>
-            <strong>{formatPrice(subtotal)}</strong>
-          </p>
 
           {!shop.payments ? (
             <p className="said">The shop is not taking orders yet. Your cart will keep.</p>
