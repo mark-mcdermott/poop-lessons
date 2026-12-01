@@ -31,10 +31,10 @@ function ResetForm({ token }: { token: string }) {
       </label>
       {state && (
         <p className="said" data-tone={state.tone} role="status">
-          {state.says} {state.tone === 'good' && <a href="/account/">Log in</a>}
+          {state.says} {state.tone === 'good' && <a href="/login/">Log in</a>}
         </p>
       )}
-      <button className="button" type="submit" disabled={busy || state?.tone === 'good'}>
+      <button className="button sunny" type="submit" disabled={busy || state?.tone === 'good'}>
         Save my new password
       </button>
     </form>
@@ -60,7 +60,14 @@ export function AccountPage({ me, refresh }: Account) {
     );
   }
 
+  // The log in page used to be at /account/. Links in old emails still point there, so they are passed along whole.
+  const old = window.location.pathname.startsWith('/account');
+
   if (me === null) {
+    if (old) {
+      window.location.replace(`/login/${window.location.search}`);
+      return <main className="wrap" aria-busy="true" />;
+    }
     return (
       <main className="wrap">
         <section className="sheet">
@@ -70,7 +77,7 @@ export function AccountPage({ me, refresh }: Account) {
     );
   }
 
-  // Logged in already: what used to be here is on the settings page now. Anything in the address (a payment just made) goes along.
-  window.location.replace(`/settings/${window.location.search}`);
+  // Logged in already. The old address was also where the plan lived, so it leads to settings, with anything in the address (a payment just made) passed along. The log in page itself leads home.
+  window.location.replace(old ? `/settings/${window.location.search}` : '/dashboard/');
   return <main className="wrap" aria-busy="true" />;
 }

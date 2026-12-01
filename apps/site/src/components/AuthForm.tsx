@@ -50,7 +50,7 @@ export function AuthForm({ start = 'signup', lead, onSignedIn }: Props) {
         remembered.forget();
         onSignedIn();
       } else {
-        await auth.requestPasswordReset({ email, redirectTo: "/account/" });
+        await auth.requestPasswordReset({ email, redirectTo: "/login/" });
         setSent(`If ${email} has an account, a link to choose a new password is on its way.`);
       }
     } catch (thrown) {
@@ -105,7 +105,7 @@ export function AuthForm({ start = 'signup', lead, onSignedIn }: Props) {
           {error}
         </p>
       )}
-      <button className="button" type="submit" disabled={busy}>
+      <button className="button sunny" type="submit" disabled={busy}>
         {busy ? <i className="waiting" /> : null}
         {SUBMIT[mode]}
       </button>

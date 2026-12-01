@@ -52,7 +52,7 @@ function tellExistingAccount(account: { email: string; emailVerified: boolean },
     return;
   }
   const told = account.emailVerified
-    ? sendExistingAccountEmail(account.email, `${origin}/account/?forgot=1`)
+    ? sendExistingAccountEmail(account.email, `${origin}/login/?forgot=1`)
     : getAuth().then((auth) =>
         auth.api.sendVerificationEmail({ body: { email: account.email, callbackURL: `${origin}/?verified=1` } }),
       );

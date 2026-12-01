@@ -21,7 +21,7 @@ const PRIVATE: readonly PageName[] = ['dashboard', 'courses', 'course', 'learn',
  * A page of the app. Each address is its own prerendered page that mounts
  * this with its name; who is logged in is asked once, here, and handed down.
  */
-const PAGES: readonly PageName[] = ['dashboard', 'courses', 'course', 'learn', 'review', 'progress', 'profile', 'settings', 'account', 'shop'];
+const PAGES: readonly PageName[] = ['dashboard', 'courses', 'course', 'learn', 'review', 'progress', 'profile', 'settings', 'login', 'account', 'shop'];
 
 /**
  * The page an address names. A phone app may be handed the front page's file
@@ -38,7 +38,7 @@ export function App({ page: built }: { page: PageName }) {
   const shut = PRIVATE.includes(page) && account.me === null;
 
   useEffect(() => {
-    if (shut) window.location.replace('/account/');
+    if (shut) window.location.replace('/login/');
   }, [shut]);
 
   return (

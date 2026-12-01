@@ -5,7 +5,7 @@ import { logOut } from '../client/logout';
 import { IN_APP, onWebsite } from '../client/server';
 import { Avatar } from './Avatar';
 
-export type PageName = 'home' | 'dashboard' | 'courses' | 'course' | 'learn' | 'review' | 'progress' | 'profile' | 'settings' | 'account' | 'shop';
+export type PageName = 'home' | 'dashboard' | 'courses' | 'course' | 'learn' | 'review' | 'progress' | 'profile' | 'settings' | 'login' | 'account' | 'shop';
 
 function streakWords(me: Me): string {
   if (me.streak === 0) return 'No streak yet';
@@ -117,7 +117,7 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
                 {cartCount}
               </a>
             )}
-            <a href="/account/" aria-current={here('account')}>
+            <a href="/login/" aria-current={here('login')}>
               Log in
             </a>
           </nav>
