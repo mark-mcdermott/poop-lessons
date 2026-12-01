@@ -1348,6 +1348,28 @@ a.outline-row:hover h3 {
   display: block;
 }
 
+/* A product's size and its button share a row, lined up along the bottom; they stack if the card is too narrow. */
+.buy-row {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.6rem 0.75rem;
+}
+
+.buy-row .field {
+  flex: 0 0 auto;
+}
+
+/* Sizes are a letter or two: the box only needs to be that wide. */
+.buy-row select {
+  width: auto;
+  min-width: 4.8rem;
+}
+
+.buy-row .button {
+  white-space: nowrap;
+}
+
 /* Under a product's button: what pressing it did. It keeps its line whether or not it has anything to say, so cards stay the same height. */
 .product .added {
   min-height: 1.4em;

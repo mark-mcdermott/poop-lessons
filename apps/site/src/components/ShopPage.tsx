@@ -32,19 +32,19 @@ function Product({ product }: { product: ShopProduct }) {
       {product.image ? <img src={product.image} alt="" loading="lazy" /> : <div className="product-blank" aria-hidden="true" />}
       <h3>{product.name}</h3>
       <p className="price">{formatPrice(variant.priceCents)}</p>
-      {product.variants.length > 1 && (
-        <label className="field">
-          <span>Size</span>
-          <select value={variant.id} onChange={(event) => setVariantId(event.target.value)}>
-            {product.variants.map((choice) => (
-              <option key={choice.id} value={choice.id}>
-                {choice.label}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <div>
+      <div className="buy-row">
+        {product.variants.length > 1 && (
+          <label className="field">
+            <span>Size</span>
+            <select value={variant.id} onChange={(event) => setVariantId(event.target.value)}>
+              {product.variants.map((choice) => (
+                <option key={choice.id} value={choice.id}>
+                  {choice.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <button className="button" type="button" onClick={() => cart.add(variant.id)}>
           Add to cart
         </button>
