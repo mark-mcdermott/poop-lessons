@@ -608,6 +608,32 @@ a {
   }
 }
 
+/* Back again with a course on the go: it is the first thing on the page. */
+.continue {
+  min-height: 12rem;
+  margin-top: 0.5rem;
+}
+
+.continue h1 {
+  font-size: clamp(1.8rem, 7vw, 2.6rem);
+  line-height: 1.08;
+}
+
+.continue .squares {
+  justify-self: start;
+}
+
+.continue .button.go {
+  display: inline-block;
+  margin-top: 0.8rem;
+  text-decoration: none;
+}
+
+/* With no big name on the page, the small one in the corner comes back. */
+body:has(.continue) .masthead[data-page='home'] .brand {
+  visibility: visible;
+}
+
 /* The one yellow button: the thing this page is for. */
 .button.go {
   padding: 0.95rem 2.6rem;
