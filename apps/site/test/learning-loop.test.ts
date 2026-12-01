@@ -2,8 +2,10 @@ import type { GeneratedLesson, LessonRequest, LessonWriter } from '@pooplessons/
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createCourse, deleteCourse, getCourse, getLessonView, listCourses } from '../src/server/courses';
+import { appealAnswer } from '../src/server/appeals';
 import { getDb } from '../src/server/db';
-import { lesson, question, reviewCard, subscription, user } from '../src/server/db/schema';
+import { lesson, lessonProgress, question, reviewCard, subscription, user } from '../src/server/db/schema';
+import { useSecondMarker } from '../src/server/grader';
 import { completeLesson, getMe, getProgress, submitAnswer } from '../src/server/learning';
 import { getReviewQueue, gradeReview } from '../src/server/review';
 import type { SignedInUser } from '../src/server/session';
@@ -241,5 +243,86 @@ describe('a course, from topic to review', () => {
     const view = await getLessonView(other, id, true);
     expect(view.status).toBe('ready');
     expect(view.segments).toHaveLength(5);
+  });
+});
+
+// A learner who thinks a wrong mark was wrong asks for a second look. The
+// second marker is a stand-in that says whatever the test tells it to.
+describe('a second look at a wrong mark', () => {
+  let learner: SignedInUser;
+  let firstId: string;
+  let secondId: string;
+  let says: boolean | null = null;
+
+  beforeAll(async () => {
+    useWriter({ writer, model: 'stand-in' });
+    useSecondMarker(async () => (says === null ? null : { feedback: says ? 'You had it.' : 'The gas is missing.', correct: says, score: says ? 5 : 1 }));
+    learner = await addUser('appeals@example.com');
+    const course = await createCourse(learner, { topic: 'Dough', difficulty: 'beginner' }, 'free');
+    firstId = course.lessons[0]!.id;
+    secondId = course.lessons[1]!.id;
+  });
+
+  it('is offered on a written answer marked wrong, and on nothing else', async () => {
+    const [mcq, writtenQuestion] = (await ready(learner, firstId)).segments[4]!.questions;
+    const chosen = await submitAnswer(learner, { questionId: mcq!.id, selectedIndex: 0 });
+    expect(chosen).toMatchObject({ correct: false, appealId: null });
+
+    const wrote = await submitAnswer(learner, { questionId: writtenQuestion!.id, answerText: 'no idea at all' });
+    expect(wrote).toMatchObject({ correct: false, xp: 2, appeal: null });
+    expect(wrote.appealId).toBeTruthy();
+    // It is still on offer when the lesson is opened again.
+    expect((await ready(learner, firstId)).segments[4]!.questions[1]!.answered?.appealId).toBe(wrote.appealId);
+
+    expect(await refusal(appealAnswer(other, { id: wrote.appealId! }))).toBe('not_found');
+    // With nobody to look, the first mark stands and the offer stays open.
+    expect(await refusal(appealAnswer(learner, { id: wrote.appealId! }))).toBe('no_marker');
+
+    says = false;
+    const kept = await appealAnswer(learner, { id: wrote.appealId! });
+    expect(kept).toMatchObject({ correct: false, appeal: 'kept', appealId: null, feedback: 'The gas is missing.', xp: 0 });
+    // One to an answer.
+    says = true;
+    expect(await refusal(appealAnswer(learner, { id: wrote.appealId! }))).toBe('no_appeal');
+  });
+
+  it('changes the mark, and puts right what hung on it', async () => {
+    await completeLesson(learner, firstId);
+    const [mcq, writtenQuestion] = (await ready(learner, secondId)).segments[4]!.questions;
+    await submitAnswer(learner, { questionId: mcq!.id, selectedIndex: 1 });
+    const wrote = await submitAnswer(learner, { questionId: writtenQuestion!.id, answerText: 'bubbles get stuck in the stretchy bit' });
+    expect(wrote.correct).toBe(false);
+    expect((await completeLesson(learner, secondId)).score).toBe(50);
+    const before = (await getMe(learner)).xp;
+
+    const changed = await appealAnswer(learner, { id: wrote.appealId! });
+    expect(changed).toMatchObject({ correct: true, appeal: 'changed', appealId: null, feedback: 'You had it.', xp: 8 });
+    expect((await getMe(learner)).xp).toBe(before + 8);
+
+    const db = await getDb();
+    const [progress] = await db
+      .select({ score: lessonProgress.score })
+      .from(lessonProgress)
+      .innerJoin(lesson, eq(lesson.id, lessonProgress.lessonId))
+      .where(eq(lesson.uuid, secondId));
+    expect(progress?.score).toBe(100);
+    const [card] = await db
+      .select({ interval: reviewCard.interval, lapses: reviewCard.lapses })
+      .from(reviewCard)
+      .innerJoin(question, eq(question.id, reviewCard.questionId))
+      .where(eq(question.uuid, writtenQuestion!.id));
+    expect(card).toEqual({ interval: 1, lapses: 0 });
+  });
+
+  it('takes a second look at a review answer, and schedules the card as a right one', async () => {
+    const soon = new Date(Date.now() + 60 * 60 * 1000);
+    const due = (await getReviewQueue(learner, soon)).due.find((item) => item.question.kind !== 'mcq')!;
+    const missed = await gradeReview(learner, { cardId: due.cardId, answerText: 'something about bubbles' }, soon);
+    expect(missed).toMatchObject({ correct: false, intervalDays: 0 });
+    expect(missed.appealId).toBeTruthy();
+
+    const changed = await appealAnswer(learner, { id: missed.appealId! }, soon);
+    expect(changed).toMatchObject({ correct: true, appeal: 'changed', xp: 5, intervalDays: 1 });
+    expect(await refusal(appealAnswer(learner, { id: missed.appealId! }, soon))).toBe('no_appeal');
   });
 });

@@ -911,6 +911,34 @@ body > main {
   background: var(--color-vacant-wash);
 }
 
+/*
+  Under a written answer marked wrong: a quiet way to ask for a second look.
+  It is a line of text and not a button to look at, since most marks are fair
+  and it should not shout.
+*/
+.second-look {
+  margin: 0.6rem 0 0;
+  text-align: right;
+}
+
+.second-look button {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.second-look button:disabled {
+  text-decoration: none;
+  cursor: default;
+}
+
 /* ---- The front page --------------------------------------------------------------- */
 
 /*

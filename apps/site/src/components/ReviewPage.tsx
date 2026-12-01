@@ -62,6 +62,12 @@ export function ReviewPage({ me, refresh }: Account) {
     if (marked.correct) setRight((count) => count + 1);
   }
 
+  async function appeal(appealId: string) {
+    const looked = await api.post<ReviewResult>('/api/appeals', { id: appealId });
+    setResult(looked);
+    if (looked.correct) setRight((count) => count + 1);
+  }
+
   function next() {
     setResult(null);
     if (at + 1 < queue!.due.length) setAt(at + 1);
@@ -101,7 +107,7 @@ export function ReviewPage({ me, refresh }: Account) {
         </p>
       </header>
       <section key={item.cardId} className="sheet stack unroll" style={{ '--gap': '1.4rem' } as React.CSSProperties}>
-        <Question question={item.question} scored result={result} onAnswer={answer} />
+        <Question question={item.question} scored result={result} onAnswer={answer} onAppeal={appeal} />
         {result && (
           <>
             <p className="note">{comesBack(result.intervalDays)}</p>

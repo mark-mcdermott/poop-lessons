@@ -25,10 +25,12 @@ interface Props {
   scored: boolean;
   /** Sends the answer to be marked. The result comes back through `result`. */
   onAnswer: (given: Given) => Promise<void>;
+  /** Asks for a second look at a written answer marked wrong. The new result comes back through `result`. */
+  onAppeal: (appealId: string) => Promise<void>;
 }
 
 /** One question, asked and then marked in place. Lessons and review both ask with it. */
-export function Question({ question, result, scored, onAnswer }: Props) {
+export function Question({ question, result, scored, onAnswer, onAppeal }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [text, setText] = useState('');
@@ -36,6 +38,7 @@ export function Question({ question, result, scored, onAnswer }: Props) {
   // Set when an answer is sent from here, so only a fresh mark is cheered and not one shown again on a later visit.
   const fresh = useRef(false);
   const [flourish, setFlourish] = useState<number | null>(null);
+  const [looking, setLooking] = useState(false);
 
   useEffect(() => {
     if (!fresh.current || !result) return;
@@ -59,9 +62,45 @@ export function Question({ question, result, scored, onAnswer }: Props) {
     }
   }
 
+  async function appeal(appealId: string) {
+    setLooking(true);
+    setError(null);
+    // A mark changed to right is cheered like any other right answer.
+    fresh.current = true;
+    try {
+      await onAppeal(appealId);
+    } catch (thrown) {
+      fresh.current = false;
+      setError(said(thrown));
+    } finally {
+      setLooking(false);
+    }
+  }
+
+  const heading = !result
+    ? ''
+    : result.appeal === 'changed'
+      ? 'You were right.'
+      : result.appeal === 'kept'
+        ? 'Looked again: not this time.'
+        : result.correct
+          ? scored
+            ? 'Right.'
+            : 'Good guess.'
+          : scored
+            ? 'Not this time.'
+            : 'Not what happens.';
+
   const verdict = result && (
-    <div className="said unroll" data-tone={result.correct ? 'good' : scored ? 'bad' : undefined} data-cheer={flourish ?? undefined} role="status">
-      <strong>{result.correct ? (scored ? 'Right.' : 'Good guess.') : scored ? 'Not this time.' : 'Not what happens.'}</strong>{' '}
+    <div
+      // A second look brings a new verdict in: it is unrolled afresh.
+      key={result.appeal ?? 'first'}
+      className="said unroll"
+      data-tone={result.correct ? 'good' : scored ? 'bad' : undefined}
+      data-cheer={flourish ?? undefined}
+      role="status"
+    >
+      <strong>{heading}</strong>{' '}
       {result.feedback ?? result.explanation}
       {result.feedback && result.expectedAnswer && (
         <p style={{ margin: '0.5rem 0 0' }}>
@@ -69,6 +108,19 @@ export function Question({ question, result, scored, onAnswer }: Props) {
         </p>
       )}
       {result.xp > 0 && <span className="note"> +{result.xp} XP</span>}
+      {result.appealId && (
+        <p className="second-look">
+          <button type="button" disabled={looking} onClick={() => void appeal(result.appealId!)}>
+            {looking ? (
+              <>
+                <i className="waiting" /> Taking a second look
+              </>
+            ) : (
+              'I think I was right'
+            )}
+          </button>
+        </p>
+      )}
     </div>
   );
 

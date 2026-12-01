@@ -9,6 +9,7 @@ import {
   TopicRefused,
   UNSCORED_KINDS,
   type AnswerResult,
+  type Appeal,
   type CourseSummary,
   type CourseView,
   type CreateCourseRequest,
@@ -320,9 +321,11 @@ export async function ownedLesson(account: SignedInUser, lessonUuid: string): Pr
 
 /** How an attempt is shown to the learner who made it. Only then is the answer key given out. */
 export function shownAttempt(
-  made: Pick<typeof attempt.$inferSelect, 'correct' | 'selectedIndex' | 'answerText' | 'feedback'>,
+  made: Pick<typeof attempt.$inferSelect, 'correct' | 'selectedIndex' | 'answerText' | 'feedback'> & { appeal?: Appeal | null },
   asked: Pick<typeof question.$inferSelect, 'correctIndex' | 'expectedAnswer' | 'explanation'>,
   xp = 0,
+  /** What a second look is asked for with, when one is on offer. */
+  appealId: string | null = null,
 ): AnswerResult {
   return {
     correct: made.correct,
@@ -333,7 +336,21 @@ export function shownAttempt(
     explanation: asked.explanation,
     feedback: made.feedback,
     xp,
+    appealId: made.appeal ? null : appealId,
+    appeal: made.appeal ?? null,
   };
+}
+
+/**
+ * Whether a second look is on offer for an answer in a lesson, and if so what
+ * to ask for it with. It is for a written answer that counted, was marked
+ * wrong, and has not had one.
+ */
+export function appealOf(
+  made: Pick<typeof attempt.$inferSelect, 'uuid' | 'correct' | 'answerText' | 'appeal'>,
+  asked: Pick<typeof question.$inferSelect, 'kind' | 'scored'>,
+): string | null {
+  return asked.kind !== 'mcq' && asked.scored && !made.correct && made.answerText && !made.appeal ? made.uuid : null;
 }
 
 /**
@@ -422,7 +439,7 @@ export async function getLessonView(account: SignedInUser, lessonUuid: string, r
           kind: asked.kind,
           prompt: asked.prompt,
           options: asked.options,
-          answered: made ? shownAttempt(made, asked) : null,
+          answered: made ? shownAttempt(made, asked, 0, appealOf(made, asked)) : null,
         };
       }),
   }));

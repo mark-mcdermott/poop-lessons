@@ -18,7 +18,7 @@ import {
 } from '@pooplessons/lessons';
 import { and, asc, eq, gte, inArray } from 'drizzle-orm';
 import { billingOpen, tierOf } from './billing';
-import { ensureWritten, listCourses, ownedLesson, shownAttempt, touchCourse } from './courses';
+import { appealOf, ensureWritten, listCourses, ownedLesson, shownAttempt, touchCourse } from './courses';
 import { getDb } from './db';
 import { attempt, course, learner, lesson, lessonProgress, question, segment } from './db/schema';
 import { mark } from './grader';
@@ -52,7 +52,7 @@ export async function submitAnswer(account: SignedInUser, request: AnswerRequest
 
   const before = and(eq(attempt.userId, account.id), eq(attempt.questionId, asked.id));
   const [already] = await db.select().from(attempt).where(before).limit(1);
-  if (already) return shownAttempt(already, asked);
+  if (already) return shownAttempt(already, asked, 0, appealOf(already, asked));
 
   const marked = await mark(asked, request);
   const [saved] = await db
@@ -63,7 +63,7 @@ export async function submitAnswer(account: SignedInUser, request: AnswerRequest
   // Two answers arrived together and the other was first. It is the one that stands.
   if (!saved) {
     const [first] = await db.select().from(attempt).where(before).limit(1);
-    if (first) return shownAttempt(first, asked);
+    if (first) return shownAttempt(first, asked, 0, appealOf(first, asked));
     throw new Error('An answer was neither saved nor found.');
   }
 
@@ -73,7 +73,7 @@ export async function submitAnswer(account: SignedInUser, request: AnswerRequest
     await grantXp(account.id, 'answer', xp);
     await seedReviewCard(account.id, asked.id, marked.correct, now);
   }
-  return shownAttempt(saved, asked, xp);
+  return shownAttempt(saved, asked, xp, appealOf(saved, asked));
 }
 
 /** What the badges are worked out from, counted fresh. */

@@ -26,7 +26,7 @@ const DUE_LIMIT = 10;
 
 type CardRow = typeof reviewCard.$inferSelect;
 
-function toCard(row: CardRow): ReviewCard {
+export function toCard(row: CardRow): ReviewCard {
   return {
     interval: row.interval,
     repetitions: row.repetitions,
@@ -38,7 +38,7 @@ function toCard(row: CardRow): ReviewCard {
   };
 }
 
-function cardValues(card: ReviewCard) {
+export function cardValues(card: ReviewCard) {
   return {
     interval: card.interval,
     repetitions: card.repetitions,
@@ -120,7 +120,17 @@ export async function gradeReview(account: SignedInUser, request: ReviewRequest,
   const marked = await mark(found.question, request);
   const { card, log } = schedule(toCard(found.card), ratingFromQuiz(marked.correct, request.responseMs), now);
   await db.update(reviewCard).set(cardValues(card)).where(eq(reviewCard.id, found.card.id));
-  await db.insert(reviewLog).values({ cardId: found.card.id, rating: log.rating, interval: log.interval, efactor: log.efactor });
+  const [logged] = await db
+    .insert(reviewLog)
+    .values({
+      cardId: found.card.id,
+      rating: log.rating,
+      interval: log.interval,
+      efactor: log.efactor,
+      answerText: marked.answerText,
+      before: toCard(found.card),
+    })
+    .returning({ uuid: reviewLog.uuid });
   await db
     .insert(learner)
     .values({ userId: account.id, reviewsDone: 1 })
@@ -129,5 +139,7 @@ export async function gradeReview(account: SignedInUser, request: ReviewRequest,
   const xp = marked.correct ? XP.reviewCorrect : 0;
   await grantXp(account.id, 'review', xp);
   const streak = await touchStreak(account.id, now);
-  return { ...shownAttempt(marked, found.question, xp + streak.xp), dueAt: card.due, intervalDays: card.interval };
+  // A written answer marked wrong can be looked at once more. It is asked for with this review's own line in the history.
+  const appealId = found.question.kind !== 'mcq' && !marked.correct && logged ? logged.uuid : null;
+  return { ...shownAttempt(marked, found.question, xp + streak.xp, appealId), dueAt: card.due, intervalDays: card.interval };
 }

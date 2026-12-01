@@ -77,10 +77,24 @@ function grade(prompt) {
   };
 }
 
+/** The second marker. It changes its mind for an answer that says which comes first, and for no other. */
+function secondLook(prompt) {
+  const answer = (prompt.match(/<answer>([\s\S]*?)<\/answer>/)?.[1] ?? '').toLowerCase();
+  const correct = /first|before/.test(answer);
+  return {
+    feedback: correct
+      ? 'You are right: you said which one has to come first, and that is the whole point. The wording was different from the reference answer, not the idea.'
+      : 'Looking again, the answer still does not say which of the two has to happen first, and that is the idea the question is after.',
+    correct,
+    score: correct ? 4 : 1,
+  };
+}
+
 function reply(body) {
   const prompt = body.messages?.at(-1)?.content ?? '';
   if (/^Plan a short course/.test(prompt)) return JSON.stringify(outline(prompt));
   if (/^You are writing lesson/.test(prompt)) return JSON.stringify(lesson(prompt));
+  if (/second marker/.test(body.system ?? '')) return JSON.stringify(secondLook(prompt));
   if (/marker/.test(body.system ?? '')) return JSON.stringify(grade(prompt));
   return 'I am the fake tutor, so this is filler. A real one would answer from the lesson text. What part of it would you say in your own words first?';
 }

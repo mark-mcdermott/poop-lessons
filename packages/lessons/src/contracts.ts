@@ -30,6 +30,10 @@ export type AnswerRequest = z.infer<typeof answerRequestSchema>;
 export const reviewRequestSchema = z.object({ cardId: z.uuid(), ...answer });
 export type ReviewRequest = z.infer<typeof reviewRequestSchema>;
 
+/** Asks for a second look at a written answer that was marked wrong. The id is the one the mark came with. */
+export const appealRequestSchema = z.object({ id: z.uuid() });
+export type AppealRequest = z.infer<typeof appealRequestSchema>;
+
 // ---- Answers ---------------------------------------------------------------------
 
 export type LessonStatus = 'pending' | 'writing' | 'ready' | 'failed';
@@ -117,7 +121,13 @@ export interface AnswerResult {
   /** The marker's words, for a written question. */
   feedback: string | null;
   xp: number;
+  /** What to ask for a second look with. There only for a written answer marked wrong that has not had one. */
+  appealId: string | null;
+  /** How a second look came out: the mark was kept, or changed to right. Null when none was asked for. */
+  appeal: Appeal | null;
 }
+
+export type Appeal = 'kept' | 'changed';
 
 export interface LessonCompletion {
   score: number;

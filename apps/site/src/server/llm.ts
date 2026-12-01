@@ -28,8 +28,11 @@ export interface Completion {
   json?: boolean;
 }
 
-/** The three jobs a model does here. Each can be given a model of its own. */
-export type Job = 'lesson' | 'grader' | 'tutor';
+/**
+ * The jobs a model does here. Each can be given a model of its own, but for
+ * the second look, which has the stronger default and no setting.
+ */
+export type Job = 'lesson' | 'grader' | 'tutor' | 'appeal';
 
 export interface Model {
   provider: 'anthropic' | 'openai';
@@ -45,11 +48,13 @@ const ANTHROPIC_DEFAULT: Record<Job, string> = {
   lesson: 'claude-sonnet-5-5',
   grader: 'claude-haiku-5-5',
   tutor: 'claude-sonnet-5-5',
+  // A second opinion is worth having only from a stronger marker than the first.
+  appeal: 'claude-sonnet-5-5',
 };
-const OPENAI_DEFAULT: Record<Job, string> = { lesson: 'gpt-4o', grader: 'gpt-4o-mini', tutor: 'gpt-4o-mini' };
+const OPENAI_DEFAULT: Record<Job, string> = { lesson: 'gpt-4o', grader: 'gpt-4o-mini', tutor: 'gpt-4o-mini', appeal: 'gpt-4o' };
 
 function named(job: Job): string | undefined {
-  return { lesson: LESSON_MODEL, grader: GRADER_MODEL, tutor: TUTOR_MODEL }[job] || undefined;
+  return { lesson: LESSON_MODEL, grader: GRADER_MODEL, tutor: TUTOR_MODEL, appeal: undefined }[job] || undefined;
 }
 
 async function refusedBy(provider: string, response: Response): Promise<Error> {

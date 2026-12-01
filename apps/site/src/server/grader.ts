@@ -1,4 +1,6 @@
 import {
+  buildAppealSystemPrompt,
+  buildAppealUserPrompt,
   buildGradingSystemPrompt,
   buildGradingUserPrompt,
   extractJson,
@@ -6,6 +8,7 @@ import {
   gradeResultSchema,
   heuristicGrade,
   isCorrectMcq,
+  type AppealInput,
   type GradeInput,
   type GradeResult,
 } from '@pooplessons/lessons';
@@ -34,6 +37,33 @@ export async function gradeWritten(input: GradeInput): Promise<GradeResult> {
     console.error('A written answer was marked without the model.', error);
     return heuristicGrade(input);
   }
+}
+
+/** Marks an answer a second time. Null when there is nobody to: a second look by counting words would be no second look. */
+export type SecondMarker = (input: AppealInput) => Promise<GradeResult | null>;
+
+let secondMarker: SecondMarker = async (input) => {
+  const model = modelFor('appeal');
+  if (!model) return null;
+  const raw = await model.complete({
+    system: buildAppealSystemPrompt(),
+    messages: [{ role: 'user', content: buildAppealUserPrompt(input) }],
+    maxTokens: 500,
+    jsonSchema: GRADE_JSON_SCHEMA,
+  });
+  return gradeResultSchema.parse(JSON.parse(extractJson(raw)));
+};
+
+/** A second look at a written answer that was marked wrong. It throws when the model fails: the first mark stands and the learner can ask again. */
+export function secondLook(input: AppealInput): Promise<GradeResult | null> {
+  return secondMarker(input);
+}
+
+/** Puts another second marker in, for tests. Gives back the one that was there. */
+export function useSecondMarker(marker: SecondMarker): SecondMarker {
+  const was = secondMarker;
+  secondMarker = marker;
+  return was;
 }
 
 export interface Given {

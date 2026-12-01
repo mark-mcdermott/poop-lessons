@@ -194,6 +194,11 @@ export function LessonPage({ me, refresh }: Account) {
     setResults((current) => ({ ...current, [questionId]: result }));
   }
 
+  async function appeal(questionId: string, appealId: string) {
+    const result = await api.post<AnswerResult>('/api/appeals', { id: appealId });
+    setResults((current) => ({ ...current, [questionId]: result }));
+  }
+
   async function finish() {
     setFinishing(true);
     try {
@@ -231,6 +236,7 @@ export function LessonPage({ me, refresh }: Account) {
             scored={segment.scored}
             result={results[question.id] ?? null}
             onAnswer={(given) => answer(question.id, given)}
+            onAppeal={(appealId) => appeal(question.id, appealId)}
           />
         ))}
         <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>

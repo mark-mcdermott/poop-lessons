@@ -1,4 +1,4 @@
-import type { Difficulty, LessonStatus, QuestionKind, ReviewRating, SegmentKind } from '@pooplessons/lessons';
+import type { Appeal, Difficulty, LessonStatus, QuestionKind, ReviewCard, ReviewRating, SegmentKind } from '@pooplessons/lessons';
 import type { Address } from '@pooplessons/shop';
 import { bigint, boolean, doublePrecision, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
@@ -211,6 +211,8 @@ export const attempt = pgTable(
     score: integer('score'),
     /** The marker's words on a written answer. */
     feedback: text('feedback'),
+    /** How a second look at a wrong mark came out. Null when none was asked for: there is one to an answer. */
+    appeal: text('appeal').$type<Appeal>(),
     createdAt: moment('created_at').notNull().defaultNow(),
   },
   (table) => [uniqueIndex('attempts_user_question_uq').on(table.userId, table.questionId)],
@@ -296,6 +298,12 @@ export const reviewLog = pgTable('review_logs', {
   interval: integer('interval').notNull(),
   efactor: doublePrecision('efactor').notNull(),
   reviewedAt: moment('reviewed_at').notNull().defaultNow(),
+  /** What was written, kept so that a second look marks the answer that was given and not a new one. */
+  answerText: text('answer_text'),
+  /** The card as it was before this review, so that a mark changed on a second look can be scheduled again from there. */
+  before: jsonb('before').$type<ReviewCard>(),
+  /** How a second look at a wrong mark came out. Null when none was asked for. */
+  appeal: text('appeal').$type<Appeal>(),
 });
 
 /** An account's Stripe customer and subscription. The plan is read from `status` each time; it is stored nowhere else. */
