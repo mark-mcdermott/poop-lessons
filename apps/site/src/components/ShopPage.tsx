@@ -44,16 +44,14 @@ function Product({ product }: { product: ShopProduct }) {
           </select>
         </label>
       )}
-      <button
-        className="button"
-        type="button"
-        onClick={() => cart.add(variant.id)}
-      >
-        Add to cart
-      </button>
-      <span className="note" role="status">
+      <div>
+        <button className="button" type="button" onClick={() => cart.add(variant.id)}>
+          Add to cart
+        </button>
+      </div>
+      <p className="note added" role="status">
         {inCart > 0 ? `Added. ${inCart} in your cart.` : ''}
-      </span>
+      </p>
     </li>
   );
 }

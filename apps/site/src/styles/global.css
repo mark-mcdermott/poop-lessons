@@ -1348,6 +1348,13 @@ a.outline-row:hover h3 {
   display: block;
 }
 
+/* Under a product's button: what pressing it did. It keeps its line whether or not it has anything to say, so cards stay the same height. */
+.product .added {
+  min-height: 1.4em;
+  margin: 0.6rem 0 0;
+  font-size: 0.9rem;
+}
+
 /* The button that sends an answer, with a quiet word beside it about the keys. */
 .send-row {
   display: flex;
