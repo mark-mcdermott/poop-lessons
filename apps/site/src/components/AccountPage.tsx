@@ -131,7 +131,7 @@ export function AccountPage({ me, refresh }: Account) {
         <h2>{me.name}</h2>
         <p>{me.email}</p>
         <div>
-          <button className="button quiet" type="button" onClick={logOut}>
+          <button className="button sunny" type="button" onClick={logOut}>
             Log out
           </button>
         </div>
@@ -189,7 +189,7 @@ export function AccountPage({ me, refresh }: Account) {
               </p>
             )}
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-              <button className="button" type="submit" disabled={busy}>
+              <button className="button danger" type="submit" disabled={busy}>
                 Delete my account for good
               </button>
               <button className="button quiet" type="button" onClick={() => { setDeleting(false); setError(null); }}>
@@ -199,7 +199,7 @@ export function AccountPage({ me, refresh }: Account) {
           </form>
         ) : (
           <div>
-            <button className="button quiet" type="button" onClick={() => setDeleting(true)}>
+            <button className="button danger" type="button" onClick={() => setDeleting(true)}>
               Delete my account
             </button>
           </div>

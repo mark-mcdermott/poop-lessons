@@ -355,6 +355,26 @@ a {
   border-color: var(--color-ink);
 }
 
+/* Yellow: an ordinary thing to press that should still be easy to find. */
+.button.sunny {
+  background: var(--color-yellow);
+  color: var(--color-ink);
+}
+
+.button.sunny:hover:not(:disabled) {
+  background: #ffd266;
+}
+
+/* Red: this one takes something away for good. */
+.button.danger {
+  background: var(--color-terracotta);
+  color: #fff;
+}
+
+.button.danger:hover:not(:disabled) {
+  background: #c45a3a;
+}
+
 .textlink {
   background: none;
   border: 0;
