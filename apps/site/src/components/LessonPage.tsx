@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, said } from '../client/api';
 import { LESSON_DONE } from '../brand';
 import { confetti } from '../client/cheer';
-import { freshen } from '../client/kept';
+import { freshen, take } from '../client/kept';
 import { IN_APP } from '../client/server';
 import { useQuery, type Account } from '../client/useMe';
 import { Markdown } from './Markdown';
@@ -40,7 +40,9 @@ export function LessonPage({ me, refresh }: Account) {
     async (retry = false) => {
       if (!id) return;
       try {
-        const { lesson: loaded } = await api.get<{ lesson: LessonView }>(`/api/lessons/${id}${retry ? '?retry=1' : ''}`);
+        // The page before this one may have fetched the lesson already. A copy that recent, and written, is used as it is.
+        const ahead = retry ? undefined : take<{ lesson: LessonView }>(`/api/lessons/${id}`);
+        const { lesson: loaded } = ahead?.lesson.status === 'ready' ? ahead : await api.get<{ lesson: LessonView }>(`/api/lessons/${id}${retry ? '?retry=1' : ''}`);
         setLesson(loaded);
         if (loaded.status === 'ready') {
           setAt(resumeAt(loaded));

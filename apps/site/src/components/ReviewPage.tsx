@@ -1,6 +1,7 @@
 import type { ReviewQueue, ReviewResult } from '@pooplessons/lessons';
 import { useCallback, useEffect, useState } from 'react';
 import { api, said } from '../client/api';
+import { take } from '../client/kept';
 import type { Account } from '../client/useMe';
 import { Question, type Given } from './Question';
 
@@ -28,8 +29,9 @@ export function ReviewPage({ me, refresh }: Account) {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(() => {
-    api
-      .get<ReviewQueue>('/api/review')
+    // The page before this one may have fetched the queue already; if so, and it is recent, there is no wait.
+    const ahead = take<ReviewQueue>('/api/review');
+    (ahead ? Promise.resolve(ahead) : api.get<ReviewQueue>('/api/review'))
       .then((answer) => {
         setQueue(answer);
         setAt(0);

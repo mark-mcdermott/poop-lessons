@@ -1,7 +1,8 @@
 import type { Me } from '@pooplessons/lessons';
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from './api';
-import { forgetKept, warm } from './kept';
+import { forgetKept, preloadNext } from './kept';
+import { IN_APP } from './server';
 import { remembered } from './remembered';
 
 export interface Account {
@@ -18,9 +19,10 @@ export function useMe(): Account {
       const me = await api.get<Me>('/api/me');
       remembered.set(me);
       setMe(me);
-      // The two pages most likely to be opened next are asked for now, so they are ready.
-      warm('/api/courses');
-      warm('/api/progress');
+      // With this page drawn, get the others ready while it is being read.
+      const ahead = () => void preloadNext(me.reviewsDue, !IN_APP);
+      if ('requestIdleCallback' in window) window.requestIdleCallback(ahead, { timeout: 2000 });
+      else setTimeout(ahead, 400);
     } catch (error) {
       // Only "nobody is logged in" empties it. A hiccup leaves what was there.
       if (error instanceof ApiError && error.status === 401) {
