@@ -1,62 +1,169 @@
-import type { CourseSummary } from '@pooplessons/lessons';
+import type { CourseSummary, Progress } from '@pooplessons/lessons';
 import { useKept } from '../client/kept';
 import type { Account } from '../client/useMe';
-import { Continue, ReviewDue } from './CourseBits';
+import { StartCourse } from './StartCourse';
+
+/** How far through a course somebody is, as a bar. */
+function Bar({ pct }: { pct: number }) {
+  return (
+    <span className="gauge" role="img" aria-label={`${pct}% complete`}>
+      <i style={{ width: `${Math.max(pct, 4)}%` }} />
+    </span>
+  );
+}
+
+function regular(days: number): string {
+  return days === 0 ? 'No streak yet' : `${days} ${days === 1 ? 'day' : 'days'} regular`;
+}
 
 /**
- * Where somebody logged in lands: the one thing to do next. The course on
- * the go, any review that is due, a glance at how it is going, and a way to
- * start something new. The full list of courses is on its own page.
+ * Where somebody logged in lands: a welcome, the one thing to do next, and
+ * then the rest at a glance. Their other courses, a few numbers, a box to
+ * start something new, and any review that is due.
  */
-export function DashboardPage({ me }: Account) {
+export function DashboardPage(account: Account) {
+  const { me } = account;
   // What was listed last time shows at once; the fresh list replaces it when it arrives.
   const { data, error } = useKept<{ courses: CourseSummary[] }>('/api/courses');
+  const { data: progress } = useKept<Progress>('/api/progress');
   const courses = data?.courses ?? (error ? [] : null);
 
   if (!me) return null;
   const current = courses?.find((course) => course.nextLessonId) ?? null;
-  const first = me.name.trim().split(/\s+/)[0];
+  const others = courses?.filter((course) => course !== current && course.nextLessonId) ?? [];
+  const fresh = courses !== null && courses.length === 0;
 
   return (
-    <main className="wrap stack" style={{ '--gap': '2rem' } as React.CSSProperties}>
-      {!courses ? (
-        <section className="sheet continue" aria-busy="true" />
-      ) : current ? (
-        <Continue course={current} />
-      ) : (
-        <section className="sheet stack continue" style={{ '--gap': '0.9rem' } as React.CSSProperties}>
-          <p className="note">{courses.length > 0 ? 'Everything you started is finished' : `Hello${first ? `, ${first}` : ''}`}</p>
-          <h1>{courses.length > 0 ? 'What next?' : 'What do you want to learn?'}</h1>
-          <div>
-            <a className="button go" href="/courses/?new=1">
-              Start a course &rarr;
-            </a>
+    <main className="wrap-wide stack" style={{ '--gap': '1.75rem' } as React.CSSProperties}>
+      <header className="welcome">
+        <div>
+          <h1>{fresh ? 'Welcome.' : 'Welcome back.'}</h1>
+          <p>{fresh ? 'Ready for a first productive sitting?' : 'Ready for another productive sitting?'}</p>
+        </div>
+        <a className="lock" data-done={me.doneToday} href="/progress/" title={me.doneToday ? 'Done for today' : 'Nothing finished yet today'}>
+          {regular(me.streak)}
+        </a>
+      </header>
+
+      {current ? (
+        <section className="sheet next-up">
+          <img src="/brand/professor-poo.webp?v=2" width={725} height={900} alt="" />
+          <div className="stack" style={{ '--gap': '0.6rem' } as React.CSSProperties}>
+            <p className="eyebrow">Pick up where you left off</p>
+            <h2>{current.title}</h2>
+            <p className="next-lesson">
+              Lesson {current.lessonsCompleted + 1}
+              {current.nextLessonTitle && <> &middot; {current.nextLessonTitle}</>}
+            </p>
+            <p className="with-bar">
+              <Bar pct={current.progressPct} />
+              <span>{current.progressPct}% complete</span>
+            </p>
+            <div>
+              <a className="button go" href={`/learn/?lesson=${current.nextLessonId}`}>
+                Continue learning &rarr;
+              </a>
+            </div>
           </div>
+        </section>
+      ) : (
+        <section className="sheet next-up" aria-busy={courses === null}>
+          <img src="/brand/professor-poo.webp?v=2" width={725} height={900} alt="" />
+          {courses !== null && (
+            <div className="stack" style={{ '--gap': '0.6rem' } as React.CSSProperties}>
+              <p className="eyebrow">{fresh ? 'Start here' : 'All caught up'}</p>
+              <h2>{fresh ? 'What do you want to learn?' : 'Everything you started is finished.'}</h2>
+              <p className="next-lesson">Name a topic in the box below and your first lesson is a few seconds away.</p>
+            </div>
+          )}
         </section>
       )}
 
-      <ReviewDue me={me} />
+      <div className="two-up">
+        <section className="sheet stack" style={{ '--gap': '0.9rem' } as React.CSSProperties}>
+          <h2 className="card-title">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M4 10 16 5l12 5-12 5z" fill="var(--color-yellow)" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+              <path d="M4 16l12 5 12-5M4 22l12 5 12-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+            </svg>
+            Your courses
+          </h2>
+          {others.length > 0 ? (
+            <ul className="course-rows">
+              {others.slice(0, 3).map((course) => (
+                <li key={course.id}>
+                  <a href={`/learn/?lesson=${course.nextLessonId}`}>
+                    <span>
+                      <b>{course.title}</b>
+                      <small>
+                        Lesson {course.lessonsCompleted + 1} of {course.lessonsTotal}
+                      </small>
+                    </span>
+                    <Bar pct={course.progressPct} />
+                    <span className="chevron" aria-hidden="true">
+                      &rsaquo;
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="note">{courses === null ? '' : current ? 'Just the one on the go.' : 'Nothing on the go yet.'}</p>
+          )}
+          <p className="note">
+            <a href="/courses/">All your courses</a>
+          </p>
+        </section>
 
-      <a className="glance" href="/progress/">
-        <span className="lock" data-done={me.doneToday}>
-          {me.streak === 0 ? 'No streak yet' : `${me.streak} ${me.streak === 1 ? 'day' : 'days'} regular`}
-        </span>
-        <span>
-          <strong>Level {me.level.level}</strong> <span className="note">{me.xp} XP</span>
-        </span>
-        <span className="note glance-more">See your progress &rarr;</span>
-      </a>
+        <section className="sheet stack" style={{ '--gap': '0.9rem' } as React.CSSProperties}>
+          <h2 className="card-title">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M10 5h12v8a6 6 0 0 1-12 0z" fill="var(--color-yellow)" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+              <path d="M10 8H5c0 5 2 7 5 7M22 8h5c0 5-2 7-5 7M16 19v5M11 27h10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Quick stats
+          </h2>
+          <a className="stats" href="/progress/">
+            <span>
+              <b>{courses?.length ?? '\u2013'}</b>
+              {courses?.length === 1 ? 'Course' : 'Courses'}
+            </span>
+            <span>
+              <b>{progress?.lessonsCompleted ?? '\u2013'}</b>
+              {progress?.lessonsCompleted === 1 ? 'Lesson' : 'Lessons'}
+            </span>
+            <span>
+              <b>{me.streak}</b>
+              {me.streak === 1 ? 'Day regular' : 'Days regular'}
+            </span>
+          </a>
+        </section>
+      </div>
 
-      {current && (
-        <div className="dash-ways">
-          <a className="button" href="/courses/?new=1">
-            Start a new course
-          </a>
-          <a className="button quiet" href="/courses/">
-            All your courses
-          </a>
-        </div>
-      )}
+      <section className="sheet stack" style={{ '--gap': '1rem' } as React.CSSProperties}>
+        <h2 className="card-title">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 4a9 9 0 0 0-5 16.5V23h10v-2.5A9 9 0 0 0 16 4z" fill="var(--color-yellow)" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+            <path d="M12.5 27h7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          {fresh ? 'Curious about something?' : 'Curious about something else?'}
+        </h2>
+        <StartCourse {...account} />
+      </section>
+
+      <section className="keep-fresh">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" strokeWidth="2" />
+          <path d="M10.5 16.5l4 4 7-8.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <p>
+          <b>Keep it fresh.</b>
+          {me.reviewsDue > 0
+            ? `You have ${me.reviewsDue} ${me.reviewsDue === 1 ? 'question' : 'questions'} ready to review.`
+            : 'Nothing to review right now. Questions come back when it is time.'}
+        </p>
+        {me.reviewsDue > 0 && <a href="/review/">Review &rarr;</a>}
+      </section>
     </main>
   );
 }

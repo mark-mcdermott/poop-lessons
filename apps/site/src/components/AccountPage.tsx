@@ -71,7 +71,7 @@ export function AccountPage({ me, refresh }: Account) {
     return (
       <main className="wrap">
         <section className="sheet">
-          <AuthForm start={query.has('forgot') ? 'forgot' : 'login'} onSignedIn={() => window.location.assign('/dashboard/')} />
+          <AuthForm start={query.has('forgot') ? 'forgot' : query.has('new') ? 'signup' : 'login'} onSignedIn={() => window.location.assign('/dashboard/')} />
         </section>
       </main>
     );

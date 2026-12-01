@@ -5,10 +5,8 @@ import { forgetKept } from '../client/kept';
 import type { Account } from '../client/useMe';
 import { IN_APP } from '../client/server';
 import { AuthForm } from './AuthForm';
-import { Cheer, WaveEdge } from './Mascot';
 
-/** Topics to show off what can be asked for, and one more that sits in the box as its hint. */
-const TRIES = ['History of hip-hop', 'Jazz theory', 'Synthesis and sound design', 'The French Revolution', 'Spanish conjugations', 'AI side hustles'];
+/** The topic the box suggests, and takes if nothing is typed. */
 const IN_THE_BOX = 'How to read binary';
 
 /** Where a topic typed before logging in waits, so it is still there after the email link. */
@@ -28,13 +26,14 @@ const LEVEL_MEANS: Record<Difficulty, string> = {
  * is known already, then (for a visitor) for an account to keep the lessons
  * in. The front page and the courses page both use it.
  */
-export function StartCourse({ me, refresh }: Account) {
+export function StartCourse({ me, refresh, picked }: Account & { /** A topic chosen elsewhere on the page, such as from the suggestions: it goes in the box and straight to the question. */ picked?: { topic: string; turn: number } }) {
   const [topic, setTopic] = useState('');
   const [difficulty, setDifficulty] = useState<Difficulty>('beginner');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | Error | null>(null);
   const [wantsAccount, setWantsAccount] = useState(false);
   const topicBox = useRef<HTMLInputElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
   // The form asks one thing at a time: the topic, then how much of it is known already.
   const [step, setStep] = useState<'topic' | 'level'>('topic');
   // Set once a level has been picked and an account is all that is missing.
@@ -52,6 +51,21 @@ export function StartCourse({ me, refresh }: Account) {
       resume.current = new URLSearchParams(window.location.search).has('verified');
     }
   }, []);
+
+  // The question is in front of the page exactly while it is the step being asked.
+  useEffect(() => {
+    const box = dialog.current;
+    if (!box) return;
+    if (step === 'level' && !box.open) box.showModal();
+    if (step === 'topic' && box.open) box.close();
+  }, [step]);
+
+  useEffect(() => {
+    if (!picked) return;
+    setTopic(picked.topic);
+    setError(null);
+    setStep('level');
+  }, [picked?.turn]);
 
   // Back from logging in or confirming an email with everything already answered: carry on.
   useEffect(() => {
@@ -114,57 +128,39 @@ export function StartCourse({ me, refresh }: Account) {
 
   return (
     <>
-      <form className="sheet card stack" style={{ '--gap': '1.75rem' } as React.CSSProperties} onSubmit={ask}>
-        {step === 'topic' ? (
-          <>
-            <h2 className="form-title cheer">
-              <Cheer />
-              Start a course
-              <Cheer />
-            </h2>
-            <label className="field">
-              <span>What do you want to learn?</span>
-              <input
-                className="topic-input"
-                ref={topicBox}
-                value={topic}
-                onChange={(event) => setTopic(event.target.value)}
-                maxLength={TOPIC_MAX_LENGTH}
-                placeholder={IN_THE_BOX}
-              />
-            </label>
-            <div className="form-go">
-              <button className="button go" type="submit">
-                Start learning &rarr;
+      <form className="topic-bar" onSubmit={ask}>
+        <input
+          className="topic-input"
+          ref={topicBox}
+          value={topic}
+          onChange={(event) => setTopic(event.target.value)}
+          maxLength={TOPIC_MAX_LENGTH}
+          placeholder={IN_THE_BOX}
+          aria-label="What do you want to learn?"
+        />
+        <button className="arrow" type="submit" aria-label="Start learning">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 12h15M13 6l6 6-6 6" />
+          </svg>
+        </button>
+      </form>
+
+      {/* The second question, and the account if one is needed, are asked in front of the page so the page itself stays as it was. */}
+      <dialog className="ask" ref={dialog} onClose={changeTopic} aria-label="One quick question">
+        {wantsAccount && !me ? (
+          <div className="stack">
+            <AuthForm
+              lead={`Your lessons on "${topic.trim()}" need somewhere to be kept. It is free.`}
+              onSignedIn={() => void refresh().then(() => setWantsAccount(false))}
+            />
+            <p className="note level-ways">
+              <button type="button" className="textlink" onClick={changeTopic}>
+                &larr; Change the topic
               </button>
-              <p className="form-facts note">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M13 2 5 14h6l-1 8 9-12h-6z" />
-                </svg>
-                A lesson takes about 3 minutes. Free to start.
-              </p>
-            </div>
-            {!topic && (
-              <div className="tries-block">
-                <p className="cheer">
-                  <Cheer />
-                  Or try one of these
-                  <Cheer />
-                </p>
-                <ul className="tries note" aria-label="Topics to try">
-                  {TRIES.map((example) => (
-                    <li key={example}>
-                      <button type="button" className="textlink" onClick={() => setTopic(example)}>
-                        {example}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </>
+            </p>
+          </div>
         ) : (
-          <>
+          <div className="stack" style={{ '--gap': '1.4rem' } as React.CSSProperties}>
             <h2 className="form-title">One quick question</h2>
             <p className="level-ask">
               <strong>{topic.trim()}</strong>
@@ -172,7 +168,7 @@ export function StartCourse({ me, refresh }: Account) {
             </p>
             <div className="choices" role="group" aria-label="How much you know already">
               {DIFFICULTIES.map((level) => (
-                <button key={level} type="button" className="choice" aria-pressed={(busy || wantsAccount) && difficulty === level} disabled={busy} onClick={() => void begin(level)}>
+                <button key={level} type="button" className="choice" aria-pressed={busy && difficulty === level} disabled={busy} onClick={() => void begin(level)}>
                   <b>{DIFFICULTY_LABEL[level]}</b>
                   <span>{LEVEL_MEANS[level]}</span>
                 </button>
@@ -198,21 +194,9 @@ export function StartCourse({ me, refresh }: Account) {
                 </button>
               </p>
             )}
-          </>
+          </div>
         )}
-        <WaveEdge waves={7} className="wave-edge narrow" />
-        <WaveEdge waves={13} className="wave-edge wide" />
-      </form>
-
-      {wantsAccount && !me && (
-        <section className="sheet unroll">
-          <AuthForm
-            lead={`Your lessons on "${topic.trim()}" need somewhere to be kept. It is free.`}
-            onSignedIn={() => void refresh().then(() => setWantsAccount(false))}
-          />
-        </section>
-      )}
-
+      </dialog>
     </>
   );
 }

@@ -7,11 +7,6 @@ import { Avatar } from './Avatar';
 
 export type PageName = 'home' | 'dashboard' | 'courses' | 'course' | 'learn' | 'review' | 'progress' | 'profile' | 'settings' | 'login' | 'account' | 'shop';
 
-function streakWords(me: Me): string {
-  if (me.streak === 0) return 'No streak yet';
-  return `${me.streak} ${me.streak === 1 ? 'day' : 'days'} regular`;
-}
-
 /**
  * Somebody's picture in the corner, and under it the places that are theirs.
  * It opens when pressed, and for a mouse when pointed at; it shuts on a press
@@ -76,52 +71,58 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
       {inCart}
     </span>
   );
+  // Logged in, the top of the page is a bar of paper with the places to go. Otherwise it is the name on its roll and a few plain links.
+  if (me) {
+    return (
+      <header className="wrap-wide masthead bar" data-page={page}>
+        {/* The name leads home, and home for somebody logged in is their dashboard. */}
+        <a className="brand" href="/dashboard/">
+          Poop Lessons
+        </a>
+        <nav aria-label="Main">
+          <a href="/courses/" aria-current={here('courses')}>
+            Courses
+          </a>
+          <a href="/review/" aria-current={here('review')}>
+            Review
+            {me.reviewsDue > 0 && <span className="count">{me.reviewsDue}</span>}
+          </a>
+          <a href="/progress/" aria-current={here('progress')}>
+            Progress
+          </a>
+          {!IN_APP && (
+            <a href="/shop/" aria-current={here('shop')}>
+              Shop
+              {cartCount}
+            </a>
+          )}
+        </nav>
+        <AccountMenu me={me} page={page} />
+      </header>
+    );
+  }
   return (
     <header className="wrap-wide masthead" data-page={page}>
-      {/* The name leads home, and home for somebody logged in is their dashboard. */}
-      <a className="brand" href={me ? '/dashboard/' : '/'}>
-        Poop Lessons
+      <a className="brand roll-logo" href="/">
+        <img src="/brand/scroll.webp" width={2087} height={674} alt="" />
+        <span>Poop Lessons</span>
       </a>
-      {me ? (
-        <>
-          <span className="lock" data-done={me.doneToday} title={me.doneToday ? 'Done for today' : 'Nothing finished yet today'}>
-            {streakWords(me)}
-          </span>
-          <nav aria-label="Main">
-            <a href="/courses/" aria-current={here('courses')}>
-              Courses
+      {me === null && (
+        <nav aria-label="Main">
+          <a href={onWebsite('/about/')}>About</a>
+          {!IN_APP && (
+            <a href="/shop/" aria-current={here('shop')}>
+              Shop
+              {cartCount}
             </a>
-            <a href="/review/" aria-current={here('review')}>
-              Review
-              {me.reviewsDue > 0 && <span className="count">{me.reviewsDue}</span>}
-            </a>
-            <a href="/progress/" aria-current={here('progress')}>
-              Progress
-            </a>
-            {!IN_APP && (
-              <a href="/shop/" aria-current={here('shop')}>
-                Shop
-                {cartCount}
-              </a>
-            )}
-            <AccountMenu me={me} page={page} />
-          </nav>
-        </>
-      ) : (
-        me === null && (
-          <nav aria-label="Main">
-            <a href={onWebsite('/about/')}>About</a>
-            {!IN_APP && (
-              <a href="/shop/" aria-current={here('shop')}>
-                Shop
-                {cartCount}
-              </a>
-            )}
-            <a href="/login/" aria-current={here('login')}>
-              Log in
-            </a>
-          </nav>
-        )
+          )}
+          <a href="/login/" aria-current={here('login')}>
+            Log in
+          </a>
+          <a className="button sunny get-started" href="/login/?new=1">
+            Get started
+          </a>
+        </nav>
       )}
     </header>
   );
@@ -129,11 +130,13 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
 
 export function Footer() {
   return (
-    <footer className="wrap-wide footer">
-      <a href={onWebsite('/about/')}>About</a>
-      {!IN_APP && <a href="/shop/">Shop</a>}
-      <a href={onWebsite('/policies/')}>Policies</a>
-      <span className="small-print">AI-generated lessons. Stay curious and verify important facts.</span>
+    <footer className="footer">
+      <div className="wrap-wide footer-in">
+        <a href={onWebsite('/about/')}>About</a>
+        {!IN_APP && <a href="/shop/">Shop</a>}
+        <a href={onWebsite('/policies/')}>Policies</a>
+        <span className="small-print">AI-generated lessons. Stay curious and verify important facts.</span>
+      </div>
     </footer>
   );
 }

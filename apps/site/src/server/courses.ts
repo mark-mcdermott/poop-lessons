@@ -68,6 +68,7 @@ function summarise(row: CourseRow, lessons: LessonRow[], scores: Map<number, num
     lessonsCompleted: completed,
     progressPct: courseProgressPct(completed, summaries.length),
     nextLessonId: summaries.find((entry) => !entry.completed)?.id ?? null,
+    nextLessonTitle: summaries.find((entry) => !entry.completed)?.title ?? null,
     updatedAt: row.updatedAt.toISOString(),
     lessons: summaries,
   };

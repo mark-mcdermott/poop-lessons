@@ -59,6 +59,8 @@ export interface CourseSummary {
   progressPct: number;
   /** The lesson to open next, or null when the course is finished. */
   nextLessonId: string | null;
+  /** That lesson's title, for saying what comes next. */
+  nextLessonTitle: string | null;
   updatedAt: string;
 }
 
