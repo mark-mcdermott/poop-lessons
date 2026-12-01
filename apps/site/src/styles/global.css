@@ -52,7 +52,7 @@ body {
   font-family: var(--font-sans);
   font-size: 1.0625rem;
   line-height: 1.55;
-  background: var(--color-tile);
+  background: var(--color-pale) linear-gradient(var(--color-tile), var(--color-tile));
   overflow-x: clip;
   /* The footer sits at the bottom of the window on a short page. */
   display: flex;
@@ -92,13 +92,31 @@ a {
   margin-inline: auto;
 }
 
-/* And above the top of the page, when it is dragged down, the page's own colour carries on. */
-body::before {
+/*
+  A phone lets the page be dragged a little past its top and its bottom, and
+  shows what is behind it. Safari fills that gap with the body's background
+  COLOUR, so that is the footer's pale, and the page's own mint is laid over
+  the body as an image. Two strips fixed to the window sit behind the page as
+  well, mint at the top and pale at the bottom, so each end shows its own.
+*/
+body::before,
+body::after {
   content: '';
   position: fixed;
   z-index: -1;
-  inset: -100vh 0 100% 0;
+  left: 0;
+  right: 0;
+  height: 50vh;
+}
+
+body::before {
+  top: 0;
   background: var(--color-tile);
+}
+
+body::after {
+  bottom: 0;
+  background: var(--color-pale);
 }
 
 /* Whatever holds the page fills the window's height, so the footer is pushed to the bottom. */
