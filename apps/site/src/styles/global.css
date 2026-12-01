@@ -1301,7 +1301,8 @@ a.outline-row:hover h3 {
   display: flex;
   justify-content: center;
   align-items: baseline;
-  gap: 0.4rem 1.4rem;
+  /* The links sit close, so each line under them is wider than the one above. */
+  gap: 0.4rem 1rem;
   flex-wrap: wrap;
   margin-top: 6rem;
   padding-bottom: 2.5rem;
@@ -1313,6 +1314,11 @@ a.outline-row:hover h3 {
 .footer .small-print {
   flex-basis: 100%;
   text-align: center;
+}
+
+/* Each sentence on a line of its own, the short one over the long one. */
+.footer .small-print span {
+  display: block;
 }
 
 /* Two questions on one sheet need more air between them than the parts of one question. */
