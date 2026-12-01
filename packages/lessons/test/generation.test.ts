@@ -134,6 +134,10 @@ describe('the writer is told to ask fair questions about the world', () => {
     expect(lesson).toContain('No wrong option may be partly right');
   });
 
+  it('does not say a question twice, once as the text and once as the question', () => {
+    expect(lesson).toContain('never write the same sentence in both');
+  });
+
   it('plans practical topics around things the reader can do', () => {
     expect(outline).toContain('things they can actually do');
   });

@@ -23,6 +23,12 @@ function resumeAt(lesson: LessonView): number {
   return open === -1 ? 0 : open;
 }
 
+/** Whether two pieces of text say the same thing word for word, whatever their marks and spacing. */
+function sameWords(one: string, other: string): boolean {
+  const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return plain(one) !== '' && plain(one) === plain(other);
+}
+
 /** A lesson, one part to a sheet. Each part's questions are answered before the next part is torn off. */
 export function LessonPage({ me, refresh }: Account) {
   const id = useQuery('lesson');
@@ -188,6 +194,8 @@ export function LessonPage({ me, refresh }: Account) {
   if (!segment) return null;
   const last = at === lesson.segments.length - 1;
   const answered = segment.questions.every((question) => results[question.id]);
+  // A part whose text is only its question over again: the question is shown once.
+  const repeated = segment.questions.some((question) => sameWords(question.prompt, segment.body));
 
   async function answer(questionId: string, given: Given) {
     const result = await api.post<AnswerResult>('/api/answers', { questionId, ...given });
@@ -228,7 +236,7 @@ export function LessonPage({ me, refresh }: Account) {
       {at === 0 && lesson.pacingReason && <p className="said">{lesson.pacingReason}</p>}
       <section key={segment.id} className="sheet stack unroll" ref={sheet} tabIndex={-1} style={{ '--gap': '1.4rem', outline: 'none' } as React.CSSProperties}>
         <h2 className="segment-title">{segment.title}</h2>
-        {segment.body && <Markdown>{segment.body}</Markdown>}
+        {segment.body && !repeated && <Markdown>{segment.body}</Markdown>}
         {segment.questions.map((question) => (
           <Question
             key={question.id}

@@ -229,7 +229,7 @@ const ROLE_GUIDANCE = [
   '',
   '- "hook": a question the reader cannot yet answer, or a small fact that is surprising. It sets the debt the lesson pays off. It must NOT contain the answer. Two or three sentences.',
   '- "mechanism": the ONE idea, shown and not asserted. Walk through a concrete case step by step: what is there, what happens to it, what that causes. "X affects Y" is an assertion; following one example through from start to finish is the mechanism. Done when the reader could work out the next case without you.',
-  '- "predict": a question the reader commits to BEFORE seeing the answer. Its body poses the situation; the answer lives only in its question. Never reveal the outcome in a predict body.',
+  '- "predict": a question the reader commits to BEFORE seeing the answer. Its body poses the situation; the answer lives only in its question. Never reveal the outcome in a predict body. The body sets the scene and the question asks about it: never write the same sentence in both. If the question says everything, keep the body to the setup alone.',
   '- "reveal": what actually happens, and specifically why the intuitive answer fails. Name the wrong answer: a reader who chose it needs to know which belief to drop.',
   '- "apply": optional. A new case the reader works through with the idea they now have, so they notice they can use it.',
   '- "check": questions that test whether the idea landed, not whether a word stuck. Prefer "what happens if" over "what is the definition of". No body is needed.',

@@ -86,7 +86,8 @@ export function Question({ question, result, scored, onAnswer, onAppeal }: Props
         : result.correct
           ? scored
             ? 'Right.'
-            : 'Good guess.'
+            : // Not "good guess": that calls a right prediction luck.
+              'Called it.'
           : scored
             ? 'Not this time.'
             : 'Not what happens.';
