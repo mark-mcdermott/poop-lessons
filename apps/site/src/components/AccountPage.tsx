@@ -52,7 +52,7 @@ export function AccountPage({ me, refresh }: Account) {
   const token = query.get('token');
   if (token) {
     return (
-      <main className="wrap">
+      <main className="wrap narrow">
         <section className="sheet">
           <ResetForm token={token} />
         </section>
@@ -69,7 +69,7 @@ export function AccountPage({ me, refresh }: Account) {
       return <main className="wrap" aria-busy="true" />;
     }
     return (
-      <main className="wrap">
+      <main className="wrap narrow">
         <section className="sheet">
           <AuthForm start={query.has('forgot') ? 'forgot' : query.has('new') ? 'signup' : 'login'} onSignedIn={() => window.location.assign('/dashboard/')} />
         </section>

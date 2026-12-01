@@ -21,10 +21,11 @@ export function ProgressPage({ me }: Account) {
   const earned = progress.badges.filter((badge) => badge.status === 'earned').length;
 
   return (
-    <main className="wrap stack" style={{ '--gap': '1.5rem' } as React.CSSProperties}>
-      <div>
-        <h1 className="page-title" style={{ fontSize: 'clamp(2rem, 7vw, 3rem)' }}>Progress</h1>
-      </div>
+    <main className="wrap-wide stack" style={{ '--gap': '1.75rem' } as React.CSSProperties}>
+      <header className="page-head">
+        <h1>Progress</h1>
+        <p>How it is going, one sitting at a time.</p>
+      </header>
       <section className="sheet stack" style={{ '--gap': '1.25rem' } as React.CSSProperties}>
         <div className="stack" style={{ '--gap': '0.5rem' } as React.CSSProperties}>
           <h2>Level {level.level}</h2>

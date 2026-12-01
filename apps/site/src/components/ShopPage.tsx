@@ -151,9 +151,9 @@ export function ShopPage() {
 
   return (
     <main className="wrap-wide stack" style={{ '--gap': '2rem' } as React.CSSProperties}>
-      <header className="sheet stack" style={{ maxWidth: '40rem' }}>
-        <h1 style={{ fontSize: 'clamp(2.2rem, 8vw, 3.6rem)' }}>The shop</h1>
-        <p style={{ maxWidth: '36rem' }}>Poop Lessons University gear. Every piece is printed when you order it and sent straight to you.</p>
+      <header className="page-head">
+        <h1>The shop</h1>
+        <p>Poop Lessons University gear. Every piece is printed when you order it and sent straight to you.</p>
       </header>
 
       {priced.length > 0 && (

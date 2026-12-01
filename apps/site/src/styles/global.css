@@ -83,7 +83,7 @@ a {
 }
 
 .wrap {
-  width: min(100% - 2rem, 44rem);
+  width: min(100% - 2rem, 50rem);
   margin-inline: auto;
 }
 
@@ -648,6 +648,60 @@ body > main {
   line-height: 1;
 }
 
+/* The same rows on the courses page, each with a second, smaller way in to its list of lessons. */
+.course-rows.long li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+
+.course-rows.long a:first-child {
+  grid-template-columns: minmax(0, 1.4fr) minmax(4rem, 1fr) auto;
+}
+
+.row-more {
+  border: 0 !important;
+  padding: 0.4rem 0.5rem !important;
+  display: block !important;
+  text-decoration: underline !important;
+  white-space: nowrap;
+}
+
+@media (max-width: 719px) {
+  .course-rows.long li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .row-more {
+    justify-self: end;
+    padding-top: 0 !important;
+  }
+}
+
+/* On a phone a course's row gives its name the full width and puts the gauge underneath. */
+@media (max-width: 719px) {
+  .course-rows a,
+  .course-rows.long a:first-child {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .course-rows .gauge {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}
+
+.page-head .with-bar {
+  margin: 0.9rem 0 0;
+}
+
+/* A page with just a form on it: log in, sign up, a new password. */
+.narrow {
+  width: min(100% - 2rem, 31rem);
+  margin-top: 2rem;
+}
+
 /* The last line of the dashboard: no card, just a tick, a sentence and a way through. */
 .keep-fresh {
   display: flex;
@@ -737,24 +791,25 @@ body > main {
   justify-content: center;
   gap: 0.5rem;
   padding: 0.8rem 1.5rem;
-  border: 2.5px solid var(--color-ink);
+  border: 2px solid var(--color-ink);
   border-radius: 999px;
-  background: var(--color-ink);
-  color: var(--color-paper);
+  /* Yellow is the thing to press. The quieter choice beside it is cream (.quiet). */
+  background: var(--color-yellow);
+  color: var(--color-ink);
   font: inherit;
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 4px 0 rgb(58 36 22 / 0.28);
+  box-shadow: 0 3px 0 rgb(58 36 22 / 0.16);
 }
 
 .button:hover:not(:disabled) {
-  background: #54341f;
+  background: #ffd266;
 }
 
 .button:active:not(:disabled) {
-  translate: 0 3px;
-  box-shadow: 0 1px 0 rgb(58 36 22 / 0.28);
+  translate: 0 2px;
+  box-shadow: 0 1px 0 rgb(58 36 22 / 0.16);
 }
 
 /* The one big thing to press on a page, lettered like the headline. */
@@ -1290,17 +1345,33 @@ a.course-card:hover h3 {
   font-size: clamp(2.4rem, 9vw, 3.6rem) !important;
 }
 
-/* A page's name with a line or two under it, on a card. */
+/* A page's name with a line or two around it, on the background like the dashboard's welcome. */
 .page-head {
-  margin-top: 1rem;
-  padding: 1.2rem clamp(1.25rem, 4.5vw, 2.4rem) 1.3rem;
-  background: var(--color-paper);
-  border: 2px solid var(--color-ink);
-  border-radius: 24px;
+  margin-top: 1.25rem;
+}
+
+.page-head h1 {
+  font-size: clamp(2.1rem, 7vw, 3.2rem) !important;
 }
 
 .page-head p {
   margin-bottom: 0;
+  font-size: 1.1rem;
+}
+
+/* The line over the name: where this sits, in small capitals. */
+.page-head .note:first-child {
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+
+/* Headings at the top of a card. */
+.sheet > h2:first-child,
+.sheet > .stack > h2:first-child {
+  font-size: 1.6rem;
 }
 
 /* A loose line of small print gets a slip of paper under it. */
@@ -1315,23 +1386,30 @@ a.course-card:hover h3 {
 /* How much of the roll is left: one square for each sheet. */
 .squares {
   display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
+  gap: 5px;
+  width: min(100%, 20rem);
 }
 
+/* One segment for each part: yellow when done, ringed when it is the one you are on. */
 .squares i {
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--color-ink);
-  background: transparent;
+  flex: 1 1 0;
+  height: 0.7rem;
+  border-radius: 999px;
+  background: var(--color-crease);
 }
 
 .squares i[data-state='done'] {
-  background: var(--color-ink);
+  background: var(--color-yellow);
 }
 
 .squares i[data-state='here'] {
   background: var(--color-yellow);
+  box-shadow: 0 0 0 2px var(--color-ink);
+}
+
+/* On the background rather than on a card, the empty segments need to show against the mint. */
+main > .squares i:not([data-state]) {
+  background: rgb(255 255 255 / 0.75);
 }
 
 .outline-row {
@@ -1473,7 +1551,7 @@ a.outline-row:hover h3 {
   align-items: baseline;
   width: 100%;
   padding: 0.75rem 1rem;
-  border: 2.5px solid var(--color-ink);
+  border: 2px solid var(--color-ink);
   border-radius: 14px;
   background: #fff;
   color: var(--color-ink);
@@ -1526,22 +1604,34 @@ a.outline-row:hover h3 {
 }
 
 .facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 0.75rem;
   margin: 0;
 }
 
+.facts > div {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 0.9rem 0.5rem;
+  border: 2px solid var(--color-crease);
+  border-radius: 14px;
+  text-align: center;
+}
+
 .facts dt {
-  font-size: 0.9rem;
-  color: var(--color-soft);
+  order: 2;
+  font-size: 0.95rem;
+  line-height: 1.2;
 }
 
 .facts dd {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.6rem;
+  font-weight: 900;
+  font-size: 1.8rem;
+  line-height: 1.1;
 }
 
 .badge-list {
@@ -1556,7 +1646,7 @@ a.outline-row:hover h3 {
 .badge {
   padding: 0.9rem 1rem;
   border: 2px solid var(--color-crease);
-  border-radius: 12px;
+  border-radius: 14px;
 }
 
 .badge[data-status='earned'] {
@@ -1575,17 +1665,17 @@ a.outline-row:hover h3 {
 }
 
 .meter {
-  height: 10px;
-  border: 2px solid var(--color-ink);
+  height: 0.8rem;
   border-radius: 999px;
   overflow: hidden;
-  background: #fff;
+  background: var(--color-crease);
 }
 
 .meter > i {
   display: block;
   height: 100%;
-  background: var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-yellow);
 }
 
 .days {
@@ -1603,7 +1693,7 @@ a.outline-row:hover h3 {
 }
 
 .days i[data-on='true'] {
-  background: var(--color-ink);
+  background: var(--color-yellow);
 }
 
 .chat {

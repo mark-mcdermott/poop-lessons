@@ -39,13 +39,19 @@ export function CoursePage({ me }: Account) {
   return (
     <main className="wrap stack" style={{ '--gap': '1.5rem' } as React.CSSProperties}>
       <header className="stack page-head">
-        <h1 style={{ fontSize: 'clamp(2rem, 7vw, 3.2rem)' }}>{course.title}</h1>
+        <p className="note">Course &middot; started at "{DIFFICULTY_LABEL[course.difficulty]}"</p>
+        <h1>{course.title}</h1>
         <p>{course.blurb}</p>
-        <p className="note">
-          {course.lessonsCompleted} of {course.lessonsTotal} lessons done. Started at "{DIFFICULTY_LABEL[course.difficulty]}".
+        <p className="with-bar" style={{ maxWidth: '30rem' }}>
+          <span className="gauge" role="img" aria-label={`${course.progressPct}% complete`}>
+            <i style={{ width: `${Math.max(course.progressPct, 4)}%` }} />
+          </span>
+          <span>
+            {course.lessonsCompleted} of {course.lessonsTotal} lessons done
+          </span>
         </p>
       </header>
-      <ol className="roll" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+      <ol className="roll" style={{ listStyle: 'none', padding: 0 }}>
         {course.lessons.map((lesson) => {
           const next = lesson.id === course.nextLessonId;
           const inside = (
