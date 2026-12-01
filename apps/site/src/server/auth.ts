@@ -66,7 +66,7 @@ async function build() {
   }
 
   return betterAuth({
-    appName: 'pooplessons',
+    appName: 'Poop Lessons',
     secret,
     // Where the links in an email point.
     baseURL: siteUrl(),

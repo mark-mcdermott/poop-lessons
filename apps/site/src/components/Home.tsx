@@ -272,9 +272,13 @@ export function Home({ me, refresh }: Account) {
                 <i className="waiting" /> Planning your course. The plan comes first, then your first lesson.
               </p>
             ) : (
-              <p className="note" style={{ textAlign: 'center' }}>
+              <p className="note level-ways">
                 <button type="button" className="textlink" onClick={changeTopic}>
                   &larr; Change the topic
+                </button>
+                {/* Not sure, or not bothered: the middle answer is a fair place to start, and the lessons adjust from there. */}
+                <button type="button" className="textlink" onClick={() => void begin('intermediate')}>
+                  Skip
                 </button>
               </p>
             )}

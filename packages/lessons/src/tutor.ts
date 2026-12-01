@@ -45,7 +45,7 @@ const MODE_GUIDANCE: Record<TutorMode, string> = {
 
 export function buildTutorSystemPrompt(context: TutorContext, mode: TutorMode): string {
   return [
-    `You are the tutor in pooplessons, a friendly and brief guide helping someone learn "${context.course}".`,
+    `You are the tutor in Poop Lessons, a friendly and brief guide helping someone learn "${context.course}".`,
     `They are on the lesson "${context.lessonTitle}", at the part called "${context.segmentTitle}".`,
     'Ground every answer in the lesson text below. If they ask about something',
     'outside it, answer in a sentence and bring them back to the lesson.',

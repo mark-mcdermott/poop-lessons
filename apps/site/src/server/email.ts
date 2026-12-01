@@ -67,7 +67,7 @@ interface LinkEmail {
   expires?: boolean;
 }
 
-const SIGN_OFF = 'pooplessons is one person and a lot of coffee.';
+const SIGN_OFF = 'Poop Lessons is one person and a lot of coffee.';
 const BODY_STYLE =
   "font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.6;color:#3a2416;max-width:480px";
 const NOTE_STYLE = 'font-size:14px;color:#6b5a4e';
@@ -92,8 +92,8 @@ export async function sendVerificationEmail(to: string, url: string): Promise<vo
   await sendEmail(
     linkEmail({
       to,
-      subject: 'Confirm your email for pooplessons',
-      lead: 'Someone, hopefully you, made a pooplessons account with this address. Confirm it is yours and you are in.',
+      subject: 'Confirm your email for Poop Lessons',
+      lead: 'Someone, hopefully you, made a Poop Lessons account with this address. Confirm it is yours and you are in.',
       action: 'Confirm my email',
       url,
       otherwise: 'If that was not you, ignore this and nothing happens.',
@@ -105,8 +105,8 @@ export async function sendPasswordResetEmail(to: string, url: string): Promise<v
   await sendEmail(
     linkEmail({
       to,
-      subject: 'Reset your pooplessons password',
-      lead: 'Here is the link to choose a new password for your pooplessons account.',
+      subject: 'Reset your Poop Lessons password',
+      lead: 'Here is the link to choose a new password for your Poop Lessons account.',
       action: 'Choose a new password',
       url,
       otherwise: 'If you did not ask for it, ignore this and your password stays as it is.',
@@ -123,8 +123,8 @@ export async function sendExistingAccountEmail(to: string, url: string): Promise
   await sendEmail(
     linkEmail({
       to,
-      subject: 'You already have a pooplessons account',
-      lead: 'Someone, hopefully you, tried to make a pooplessons account with this address. It already has one, so no new account was made. Log in with the password you chose before, or choose a new one here.',
+      subject: 'You already have a Poop Lessons account',
+      lead: 'Someone, hopefully you, tried to make a Poop Lessons account with this address. It already has one, so no new account was made. Log in with the password you chose before, or choose a new one here.',
       action: 'Choose a new password',
       url,
       otherwise: 'If that was not you, ignore this. Nobody got in and nothing changed.',
@@ -176,7 +176,7 @@ export async function sendOrderEmail(order: OrderEmail): Promise<void> {
 
   await sendEmail({
     to: order.to,
-    subject: 'Your pooplessons order',
+    subject: 'Your Poop Lessons order',
     text: [
       lead,
       '',

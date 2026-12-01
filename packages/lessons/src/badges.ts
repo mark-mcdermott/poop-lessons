@@ -1,7 +1,7 @@
 // Badges, worked out from what a learner has done each time they are asked
 // for. Nothing is awarded and stored, so a badge cannot be missed by a write
 // that failed. The engine is Fullstack Wolfpack's `core/achievements.ts`; the
-// badges are pooplessons' own.
+// badges are Poop Lessons' own.
 
 /** What the badges are worked out from. The server counts it. */
 export interface LearnerStats {

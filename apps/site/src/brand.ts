@@ -1,4 +1,4 @@
-// The two editions of pooplessons.
+// The two editions of Poop Lessons.
 //
 // The website swears a little: its motto is "Know your shit." The phone apps
 // may not, because the app stores want a listing, and everything a reviewer

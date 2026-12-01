@@ -3,7 +3,7 @@ import { z } from 'zod';
 // What the model is asked to write, and what is accepted from it.
 //
 // Borrowed from Fullstack Wolfpack's `core/generation.ts` and cut down to what
-// pooplessons is: any topic, for anybody, in sittings of a few minutes. The
+// Poop Lessons is: any topic, for anybody, in sittings of a few minutes. The
 // code exercises, the git simulator and the developer vocabulary rules stayed
 // behind. The segment roles and the rules about them came along whole, because
 // they are what made a generated lesson teach instead of summarise.
@@ -190,7 +190,7 @@ export interface LessonWriter {
 }
 
 export const WRITER_SYSTEM_PROMPT =
-  'You write short lessons for pooplessons, where people learn anything a few minutes at a time. Respond with a single JSON object and nothing else: no prose, no explanation, no markdown code fences around it.';
+  'You write short lessons for Poop Lessons, where people learn anything a few minutes at a time. Respond with a single JSON object and nothing else: no prose, no explanation, no markdown code fences around it.';
 
 const READER: Record<Difficulty, string> = {
   beginner: 'a curious adult who is new to this. Assume nothing, use plain words, and define a term the first time it appears.',

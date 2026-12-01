@@ -703,6 +703,13 @@ body:has(.continue) .masthead[data-page='home'] .brand {
   overflow-wrap: anywhere;
 }
 
+/* Under the answers: the way back on the left, the way past on the right. */
+.level-ways {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+}
+
 /* Three answers, one under the other; pressing one is the answer and the go-ahead. */
 .choices {
   display: grid;

@@ -1,4 +1,4 @@
-/** The pooplessons mark: the Professor's head, glasses on. Drawn here so it takes the page's colours. */
+/** The Poop Lessons mark: the Professor's head, glasses on. Drawn here so it takes the page's colours. */
 export function Mascot({ size = 36 }: { size?: number }) {
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">

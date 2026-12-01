@@ -21,7 +21,7 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
   return (
     <header className="wrap-wide masthead" data-page={page}>
       <a className="brand" href="/">
-        pooplessons
+        Poop Lessons
       </a>
       {me ? (
         <>
