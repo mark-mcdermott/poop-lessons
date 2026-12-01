@@ -114,3 +114,27 @@ describe('what a model is asked', () => {
     expect(() => buildLessonPrompt({ course: 'B', difficulty: 'beginner', outline: [], position: 0, taught: [] })).toThrow();
   });
 });
+
+// What the writer is told about questions. These rules are here because a
+// course on a practical topic spent its first lesson inventing a definition
+// and then quizzing the learner on what "counts" under it.
+describe('the writer is told to ask fair questions about the world', () => {
+  const lesson = buildLessonPrompt({ course: 'Anything', difficulty: 'beginner', outline: [{ title: 'One', aim: 'Explain one.' }], position: 0, taught: [] });
+  const outline = buildOutlinePrompt({ topic: 'Anything', difficulty: 'beginner' });
+
+  it('does not quiz on what counts as the topic', () => {
+    expect(lesson).toContain('NEVER ask whether something "counts as" the topic');
+  });
+
+  it('does not build on a made-up definition', () => {
+    expect(lesson).toContain('NEVER make up a private definition');
+  });
+
+  it('wants one answer that is right on substance', () => {
+    expect(lesson).toContain('No wrong option may be partly right');
+  });
+
+  it('plans practical topics around things the reader can do', () => {
+    expect(outline).toContain('things they can actually do');
+  });
+});

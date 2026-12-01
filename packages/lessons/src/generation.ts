@@ -211,6 +211,7 @@ export function buildOutlinePrompt(request: OutlineRequest): string {
     `They read one lesson at a sitting, about ${target.lessonMinutes} minutes, so each lesson teaches exactly ONE idea and no more.`,
     `Plan ${target.minLessons}-${target.maxLessons} lessons that build on each other: each one should need the ones before it and set up the one after.`,
     'Open with whatever makes the rest make sense, not with history or definitions for their own sake. End somewhere the reader can use.',
+    'Teach what somebody who typed this topic most likely wants to come away with. For a practical topic (a skill, how to make or do something, ways to earn or save) that means things they can actually do, shown with real examples. Do NOT spend a lesson on what the topic\'s name means, or on drawing a line around what does and does not "count" as it.',
     'For each lesson give a "title" (short and specific, never "Introduction") and an "aim": one sentence saying what the reader will be able to explain or do afterwards.',
     'Also give the course a "title" (the topic, tidied into a few words) and a "blurb" (one plain sentence on what the course covers).',
     'If the topic cannot responsibly be taught, because it is a request for help harming someone or is not a subject at all, answer only {"refused": "<one kind sentence saying why, to the reader>"}.',
@@ -240,6 +241,7 @@ const ROLE_GUIDANCE = [
   '- NO forward references ("more on this later", "as we will see"). A sentence that defers its explanation has taught nothing.',
   '- Prefer a worked example over a claim, and a contrast (the same case two ways) over a paragraph.',
   '- Be right. If something is uncertain or disputed, say so plainly instead of smoothing it over. Do not invent quotations, statistics or sources.',
+  '- Use words the way a well-informed person does. NEVER make up a private definition ("in this course, X means...") and then build the lesson on it. If the everyday meaning of a term is loose, say so in a sentence and move on to something useful.',
   '- Write the way a good friend who knows the subject talks: plain, warm, concrete. No headings inside a body, no bullet lists of facts, no emoji, no jokes about bathrooms.',
 ];
 
@@ -251,6 +253,10 @@ const QUESTION_GUIDANCE = [
   '- A "short_answer" asks ONE thing. Never join two questions with "and" ("Why does X happen, and what two things..."), and never ask for an exact count of items unless the lesson taught exactly that list in those words.',
   '- Its "expectedAnswer" names only the ideas an answer MUST have to be right, as plainly as possible. Leave out anything that is merely one good way of putting it.',
   '- Every question has an "explanation": one or two sentences on why the right answer is right.',
+  '- Ask about the world, not about this lesson. The right answer must be something true that the reader could use or repeat outside this course. NEVER ask whether something "counts as" the topic, and never make the right answer depend on a definition or a phrase this lesson invented.',
+  '- A "predict" question asks what will HAPPEN in a concrete situation: an outcome, what goes up or down, what somebody will see. It never asks how to label or classify the situation.',
+  '- Exactly one option is right, and it is right on substance. No wrong option may be partly right, and no two options may differ only by a word or a technicality. Somebody who understood the idea should find the right option obvious and should not be able to argue for another.',
+  '- Getting a question wrong should teach something, never feel like a trick. If a careful reader could feel cheated by the answer, write a different question.',
 ];
 
 const LESSON_JSON_SHAPE = [
