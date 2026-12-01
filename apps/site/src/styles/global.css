@@ -185,6 +185,7 @@ a {
   color: var(--color-paper);
   font-size: 0.8em;
   text-align: center;
+  text-shadow: none;
 }
 
 /* The lock on a cubicle door: a slider that shows red or green. */

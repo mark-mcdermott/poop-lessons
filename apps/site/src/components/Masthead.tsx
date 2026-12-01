@@ -1,4 +1,5 @@
 import type { Me } from '@pooplessons/lessons';
+import { useCart } from '../client/cart';
 import { IN_APP, onWebsite } from '../client/server';
 
 export type PageName = 'home' | 'course' | 'learn' | 'review' | 'progress' | 'account' | 'shop';
@@ -11,6 +12,12 @@ function streakWords(me: Me): string {
 /** The top of every page: the name, where to go, and the lock that shows whether today is done. */
 export function Masthead({ me, page }: { me: Me | null | undefined; page: PageName }) {
   const here = (name: PageName) => (page === name ? 'page' : undefined);
+  const inCart = useCart().reduce((sum, line) => sum + line.quantity, 0);
+  const cartCount = inCart > 0 && (
+    <span className="count" title={`${inCart} in your cart`}>
+      {inCart}
+    </span>
+  );
   return (
     <header className="wrap-wide masthead" data-page={page}>
       <a className="brand" href="/">
@@ -35,6 +42,7 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
             {!IN_APP && (
               <a href="/shop/" aria-current={here('shop')}>
                 Shop
+                {cartCount}
               </a>
             )}
             <a href="/account/" aria-current={here('account')}>
@@ -49,6 +57,7 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
             {!IN_APP && (
               <a href="/shop/" aria-current={here('shop')}>
                 Shop
+                {cartCount}
               </a>
             )}
             <a href="/account/" aria-current={here('account')}>

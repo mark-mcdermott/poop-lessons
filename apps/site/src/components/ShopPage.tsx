@@ -22,9 +22,11 @@ function days(quote: ShippingQuote): string {
 /** One thing for sale: its picture, its sizes, and the button that puts one in the cart. */
 function Product({ product }: { product: ShopProduct }) {
   const [variantId, setVariantId] = useState(product.variants[0]?.id ?? '');
-  const [added, setAdded] = useState(false);
+  const lines = useCart();
   const variant = product.variants.find((candidate) => candidate.id === variantId) ?? product.variants[0];
   if (!variant) return null;
+  // How many of this thing, in any size, the cart holds.
+  const inCart = lines.reduce((sum, line) => (product.variants.some((choice) => choice.id === line.variantId) ? sum + line.quantity : sum), 0);
   return (
     <li className="product stack">
       {product.image ? <img src={product.image} alt="" loading="lazy" /> : <div className="product-blank" aria-hidden="true" />}
@@ -45,15 +47,12 @@ function Product({ product }: { product: ShopProduct }) {
       <button
         className="button"
         type="button"
-        onClick={() => {
-          cart.add(variant.id);
-          setAdded(true);
-        }}
+        onClick={() => cart.add(variant.id)}
       >
         Add to cart
       </button>
       <span className="note" role="status">
-        {added ? 'In your cart.' : ''}
+        {inCart > 0 ? `Added. ${inCart} in your cart.` : ''}
       </span>
     </li>
   );
@@ -75,6 +74,8 @@ export function ShopPage() {
   const [busy, setBusy] = useState(false);
   /** What went wrong asking for shipping or starting to pay, said beside the button that was pressed. */
   const [problem, setProblem] = useState<string | null>(null);
+  /** The cart only asks where to send things once "Check out" is pressed, so adding something never looks like being hurried to pay. */
+  const [checkingOut, setCheckingOut] = useState(false);
 
   useEffect(() => {
     api
@@ -122,6 +123,7 @@ export function ShopPage() {
 
   const priced = priceCart(shop, lines);
   const subtotal = subtotalCents(priced);
+  const pieces = priced.reduce((sum, line) => sum + line.quantity, 0);
   const country = shop.countries.find((candidate) => candidate.code === address.country);
   const shipping = quotes?.find((quote) => quote.id === shippingId) ?? null;
   const set = (field: keyof Address) => (event: { target: { value: string } }) =>
@@ -161,6 +163,12 @@ export function ShopPage() {
         <h1 style={{ fontSize: 'clamp(2.2rem, 8vw, 3.6rem)' }}>The shop</h1>
         <p style={{ maxWidth: '36rem' }}>Pooplessons University gear. Every piece is printed when you order it and sent straight to you.</p>
       </header>
+
+      {priced.length > 0 && (
+        <p className="slip">
+          {pieces} in your cart, {formatPrice(subtotal)}. <a href="#cart">See your cart</a>
+        </p>
+      )}
 
       {shop.products.length === 0 ? (
         <section className="sheet stack" style={{ maxWidth: '44rem' }}>
@@ -204,6 +212,15 @@ export function ShopPage() {
 
           {!shop.payments ? (
             <p className="said">The shop is not taking orders yet. Your cart will keep.</p>
+          ) : !checkingOut ? (
+            <div className="stack" style={{ '--gap': '0.8rem' } as React.CSSProperties}>
+              <div>
+                <button className="button go" type="button" onClick={() => setCheckingOut(true)}>
+                  Check out &rarr;
+                </button>
+              </div>
+              <p className="note">Or keep looking. Your cart will keep. Shipping is worked out at the next step.</p>
+            </div>
           ) : (
             <>
               <form className="stack" onSubmit={quote}>
