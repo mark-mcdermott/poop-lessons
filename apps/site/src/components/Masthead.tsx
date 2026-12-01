@@ -133,10 +133,7 @@ export function Footer() {
       <a href={onWebsite('/about/')}>About</a>
       {!IN_APP && <a href="/shop/">Shop</a>}
       <a href={onWebsite('/policies/')}>Policies</a>
-      <span className="small-print">
-        <span>AI-generated lessons.</span>
-        <span>Stay curious and verify important facts.</span>
-      </span>
+      <span className="small-print">AI-generated lessons. Stay curious and verify important facts.</span>
     </footer>
   );
 }

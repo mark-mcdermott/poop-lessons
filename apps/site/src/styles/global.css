@@ -1489,70 +1489,37 @@ a.outline-row:hover h3 {
   }
 }
 
-/* The footer: just words, on the tile, a long way under everything else. */
+/* The footer: just words, on the tile, a long way under everything else. The links stand out; the small print under them does not. */
 .footer {
   display: flex;
   justify-content: center;
   align-items: baseline;
-  /* The links sit close, so each line under them is wider than the one above. */
-  gap: 0.4rem 1rem;
+  gap: 1rem 1.9rem;
   flex-wrap: wrap;
   margin-top: 6rem;
   padding-bottom: 2.5rem;
-  color: var(--color-soft);
-  font-size: 0.95rem;
   text-shadow: var(--halo);
+}
+
+.footer a {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
 }
 
 .footer .small-print {
   flex-basis: 100%;
   text-align: center;
-}
-
-/* Each sentence on a line of its own, the short one over the long one. */
-.footer .small-print span {
-  display: block;
-}
-
-/* A product's size and its button share a row, lined up along the bottom; they stack if the card is too narrow. */
-.buy-row {
-  display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 0.6rem 0.75rem;
-}
-
-.buy-row .field {
-  flex: 0 0 auto;
-}
-
-/* Sizes are a letter or two: the box only needs to be that wide. */
-.buy-row select {
-  width: auto;
-  min-width: 4.8rem;
-}
-
-.buy-row .button {
-  white-space: nowrap;
-}
-
-/* Under a product's button: what pressing it did. It keeps its line whether or not it has anything to say, so cards stay the same height. */
-.product .added {
-  min-height: 1.4em;
-  margin: 0.6rem 0 0;
-  font-size: 0.9rem;
-}
-
-/* The button that sends an answer, with a quiet word beside it about the keys. */
-.send-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-}
-
-.send-row .note {
-  font-size: 0.85rem;
+  color: var(--color-soft);
+  font-size: 0.95rem;
+  /* One line where there is room. Where there is not, the two lines come out even. */
+  text-wrap: balance;
 }
 
 /* Two questions on one sheet need more air between them than the parts of one question. */
