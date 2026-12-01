@@ -81,15 +81,18 @@ export function ProgressPage({ me }: Account) {
         <ul className="badge-list">
           {progress.badges.map((badge) => (
             <li key={badge.slug} className="badge" data-status={badge.status}>
-              <strong>{badge.name}</strong>
-              {badge.description}
-              {badge.status === 'earned' ? (
-                <div className="note">Earned</div>
-              ) : (
-                <div className="note">
-                  {badge.current} of {badge.target}
-                </div>
-              )}
+              <img src={`/badges/${badge.slug}.webp`} width={256} height={256} alt="" loading="lazy" />
+              <div>
+                <strong>{badge.name}</strong>
+                {badge.description}
+                {badge.status === 'earned' ? (
+                  <div className="note">Earned</div>
+                ) : (
+                  <div className="note">
+                    {badge.current} of {badge.target}
+                  </div>
+                )}
+              </div>
             </li>
           ))}
         </ul>

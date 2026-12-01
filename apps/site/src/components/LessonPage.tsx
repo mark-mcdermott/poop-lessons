@@ -155,8 +155,11 @@ export function LessonPage({ me, refresh }: Account) {
             </div>
           </dl>
           {done.badges.map((badge) => (
-            <p key={badge.slug} className="said" data-tone="good">
-              <strong>New badge: {badge.name}.</strong> {badge.description}
+            <p key={badge.slug} className="said new-badge" data-tone="good">
+              <img src={`/badges/${badge.slug}.webp`} width={256} height={256} alt="" />
+              <span>
+                <strong>New badge: {badge.name}.</strong> {badge.description}
+              </span>
             </p>
           ))}
           <p className="note">The questions you answered will come back in Review, spaced out so they stick.</p>
