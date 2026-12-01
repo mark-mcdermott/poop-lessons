@@ -421,7 +421,7 @@ body > main {
   max-width: 14rem;
 }
 
-.masthead nav .menu-list a,
+.menu-list a,
 .menu-list button {
   display: block;
   width: 100%;
@@ -436,18 +436,18 @@ body > main {
   cursor: pointer;
 }
 
-.masthead nav .menu-list a:hover,
+.menu-list a:hover,
 .menu-list button:hover {
   background: var(--color-crease);
   text-decoration: none;
 }
 
-.masthead nav .menu-list a[aria-current='page']::after {
+.menu-list a[aria-current='page']::after {
   content: none;
 }
 
 /* The page you are on, marked the same way a pointed-at choice is. */
-.masthead nav .menu-list a[aria-current='page'] {
+.menu-list a[aria-current='page'] {
   background: var(--color-crease);
   font-weight: 800;
 }
