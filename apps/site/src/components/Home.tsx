@@ -98,7 +98,7 @@ export function Home(account: Account) {
           <p className="hero-line">Learn anything, one sitting at a time.</p>
           <p className="hero-copy">Pick any topic. Professor Poo turns it into bite-sized lessons and quizzes you can finish in about three minutes.</p>
           <StartCourse {...account} picked={picked} />
-          <ul className="facts">
+          <ul className="perks">
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" aria-hidden="true">
                 <path d="M13 2 5 14h6l-1 8 9-12h-6z" />

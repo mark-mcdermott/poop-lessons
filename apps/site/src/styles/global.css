@@ -39,7 +39,9 @@
 
 html {
   color-scheme: light;
-  background: var(--color-tile);
+  /* What shows when a phone lets the page be dragged past its end. The footer is the paler colour, so that is what is underneath. */
+  background: var(--color-pale);
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -51,6 +53,7 @@ body {
   font-size: 1.0625rem;
   line-height: 1.55;
   background: var(--color-tile);
+  overflow-x: clip;
   /* The footer sits at the bottom of the window on a short page. */
   display: flex;
   flex-direction: column;
@@ -87,6 +90,15 @@ a {
 .wrap-wide {
   width: min(100% - 2rem, 66rem);
   margin-inline: auto;
+}
+
+/* And above the top of the page, when it is dragged down, the page's own colour carries on. */
+body::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: -100vh 0 100% 0;
+  background: var(--color-tile);
 }
 
 /* Whatever holds the page fills the window's height, so the footer is pushed to the bottom. */
@@ -224,6 +236,22 @@ body > main {
 
   .masthead nav .get-started {
     padding: 0.4rem 0.9rem;
+  }
+
+  /* For a visitor on a phone: the name in the middle, and the links spread across the row under it. */
+  .masthead:not(.bar) {
+    justify-content: center;
+    gap: 0.6rem;
+  }
+
+  .masthead:not(.bar) .brand {
+    margin-inline: auto;
+  }
+
+  .masthead:not(.bar) nav {
+    flex-basis: 100%;
+    justify-content: space-between;
+    gap: 0.5rem;
   }
 
   /* In the bar, the name and the picture share the first row and the links take the second. */
@@ -895,7 +923,7 @@ body > main {
 }
 
 /* Under the box: what you get, in a word or two each. */
-.facts {
+.perks {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem 2rem;
@@ -904,20 +932,20 @@ body > main {
   margin: 1.3rem 0 0;
 }
 
-.facts li {
+.perks li {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-.facts svg {
+.perks svg {
   width: 1.5rem;
   height: 1.5rem;
   color: #1c8a3e;
 }
 
 /* Promised by the layout, not yet by the product: shown the day a course needs no account. */
-.facts .not-yet {
+.perks .not-yet {
   display: none;
 }
 
@@ -927,7 +955,7 @@ body > main {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     text-align: center;
-    padding: 1.5rem 1.25rem 2.25rem;
+    padding: 1.75rem 1.9rem 2.5rem;
     background: var(--color-paper);
     border-radius: 36px;
   }
@@ -942,11 +970,17 @@ body > main {
   }
 
   .hero-motto {
-    font-size: clamp(2.3rem, 12vw, 3.2rem);
+    font-size: clamp(2rem, 10.6vw, 3rem);
   }
 
-  .facts {
+  .perks {
     justify-content: center;
+  }
+
+  /* The cheer marks tuck in over the last word, so nothing pokes out past the card. */
+  .hero-motto > svg {
+    right: -0.05em;
+    top: -0.75em;
   }
 }
 
@@ -995,6 +1029,8 @@ body > main {
 
 /* The second question, asked in front of the page. */
 .ask {
+  /* The page's reset takes a dialog's own centring away; this puts it back. */
+  margin: auto;
   width: min(100% - 2rem, 30rem);
   max-height: calc(100dvh - 2rem);
   padding: clamp(1.4rem, 5vw, 2.2rem);
