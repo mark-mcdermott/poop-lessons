@@ -10,6 +10,7 @@ import {
 import { useEffect, useState, type SubmitEvent } from 'react';
 import { api, said } from '../client/api';
 import { cart, useCart } from '../client/cart';
+import { useKept } from '../client/kept';
 import { useQuery } from '../client/useMe';
 
 const NO_ADDRESS: Address = { name: '', line1: '', line2: null, city: '', state: null, postalCode: '', country: 'US' };
@@ -64,8 +65,8 @@ function Product({ product }: { product: ShopProduct }) {
 export function ShopPage() {
   const order = useQuery('order');
   const lines = useCart();
-  const [shop, setShop] = useState<ShopAnswer | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { data: shop, error: shut } = useKept<ShopAnswer>('/api/store/catalog');
+  const error = shut && !shop ? said(shut) : null;
   const [address, setAddress] = useState<Address>(NO_ADDRESS);
   const [quotes, setQuotes] = useState<ShippingQuote[] | null>(null);
   const [shippingId, setShippingId] = useState<string | null>(null);
@@ -74,13 +75,6 @@ export function ShopPage() {
   const [problem, setProblem] = useState<string | null>(null);
   /** The cart only asks where to send things once "Check out" is pressed, so adding something never looks like being hurried to pay. */
   const [checkingOut, setCheckingOut] = useState(false);
-
-  useEffect(() => {
-    api
-      .get<ShopAnswer>('/api/store/catalog')
-      .then(setShop)
-      .catch((thrown) => setError(said(thrown)));
-  }, []);
 
   // The order went through: the cart has done its job.
   useEffect(() => {

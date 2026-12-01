@@ -1,6 +1,7 @@
 import { DIFFICULTIES, DIFFICULTY_LABEL, TOPIC_MAX_LENGTH, type CourseView, type Difficulty } from '@pooplessons/lessons';
 import { useEffect, useState, type SubmitEvent, useRef } from 'react';
 import { api, ApiError, said } from '../client/api';
+import { forgetKept } from '../client/kept';
 import type { Account } from '../client/useMe';
 import { IN_APP } from '../client/server';
 import { AuthForm } from './AuthForm';
@@ -91,6 +92,8 @@ export function StartCourse({ me, refresh }: Account) {
       const { course } = await api.post<{ course: CourseView }>('/api/courses', { topic: asked, difficulty: level });
       window.localStorage.removeItem(PENDING);
       window.localStorage.removeItem(PENDING_LEVEL);
+      // The list of courses kept in this browser does not have the new one in it.
+      forgetKept();
       window.location.assign(`/learn/?lesson=${course.nextLessonId}`);
     } catch (thrown) {
       window.localStorage.removeItem(PENDING_LEVEL);

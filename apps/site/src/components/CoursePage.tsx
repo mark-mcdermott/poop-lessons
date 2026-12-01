@@ -1,28 +1,25 @@
 import { DIFFICULTY_LABEL, type CourseView } from '@pooplessons/lessons';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { api, said } from '../client/api';
+import { forgetKept, useKept } from '../client/kept';
 import { useQuery, type Account } from '../client/useMe';
 
 /** One course laid out as its roll: every lesson, which are done, and which is next. */
 export function CoursePage({ me }: Account) {
   const id = useQuery('id');
-  const [course, setCourse] = useState<CourseView | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { data, error: missing } = useKept<{ course: CourseView }>(me && id ? `/api/courses/${id}` : null);
+  const course = data?.course ?? null;
+  const [failed, setError] = useState<string | null>(null);
   const [removing, setRemoving] = useState(false);
-
-  useEffect(() => {
-    if (!me || !id) return;
-    api
-      .get<{ course: CourseView }>(`/api/courses/${id}`)
-      .then((answer) => setCourse(answer.course))
-      .catch((thrown) => setError(said(thrown)));
-  }, [me, id]);
+  const error = failed ?? (missing && !course ? said(missing) : null);
 
   async function remove() {
     if (!course || !window.confirm(`Remove "${course.title}" and everything you have learned in it? This cannot be undone.`)) return;
     setRemoving(true);
     try {
       await api.remove(`/api/courses/${course.id}`);
+      // The lists that had this course in them are out of date now.
+      forgetKept();
       window.location.assign('/courses/');
     } catch (thrown) {
       setError(said(thrown));

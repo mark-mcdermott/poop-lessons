@@ -1,0 +1,95 @@
+import { useEffect, useState } from 'react';
+import { api, ApiError } from './api';
+
+// What a page was last told, kept in the browser so the page can draw at once
+// the next time instead of sitting empty while it asks again. Like the kept
+// answer to "who is logged in", it is only a first guess: the page always
+// asks, and what comes back replaces it. Logging in or out throws it all away.
+
+const PREFIX = 'pooplessons.kept:';
+
+function read<T>(path: string): T | undefined {
+  try {
+    const found = window.localStorage.getItem(PREFIX + path);
+    return found === null ? undefined : (JSON.parse(found) as T);
+  } catch {
+    return undefined;
+  }
+}
+
+function write(path: string, value: unknown): void {
+  try {
+    window.localStorage.setItem(PREFIX + path, JSON.stringify(value));
+  } catch {
+    // Full, or not allowed: the page just waits for its answer next time.
+  }
+}
+
+/** Forgets everything kept. For when who is logged in changes. */
+export function forgetKept(): void {
+  try {
+    for (const key of Object.keys(window.localStorage)) {
+      if (key.startsWith(PREFIX)) window.localStorage.removeItem(key);
+    }
+  } catch {
+    // Nothing to forget.
+  }
+}
+
+/** Asks again for something another page shows, because what is kept for it has just gone out of date. */
+export function freshen(path: string): void {
+  api
+    .get<unknown>(path)
+    .then((answer) => write(path, answer))
+    .catch(() => {});
+}
+
+/** Asks for something ahead of the page that will want it, if nothing is kept for it yet. */
+export function warm(path: string): void {
+  if (read(path) !== undefined) return;
+  api
+    .get<unknown>(path)
+    .then((answer) => write(path, answer))
+    .catch(() => {});
+}
+
+/**
+ * The answer to a GET: what was kept from last time straight away, then the
+ * fresh answer when it arrives. `data` is `undefined` only on a first visit,
+ * before anything has come back. Pass `null` for nothing to ask yet.
+ */
+export function useKept<T>(path: string | null): { data: T | undefined; error: Error | null } {
+  const [data, setData] = useState<T | undefined>(() => (path ? read<T>(path) : undefined));
+  const [error, setError] = useState<Error | null>(null);
+
+  useEffect(() => {
+    if (!path) return;
+    let stale = false;
+    setData(read<T>(path));
+    setError(null);
+    api
+      .get<T>(path)
+      .then((answer) => {
+        write(path, answer);
+        if (!stale) setData(answer);
+      })
+      .catch((thrown) => {
+        if (stale) return;
+        // Not allowed to see it any more: what was kept goes. Any other trouble leaves it showing.
+        if (thrown instanceof ApiError && (thrown.status === 401 || thrown.status === 404)) {
+          try {
+            window.localStorage.removeItem(PREFIX + path);
+          } catch {
+            // Nothing kept.
+          }
+          setData(undefined);
+        }
+        setError(thrown instanceof Error ? thrown : new Error('Something went wrong.'));
+      });
+    return () => {
+      stale = true;
+    };
+  }, [path]);
+
+  return { data, error };
+}

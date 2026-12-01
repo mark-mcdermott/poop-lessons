@@ -1,6 +1,5 @@
 import type { CourseSummary } from '@pooplessons/lessons';
-import { useEffect, useState } from 'react';
-import { api } from '../client/api';
+import { useKept } from '../client/kept';
 import type { Account } from '../client/useMe';
 import { Continue, ReviewDue } from './CourseBits';
 
@@ -10,14 +9,9 @@ import { Continue, ReviewDue } from './CourseBits';
  * start something new. The full list of courses is on its own page.
  */
 export function DashboardPage({ me }: Account) {
-  const [courses, setCourses] = useState<CourseSummary[] | null>(null);
-
-  useEffect(() => {
-    api
-      .get<{ courses: CourseSummary[] }>('/api/courses')
-      .then((answer) => setCourses(answer.courses))
-      .catch(() => setCourses([]));
-  }, []);
+  // What was listed last time shows at once; the fresh list replaces it when it arrives.
+  const { data, error } = useKept<{ courses: CourseSummary[] }>('/api/courses');
+  const courses = data?.courses ?? (error ? [] : null);
 
   if (!me) return null;
   const current = courses?.find((course) => course.nextLessonId) ?? null;

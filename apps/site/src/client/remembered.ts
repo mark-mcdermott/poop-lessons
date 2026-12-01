@@ -1,4 +1,5 @@
 import type { Me } from '@pooplessons/lessons';
+import { forgetKept } from './kept';
 
 // The last answer to "who is logged in", kept in the browser so the next page
 // can draw at once instead of waiting to be told again. It is only ever a
@@ -24,7 +25,9 @@ export const remembered = {
       // A browser that will not keep it just waits for the answer each time.
     }
   },
+  /** Forgets who was logged in, and with them everything kept about their pages. */
   forget(): void {
+    forgetKept();
     try {
       window.localStorage.removeItem(KEY);
     } catch {

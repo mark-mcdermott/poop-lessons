@@ -1,25 +1,16 @@
 import type { Progress } from '@pooplessons/lessons';
-import { useEffect, useState } from 'react';
-import { api, said } from '../client/api';
+import { said } from '../client/api';
+import { useKept } from '../client/kept';
 import type { Account } from '../client/useMe';
 
 /** What has been learned so far: level, streak, the last two weeks and the badges. */
 export function ProgressPage({ me }: Account) {
-  const [progress, setProgress] = useState<Progress | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { data: progress, error } = useKept<Progress>(me ? '/api/progress' : null);
 
-  useEffect(() => {
-    if (!me) return;
-    api
-      .get<Progress>('/api/progress')
-      .then(setProgress)
-      .catch((thrown) => setError(said(thrown)));
-  }, [me]);
-
-  if (error) {
+  if (error && !progress) {
     return (
       <main className="wrap">
-        <p className="sheet">{error}</p>
+        <p className="sheet">{said(error)}</p>
       </main>
     );
   }

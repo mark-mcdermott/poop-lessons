@@ -1,6 +1,7 @@
 import type { Me } from '@pooplessons/lessons';
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from './api';
+import { forgetKept, warm } from './kept';
 import { remembered } from './remembered';
 
 export interface Account {
@@ -17,9 +18,13 @@ export function useMe(): Account {
       const me = await api.get<Me>('/api/me');
       remembered.set(me);
       setMe(me);
+      // The two pages most likely to be opened next are asked for now, so they are ready.
+      warm('/api/courses');
+      warm('/api/progress');
     } catch (error) {
       // Only "nobody is logged in" empties it. A hiccup leaves what was there.
       if (error instanceof ApiError && error.status === 401) {
+        forgetKept();
         remembered.set(null);
         setMe(null);
       } else setMe((current) => current ?? null);

@@ -47,6 +47,7 @@ function AccountMenu({ me, page }: { me: Me; page: PageName }) {
         <Avatar me={me} />
       </button>
       <div className="menu-list">
+        <div className="menu-sheet">
         <p className="menu-who">{me.name}</p>
         <a href="/dashboard/" aria-current={here('dashboard')}>
           Dashboard
@@ -60,6 +61,7 @@ function AccountMenu({ me, page }: { me: Me; page: PageName }) {
         <button type="button" onClick={() => void logOut()}>
           Log out
         </button>
+        </div>
       </div>
     </div>
   );

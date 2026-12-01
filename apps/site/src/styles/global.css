@@ -255,12 +255,9 @@ a {
   }
 }
 
-/* The sheet of paper the choices are on. */
-.menu-list::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0.6rem 0 0;
+/* The sheet of paper the choices are on. Everything inside is cut off at its border, so nothing draws across it. */
+.menu-sheet {
+  overflow: hidden;
   background: var(--color-paper);
   border: 2.5px solid var(--color-ink);
   border-radius: 14px;
@@ -303,8 +300,13 @@ a {
   content: none;
 }
 
+/* The page you are on, marked the same way a pointed-at choice is. */
+.masthead nav .menu-list a[aria-current='page'] {
+  background: var(--color-crease);
+  font-weight: 800;
+}
+
 .menu-list button {
-  margin-bottom: 0.35rem;
   border-top: 2px dashed var(--color-crease);
 }
 
