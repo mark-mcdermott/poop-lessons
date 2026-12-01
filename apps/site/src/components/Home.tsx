@@ -8,7 +8,7 @@ import { MOTTO } from '../brand';
 import { Cheer, WaveEdge } from './Mascot';
 
 /** Topics to show off what can be asked for, and one more that sits in the box as its hint. */
-const TRIES = ['History of hip-hop', 'Jazz theory', 'Synthesis and sound design', 'How memory works', 'Why money exists', 'Why we dream'];
+const TRIES = ['History of hip-hop', 'Jazz theory', 'Synthesis and sound design', 'The French Revolution', 'Spanish conjugations', 'AI side hustles'];
 const IN_THE_BOX = 'How to read binary';
 
 /** The motto in two parts: its first word, and the rest, which gets the highlighter. */
