@@ -104,7 +104,10 @@ export function Home({ me, refresh }: Account) {
   /** The topic is in: ask how much of it is known. */
   function ask(event: SubmitEvent) {
     event.preventDefault();
-    if (topic.trim().length < 2) {
+    const asked = topic.trim();
+    // Nothing typed: take the topic the box is suggesting. The next step names it and offers a way back.
+    if (!asked) setTopic(IN_THE_BOX);
+    else if (asked.length < 2) {
       topicBox.current?.focus();
       return;
     }
