@@ -38,6 +38,15 @@ const [mottoStart, mottoEnd] = [MOTTO.split(' ')[0], MOTTO.split(' ').slice(1).j
 
 /** Where a topic typed before logging in waits, so it is still there after the email link. */
 const PENDING = 'pooplessons:topic';
+/** And the level picked for it, kept the same way. */
+const PENDING_LEVEL = 'pooplessons:level';
+
+/** What each starting level means for the lessons, in a line. */
+const LEVEL_MEANS: Record<Difficulty, string> = {
+  beginner: 'Start from the very beginning.',
+  intermediate: 'Skip the basics and build on them.',
+  advanced: 'Go straight to the hard parts.',
+};
 
 function Squares({ course }: { course: CourseSummary }) {
   return (
@@ -60,10 +69,31 @@ export function Home({ me, refresh }: Account) {
   const topicBox = useRef<HTMLInputElement>(null);
   const [[inTheBox, ...tries]] = useState(() => someTopics() as [string, ...string[]]);
 
+  // The form asks one thing at a time: the topic, then how much of it is known already.
+  const [step, setStep] = useState<'topic' | 'level'>('topic');
+  // Set once a level has been picked and an account is all that is missing.
+  const resume = useRef(false);
+
   useEffect(() => {
     const waiting = window.localStorage.getItem(PENDING);
-    if (waiting) setTopic(waiting);
+    if (!waiting) return;
+    setTopic(waiting);
+    const level = window.localStorage.getItem(PENDING_LEVEL) as Difficulty | null;
+    if (level && DIFFICULTIES.includes(level)) {
+      setDifficulty(level);
+      setStep('level');
+      // Only the link in the confirmation email carries straight on; any other visit just shows the question again.
+      resume.current = new URLSearchParams(window.location.search).has('verified');
+    }
   }, []);
+
+  // Back from logging in or confirming an email with everything already answered: carry on.
+  useEffect(() => {
+    if (!me || !resume.current) return;
+    resume.current = false;
+    const kept = window.localStorage.getItem(PENDING_LEVEL) as Difficulty | null;
+    void begin(kept && DIFFICULTIES.includes(kept) ? kept : difficulty);
+  }, [me]);
 
   useEffect(() => {
     if (!me) return;
@@ -73,28 +103,48 @@ export function Home({ me, refresh }: Account) {
       .catch(() => setCourses([]));
   }, [me]);
 
-  async function start(event?: SubmitEvent) {
-    event?.preventDefault();
-    const asked = topic.trim();
-    if (asked.length < 2) {
+  /** The topic is in: ask how much of it is known. */
+  function ask(event: SubmitEvent) {
+    event.preventDefault();
+    if (topic.trim().length < 2) {
       topicBox.current?.focus();
       return;
     }
+    setError(null);
+    setStep('level');
+  }
+
+  /** Both answers are in: plan the course, or first ask for somewhere to keep it. */
+  async function begin(level: Difficulty) {
+    const asked = topic.trim() || window.localStorage.getItem(PENDING) || '';
+    setDifficulty(level);
     if (!me) {
       window.localStorage.setItem(PENDING, asked);
+      window.localStorage.setItem(PENDING_LEVEL, level);
+      resume.current = true;
       setWantsAccount(true);
       return;
     }
     setBusy(true);
     setError(null);
     try {
-      const { course } = await api.post<{ course: CourseView }>('/api/courses', { topic: asked, difficulty });
+      const { course } = await api.post<{ course: CourseView }>('/api/courses', { topic: asked, difficulty: level });
       window.localStorage.removeItem(PENDING);
+      window.localStorage.removeItem(PENDING_LEVEL);
       window.location.assign(`/learn/?lesson=${course.nextLessonId}`);
     } catch (thrown) {
+      window.localStorage.removeItem(PENDING_LEVEL);
       setError(thrown instanceof Error ? thrown : new Error(said(thrown)));
       setBusy(false);
     }
+  }
+
+  function changeTopic() {
+    window.localStorage.removeItem(PENDING_LEVEL);
+    resume.current = false;
+    setWantsAccount(false);
+    setError(null);
+    setStep('topic');
   }
 
   const atLimit = error instanceof ApiError && error.code === 'course_limit';
@@ -122,75 +172,87 @@ export function Home({ me, refresh }: Account) {
         </div>
       </section>
 
-      <form className="sheet card stack" style={{ '--gap': '1.75rem' } as React.CSSProperties} onSubmit={start}>
-        <h2 className="form-title cheer">
-          <Cheer />
-          Start a course
-          <Cheer />
-        </h2>
-        <label className="field">
-          <span>What do you want to learn?</span>
-          <input
-            className="topic-input"
-            ref={topicBox}
-            value={topic}
-            onChange={(event) => setTopic(event.target.value)}
-            maxLength={TOPIC_MAX_LENGTH}
-            placeholder={inTheBox}
-            disabled={busy}
-          />
-        </label>
-        <fieldset className="levels">
-          <legend>How much do you know already?</legend>
-          {DIFFICULTIES.map((level) => (
-            <label key={level}>
-              <input type="radio" name="level" checked={difficulty === level} onChange={() => setDifficulty(level)} disabled={busy} />
-              <span>{DIFFICULTY_LABEL[level]}</span>
+      <form className="sheet card stack" style={{ '--gap': '1.75rem' } as React.CSSProperties} onSubmit={ask}>
+        {step === 'topic' ? (
+          <>
+            <h2 className="form-title cheer">
+              <Cheer />
+              Start a course
+              <Cheer />
+            </h2>
+            <label className="field">
+              <span>What do you want to learn?</span>
+              <input
+                className="topic-input"
+                ref={topicBox}
+                value={topic}
+                onChange={(event) => setTopic(event.target.value)}
+                maxLength={TOPIC_MAX_LENGTH}
+                placeholder={inTheBox}
+              />
             </label>
-          ))}
-        </fieldset>
-        {error && (
-          <p className="said" data-tone="bad" role="alert">
-            {error.message} {atLimit && !IN_APP && <a href="/account/">See Pro</a>}
-          </p>
-        )}
-        <div className="form-go">
-          <button className="button go" type="submit" disabled={busy}>
-            {busy ? (
-              <>
-                <i className="waiting" /> Planning your course
-              </>
-            ) : (
-              <>Start learning &rarr;</>
+            <div className="form-go">
+              <button className="button go" type="submit">
+                Start learning &rarr;
+              </button>
+              <p className="form-facts note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M13 2 5 14h6l-1 8 9-12h-6z" />
+                </svg>
+                A lesson takes about 3 minutes. Free to start.
+              </p>
+            </div>
+            {!topic && (
+              <div className="tries-block">
+                <p className="cheer">
+                  <Cheer />
+                  Or try one of these
+                  <Cheer />
+                </p>
+                <ul className="tries note" aria-label="Topics to try">
+                  {tries.map((example) => (
+                    <li key={example}>
+                      <button type="button" className="textlink" onClick={() => setTopic(example)}>
+                        {example}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
-          </button>
-          {!busy && (
-            <p className="form-facts note">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" aria-hidden="true">
-                <path d="M13 2 5 14h6l-1 8 9-12h-6z" />
-              </svg>
-              A lesson takes about 3 minutes. Free to start.
+          </>
+        ) : (
+          <>
+            <h2 className="form-title">One quick question</h2>
+            <p className="level-ask">
+              <strong>{topic.trim()}</strong>
+              How much of this do you know already?
             </p>
-          )}
-        </div>
-        {busy && <p className="note">This takes a few seconds. The plan comes first, then your first lesson.</p>}
-        {!topic && !busy && (
-          <div className="tries-block">
-            <p className="cheer">
-              <Cheer />
-              Or try one of these
-              <Cheer />
-            </p>
-            <ul className="tries note" aria-label="Topics to try">
-              {tries.map((example) => (
-                <li key={example}>
-                  <button type="button" className="textlink" onClick={() => setTopic(example)}>
-                    {example}
-                  </button>
-                </li>
+            <div className="choices" role="group" aria-label="How much you know already">
+              {DIFFICULTIES.map((level) => (
+                <button key={level} type="button" className="choice" aria-pressed={(busy || wantsAccount) && difficulty === level} disabled={busy} onClick={() => void begin(level)}>
+                  <b>{DIFFICULTY_LABEL[level]}</b>
+                  <span>{LEVEL_MEANS[level]}</span>
+                </button>
               ))}
-            </ul>
-          </div>
+            </div>
+            {error && (
+              <p className="said" data-tone="bad" role="alert">
+                {error.message} {atLimit && !IN_APP && <a href="/account/">See Pro</a>}
+              </p>
+            )}
+            {busy ? (
+              <p className="note" style={{ textAlign: 'center' }}>
+                <i className="waiting" /> Planning your course. The plan comes first, then your first lesson.
+              </p>
+            ) : (
+              <p className="note" style={{ textAlign: 'center' }}>
+                <button type="button" className="textlink" onClick={changeTopic}>
+                  &larr; Change the topic
+                </button>
+              </p>
+            )}
+          </>
         )}
         <WaveEdge waves={7} className="wave-edge narrow" />
         <WaveEdge waves={13} className="wave-edge wide" />

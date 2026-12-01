@@ -663,54 +663,78 @@ a {
   padding: 0.9rem 1rem;
 }
 
-.levels {
-  display: flex;
-  gap: 0.5rem;
-  border: 0;
-  padding: 0;
+.level-ask {
   margin: 0;
+  text-align: center;
+  font-size: 1.05rem;
 }
 
-.levels legend {
-  font-weight: 700;
-  margin-bottom: 0.6rem;
-  padding: 0;
+.level-ask strong {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 1.3rem;
+  overflow-wrap: anywhere;
 }
 
-/* Three across, sharing the row evenly, on a phone as much as anywhere. */
-.levels label {
-  position: relative;
-  flex: 1 1 0;
-  min-width: 0;
+/* Three answers, one under the other; pressing one is the answer and the go-ahead. */
+.choices {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.choice {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.85rem 1.2rem;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 rgb(58 36 22 / 0.16);
   cursor: pointer;
 }
 
-.levels input {
-  position: absolute;
-  opacity: 0;
-  inset: 0;
+.choice b {
+  font-size: 1.1rem;
 }
 
-.levels span {
-  display: block;
-  padding: 0.55rem 0.3rem;
-  text-align: center;
-  white-space: nowrap;
-  font-size: clamp(0.88rem, 3.7vw, 1rem);
-  border: 2.5px solid var(--color-ink);
-  border-radius: 999px;
-  background: var(--color-paper);
-  font-weight: 700;
+.choice span {
+  color: var(--color-soft);
+  font-size: 0.95rem;
 }
 
-.levels input:checked + span {
-  background: var(--color-ink);
-  color: var(--color-paper);
+.choice[aria-pressed='true'] {
+  background: var(--color-yellow);
 }
 
-.levels input:focus-visible + span {
-  outline: 3px solid var(--color-ink);
-  outline-offset: 2px;
+.choice[aria-pressed='true'] span {
+  color: var(--color-ink);
+}
+
+/* Only where there is a pointer to hover with: on a phone a "hover" sticks after a tap. */
+@media (hover: hover) {
+  .choice:hover:not(:disabled) {
+    background: var(--color-yellow);
+  }
+
+  .choice:hover:not(:disabled) span {
+    color: var(--color-ink);
+  }
+}
+
+.choice:active:not(:disabled) {
+  translate: 0 2px;
+  box-shadow: 0 2px 0 rgb(58 36 22 / 0.16);
+}
+
+.choice:disabled {
+  cursor: default;
+}
+
+.choice:disabled:not([aria-pressed='true']) {
+  opacity: 0.5;
 }
 
 /*
