@@ -1,6 +1,7 @@
 import type { AnswerResult, QuestionView } from '@pooplessons/lessons';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { said } from '../client/api';
+import { confetti, rightAnswer } from '../client/cheer';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
@@ -26,10 +27,23 @@ export function Question({ question, result, scored, onAnswer }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [text, setText] = useState('');
   const shownAt = useRef(Date.now());
+  // Set when an answer is sent from here, so only a fresh mark is cheered and not one shown again on a later visit.
+  const fresh = useRef(false);
+  const [flourish, setFlourish] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!fresh.current || !result) return;
+    fresh.current = false;
+    if (!result.correct || !scored) return;
+    const earned = rightAnswer();
+    if (earned === 'confetti') confetti();
+    else setFlourish(earned);
+  }, [result]);
 
   async function answer(given: Omit<Given, 'responseMs'>) {
     setBusy(true);
     setError(null);
+    fresh.current = true;
     try {
       await onAnswer({ ...given, responseMs: Date.now() - shownAt.current });
     } catch (thrown) {
@@ -40,7 +54,7 @@ export function Question({ question, result, scored, onAnswer }: Props) {
   }
 
   const verdict = result && (
-    <div className="said unroll" data-tone={result.correct ? 'good' : scored ? 'bad' : undefined} role="status">
+    <div className="said unroll" data-tone={result.correct ? 'good' : scored ? 'bad' : undefined} data-cheer={flourish ?? undefined} role="status">
       <strong>{result.correct ? (scored ? 'Right.' : 'Good guess.') : scored ? 'Not this time.' : 'Not what happens.'}</strong>{' '}
       {result.feedback ?? result.explanation}
       {result.feedback && result.expectedAnswer && (

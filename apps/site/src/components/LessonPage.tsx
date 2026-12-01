@@ -2,6 +2,7 @@ import type { AnswerResult, LessonCompletion, LessonView } from '@pooplessons/le
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, said } from '../client/api';
 import { LESSON_DONE } from '../brand';
+import { confetti } from '../client/cheer';
 import { IN_APP } from '../client/server';
 import { useQuery, type Account } from '../client/useMe';
 import { Markdown } from './Markdown';
@@ -190,7 +191,10 @@ export function LessonPage({ me, refresh }: Account) {
   async function finish() {
     setFinishing(true);
     try {
-      setDone(await api.post<LessonCompletion>(`/api/lessons/${lesson!.id}/complete`));
+      const completion = await api.post<LessonCompletion>(`/api/lessons/${lesson!.id}/complete`);
+      setDone(completion);
+      // The last lesson of a course, finished just now and not before.
+      if (completion.courseFinished && !lesson!.completed) confetti();
       void refresh();
     } catch (thrown) {
       setError(said(thrown));

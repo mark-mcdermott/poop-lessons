@@ -1214,9 +1214,84 @@ a.outline-row:hover h3 {
   }
 }
 
+/*
+  Ten small flourishes for a right answer, one of which plays now and then.
+  Each is over in under a second and moves nothing but the green note itself.
+*/
+[data-cheer] {
+  transform-origin: 50% 60%;
+}
+
+[data-cheer='1'] { animation: cheer-jiggle 0.6s ease-in-out; }
+[data-cheer='2'] { animation: cheer-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+[data-cheer='3'] { animation: cheer-hop 0.7s ease-out; }
+[data-cheer='4'] { animation: cheer-tada 0.8s ease-in-out; }
+[data-cheer='5'] { animation: cheer-squish 0.6s ease-in-out; }
+[data-cheer='6'] { animation: cheer-swing 0.8s ease-in-out; transform-origin: 50% 0; }
+[data-cheer='7'] { animation: cheer-nod 0.6s ease-in-out; }
+[data-cheer='8'] { animation: cheer-tilt 0.7s ease-in-out; }
+[data-cheer='9'] { animation: cheer-pulse 0.9s ease-in-out; }
+[data-cheer='10'] { animation: cheer-shimmy 0.7s ease-in-out; }
+
+@keyframes cheer-jiggle {
+  20% { rotate: -2deg; }
+  40% { rotate: 2deg; }
+  60% { rotate: -1.2deg; }
+  80% { rotate: 1deg; }
+}
+
+@keyframes cheer-pop {
+  0% { scale: 0.94; }
+  60% { scale: 1.05; }
+}
+
+@keyframes cheer-hop {
+  30% { translate: 0 -10px; }
+  55% { translate: 0 0; }
+  75% { translate: 0 -4px; }
+}
+
+@keyframes cheer-tada {
+  15% { scale: 0.97; rotate: -1.5deg; }
+  40%, 70% { scale: 1.04; rotate: 1.5deg; }
+  55% { scale: 1.04; rotate: -1.5deg; }
+}
+
+@keyframes cheer-squish {
+  30% { scale: 1.05 0.92; }
+  60% { scale: 0.97 1.06; }
+}
+
+@keyframes cheer-swing {
+  20% { rotate: 2.5deg; }
+  45% { rotate: -2deg; }
+  70% { rotate: 1deg; }
+}
+
+@keyframes cheer-nod {
+  30% { translate: 0 5px; }
+  60% { translate: 0 -3px; }
+}
+
+@keyframes cheer-tilt {
+  35% { rotate: -2.5deg; translate: -3px 0; }
+  70% { rotate: 1deg; translate: 2px 0; }
+}
+
+@keyframes cheer-pulse {
+  30%, 70% { scale: 1.03; }
+  50% { scale: 0.99; }
+}
+
+@keyframes cheer-shimmy {
+  15%, 45%, 75% { translate: -4px 0; }
+  30%, 60%, 90% { translate: 4px 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .unroll,
-  .waiting {
+  .waiting,
+  [data-cheer] {
     animation: none;
   }
 }
