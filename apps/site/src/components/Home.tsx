@@ -1,11 +1,11 @@
 import { DIFFICULTIES, DIFFICULTY_LABEL, TOPIC_MAX_LENGTH, type CourseSummary, type CourseView, type Difficulty } from '@pooplessons/lessons';
-import { useEffect, useState, type SubmitEvent } from 'react';
+import { useEffect, useState, type SubmitEvent, useRef } from 'react';
 import { api, ApiError, said } from '../client/api';
 import type { Account } from '../client/useMe';
 import { IN_APP } from '../client/server';
 import { AuthForm } from './AuthForm';
 import { MOTTO } from '../brand';
-import { Mascot } from './Mascot';
+import { Cheer, WaveEdge } from './Mascot';
 
 /** Topics to show off what can be asked for. Six are offered at a time and one more sits in the box. */
 const TOPICS = [
@@ -57,6 +57,7 @@ export function Home({ me, refresh }: Account) {
   const [error, setError] = useState<ApiError | Error | null>(null);
   const [wantsAccount, setWantsAccount] = useState(false);
   const [courses, setCourses] = useState<CourseSummary[] | null>(null);
+  const topicBox = useRef<HTMLInputElement>(null);
   const [[inTheBox, ...tries]] = useState(() => someTopics() as [string, ...string[]]);
 
   useEffect(() => {
@@ -75,7 +76,10 @@ export function Home({ me, refresh }: Account) {
   async function start(event?: SubmitEvent) {
     event?.preventDefault();
     const asked = topic.trim();
-    if (asked.length < 2) return;
+    if (asked.length < 2) {
+      topicBox.current?.focus();
+      return;
+    }
     if (!me) {
       window.localStorage.setItem(PENDING, asked);
       setWantsAccount(true);
@@ -96,40 +100,39 @@ export function Home({ me, refresh }: Account) {
   const atLimit = error instanceof ApiError && error.code === 'course_limit';
 
   return (
-    <main className="wrap stack" style={{ '--gap': '2.5rem' } as React.CSSProperties}>
+    <main className="wrap stack" style={{ '--gap': '4.5rem' } as React.CSSProperties}>
       <section className="hero">
+        <p className="hero-title">Poop Lessons</p>
         <img className="professor" src="/brand/professor-poo.webp?v=2" width={725} height={900} alt="Professor Poo, a cheerful poop in glasses and a varsity sweater, holding a book" />
-        <div className="hero-side">
-          <p className="hero-name" aria-hidden="true">
-            <Mascot />
-            pooplessons
+        <div className="scroll">
+          <img src="/brand/scroll.webp" width={2087} height={674} alt="" />
+          <p>
+            <span>
+              {mottoStart} <span className="stroke">{mottoEnd}</span>
+            </span>
           </p>
-          <div className="scroll">
-            <img src="/brand/scroll.webp" width={2087} height={674} alt="" />
-            <p>
-              <span>
-                {mottoStart} <span className="stroke">{mottoEnd}</span>
-              </span>
-            </p>
-          </div>
-          <h1 className="hero-line">Learn anything, one sitting at a time.</h1>
         </div>
-        {!me && (
-          <p className="hero-copy">
-            Name a topic. Professor Poo turns it into a short course and hands you one lesson at a time. Each takes about three
-            minutes, which is just long enough for a productive bathroom break.
-          </p>
-        )}
+        <div className="hero-words">
+          <h1 className="hero-line">Learn anything, one sitting at a time.</h1>
+          {!me && (
+            <p className="hero-copy">
+              Pick any topic. Professor Poo turns it into bite-sized lessons and quizzes you can finish in about three minutes.
+            </p>
+          )}
+        </div>
       </section>
 
-      <div>
-      <div className="holder" />
-      <form className="sheet stack" style={{ '--gap': '1.75rem' } as React.CSSProperties} onSubmit={start}>
-        <h2 className="form-title">Start a course</h2>
+      <form className="sheet card stack" style={{ '--gap': '1.75rem' } as React.CSSProperties} onSubmit={start}>
+        <h2 className="form-title cheer">
+          <Cheer />
+          Start a course
+          <Cheer />
+        </h2>
         <label className="field">
           <span>What do you want to learn?</span>
           <input
             className="topic-input"
+            ref={topicBox}
             value={topic}
             onChange={(event) => setTopic(event.target.value)}
             maxLength={TOPIC_MAX_LENGTH}
@@ -152,20 +155,32 @@ export function Home({ me, refresh }: Account) {
           </p>
         )}
         <div className="form-go">
-          <button className="button big" type="submit" disabled={busy || topic.trim().length < 2}>
+          <button className="button go" type="submit" disabled={busy}>
             {busy ? (
               <>
                 <i className="waiting" /> Planning your course
               </>
             ) : (
-              'Start this course'
+              <>Start learning &rarr;</>
             )}
           </button>
+          {!busy && (
+            <p className="form-facts note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" aria-hidden="true">
+                <path d="M13 2 5 14h6l-1 8 9-12h-6z" />
+              </svg>
+              A lesson takes about 3 minutes. Free to start.
+            </p>
+          )}
         </div>
         {busy && <p className="note">This takes a few seconds. The plan comes first, then your first lesson.</p>}
         {!topic && !busy && (
           <div className="tries-block">
-            <p className="note">Or try one of these</p>
+            <p className="cheer">
+              <Cheer />
+              Or try one of these
+              <Cheer />
+            </p>
             <ul className="tries note" aria-label="Topics to try">
               {tries.map((example) => (
                 <li key={example}>
@@ -177,8 +192,9 @@ export function Home({ me, refresh }: Account) {
             </ul>
           </div>
         )}
+        <WaveEdge waves={7} className="wave-edge narrow" />
+        <WaveEdge waves={13} className="wave-edge wide" />
       </form>
-      </div>
 
       {wantsAccount && !me && (
         <section className="sheet unroll">

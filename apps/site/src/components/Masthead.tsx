@@ -1,5 +1,4 @@
 import type { Me } from '@pooplessons/lessons';
-import { MOTTO } from '../brand';
 import { IN_APP, onWebsite } from '../client/server';
 
 export type PageName = 'home' | 'course' | 'learn' | 'review' | 'progress' | 'account' | 'shop';
@@ -13,7 +12,7 @@ function streakWords(me: Me): string {
 export function Masthead({ me, page }: { me: Me | null | undefined; page: PageName }) {
   const here = (name: PageName) => (page === name ? 'page' : undefined);
   return (
-    <header className="wrap-wide masthead">
+    <header className="wrap-wide masthead" data-page={page}>
       <a className="brand" href="/">
         pooplessons
       </a>
@@ -65,7 +64,6 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
 export function Footer() {
   return (
     <footer className="wrap-wide footer">
-      <span className="sticker">{MOTTO}</span>
       <a href={onWebsite('/about/')}>About</a>
       {!IN_APP && <a href="/shop/">Shop</a>}
       <a href={onWebsite('/policies/')}>Policies</a>

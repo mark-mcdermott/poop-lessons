@@ -15,3 +15,33 @@ export function Mascot({ size = 36 }: { size?: number }) {
     </svg>
   );
 }
+
+/** Three short strokes of yellow, fanned out: put one either side of a heading. */
+export function Cheer() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="var(--color-yellow)" strokeWidth="3.2" strokeLinecap="round" aria-hidden="true">
+      <path d="M3 5 15 9M2 13h12M4 21l11-4" />
+    </svg>
+  );
+}
+
+/**
+ * The rippled bottom edge of a card: so many waves across, whatever the
+ * card's width. It carries the card's side borders down and round the waves.
+ */
+export function WaveEdge({ waves, className }: { waves: number; className?: string }) {
+  const step = 100 / waves;
+  const [top, bottom] = [4, 17];
+  let edge = `M0 0 V${top}`;
+  for (let wave = 0; wave < waves; wave++) {
+    const from = wave * step;
+    edge += ` C${from + step / 4} ${top} ${from + step / 4} ${bottom} ${from + step / 2} ${bottom} S${from + (step * 3) / 4} ${top} ${from + step} ${top}`;
+  }
+  edge += ' V0';
+  return (
+    <svg className={className} viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
+      <path d={`${edge} Z`} fill="var(--color-paper)" />
+      <path d={edge} fill="none" stroke="var(--color-ink)" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
