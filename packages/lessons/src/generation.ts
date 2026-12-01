@@ -248,6 +248,8 @@ const QUESTION_GUIDANCE = [
   '- A "predict" segment has exactly one question. A "check" segment has two or three. Other segments have none.',
   '- Mostly "mcq": three or four "options", one right, the wrong ones being things a person would really think. Give "correctIndex" (counting from 0) and vary where the right answer sits.',
   '- At most one "short_answer" in a lesson, in the check: a question answered in a sentence, with an "expectedAnswer" that states the concepts a good answer has.',
+  '- A "short_answer" asks ONE thing. Never join two questions with "and" ("Why does X happen, and what two things..."), and never ask for an exact count of items unless the lesson taught exactly that list in those words.',
+  '- Its "expectedAnswer" names only the ideas an answer MUST have to be right, as plainly as possible. Leave out anything that is merely one good way of putting it.',
   '- Every question has an "explanation": one or two sentences on why the right answer is right.',
 ];
 
