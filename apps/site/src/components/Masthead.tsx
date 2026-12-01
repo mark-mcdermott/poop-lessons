@@ -1,12 +1,68 @@
 import type { Me } from '@pooplessons/lessons';
+import { useEffect, useRef, useState } from 'react';
 import { useCart } from '../client/cart';
+import { logOut } from '../client/logout';
 import { IN_APP, onWebsite } from '../client/server';
+import { Avatar } from './Avatar';
 
-export type PageName = 'home' | 'course' | 'learn' | 'review' | 'progress' | 'account' | 'shop';
+export type PageName = 'home' | 'dashboard' | 'courses' | 'course' | 'learn' | 'review' | 'progress' | 'profile' | 'settings' | 'account' | 'shop';
 
 function streakWords(me: Me): string {
   if (me.streak === 0) return 'No streak yet';
   return `${me.streak} ${me.streak === 1 ? 'day' : 'days'} regular`;
+}
+
+/**
+ * Somebody's picture in the corner, and under it the places that are theirs.
+ * It opens when pressed, and for a mouse when pointed at; it shuts on a press
+ * anywhere else or on Escape.
+ */
+function AccountMenu({ me, page }: { me: Me; page: PageName }) {
+  const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+  const here = (name: PageName) => (page === name ? 'page' : undefined);
+
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: PointerEvent) => {
+      if (!menu.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      // Focus inside the menu would keep it showing for a mouse user, so it goes too.
+      (document.activeElement as HTMLElement | null)?.blur();
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open]);
+
+  return (
+    <div className="account-menu" ref={menu} data-open={open}>
+      <button type="button" className="avatar-button" aria-haspopup="true" aria-expanded={open} aria-label={`${me.name}: your account`} onClick={() => setOpen((was) => !was)}>
+        <Avatar me={me} />
+      </button>
+      <div className="menu-list">
+        <p className="menu-who">{me.name}</p>
+        <a href="/dashboard/" aria-current={here('dashboard')}>
+          Dashboard
+        </a>
+        <a href="/profile/" aria-current={here('profile')}>
+          Profile
+        </a>
+        <a href="/settings/" aria-current={here('settings')}>
+          Settings
+        </a>
+        <button type="button" onClick={() => void logOut()}>
+          Log out
+        </button>
+      </div>
+    </div>
+  );
 }
 
 /** The top of every page: the name, where to go, and the lock that shows whether today is done. */
@@ -20,7 +76,8 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
   );
   return (
     <header className="wrap-wide masthead" data-page={page}>
-      <a className="brand" href="/">
+      {/* The name leads home, and home for somebody logged in is their dashboard. */}
+      <a className="brand" href={me ? '/dashboard/' : '/'}>
         Poop Lessons
       </a>
       {me ? (
@@ -29,7 +86,7 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
             {streakWords(me)}
           </span>
           <nav aria-label="Main">
-            <a href="/" aria-current={here('home')}>
+            <a href="/courses/" aria-current={here('courses')}>
               Courses
             </a>
             <a href="/review/" aria-current={here('review')}>
@@ -45,9 +102,7 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
                 {cartCount}
               </a>
             )}
-            <a href="/account/" aria-current={here('account')}>
-              Account
-            </a>
+            <AccountMenu me={me} page={page} />
           </nav>
         </>
       ) : (

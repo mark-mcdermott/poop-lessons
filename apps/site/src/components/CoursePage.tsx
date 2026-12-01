@@ -23,7 +23,7 @@ export function CoursePage({ me }: Account) {
     setRemoving(true);
     try {
       await api.remove(`/api/courses/${course.id}`);
-      window.location.assign('/');
+      window.location.assign('/courses/');
     } catch (thrown) {
       setError(said(thrown));
       setRemoving(false);
@@ -33,7 +33,7 @@ export function CoursePage({ me }: Account) {
   if (error || id === null) {
     return (
       <main className="wrap">
-        <p className="sheet">{error ?? 'No course was named.'} <a href="/">Back to your courses</a></p>
+        <p className="sheet">{error ?? 'No course was named.'} <a href="/courses/">Back to your courses</a></p>
       </main>
     );
   }

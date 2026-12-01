@@ -3,21 +3,25 @@ import { IN_APP } from '../client/server';
 import { useMe } from '../client/useMe';
 import { AccountPage } from './AccountPage';
 import { CoursePage } from './CoursePage';
+import { CoursesPage } from './CoursesPage';
+import { DashboardPage } from './DashboardPage';
 import { Home } from './Home';
 import { LessonPage } from './LessonPage';
 import { Footer, Masthead, type PageName } from './Masthead';
+import { ProfilePage } from './ProfilePage';
 import { ProgressPage } from './ProgressPage';
 import { ReviewPage } from './ReviewPage';
+import { SettingsPage } from './SettingsPage';
 import { ShopPage } from './ShopPage';
 
 /** Pages that are only for somebody logged in. Anybody else is sent to log in. */
-const PRIVATE: readonly PageName[] = ['course', 'learn', 'review', 'progress'];
+const PRIVATE: readonly PageName[] = ['dashboard', 'courses', 'course', 'learn', 'review', 'progress', 'profile', 'settings'];
 
 /**
  * A page of the app. Each address is its own prerendered page that mounts
  * this with its name; who is logged in is asked once, here, and handed down.
  */
-const PAGES: readonly PageName[] = ['course', 'learn', 'review', 'progress', 'account', 'shop'];
+const PAGES: readonly PageName[] = ['dashboard', 'courses', 'course', 'learn', 'review', 'progress', 'profile', 'settings', 'account', 'shop'];
 
 /**
  * The page an address names. A phone app may be handed the front page's file
@@ -46,6 +50,14 @@ export function App({ page: built }: { page: PageName }) {
         <main className="wrap" aria-busy="true" />
       ) : page === 'home' ? (
         <Home {...account} />
+      ) : page === 'dashboard' ? (
+        <DashboardPage {...account} />
+      ) : page === 'courses' ? (
+        <CoursesPage {...account} />
+      ) : page === 'profile' ? (
+        <ProfilePage {...account} />
+      ) : page === 'settings' ? (
+        <SettingsPage {...account} />
       ) : page === 'course' ? (
         <CoursePage {...account} />
       ) : page === 'learn' ? (

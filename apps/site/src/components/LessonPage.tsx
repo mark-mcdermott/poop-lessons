@@ -75,7 +75,7 @@ export function LessonPage({ me, refresh }: Account) {
     return (
       <main className="wrap">
         <p className="sheet">
-          {error ?? 'No lesson was named.'} <a href="/">Back to your courses</a>
+          {error ?? 'No lesson was named.'} <a href="/courses/">Back to your courses</a>
         </p>
       </main>
     );
@@ -163,12 +163,12 @@ export function LessonPage({ me, refresh }: Account) {
                 <a className="button" href={`/learn/?lesson=${done.nextLessonId}`}>
                   Read the next lesson
                 </a>
-                <a className="button quiet" href="/">
+                <a className="button quiet" href="/dashboard/">
                   That is enough for now
                 </a>
               </>
             ) : (
-              <a className="button" href="/">
+              <a className="button" href="/dashboard/">
                 Start another course
               </a>
             )}
@@ -258,7 +258,7 @@ export function LessonPage({ me, refresh }: Account) {
           )
         ) : IN_APP ? null : (
           <p className="note slip">
-            Stuck? <a href="/account/">Pro has a tutor</a> that answers questions about the part you are on.
+            Stuck? <a href="/settings/">Pro has a tutor</a> that answers questions about the part you are on.
           </p>
         ))}
     </main>

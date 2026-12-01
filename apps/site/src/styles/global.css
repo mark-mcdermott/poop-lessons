@@ -188,6 +188,172 @@ a {
   text-shadow: none;
 }
 
+/* ---- The picture in the corner and its menu -------------------------------- */
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-yellow);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.05rem;
+  line-height: 1;
+  text-shadow: none;
+}
+
+.avatar[data-size='big'] {
+  width: 5rem;
+  height: 5rem;
+  font-size: 2.6rem;
+  box-shadow: 0 5px 0 rgb(58 36 22 / 0.16);
+}
+
+.account-menu {
+  position: relative;
+  text-shadow: none;
+}
+
+.avatar-button {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgb(58 36 22 / 0.2);
+}
+
+.avatar-button:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+.menu-list {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  right: 0;
+  display: none;
+  min-width: 11rem;
+  /* The gap above is padding, not margin, so a mouse can cross it without the menu shutting. */
+  padding-top: 0.6rem;
+}
+
+.account-menu[data-open='true'] .menu-list {
+  display: block;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .account-menu:hover .menu-list,
+  .account-menu:focus-within .menu-list {
+    display: block;
+  }
+}
+
+/* The sheet of paper the choices are on. */
+.menu-list::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0.6rem 0 0;
+  background: var(--color-paper);
+  border: 2.5px solid var(--color-ink);
+  border-radius: 14px;
+  box-shadow: 0 6px 0 rgb(58 36 22 / 0.16);
+}
+
+.menu-who {
+  margin: 0;
+  padding: 0.75rem 1rem 0.55rem;
+  border-bottom: 2px dashed var(--color-crease);
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 14rem;
+}
+
+.masthead nav .menu-list a,
+.menu-list button {
+  display: block;
+  width: 100%;
+  padding: 0.55rem 1rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.masthead nav .menu-list a:hover,
+.menu-list button:hover {
+  background: var(--color-crease);
+  text-decoration: none;
+}
+
+.masthead nav .menu-list a[aria-current='page']::after {
+  content: none;
+}
+
+.menu-list button {
+  margin-bottom: 0.35rem;
+  border-top: 2px dashed var(--color-crease);
+}
+
+/* ---- The dashboard --------------------------------------------------------- */
+
+/* How it is going, in one line that leads to the page with the detail. */
+.glance {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.2rem;
+  padding: 0.9rem 1.2rem;
+  background: var(--color-paper);
+  border: 2.5px solid var(--color-ink);
+  border-radius: 14px;
+  box-shadow: 0 5px 0 rgb(58 36 22 / 0.16);
+  text-decoration: none;
+}
+
+.glance-more {
+  margin-left: auto;
+}
+
+.dash-ways {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.dash-ways .button {
+  text-decoration: none;
+}
+
+/* A page's name with something to press beside it. */
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
 /* The lock on a cubicle door: a slider that shows red or green. */
 .lock {
   display: inline-flex;
@@ -648,11 +814,6 @@ a {
   display: inline-block;
   margin-top: 0.8rem;
   text-decoration: none;
-}
-
-/* With no big name on the page, the small one in the corner comes back. */
-body:has(.continue) .masthead[data-page='home'] .brand {
-  visibility: visible;
 }
 
 /* The one yellow button: the thing this page is for. */

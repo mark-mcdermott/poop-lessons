@@ -81,7 +81,7 @@ export function ReviewPage({ me, refresh }: Account) {
             <p>{queue.nextDueAt ? `The next question comes back ${whenDue(queue.nextDueAt)}.` : 'Every question is resting.'}</p>
           )}
           <div>
-            <a className="button" href="/">
+            <a className="button" href="/dashboard/">
               Back to your courses
             </a>
           </div>
