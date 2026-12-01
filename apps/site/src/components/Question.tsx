@@ -5,6 +5,12 @@ import { confetti, rightAnswer } from '../client/cheer';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
+/**
+ * Whether this is a device with a real keyboard and a mouse. On a phone the
+ * return key has to stay a new line, since there is no Shift to hold.
+ */
+const KEYBOARD = typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
 export interface Given {
   selectedIndex?: number;
   answerText?: string;
@@ -119,19 +125,33 @@ export function Question({ question, result, scored, onAnswer }: Props) {
         {result ? (
           <p className="said">{result.answerText}</p>
         ) : (
-          <textarea value={text} onChange={(event) => setText(event.target.value)} maxLength={2000} placeholder="A sentence or two is plenty." />
+          <textarea
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            onKeyDown={(event) => {
+              // With a real keyboard, Enter sends and Shift+Enter starts a new line. Not while a word is still being composed.
+              if (!KEYBOARD || event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+              event.preventDefault();
+              if (text.trim() && !busy) void answer({ answerText: text.trim() });
+            }}
+            maxLength={2000}
+            placeholder="A sentence or two is plenty."
+          />
         )}
       </label>
       {!result && (
-        <button className="button" type="submit" disabled={busy || !text.trim()}>
-          {busy ? (
-            <>
-              <i className="waiting" /> Marking your answer
-            </>
-          ) : (
-            'Check my answer'
-          )}
-        </button>
+        <div className="send-row">
+          <button className="button" type="submit" disabled={busy || !text.trim()}>
+            {busy ? (
+              <>
+                <i className="waiting" /> Marking your answer
+              </>
+            ) : (
+              'Check my answer'
+            )}
+          </button>
+          {KEYBOARD && !busy && <span className="note">Enter to send, Shift+Enter for a new line</span>}
+        </div>
       )}
       {error && (
         <p className="said" data-tone="bad" role="alert">

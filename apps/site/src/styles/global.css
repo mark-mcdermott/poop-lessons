@@ -1328,6 +1328,18 @@ a.outline-row:hover h3 {
   display: block;
 }
 
+/* The button that sends an answer, with a quiet word beside it about the keys. */
+.send-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.send-row .note {
+  font-size: 0.85rem;
+}
+
 /* Two questions on one sheet need more air between them than the parts of one question. */
 .question + .question {
   margin-top: 2.25rem;
