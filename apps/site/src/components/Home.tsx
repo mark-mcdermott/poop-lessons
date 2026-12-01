@@ -4,7 +4,8 @@ import { api, ApiError, said } from '../client/api';
 import type { Account } from '../client/useMe';
 import { IN_APP } from '../client/server';
 import { AuthForm } from './AuthForm';
-import { RollEnd, Strip } from './Mascot';
+import { MOTTO } from '../brand';
+import { Mascot } from './Mascot';
 
 /** Topics to show off what can be asked for. Six are offered at a time and one more sits in the box. */
 const TOPICS = [
@@ -31,6 +32,9 @@ function someTopics(): string[] {
   }
   return all.slice(0, 7);
 }
+
+/** The motto in two parts: its first word, and the rest, which gets the highlighter. */
+const [mottoStart, mottoEnd] = [MOTTO.split(' ')[0], MOTTO.split(' ').slice(1).join(' ')];
 
 /** Where a topic typed before logging in waits, so it is still there after the email link. */
 const PENDING = 'pooplessons:topic';
@@ -95,10 +99,20 @@ export function Home({ me, refresh }: Account) {
     <main className="wrap stack" style={{ '--gap': '2.5rem' } as React.CSSProperties}>
       <section className="hero">
         <img className="professor" src="/brand/professor-poo.webp?v=2" width={725} height={900} alt="Professor Poo, a cheerful poop in glasses and a varsity sweater, holding a book" />
-        <div className="banner">
-          <Strip className="strip" />
-          <h1>Learn anything, one sitting at a time.</h1>
-          <RollEnd className="roll-end" />
+        <div className="hero-side">
+          <p className="hero-name" aria-hidden="true">
+            <Mascot />
+            pooplessons
+          </p>
+          <div className="scroll">
+            <img src="/brand/scroll.webp" width={2087} height={674} alt="" />
+            <p>
+              <span>
+                {mottoStart} <span className="stroke">{mottoEnd}</span>
+              </span>
+            </p>
+          </div>
+          <h1 className="hero-line">Learn anything, one sitting at a time.</h1>
         </div>
         {!me && (
           <p className="hero-copy">

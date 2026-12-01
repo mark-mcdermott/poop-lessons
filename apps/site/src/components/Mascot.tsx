@@ -15,34 +15,3 @@ export function Mascot({ size = 36 }: { size?: number }) {
     </svg>
   );
 }
-
-/** The roll a strip of paper comes off, seen end on. */
-export function RollEnd({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true">
-      <ellipse cx="30" cy="50" rx="27" ry="47" fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth="3.5" vectorEffect="non-scaling-stroke" />
-      <ellipse cx="30" cy="50" rx="10" ry="19" fill="var(--color-brown)" stroke="var(--color-ink)" strokeWidth="3.5" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
-}
-
-/**
- * The strip of paper the headline is lettered on, drawn so its edges curl a
- * little: a wave along the top and bottom, the loose end bowed in, and a
- * perforation just before the roll. It stretches to whatever box it is in.
- */
-export function Strip({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <path
-        d="M1.5 9 C 28 1, 62 11, 99 4 L 99 96 C 66 101, 34 90, 2.5 98 Q 7 52, 1.5 9 Z"
-        fill="var(--color-paper)"
-        stroke="var(--color-ink)"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-        vectorEffect="non-scaling-stroke"
-      />
-      <path d="M90 6 Q 87.5 50, 90 95" fill="none" stroke="var(--color-ink)" strokeWidth="2" strokeDasharray="5 5" opacity="0.45" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
-}

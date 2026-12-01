@@ -6,7 +6,7 @@ const config: CapacitorConfig = {
   // Made by `pnpm build`: the site's pages in their clean edition. Not committed.
   webDir: 'www',
   // The tile, so nothing flashes white before the first page draws.
-  backgroundColor: '#d8efe6',
+  backgroundColor: '#bfe5d7',
 };
 
 export default config;
