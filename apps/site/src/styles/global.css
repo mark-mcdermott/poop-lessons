@@ -193,7 +193,8 @@ body > main {
   white-space: nowrap;
 }
 
-.masthead nav a:not(.button):hover {
+/* Not on the page you are on: that one is underlined already. */
+.masthead nav a:not(.button):not([aria-current='page']):hover {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
@@ -1140,10 +1141,51 @@ body > main {
   border: 2px solid var(--color-ink);
   border-radius: 24px;
   overflow-y: auto;
+  /* Whatever spacing and alignment the part of the page it was opened from uses, it keeps its own. */
+  --gap: 1rem;
+  text-align: left;
 }
 
 .ask::backdrop {
   background: rgb(58 36 22 / 0.45);
+}
+
+.ask h2 {
+  font-size: clamp(1.7rem, 6vw, 2.1rem);
+  text-align: center;
+}
+
+/* The way out, in the top corner: a small round button with a cross drawn like the arrow is. */
+.ask-shut {
+  position: absolute;
+  top: 0.8rem;
+  left: 0.8rem;
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  padding: 0;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-crease);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.ask-shut:hover {
+  background: var(--color-yellow);
+}
+
+.ask-shut svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+/* Room for the cross above the heading where the box is too narrow for both on a line. */
+@media (max-width: 26rem) {
+  .ask {
+    padding-top: 3.4rem;
+  }
 }
 
 .form-title {
@@ -2034,25 +2076,54 @@ a.outline-row:hover h3 {
   font: inherit;
 }
 
+/*
+  One grid for the whole cart, and each line takes its columns from it: the
+  price column is as wide as the longest price, so the steppers beside it
+  stand one under the other whatever each line costs.
+*/
 .cart-lines {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  column-gap: 1rem;
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
 .cart-lines li {
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 0.5rem 1rem;
+  grid-template-columns: subgrid;
+  row-gap: 0.5rem;
   align-items: center;
   padding-block: 0.7rem;
   border-bottom: 2px dashed var(--color-crease);
+}
+
+.cart-lines li > :last-child,
+.cart-total strong:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The subtotal reads as the last line of the list: its amount sits under the prices. */
+.cart-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
 .stepper {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
+}
+
+/* One digit or two, the buttons either side stay where they are. */
+.stepper > span {
+  min-width: 2ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .stepper button {

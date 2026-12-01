@@ -34,6 +34,14 @@ export function StartCourse({ me, refresh, picked }: Account & { /** A topic cho
   const [wantsAccount, setWantsAccount] = useState(false);
   const topicBox = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const pressedOutside = useRef(false);
+
+  /** Whether a press landed on the dimmed page around the box and not on the box. */
+  function outside(event: React.MouseEvent): boolean {
+    const box = dialog.current?.getBoundingClientRect();
+    if (!box || event.target !== dialog.current) return false;
+    return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+  }
   // The form asks one thing at a time: the topic, then how much of it is known already.
   const [step, setStep] = useState<'topic' | 'level'>('topic');
   // Set once a level has been picked and an account is all that is missing.
@@ -146,7 +154,25 @@ export function StartCourse({ me, refresh, picked }: Account & { /** A topic cho
       </form>
 
       {/* The second question, and the account if one is needed, are asked in front of the page so the page itself stays as it was. */}
-      <dialog className="ask" ref={dialog} onClose={changeTopic} aria-label="One quick question">
+      <dialog
+        className="ask"
+        ref={dialog}
+        onClose={changeTopic}
+        aria-label="One quick question"
+        // A press that starts and ends outside the box shuts it. One that starts inside, such as a drag to select text, does not.
+        onMouseDown={(event) => (pressedOutside.current = outside(event))}
+        onClick={(event) => {
+          if (pressedOutside.current && outside(event) && !busy) dialog.current?.close();
+          pressedOutside.current = false;
+        }}
+      >
+        {!busy && (
+          <button type="button" className="ask-shut" aria-label="Close" onClick={() => dialog.current?.close()}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        )}
         {wantsAccount && !me ? (
           <div className="stack">
             <AuthForm

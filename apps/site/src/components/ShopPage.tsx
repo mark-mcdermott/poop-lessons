@@ -198,14 +198,16 @@ export function ShopPage() {
               </li>
             ))}
           </ul>
-          <p>
-            <strong>Subtotal {formatPrice(subtotal)}</strong>
+          <p className="cart-total" style={{ marginTop: '0.9rem' }}>
+            <strong>Subtotal</strong>
+            <strong>{formatPrice(subtotal)}</strong>
           </p>
 
           {!shop.payments ? (
             <p className="said">The shop is not taking orders yet. Your cart will keep.</p>
           ) : !checkingOut ? (
-            <div className="stack" style={{ '--gap': '0.8rem' } as React.CSSProperties}>
+            // Set well apart from the list above it: the list is for checking, this is for going.
+            <div className="stack" style={{ '--gap': '1.3rem', marginTop: '2.6rem' } as React.CSSProperties}>
               <div>
                 <button className="button go" type="button" onClick={() => setCheckingOut(true)}>
                   Check out &rarr;
