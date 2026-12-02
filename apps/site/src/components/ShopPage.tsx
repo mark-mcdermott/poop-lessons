@@ -7,10 +7,10 @@ import {
   type ShopAnswer,
   type ShopProduct,
 } from '@pooplessons/shop';
-import { useEffect, useState, type SubmitEvent } from 'react';
+import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { api, said } from '../client/api';
 import { cart, useCart } from '../client/cart';
-import { countInCart, productUrl, sizeOf, useChoice, type Choice } from '../client/choice';
+import { productUrl, useChoice, type Choice } from '../client/choice';
 import { useKept } from '../client/kept';
 import { useQuery } from '../client/useMe';
 import { Cheer } from './Mascot';
@@ -23,10 +23,10 @@ function days(quote: ShippingQuote): string {
 }
 
 /** The colours a product comes in, as dots to press. */
-export function Swatches({ choice, small }: { choice: Choice; small?: boolean }) {
+export function Swatches({ choice }: { choice: Choice }) {
   if (choice.colours.length === 0) return null;
   return (
-    <span className={small ? 'swatches small' : 'swatches'} role="radiogroup" aria-label="Colour">
+    <span className="swatches" role="radiogroup" aria-label="Color">
       {choice.colours.map((colour) => (
         <button
           key={colour.name}
@@ -35,7 +35,7 @@ export function Swatches({ choice, small }: { choice: Choice; small?: boolean })
           aria-checked={colour.name === choice.colour?.name}
           aria-label={colour.name}
           title={colour.name}
-          style={{ background: colour.code ?? 'var(--color-crease)' }}
+          style={{ '--dot': colour.code ?? 'var(--color-crease)' } as React.CSSProperties}
           onClick={() => choice.setColour(colour.name)}
         />
       ))}
@@ -53,51 +53,52 @@ export function CartIcon() {
   );
 }
 
-/** One thing for sale, as a card: its picture, its colours, its sizes, and the button that puts one in the cart. */
+/**
+ * One thing for sale, as a card: one picture, its name, its price, and the
+ * colours it comes in. The picture and the name go to its own page, which is
+ * where a size is chosen and it is put in the cart; the colours stay here,
+ * and change the picture.
+ */
 function Product({ product }: { product: ShopProduct }) {
   const choice = useChoice(product);
-  const lines = useCart();
+  const warmed = useRef(false);
   if (!choice) return null;
-  const inCart = countInCart(product, lines);
-  const url = productUrl(product);
+  const url = productUrl(product, choice.colour?.name);
+
+  // The other colours' pictures are fetched once somebody shows an interest, so a dot pressed changes the picture at once.
+  function warm() {
+    if (warmed.current) return;
+    warmed.current = true;
+    for (const colour of choice!.colours) if (colour.image) new Image().src = colour.image;
+  }
+
   return (
-    <li className="product">
+    <li className="product" onPointerEnter={warm} onFocus={warm}>
       <a className="product-pic" href={url} tabIndex={-1} aria-hidden="true">
-        {choice.image ? <img src={choice.image} alt="" loading="lazy" /> : <span className="product-blank" />}
+        {choice.image ? <img src={choice.image} alt="" width={800} height={800} loading="lazy" /> : <span className="product-blank" />}
       </a>
-      <h3>
-        <a href={url}>{product.name}</a>
-      </h3>
-      <div className="product-line">
-        <p className="price">{formatPrice(choice.variant.priceCents)}</p>
-        <Swatches choice={choice} small />
-      </div>
-      <div className="buy-row">
-        {choice.sizes.length > 1 && (
-          <select aria-label="Size" value={choice.variant.id} onChange={(event) => choice.setVariant(event.target.value)}>
-            {choice.sizes.map((size) => (
-              <option key={size.id} value={size.id}>
-                {/* A letter or two has room for the word before it. A measurement does not. */}
-                {sizeOf(size).length <= 3 ? `Size: ${sizeOf(size)}` : sizeOf(size)}
-              </option>
-            ))}
-          </select>
+      <div className="product-words">
+        <div>
+          <h3>
+            <a href={url}>{product.name}</a>
+          </h3>
+          <p className="price">{formatPrice(choice.priceCents)}</p>
+        </div>
+        {choice.colours.length > 0 && (
+          <div className="product-colours">
+            <Swatches choice={choice} />
+            <span className="note">{choice.colour?.name}</span>
+          </div>
         )}
-        <button className="button" type="button" onClick={() => cart.add(choice.variant.id)}>
-          <CartIcon /> Add to cart
-        </button>
       </div>
-      <p className="note added" role="status">
-        {inCart > 0 ? `Added. ${inCart} in your cart.` : ''}
-      </p>
     </li>
   );
 }
 
-/** What is true of everything in the shop, in three short lines. */
+/** What is true of everything in the shop, said plainly. */
 export function Perks() {
   return (
-    <ul className="perk-strip">
+    <ul className="perks-row">
       <li>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19l7-7" />
@@ -109,12 +110,6 @@ export function Perks() {
           <path d="M12 3 4 7v10l8 4 8-4V7zM4 7l8 4 8-4M12 11v10" />
         </svg>
         Ships to you
-      </li>
-      <li>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M9 4 4 7l2 4 2-1v10h8V10l2 1 2-4-5-3a3 3 0 0 1-6 0z" />
-        </svg>
-        Quality gear
       </li>
     </ul>
   );
@@ -183,6 +178,8 @@ export function ShopPage() {
   if (!shop) return <main className="wrap" aria-busy="true" />;
 
   const shelves = [...new Set(shop.products.flatMap((product) => (product.category ? [product.category] : [])))];
+  // Shelf by shelf, in the order the shelves first turn up, so a row holds things of a kind and its cards are of a height.
+  const shelved = [...shop.products].sort((one, other) => shelves.indexOf(one.category ?? '') - shelves.indexOf(other.category ?? ''));
   const priced = priceCart(shop, lines);
   const subtotal = subtotalCents(priced);
   const pieces = priced.reduce((sum, line) => sum + line.quantity, 0);
@@ -220,8 +217,8 @@ export function ShopPage() {
   }
 
   return (
-    <main className="wrap-wide stack" style={{ '--gap': '2rem' } as React.CSSProperties}>
-      <header className="shop-head">
+    <main className="shop">
+      <header className="wrap-wide shop-head">
         <div>
           <h1>
             <Cheer />
@@ -233,7 +230,13 @@ export function ShopPage() {
         <img src="/professor-lounging.webp" width={900} height={588} alt="" />
       </header>
 
-      <Perks />
+      {/* From here down the page is cream, and its top edge is a wave that rises behind the professor. */}
+      <div className="shop-floor">
+        <svg className="shop-wave" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 160V118C70 88 150 92 230 112C320 134 400 138 490 116C590 92 640 46 740 20C860 -10 990 2 1070 50C1120 80 1160 112 1200 120V160Z" />
+        </svg>
+        <div className="wrap-wide shop-in">
+          <Perks />
 
       {priced.length > 0 && (
         <p className="slip">
@@ -259,7 +262,7 @@ export function ShopPage() {
             </div>
           )}
           <ul className="products">
-            {shop.products
+            {shelved
               .filter((product) => !shelf || product.category === shelf)
               .map((product) => (
                 <Product key={product.id} product={product} />
@@ -415,6 +418,8 @@ export function ShopPage() {
           )}
         </section>
       )}
+        </div>
+      </div>
     </main>
   );
 }

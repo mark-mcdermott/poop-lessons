@@ -28,7 +28,11 @@ export function printfulClient({ token, storeId, api = API }) {
       body === undefined
         ? { headers }
         : { method: 'POST', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify(body) };
-    const response = await fetch(`${api}${path}`, request);
+    // Printful now and then leaves a request hanging. One that has not answered in half a minute is given up on,
+    // so a sync fails soon and says where, instead of sitting until the runner ends it.
+    const response = await fetch(`${api}${path}`, { ...request, signal: AbortSignal.timeout(30_000) }).catch((error) => {
+      throw new Error(`Printful did not answer for ${path}: ${error.message}`);
+    });
     const answer = await response.json();
     if (!response.ok) {
       throw new Error(`Printful answered ${response.status} for ${path}: ${answer.error?.message ?? 'no reason given'}`);

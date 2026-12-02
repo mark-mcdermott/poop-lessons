@@ -34,48 +34,59 @@ export interface Choice {
   setColour: (name: string) => void;
   /** The variants in the colour chosen: one for each size. */
   sizes: ShopVariant[];
-  variant: ShopVariant;
+  /** The one that would go in the cart, or null while a size has still to be chosen. */
+  variant: ShopVariant | null;
   setVariant: (id: string) => void;
+  /** What it costs: the chosen one's price, or the colour's first while none is chosen. */
+  priceCents: number;
   /** The picture to show: the colour's own, or the product's. */
   image: string | null;
 }
 
-/** One product, and which one of it is chosen. It starts on black where there is black, as most pictures of a thing do. */
-export function useChoice(product: ShopProduct): Choice | null {
+/**
+ * One product, and which one of it is chosen. It starts on the colour asked
+ * for, if one was and the product comes in it; else on black where there is
+ * black, as most pictures of a thing do; else on its first.
+ *
+ * The size chosen is kept as a size, not as a variant, so that it carries
+ * over when the colour changes. Where the new colour does not have that size,
+ * or has it but cannot supply it, nothing is chosen and the shopper is asked.
+ */
+export function useChoice(product: ShopProduct, wanted?: string | null): Choice | null {
   const colours = coloursOf(product);
-  const [colourName, setColourName] = useState<string | null>(() => (colours.find((colour) => colour.name === 'Black') ?? colours[0])?.name ?? null);
-  const [variantId, setVariantId] = useState<string | null>(null);
-
+  const first = colours.find((colour) => colour.name === wanted) ?? colours.find((colour) => colour.name === 'Black') ?? colours[0];
+  const [colourName, setColourName] = useState<string | null>(first?.name ?? null);
   const colour = colours.find((candidate) => candidate.name === colourName) ?? null;
   const sizes = colour ? product.variants.filter((variant) => variant.color === colour.name) : product.variants;
-  const variant = sizes.find((candidate) => candidate.id === variantId) ?? sizes[0];
-  if (!variant) return null;
+  const [size, setSize] = useState<string | null>(() => {
+    const open = sizes.find((variant) => !variant.unavailable);
+    return open ? sizeOf(open) : null;
+  });
+  if (sizes.length === 0) return null;
 
+  const variant = sizes.find((candidate) => sizeOf(candidate) === size && !candidate.unavailable) ?? null;
   return {
     colours,
     colour,
-    // Another colour keeps the size that was chosen, where that colour has it.
-    setColour(name) {
-      const same = product.variants.find((candidate) => candidate.color === name && sizeOf(candidate) === sizeOf(variant));
-      setColourName(name);
-      setVariantId(same?.id ?? null);
-    },
+    setColour: setColourName,
     sizes,
     variant,
-    setVariant: setVariantId,
-    image: colour?.image ?? variant.image ?? product.image,
+    setVariant(id) {
+      const chosen = sizes.find((candidate) => candidate.id === id);
+      if (chosen && !chosen.unavailable) setSize(sizeOf(chosen));
+    },
+    priceCents: (variant ?? sizes[0]!).priceCents,
+    image: colour?.image ?? sizes[0]!.image ?? product.image,
   };
 }
 
-/** Where a product's own page is. */
-export function productUrl(product: ShopProduct): string {
-  return `/shop/${product.slug ?? product.id}/`;
+/** Where a product's own page is, opening on a colour if one is named. */
+export function productUrl(product: ShopProduct, colour?: string | null): string {
+  const page = `/shop/${product.slug ?? product.id}/`;
+  return colour ? `${page}?color=${encodeURIComponent(colour)}` : page;
 }
 
 /** How many of a product, in any colour or size, a cart holds. */
 export function countInCart(product: ShopProduct, lines: { variantId: string; quantity: number }[]): number {
   return lines.reduce((sum, line) => (product.variants.some((choice) => choice.id === line.variantId) ? sum + line.quantity : sum), 0);
 }
-
-/** A colour, as a dot to press. Dark for a light dot's edge would vanish on the card, so every dot has the same quiet edge. */
-export const SWATCH_EDGE = 'rgb(58 36 22 / 0.35)';

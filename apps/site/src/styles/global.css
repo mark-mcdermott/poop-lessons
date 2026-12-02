@@ -2364,19 +2364,53 @@ a.outline-row:hover h3 {
 
 /* ---- The shop ------------------------------------------------------------------------ */
 
-/* The top of the shop: its name with the cheer marks either side, and the professor taking it easy. */
+/*
+  The shop's two pages share a floor: from some way down, the page is cream
+  to its foot. On the shop itself the floor's top edge is a wave that rises
+  behind the professor; on a product's page it is the details section.
+*/
+.shop,
+.product-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.shop-floor {
+  position: relative;
+  flex: 1 0 auto;
+  background: var(--color-paper);
+  padding-bottom: 5rem;
+}
+
+/* The footer's scallops come up out of the cream, with nothing between, and say nothing about lessons here. */
+body:has(.shop-floor) .footer {
+  margin-top: 0;
+}
+
+body:has(.shop-floor) .footer .small-print {
+  display: none;
+}
+
+/* The top of the shop: its name with the cheer marks either side, and the professor taking it easy on the wave. */
 .shop-head {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
   align-items: end;
   gap: 1rem 2rem;
+  margin-top: 2rem;
+}
+
+.shop-head > div {
+  padding-bottom: 3.2rem;
 }
 
 .shop-head h1 {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  font-size: clamp(2.6rem, 9vw, 4.2rem);
+  font-size: clamp(2.6rem, 9vw, 4.4rem);
   line-height: 1;
 }
 
@@ -2391,7 +2425,7 @@ a.outline-row:hover h3 {
 }
 
 .shop-head p {
-  max-width: 34rem;
+  max-width: 33rem;
   margin: 0.7rem 0 0;
   font-size: 1.1rem;
 }
@@ -2399,133 +2433,153 @@ a.outline-row:hover h3 {
 .shop-head img {
   width: 100%;
   height: auto;
+  /* He sits down into the wave a little, so he is on it and not above it. */
+  margin-bottom: -1.2rem;
 }
 
-@media (max-width: 40rem) {
+/* The wave: the cream's top edge, flat, with no line round it. It stands above the floor and behind the heading. */
+.shop-wave {
+  position: absolute;
+  inset: auto 0 calc(100% - 2px) 0;
+  width: 100%;
+  height: clamp(5rem, 13vw, 10rem);
+  fill: var(--color-paper);
+}
+
+.shop-in {
+  display: grid;
+  gap: 2rem;
+  padding-top: 2rem;
+}
+
+@media (max-width: 44rem) {
   .shop-head {
     grid-template-columns: minmax(0, 1fr);
+    margin-top: 1rem;
+  }
+
+  .shop-head > div {
+    padding-bottom: 0;
   }
 
   .shop-head img {
-    width: min(60%, 13rem);
+    width: min(62%, 14rem);
     justify-self: end;
     margin-top: -0.5rem;
   }
 }
 
-/* Three things true of everything here, in one rounded strip. */
-.perk-strip {
+/* What is true of everything here: two plain lines, side by side. */
+.perks-row {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  width: fit-content;
-  max-width: 100%;
-  margin: 0 auto;
-  padding: 0.55rem 0.5rem;
+  gap: 0.4rem 0;
+  margin: 0;
+  padding: 0;
   list-style: none;
-  background: var(--color-paper);
-  border: 2px solid var(--color-crease);
-  border-radius: 999px;
   font-weight: 600;
 }
 
-.perk-strip li {
+.perks-row li {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.2rem 1.4rem;
+  gap: 0.6rem;
+  padding: 0.1rem 2rem;
 }
 
-.perk-strip li + li {
+.perks-row li + li {
   border-left: 2px solid var(--color-crease);
 }
 
-.perk-strip svg {
+.perks-row svg {
   flex: none;
   width: 1.5rem;
   height: 1.5rem;
+  color: var(--color-brown);
 }
 
-@media (max-width: 40rem) {
-  .perk-strip {
-    border-radius: 18px;
-    font-size: 0.95rem;
-  }
-
-  .perk-strip li {
-    padding-inline: 0.8rem;
-  }
-
-  .perk-strip li + li {
-    border-left: 0;
-  }
-}
-
-/* One shelf at a time, or all of them. */
+/* One shelf at a time, or all of them: small and squarer than the buttons that do things. */
 .shelves {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 0.5rem;
+  margin-bottom: -0.5rem;
 }
 
-.shelves button,
-.sizes button {
-  padding: 0.45rem 1.2rem;
-  border: 2px solid var(--color-ink);
-  border-radius: 999px;
-  background: var(--color-paper);
+.shelves button {
+  padding: 0.3rem 0.85rem;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 8px;
+  background: transparent;
   color: var(--color-ink);
   font: inherit;
+  font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
 }
 
-.shelves button:hover,
-.sizes button:hover {
+.shelves button:hover {
   background: #fff;
 }
 
-.shelves button[aria-pressed='true'],
-.sizes button[aria-checked='true'] {
+.shelves button[aria-pressed='true'] {
   background: var(--color-yellow);
 }
 
+/* Two to a row on anything wide enough for two; one to a row below that. */
 .products {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.5rem), 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem;
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
+@media (max-width: 44rem) {
+  .products {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A card: quiet, flat, with the faintest edge. The picture is the loud part. */
 .product {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
-  padding: 0.8rem 0.8rem 0.9rem;
-  background: var(--color-paper);
-  border: 2px solid var(--color-ink);
-  border-radius: 24px;
-  box-shadow: 0 4px 0 rgb(58 36 22 / 0.14);
+  padding: 0.5rem 0.5rem 1.1rem;
+  background: #fffdf9;
+  border: 1.5px solid var(--color-crease);
+  border-radius: 22px;
 }
 
-/* A picture of a product. They come on white, so each has a thin grey edge to hold it apart from the card. */
+/* A picture of a product. They come on white, so each has a thin grey edge to hold it apart from the page. */
 .product-pic,
 .gallery-big,
 .thumbs-col button {
   display: block;
   overflow: hidden;
   background: #fff;
-  border: 1px solid #d8d3cb;
-  border-radius: 14px;
+  border: 1px solid #e4ddd2;
+  border-radius: 16px;
 }
 
+/* On a card the square picture is framed wide, the same way for every colour, with its room kept before it loads. */
 .product-pic img,
-.gallery-big img,
-.product-blank {
+.product-pic .product-blank {
   display: block;
   width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 3.4;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+.gallery-big img,
+.gallery-big .product-blank {
+  display: block;
+  width: 100%;
+  height: auto;
   aspect-ratio: 1;
   object-fit: cover;
 }
@@ -2534,9 +2588,16 @@ a.outline-row:hover h3 {
   background: var(--color-tile);
 }
 
+.product-words {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.9rem 0.9rem 0;
+}
+
 .product h3 {
-  margin: 0.2rem 0.3rem 0;
-  font-size: 1.25rem;
+  font-size: 1.4rem;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
 .product h3 a {
@@ -2545,106 +2606,92 @@ a.outline-row:hover h3 {
 
 .product h3 a:hover {
   text-decoration: underline;
-}
-
-.product-line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin: 0 0.3rem;
+  text-underline-offset: 4px;
 }
 
 .price {
   margin: 0;
-  font-weight: 700;
+  font-weight: 500;
+  font-size: 1.15rem;
 }
 
-.product .buy-row {
-  margin-top: auto;
-  padding: 0.3rem 0.3rem 0;
+.product .price {
+  margin-top: 0.25rem;
+}
+
+/* The colours a card's product comes in, and under them the name of the one showing. */
+.product-colours {
+  display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  /* The dots have room round them for a finger; this lines the first dot up with the name above it. */
+  margin-left: -0.4rem;
 }
 
-.product .buy-row select {
-  flex: 1 1 6.5rem;
-  min-width: 0;
-  padding: 0.55rem 0.8rem;
-  border: 2px solid var(--color-ink);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--color-ink);
-  font: inherit;
+.product-colours .note {
+  margin: 0;
+  font-size: 0.95rem;
 }
 
-.product .buy-row .button,
-.buy-wide {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-}
-
-.button svg {
-  flex: none;
-  width: 1.2em;
-  height: 1.2em;
-}
-
-.product .added {
-  margin: 0 0.3rem;
-}
-
-/* The colours a thing comes in: a dot each. The one chosen has a ring. */
+/*
+  The colours a thing comes in: a dot each, with room round it for a finger.
+  The one chosen has a brown ring with a little cream between it and the dot.
+*/
 .swatches {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 0.55rem;
+  gap: 0.1rem;
 }
 
 .swatches button {
-  width: 2.3rem;
-  height: 2.3rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
-  border: 2px solid rgb(58 36 22 / 0.35);
+  border: 0;
   border-radius: 50%;
+  background: none;
   cursor: pointer;
 }
 
-.swatches button[aria-checked='true'] {
-  border-color: var(--color-ink);
-  outline: 3px solid var(--color-yellow);
-  outline-offset: 2px;
+.swatches button::before {
+  content: '';
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 50%;
+  background: var(--dot);
+  border: 1.5px solid rgb(58 36 22 / 0.3);
+  box-sizing: border-box;
 }
 
-.swatches.small {
-  gap: 0.35rem;
-  justify-content: flex-end;
+.swatches button[aria-checked='true']::before {
+  border-color: transparent;
+  box-shadow:
+    0 0 0 2.5px var(--color-paper),
+    0 0 0 4.5px var(--color-ink);
 }
 
-.swatches.small button {
-  width: 1.15rem;
-  height: 1.15rem;
-  border-width: 1.5px;
+/* On a card they are a touch smaller, and sit closer, so seven fit on a line. */
+.product .swatches button {
+  width: 2.4rem;
+  height: 2.4rem;
 }
 
-.swatches.small button[aria-checked='true'] {
-  outline-width: 2px;
-  outline-offset: 1px;
+.product .swatches button::before {
+  width: 1.6rem;
+  height: 1.6rem;
 }
 
 /* ---- One product, on its own page ---------------------------------------------------- */
-
-.product-page {
-  display: grid;
-  gap: 1.5rem;
-}
 
 /* Where this is: the shop, the shelf, the thing. */
 .crumbs {
   display: flex;
   flex-wrap: wrap;
   gap: 0.2rem 0.6rem;
+  margin-top: 3rem;
   font-size: 0.95rem;
 }
 
@@ -2658,15 +2705,21 @@ a.outline-row:hover h3 {
 
 .product-top {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   align-items: start;
   gap: 2.5rem;
+  margin: 1.5rem 0 4rem;
 }
 
 @media (max-width: 52rem) {
+  .crumbs {
+    margin-top: 1.5rem;
+  }
+
   .product-top {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
+    margin-bottom: 2.5rem;
   }
 }
 
@@ -2692,7 +2745,7 @@ a.outline-row:hover h3 {
 }
 
 .thumbs-col button[aria-pressed='true'] {
-  border: 2px solid var(--color-yellow);
+  border: 2px solid var(--color-ink);
 }
 
 .thumbs-col img {
@@ -2717,7 +2770,7 @@ a.outline-row:hover h3 {
 
 .product-buy {
   display: grid;
-  gap: 1rem;
+  gap: 1.5rem;
 }
 
 .product-buy h1 {
@@ -2726,15 +2779,31 @@ a.outline-row:hover h3 {
 }
 
 .product-buy .price {
-  font-size: 1.7rem;
-}
-
-.product-buy > p {
-  margin: 0;
+  margin-top: -0.9rem;
+  font-size: 1.6rem;
 }
 
 .pick p {
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.45rem;
+}
+
+/* The word "Size" at one end of its line and the way to the guide at the other. */
+.pick-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.size-guide-link {
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
 }
 
 .sizes {
@@ -2745,45 +2814,111 @@ a.outline-row:hover h3 {
 
 .sizes button {
   min-width: 3.2rem;
-  padding-inline: 0.9rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.9rem;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
 
+.sizes button:hover:not(:disabled) {
+  background: #fff;
+}
+
+.sizes button[aria-checked='true'] {
+  background: var(--color-yellow);
+}
+
+/* One that cannot be had: there, so the gap in the sizes is explained, but struck through and not to be pressed. */
+.sizes button:disabled {
+  border-style: dashed;
+  color: var(--color-soft);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+/* What the maker says about the fit, under the sizes it is about. */
+.pick .fit-note {
+  margin: 0.7rem 0 0;
+  padding: 0.55rem 0.8rem;
+  background: var(--color-paper);
+  border-radius: 10px;
+  font-size: 0.95rem;
+}
+
+/* The one button that buys: wide, flat and yellow, with a thin brown edge and no shadow under it. */
 .buy-wide {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
   width: 100%;
-  margin-top: 0.4rem;
+  padding: 0.95rem 1.5rem;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 999px;
+  box-shadow: none;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-variation-settings: 'SOFT' 100, 'WONK' 0;
+  font-size: 1.35rem;
+}
+
+.buy-wide:active {
+  translate: none;
+  box-shadow: none;
+}
+
+.button svg {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
 }
 
 .product-buy .added {
   min-height: 1.4em;
-  margin: -0.4rem 0 0;
+  margin: -0.9rem 0 0;
 }
 
-/* On a product's page the three lines stand in a row with no strip round them. */
-.product-buy .perk-strip {
-  width: 100%;
-  border: 0;
-  background: none;
-  padding: 0;
-  justify-content: space-between;
+.product-buy .perks-row {
+  justify-content: flex-start;
   font-weight: 400;
   font-size: 0.95rem;
 }
 
-.product-buy .perk-strip li {
-  flex-direction: column;
-  flex: 1 1 0;
-  padding: 0 0.4rem;
-  text-align: center;
-  border: 0;
+.product-buy .perks-row li:first-child {
+  padding-left: 0;
 }
 
-.product-buy .perk-strip svg {
-  width: 1.9rem;
-  height: 1.9rem;
-}
-
+/* What it is and what it is made of, on the cream, across the page, lined up with everything above. */
 .product-details {
-  max-width: 46rem;
+  padding-top: 4rem;
+}
+
+.product-details h2 {
+  margin-bottom: 1.2rem;
+  font-size: clamp(1.6rem, 5vw, 2rem);
+}
+
+.details-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem 2.5rem;
+}
+
+.details-cols p {
+  margin: 0;
+  max-width: 36rem;
+}
+
+@media (max-width: 52rem) {
+  .details-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* What it is made of, a tick to each. */
@@ -2798,6 +2933,54 @@ a.outline-row:hover h3 {
 .checks li {
   padding-left: 1.9rem;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232f7d5b' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") no-repeat 0 0.2em / 1.2rem;
+}
+
+/* The size guide: the box a course is started in, wider, with a table in it. */
+.ask.size-guide {
+  width: min(100% - 2rem, 40rem);
+  padding: 0;
+  text-align: left;
+}
+
+.size-guide-in {
+  display: grid;
+  gap: 1.1rem;
+  padding: 2.2rem 1.6rem 1.6rem;
+}
+
+.size-table {
+  overflow-x: auto;
+}
+
+.size-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.size-table caption {
+  padding-bottom: 0.5rem;
+  text-align: left;
+  font-weight: 700;
+}
+
+.size-table th,
+.size-table td {
+  padding: 0.5rem 0.7rem;
+  border-bottom: 1.5px solid var(--color-crease);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.size-table thead th {
+  border-bottom-color: var(--color-ink);
+}
+
+/* Anything in the shop that can be pressed shows plainly where the keyboard is, on yellow and on cream alike. */
+.shop :is(a, button, select):focus-visible,
+.product-page :is(a, button, select):focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
 }
 
 .field select {

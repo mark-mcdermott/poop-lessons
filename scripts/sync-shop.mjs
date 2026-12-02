@@ -153,14 +153,24 @@ export function toCatalogCountries(countries) {
 /** Fetches a picture, saves it beside the site's other files under `name`, and returns its path there. Null when there is none to be had. */
 async function savePicture(url, name, what) {
   if (!url) return null;
-  const response = await fetch(url);
+  // A picture that will not come is done without: the shop has the product's own to fall back on.
+  const response = await fetch(url, { signal: AbortSignal.timeout(30_000) }).catch((error) => {
+    console.warn(`sync-shop: no picture for ${what}: ${error.message}`);
+    return null;
+  });
+  if (!response) return null;
   const extension = IMAGE_TYPES[response.headers.get('content-type')?.split(';')[0] ?? ''];
   if (!response.ok || !extension) {
     console.warn(`sync-shop: no usable picture for ${what} (${response.status})`);
     return null;
   }
+  const bytes = await response.arrayBuffer().catch(() => null);
+  if (!bytes) {
+    console.warn(`sync-shop: the picture for ${what} stopped part way`);
+    return null;
+  }
   mkdirSync(imageDir, { recursive: true });
-  writeFileSync(join(imageDir, `${name}.${extension}`), Buffer.from(await response.arrayBuffer()));
+  writeFileSync(join(imageDir, `${name}.${extension}`), Buffer.from(bytes));
   return `/shop/${name}.${extension}`;
 }
 
@@ -199,7 +209,10 @@ async function sizesOf(printful, { sync_variants: variants }, known) {
   if (!known.has(blankId)) {
     known.set(
       blankId,
-      await printful(`/products/${blankId}/sizes?unit=inches,cm`).catch(() => null),
+      await printful(`/products/${blankId}/sizes?unit=inches,cm`).catch((error) => {
+        console.warn(`sync-shop: no size guide for blank ${blankId}: ${error.message}`);
+        return null;
+      }),
     );
   }
   return known.get(blankId);

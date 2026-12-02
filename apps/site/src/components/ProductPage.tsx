@@ -1,9 +1,10 @@
-import { formatPrice, type ShopAnswer } from '@pooplessons/shop';
-import { useState } from 'react';
+import { formatPrice, type ShopAnswer, type SizeTable } from '@pooplessons/shop';
+import { useRef, useState } from 'react';
 import { said } from '../client/api';
 import { cart, useCart } from '../client/cart';
 import { countInCart, sizeOf, useChoice } from '../client/choice';
 import { useKept } from '../client/kept';
+import { useQuery } from '../client/useMe';
 import { CartIcon, Perks, Swatches } from './ShopPage';
 
 /** What Printful says about a blank: a paragraph or two, then its points, then now and then a warning about the fit. */
@@ -21,6 +22,89 @@ function readDescription(text: string): { lead: string[]; points: string[]; note
   };
 }
 
+const KIND: Record<SizeTable['kind'], string> = { garment: 'The garment, laid flat', body: 'Your own measurements' };
+
+/**
+ * A product's measurements by size, in a box over the page. They are
+ * Printful's own for the blank, in inches or centimetres as chosen. The
+ * box is the browser's own kind: Escape shuts it, the keyboard stays inside
+ * it while it is open, and it gives the keyboard back to the link that opened it.
+ */
+function SizeGuide({ name, tables }: { name: string; tables: SizeTable[] }) {
+  const box = useRef<HTMLDialogElement>(null);
+  const units = [...new Set(tables.map((table) => table.unit))];
+  const [unit, setUnit] = useState(units[0]);
+  const shown = tables.filter((table) => table.unit === unit);
+
+  return (
+    <>
+      <button type="button" className="size-guide-link" onClick={() => box.current?.showModal()}>
+        Size guide
+      </button>
+      <dialog
+        className="ask size-guide"
+        ref={box}
+        aria-label={`Size guide for ${name}`}
+        onClick={(event) => {
+          // A press on the dimmed page round the box shuts it.
+          if (event.target === box.current) box.current?.close();
+        }}
+      >
+        <div className="size-guide-in">
+          <button type="button" className="ask-shut" aria-label="Close the size guide" onClick={() => box.current?.close()}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+          <h2>Size guide</h2>
+          {units.length > 1 && (
+            <div className="sizes" role="radiogroup" aria-label="Units">
+              {units.map((choice) => (
+                <button key={choice} type="button" role="radio" aria-checked={choice === unit} onClick={() => setUnit(choice)}>
+                  {choice === 'cm' ? 'Centimetres' : 'Inches'}
+                </button>
+              ))}
+            </div>
+          )}
+          {shown.map((table) => {
+            const sizes = table.rows[0]!.values.map((entry) => entry.size);
+            return (
+              <div key={table.kind} className="size-table">
+                <table>
+                  <caption>
+                    {KIND[table.kind]}, in {table.unit === 'cm' ? 'centimetres' : 'inches'}
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Size</th>
+                      {table.rows.map((row) => (
+                        <th key={row.label} scope="col">
+                          {row.label}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sizes.map((size) => (
+                      <tr key={size}>
+                        <th scope="row">{size}</th>
+                        {table.rows.map((row) => (
+                          <td key={row.label}>{row.values.find((entry) => entry.size === size)?.value ?? ''}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            );
+          })}
+          <p className="note">Measurements are the maker's own. A garment can differ from them by an inch or so.</p>
+        </div>
+      </dialog>
+    </>
+  );
+}
+
 /**
  * One product on a page of its own: a big picture, its colours and sizes,
  * and what it is made of. `extras` are more pictures of it, kept with the
@@ -28,6 +112,8 @@ function readDescription(text: string): { lead: string[]; points: string[]; note
  */
 export function ProductPage({ extras = [] }: { extras?: string[] }) {
   const { data: shop, error: shut } = useKept<ShopAnswer>('/api/store/catalog');
+  // The colour picked on the shop's page comes along in the address.
+  const wanted = useQuery('color');
   // The address says which: /shop/<its name>/.
   const named = typeof window === 'undefined' ? '' : (window.location.pathname.split('/').filter(Boolean)[1] ?? '');
   const product = shop?.products.find((candidate) => candidate.slug === named || candidate.id === named);
@@ -39,7 +125,7 @@ export function ProductPage({ extras = [] }: { extras?: string[] }) {
       </main>
     );
   }
-  if (!shop) return <main className="wrap" aria-busy="true" />;
+  if (!shop || wanted === undefined) return <main className="wrap" aria-busy="true" />;
   if (!product) {
     return (
       <main className="wrap">
@@ -49,115 +135,155 @@ export function ProductPage({ extras = [] }: { extras?: string[] }) {
       </main>
     );
   }
-  return <Detail key={product.id} product={product} extras={extras} />;
+  return <Detail key={product.id} product={product} extras={extras} wanted={wanted} />;
 }
 
-function Detail({ product, extras }: { product: ShopAnswer['products'][number]; extras: string[] }) {
-  const choice = useChoice(product);
+function Detail({ product, extras, wanted }: { product: ShopAnswer['products'][number]; extras: string[]; wanted: string | null }) {
+  const choice = useChoice(product, wanted);
   const lines = useCart();
-  // A small picture pressed is shown in place of the colour's own, until another colour is chosen.
+  // A small picture pressed is shown in place of the colour's own. It stays through a change of colour only if it is
+  // one of the product's other views, which are the same whatever the colour; a colour's own picture gives way to the new colour's.
   const [shown, setShown] = useState<string | null>(null);
+  // Said under the button once it has been pressed with nothing chosen.
+  const [asked, setAsked] = useState(false);
   if (!choice) return null;
   const inCart = countInCart(product, lines);
   const about = product.description ? readDescription(product.description) : null;
   const pictures = [...new Set([choice.image, ...extras].filter((picture): picture is string => Boolean(picture)))];
-  const big = shown && pictures.includes(shown) ? shown : choice.image;
+  const big = shown && extras.includes(shown) ? shown : choice.image;
+  const sized = choice.sizes.length > 1;
+  const called = choice.colour ? `${product.name} in ${choice.colour.name}` : product.name;
+
+  function add() {
+    if (!choice?.variant) return setAsked(true);
+    cart.add(choice.variant.id);
+    setAsked(false);
+  }
 
   return (
-    <main className="wrap-wide product-page">
-      <nav className="crumbs" aria-label="Where this is">
-        <a href="/shop/">Shop</a>
-        {product.category && (
-          <>
-            <span aria-hidden="true">›</span>
-            <a href={`/shop/?shelf=${encodeURIComponent(product.category)}`}>{product.category}</a>
-          </>
-        )}
-        <span aria-hidden="true">›</span>
-        <span>{product.name}</span>
-      </nav>
-
-      <div className="product-top">
-        <div className={pictures.length > 1 ? 'gallery with-thumbs' : 'gallery'}>
-          {pictures.length > 1 && (
-            <div className="thumbs-col">
-              {pictures.map((picture) => (
-                <button key={picture} type="button" aria-pressed={picture === big} aria-label="Show this picture" onClick={() => setShown(picture)}>
-                  <img src={picture} alt="" loading="lazy" />
-                </button>
-              ))}
-            </div>
+    <main className="product-page">
+      <div className="wrap-wide">
+        <nav className="crumbs" aria-label="Where this is">
+          <a href="/shop/">Shop</a>
+          {product.category && (
+            <>
+              <span aria-hidden="true">›</span>
+              <a href={`/shop/?shelf=${encodeURIComponent(product.category)}`}>{product.category}</a>
+            </>
           )}
-          <div className="gallery-big">{big ? <img src={big} alt={choice.colour ? `${product.name} in ${choice.colour.name}` : product.name} /> : <span className="product-blank" />}</div>
-        </div>
+          <span aria-hidden="true">›</span>
+          <span aria-current="page">{product.name}</span>
+        </nav>
 
-        <div className="product-buy">
-          <h1>{product.name}</h1>
-          <p className="price">{formatPrice(choice.variant.priceCents)}</p>
-          {about?.lead[0] && <p>{about.lead[0]}</p>}
-
-          {choice.colours.length > 0 && (
-            <div className="pick">
-              <p>
-                <strong>Color:</strong> {choice.colour?.name}
-              </p>
-              <span
-                onClick={() => setShown(null)}
-                // Choosing a colour goes back to that colour's own picture.
-              >
-                <Swatches choice={choice} />
-              </span>
-            </div>
-          )}
-
-          {choice.sizes.length > 1 && (
-            <div className="pick">
-              <p>
-                <strong>Size</strong>
-              </p>
-              <div className="sizes" role="radiogroup" aria-label="Size">
-                {choice.sizes.map((size) => (
-                  <button key={size.id} type="button" role="radio" aria-checked={size.id === choice.variant.id} onClick={() => choice.setVariant(size.id)}>
-                    {sizeOf(size)}
+        <div className="product-top">
+          <div className={pictures.length > 1 ? 'gallery with-thumbs' : 'gallery'}>
+            {pictures.length > 1 && (
+              <div className="thumbs-col" role="group" aria-label="Pictures of this product">
+                {pictures.map((picture, index) => (
+                  <button key={picture} type="button" aria-pressed={picture === big} aria-label={`Picture ${index + 1} of ${pictures.length}`} onClick={() => setShown(picture)}>
+                    <img src={picture} alt="" loading="lazy" />
                   </button>
                 ))}
               </div>
-            </div>
-          )}
-
-          <button className="button go buy-wide" type="button" onClick={() => cart.add(choice.variant.id)}>
-            <CartIcon /> Add to cart
-          </button>
-          <p className="note added" role="status">
-            {inCart > 0 && (
-              <>
-                Added. {inCart} in your cart. <a href="/shop/#cart">See your cart</a>
-              </>
             )}
-          </p>
+            <div className="gallery-big">{big ? <img src={big} alt={called} width={800} height={800} /> : <span className="product-blank" />}</div>
+          </div>
 
-          <Perks />
+          <div className="product-buy">
+            <h1>{product.name}</h1>
+            <p className="price">{formatPrice(choice.priceCents)}</p>
+
+            {choice.colours.length > 0 && (
+              <div className="pick">
+                <p>
+                  <strong>Color:</strong> {choice.colour?.name}
+                </p>
+                <Swatches choice={choice} />
+              </div>
+            )}
+
+            {sized && (
+              <div className="pick">
+                <p className="pick-head">
+                  <strong>Size</strong>
+                  {product.sizeGuide && product.sizeGuide.length > 0 && <SizeGuide name={product.name} tables={product.sizeGuide} />}
+                </p>
+                <div className="sizes" role="radiogroup" aria-label="Size">
+                  {choice.sizes.map((size) => (
+                    <button
+                      key={size.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={size.id === choice.variant?.id}
+                      disabled={size.unavailable}
+                      aria-label={size.unavailable ? `${sizeOf(size)}, out of stock` : sizeOf(size)}
+                      onClick={() => {
+                        choice.setVariant(size.id);
+                        setAsked(false);
+                      }}
+                    >
+                      {sizeOf(size)}
+                    </button>
+                  ))}
+                </div>
+                {/* What the maker says about the fit belongs where the size is chosen. */}
+                {about?.notes.map((note) => (
+                  <p key={note} className="fit-note">
+                    {note}
+                  </p>
+                ))}
+              </div>
+            )}
+
+            <button className="button buy-wide" type="button" onClick={add}>
+              <CartIcon /> Add to cart
+            </button>
+            <p className="note added" role="status">
+              {asked && !choice.variant ? (
+                sized ? (
+                  'Choose a size first. The one you had is not to be had in this color.'
+                ) : (
+                  'That one is out of stock just now.'
+                )
+              ) : inCart > 0 ? (
+                <>
+                  Added. {inCart} in your cart. <a href="/shop/#cart">See your cart</a>
+                </>
+              ) : (
+                ''
+              )}
+            </p>
+
+            <Perks />
+          </div>
         </div>
       </div>
 
-      {about && (about.lead.length > 1 || about.points.length > 0 || about.notes.length > 0) && (
-        <section className="sheet stack product-details">
-          <h2>Details</h2>
-          {about.lead.slice(1).map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-          {about.points.length > 0 && (
-            <ul className="checks">
-              {about.points.map((point) => (
-                <li key={point}>{point}</li>
-              ))}
-            </ul>
-          )}
-          {about.notes.map((note) => (
-            <p key={note} className="note">
-              {note}
-            </p>
-          ))}
+      {about && (about.lead.length > 0 || about.points.length > 0 || (!sized && about.notes.length > 0)) && (
+        <section className="shop-floor product-details">
+          <div className="wrap-wide">
+            <h2>Details</h2>
+            <div className="details-cols">
+              <div className="stack">
+                {about.lead.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+                {!sized &&
+                  about.notes.map((note) => (
+                    <p key={note} className="note">
+                      {note}
+                    </p>
+                  ))}
+              </div>
+              {about.points.length > 0 && (
+                <ul className="checks">
+                  {about.points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
         </section>
       )}
     </main>
