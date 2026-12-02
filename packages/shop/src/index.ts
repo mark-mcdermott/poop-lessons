@@ -27,7 +27,18 @@ export const ShopVariantSchema = z.object({
   size: z.string().min(1).optional(),
   /** A picture of the product in this colour, as a path on this site. */
   image: z.string().startsWith('/').optional(),
+  /** True when Printful says it cannot be had just now. Left out when it can. */
+  unavailable: z.literal(true).optional(),
 });
+
+/** One table of a size guide: a measurement to a row, a size to a column. */
+export const SizeTableSchema = z.object({
+  /** What was measured: the garment laid flat, or the person who will wear it. */
+  kind: z.enum(['garment', 'body']),
+  unit: z.enum(['inches', 'cm']),
+  rows: z.array(z.object({ label: z.string().min(1), values: z.array(z.object({ size: z.string().min(1), value: z.string().min(1) })).min(1) })).min(1),
+});
+export type SizeTable = z.infer<typeof SizeTableSchema>;
 export type ShopVariant = z.infer<typeof ShopVariantSchema>;
 
 export const ShopProductSchema = z.object({
@@ -42,6 +53,8 @@ export const ShopProductSchema = z.object({
   category: z.string().min(1).optional(),
   /** What Printful says about the thing it is printed on: the cloth, the cut, the weight. */
   description: z.string().min(1).optional(),
+  /** Its measurements by size, as Printful gives them for the blank. Left out when Printful has none. */
+  sizeGuide: z.array(SizeTableSchema).optional(),
   variants: z.array(ShopVariantSchema).min(1),
 });
 export type ShopProduct = z.infer<typeof ShopProductSchema>;

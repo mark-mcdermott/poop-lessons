@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mockupOf, shelfOf, slugOf, toCatalogCountries, toCatalogProduct, toCents } from '../../../scripts/sync-shop.mjs';
+import { mockupOf, shelfOf, slugOf, toCatalogCountries, toCatalogProduct, toCents, toSizeGuide } from '../../../scripts/sync-shop.mjs';
 import {
   AddressSchema,
   ShopCatalogSchema,
@@ -104,6 +104,40 @@ describe('reading a product from Printful', () => {
     expect(product.description).toBe('Soft fleece.\n• Kangaroo pocket');
     expect(product.variants[0]).toMatchObject({ colorCode: '#e5dcc8', image: '/shop/494200338-bone.png' });
     expect(product.variants[1]).not.toHaveProperty('colorCode');
+  });
+
+  it('reads a size guide as Printful measured it, for the sizes on sale only', () => {
+    const answer = {
+      size_tables: [
+        {
+          type: 'product_measure',
+          unit: 'inches',
+          measurements: [
+            { type_label: 'Length', values: [{ size: 'S', value: '27' }, { size: 'M', value: '28' }, { size: '5XL', value: '34' }] },
+            { type_label: 'Chest', values: [{ size: 'S', min_value: '38', max_value: '41' }] },
+          ],
+        },
+        { type: 'international', unit: 'none', measurements: [{ type_label: 'US size', values: [{ size: 'S', value: '36' }] }] },
+      ],
+    };
+    expect(toSizeGuide(answer, ['S', 'M'])).toEqual([
+      {
+        kind: 'garment',
+        unit: 'inches',
+        rows: [
+          { label: 'Length', values: [{ size: 'S', value: '27' }, { size: 'M', value: '28' }] },
+          { label: 'Chest', values: [{ size: 'S', value: '38–41' }] },
+        ],
+      },
+    ]);
+    expect(toSizeGuide(null, ['S'])).toEqual([]);
+  });
+
+  it('marks what cannot be had just now', () => {
+    const out = { ...detail, sync_variants: detail.sync_variants.map((variant, index) => ({ ...variant, availability_status: index === 0 ? 'out_of_stock' : 'active' })) };
+    const product = toCatalogProduct(out, null);
+    expect(ShopProductSchema.safeParse(product).success).toBe(true);
+    expect(product.variants.map((variant) => variant.unavailable)).toEqual([true, undefined]);
   });
 
   it('names a product for its address, puts it on a shelf, and finds its mock-up', () => {

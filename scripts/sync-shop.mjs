@@ -56,14 +56,50 @@ export function mockupOf(variant) {
   return (variant.files ?? []).find((file) => file.type === 'preview')?.preview_url ?? null;
 }
 
+/** A measurement as it is written in a size guide: "27", or "34–37" for a range. */
+function measured(entry) {
+  if (entry.value != null && entry.value !== '') return String(entry.value);
+  if (entry.min_value != null && entry.max_value != null) return `${entry.min_value}–${entry.max_value}`;
+  return null;
+}
+
+/**
+ * A product's size guide, from Printful's answer to GET /products/{id}/sizes:
+ * the tables of measurements, in inches and in centimetres, for the sizes
+ * that are for sale and no others. Nothing is worked out or rounded here.
+ * What Printful measured is what is shown.
+ */
+export function toSizeGuide(answer, sizesForSale) {
+  const wanted = new Set(sizesForSale);
+  const kinds = { product_measure: 'garment', measure_yourself: 'body' };
+  const tables = [];
+  for (const table of answer?.size_tables ?? []) {
+    const kind = kinds[table.type];
+    if (!kind || (table.unit !== 'inches' && table.unit !== 'cm')) continue;
+    const rows = [];
+    for (const measurement of table.measurements ?? []) {
+      const values = (measurement.values ?? [])
+        .filter((entry) => wanted.has(entry.size))
+        .flatMap((entry) => {
+          const value = measured(entry);
+          return value ? [{ size: entry.size, value }] : [];
+        });
+      if (measurement.type_label && values.length > 0) rows.push({ label: measurement.type_label, values });
+    }
+    if (rows.length > 0) tables.push({ kind, unit: table.unit, rows });
+  }
+  return tables;
+}
+
 /**
  * One product as the catalog holds it, from Printful's answer to
  * GET /store/products/{id}. Variants Printful is told to ignore are left out.
  *
  * `more` is what else was gathered about it, all of it optional: `blank` is
  * Printful's answer to GET /products/{id} for the garment it is printed on
- * (the colours' codes and the description come from there), and `pictures`
- * maps a colour to the path of its picture on this site.
+ * (the colours' codes and the description come from there), `sizes` is its
+ * answer to GET /products/{id}/sizes, and `pictures` maps a colour to the
+ * path of its picture on this site.
  */
 export function toCatalogProduct({ sync_product: product, sync_variants: variants }, image, more = {}) {
   const forSale = variants.filter((variant) => !variant.is_ignored);
@@ -71,6 +107,7 @@ export function toCatalogProduct({ sync_product: product, sync_variants: variant
   const colours = new Set(forSale.map((variant) => variant.color).filter(Boolean));
   const blankVariants = new Map((more.blank?.variants ?? []).map((variant) => [variant.id, variant]));
   const description = more.blank?.product?.description?.trim();
+  const sizeGuide = toSizeGuide(more.sizes, [...new Set(forSale.map((variant) => variant.size).filter(Boolean))]);
   return {
     id: String(product.id),
     slug: slugOf(product.name) || String(product.id),
@@ -78,6 +115,7 @@ export function toCatalogProduct({ sync_product: product, sync_variants: variant
     image,
     category: shelfOf(product.name, more.blank?.product?.type_name),
     ...(description ? { description: description.slice(0, 4000) } : {}),
+    ...(sizeGuide.length > 0 ? { sizeGuide } : {}),
     variants: forSale.map((variant) => {
       if (String(variant.currency).toUpperCase() !== 'USD') {
         throw new Error(`"${variant.name}" is priced in ${variant.currency}; the shop charges in USD`);
@@ -94,6 +132,8 @@ export function toCatalogProduct({ sync_product: product, sync_variants: variant
         ...(/^#[0-9a-f]{6}$/i.test(colourCode ?? '') ? { colorCode: colourCode.toLowerCase() } : {}),
         ...(variant.size ? { size: variant.size } : {}),
         ...(picture ? { image: picture } : {}),
+        // Anything but "active" (discontinued, out of stock for good or for now) cannot be bought today.
+        ...(variant.availability_status && variant.availability_status !== 'active' ? { unavailable: true } : {}),
       };
     }),
   };
@@ -152,6 +192,19 @@ async function blankOf(printful, { sync_variants: variants }, known) {
   return known.get(blankId);
 }
 
+/** Printful's size guide for the blank a product is printed on, in both units. A sticker has none, and that is not a reason to stop. */
+async function sizesOf(printful, { sync_variants: variants }, known) {
+  const blankId = variants.find((variant) => variant.product?.product_id)?.product?.product_id;
+  if (!blankId) return null;
+  if (!known.has(blankId)) {
+    known.set(
+      blankId,
+      await printful(`/products/${blankId}/sizes?unit=inches,cm`).catch(() => null),
+    );
+  }
+  return known.get(blankId);
+}
+
 async function main() {
   loadSiteEnv();
   const printful = printfulClient({ token: process.env.PRINTFUL_API_KEY, storeId: process.env.PRINTFUL_STORE_ID });
@@ -159,11 +212,16 @@ async function main() {
   const listed = await printful('/store/products?limit=100');
   const products = [];
   const blanks = new Map();
+  const guides = new Map();
   for (const entry of listed.filter((product) => !product.is_ignored)) {
     const detail = await printful(`/store/products/${entry.id}`);
     const picture = await savePicture(detail.sync_product.thumbnail_url, String(detail.sync_product.id), `"${detail.sync_product.name}"`);
     products.push(
-      toCatalogProduct(detail, picture, { blank: await blankOf(printful, detail, blanks), pictures: await colourPictures(detail) }),
+      toCatalogProduct(detail, picture, {
+        blank: await blankOf(printful, detail, blanks),
+        sizes: await sizesOf(printful, detail, guides),
+        pictures: await colourPictures(detail),
+      }),
     );
   }
 
