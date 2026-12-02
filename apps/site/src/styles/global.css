@@ -158,6 +158,8 @@ body > main {
   position: relative;
   display: block;
   width: clamp(11.5rem, 44vw, 17rem);
+  /* Tipped, its two ends reach past its box: room is left for them above and below. */
+  margin-block: 0.5rem 0.8rem;
   margin-left: -0.5rem;
   container-type: inline-size;
 }
@@ -166,6 +168,8 @@ body > main {
   display: block;
   width: 100%;
   height: auto;
+  /* Tipped a little clockwise, so the sheet runs downhill to the right. The name stays as it was. */
+  rotate: 8deg;
 }
 
 .roll-logo span {
