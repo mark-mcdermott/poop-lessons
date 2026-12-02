@@ -169,7 +169,7 @@ body > main {
   width: 100%;
   height: auto;
   /* Tipped a touch clockwise, so the sheet runs very slightly downhill to the right. The name stays as it was. */
-  rotate: 2deg;
+  rotate: 1deg;
 }
 
 .roll-logo span {
