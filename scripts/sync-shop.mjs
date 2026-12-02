@@ -10,9 +10,10 @@
 // Needs PRINTFUL_API_KEY in apps/site/.env (and PRINTFUL_STORE_ID if the
 // token can reach more than one store). Commit what it writes.
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cutOut } from './cut-out.mjs';
 import { loadSiteEnv, printfulClient } from './printful-api.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -49,6 +50,16 @@ const SHELVES = [
 export function shelfOf(name, typeName = '') {
   const words = `${name} ${typeName}`.toLowerCase();
   return SHELVES.find(([, pattern]) => pattern.test(words))?.[0] ?? 'Other';
+}
+
+/** The design itself, as it was sent to be printed, or null. For a flat thing such as a sticker it is the better picture: larger, and nothing but the thing. */
+export function designOf(variant) {
+  return (variant.files ?? []).find((file) => file.type === 'default')?.preview_url ?? null;
+}
+
+/** The picture to show of one variant: its design for a sticker, its mock-up for anything worn or held. */
+export function pictureOf(productName, variant) {
+  return shelfOf(productName) === 'Stickers' ? (designOf(variant) ?? mockupOf(variant)) : mockupOf(variant);
 }
 
 /** The mock-up Printful made of one variant, with the design on it, or null. */
@@ -150,6 +161,9 @@ export function toCatalogCountries(countries) {
     .sort((a, b) => a.name.localeCompare(b.name, 'en'));
 }
 
+/** The pictures this run has saved, so that the ones it has not can be cleared away after it. */
+const saved = new Set();
+
 /** Fetches a picture, saves it beside the site's other files under `name`, and returns its path there. Null when there is none to be had. */
 async function savePicture(url, name, what) {
   if (!url) return null;
@@ -169,9 +183,16 @@ async function savePicture(url, name, what) {
     console.warn(`sync-shop: the picture for ${what} stopped part way`);
     return null;
   }
+  // Every picture is kept the same way: its ground taken off, as a WebP. One that will not be read is done without.
+  const cut = await cutOut(bytes).catch((error) => {
+    console.warn(`sync-shop: the picture for ${what} could not be read: ${error.message}`);
+    return null;
+  });
+  if (!cut) return null;
   mkdirSync(imageDir, { recursive: true });
-  writeFileSync(join(imageDir, `${name}.${extension}`), Buffer.from(bytes));
-  return `/shop/${name}.${extension}`;
+  writeFileSync(join(imageDir, `${name}.webp`), cut);
+  saved.add(`${name}.webp`);
+  return `/shop/${name}.webp`;
 }
 
 /** A picture for each colour a product comes in: the mock-up of the first variant in that colour. */
@@ -179,9 +200,9 @@ async function colourPictures({ sync_product: product, sync_variants: variants }
   const pictures = new Map();
   for (const variant of variants.filter((entry) => !entry.is_ignored && entry.color)) {
     if (pictures.has(variant.color)) continue;
-    const saved = await savePicture(mockupOf(variant), `${product.id}-${slugOf(variant.color)}`, `"${product.name}" in ${variant.color}`);
+    const kept = await savePicture(pictureOf(product.name, variant), `${product.id}-${slugOf(variant.color)}`, `"${product.name}" in ${variant.color}`);
     // Kept even when there is none, so the next variant in this colour is not asked for again.
-    pictures.set(variant.color, saved);
+    pictures.set(variant.color, kept);
   }
   return pictures;
 }
@@ -228,7 +249,8 @@ async function main() {
   const guides = new Map();
   for (const entry of listed.filter((product) => !product.is_ignored)) {
     const detail = await printful(`/store/products/${entry.id}`);
-    const picture = await savePicture(detail.sync_product.thumbnail_url, String(detail.sync_product.id), `"${detail.sync_product.name}"`);
+    const flat = shelfOf(detail.sync_product.name) === 'Stickers' ? designOf(detail.sync_variants.find((variant) => !variant.is_ignored) ?? {}) : null;
+    const picture = await savePicture(flat ?? detail.sync_product.thumbnail_url, String(detail.sync_product.id), `"${detail.sync_product.name}"`);
     products.push(
       toCatalogProduct(detail, picture, {
         blank: await blankOf(printful, detail, blanks),
@@ -236,6 +258,14 @@ async function main() {
         pictures: await colourPictures(detail),
       }),
     );
+  }
+
+  // Pictures from an earlier sync that this one did not save again belong to nothing now. Folders are left alone:
+  // the extra pictures of a product are kept in one, and are not Printful's.
+  if (existsSync(imageDir)) {
+    for (const file of readdirSync(imageDir)) {
+      if (!saved.has(file) && statSync(join(imageDir, file)).isFile()) rmSync(join(imageDir, file));
+    }
   }
 
   // Two products of one name would share an address: the later one gets its id on the end.

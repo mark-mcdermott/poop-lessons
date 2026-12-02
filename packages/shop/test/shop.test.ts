@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mockupOf, shelfOf, slugOf, toCatalogCountries, toCatalogProduct, toCents, toSizeGuide } from '../../../scripts/sync-shop.mjs';
+import { designOf, mockupOf, pictureOf, shelfOf, slugOf, toCatalogCountries, toCatalogProduct, toCents, toSizeGuide } from '../../../scripts/sync-shop.mjs';
 import {
   AddressSchema,
   ShopCatalogSchema,
@@ -150,6 +150,11 @@ describe('reading a product from Printful', () => {
     expect(shelfOf('Lamp')).toBe('Other');
     expect(mockupOf({ files: [{ type: 'default', preview_url: 'a' }, { type: 'preview', preview_url: 'b' }] })).toBe('b');
     expect(mockupOf({})).toBeNull();
+    const sticker = { files: [{ type: 'default', preview_url: 'design' }, { type: 'preview', preview_url: 'mockup' }] };
+    expect(designOf(sticker)).toBe('design');
+    expect(pictureOf('Academic Crest Sticker', sticker)).toBe('design');
+    expect(pictureOf('Academic Crest Unisex Hoodie', sticker)).toBe('mockup');
+    expect(pictureOf('A Sticker', { files: [{ type: 'preview', preview_url: 'mockup' }] })).toBe('mockup');
   });
 
   it('names the colour too when there is more than one', () => {
