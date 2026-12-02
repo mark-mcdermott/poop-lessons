@@ -194,7 +194,7 @@ body > main {
 }
 
 /* Not on the page you are on: that one is underlined already. */
-.masthead nav a:not(.button):not([aria-current='page']):hover {
+.masthead:not(.bar) nav a:not(.button):not([aria-current='page']):hover {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
