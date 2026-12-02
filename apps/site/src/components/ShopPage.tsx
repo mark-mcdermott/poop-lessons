@@ -191,7 +191,10 @@ export function ShopPage() {
   }
   if (!shop) return <main className="wrap" aria-busy="true" />;
 
-  const shelves = [...new Set(shop.products.flatMap((product) => (product.category ? [product.category] : [])))];
+  // Things to wear come before stickers, whatever order Printful lists them in; otherwise shelves keep the order they turn up in.
+  const shelves = [...new Set(shop.products.flatMap((product) => (product.category ? [product.category] : [])))].sort(
+    (one, other) => Number(one === 'Stickers') - Number(other === 'Stickers'),
+  );
   // Shelf by shelf, in the order the shelves first turn up, so a row holds things of a kind and its cards are of a height.
   const shelved = [...shop.products].sort((one, other) => shelves.indexOf(one.category ?? '') - shelves.indexOf(other.category ?? ''));
   const priced = priceCart(shop, lines);

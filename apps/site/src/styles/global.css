@@ -2573,6 +2573,8 @@ body:has(.shop-floor) .footer .small-print {
 .products {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* A card is as tall as what is in it, and no taller for being beside a taller one. */
+  align-items: start;
   gap: 1.75rem;
   list-style: none;
   padding: 0;
