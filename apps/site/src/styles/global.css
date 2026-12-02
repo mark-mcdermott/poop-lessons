@@ -179,6 +179,8 @@ body > main {
   display: grid;
   place-items: center;
   rotate: 1.5deg;
+  /* A pixel up at full size, and the same share of a smaller one. */
+  translate: 0 -0.4cqw;
   font-size: 10.8cqw;
   line-height: 1;
   white-space: nowrap;
