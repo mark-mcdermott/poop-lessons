@@ -9,6 +9,7 @@ import { Home } from './Home';
 import { LessonPage } from './LessonPage';
 import { FeedbackPage } from './FeedbackPage';
 import { Footer, Masthead, type PageName } from './Masthead';
+import { ProductPage } from './ProductPage';
 import { ProfilePage } from './ProfilePage';
 import { ProgressPage } from './ProgressPage';
 import { ReviewPage } from './ReviewPage';
@@ -33,7 +34,7 @@ function pageAt(pathname: string): PageName {
   return PAGES.find((name) => name === first) ?? 'home';
 }
 
-export function App({ page: built }: { page: PageName }) {
+export function App({ page: built, extras }: { page: PageName; /** More pictures of a product, for its own page. */ extras?: string[] }) {
   const account = useMe();
   const page = IN_APP ? pageAt(window.location.pathname) : built;
   const shut = PRIVATE.includes(page) && account.me === null;
@@ -44,9 +45,11 @@ export function App({ page: built }: { page: PageName }) {
 
   return (
     <>
-      <Masthead me={account.me} page={page} />
+      <Masthead me={account.me} page={page === 'product' ? 'shop' : page} />
       {page === 'shop' ? (
         <ShopPage />
+      ) : page === 'product' ? (
+        <ProductPage extras={extras} />
       ) : shut || (account.me === undefined && page !== 'home') ? (
         <main className="wrap" aria-busy="true" />
       ) : page === 'home' ? (

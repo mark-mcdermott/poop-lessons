@@ -2358,9 +2358,135 @@ a.outline-row:hover h3 {
 
 /* ---- The shop ------------------------------------------------------------------------ */
 
+/* The top of the shop: its name with the cheer marks either side, and the professor taking it easy. */
+.shop-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+  align-items: end;
+  gap: 1rem 2rem;
+}
+
+.shop-head h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: clamp(2.6rem, 9vw, 4.2rem);
+  line-height: 1;
+}
+
+.shop-head h1 svg {
+  flex: none;
+  width: 0.62em;
+  height: 0.62em;
+}
+
+.shop-head h1 svg:first-child {
+  scale: -1 1;
+}
+
+.shop-head p {
+  max-width: 34rem;
+  margin: 0.7rem 0 0;
+  font-size: 1.1rem;
+}
+
+.shop-head img {
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 40rem) {
+  .shop-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shop-head img {
+    width: min(60%, 13rem);
+    justify-self: end;
+    margin-top: -0.5rem;
+  }
+}
+
+/* Three things true of everything here, in one rounded strip. */
+.perk-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0.55rem 0.5rem;
+  list-style: none;
+  background: var(--color-paper);
+  border: 2px solid var(--color-crease);
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.perk-strip li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.2rem 1.4rem;
+}
+
+.perk-strip li + li {
+  border-left: 2px solid var(--color-crease);
+}
+
+.perk-strip svg {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+@media (max-width: 40rem) {
+  .perk-strip {
+    border-radius: 18px;
+    font-size: 0.95rem;
+  }
+
+  .perk-strip li {
+    padding-inline: 0.8rem;
+  }
+
+  .perk-strip li + li {
+    border-left: 0;
+  }
+}
+
+/* One shelf at a time, or all of them. */
+.shelves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.shelves button,
+.sizes button {
+  padding: 0.45rem 1.2rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.shelves button:hover,
+.sizes button:hover {
+  background: #fff;
+}
+
+.shelves button[aria-pressed='true'],
+.sizes button[aria-checked='true'] {
+  background: var(--color-yellow);
+}
+
 .products {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.5rem), 1fr));
   gap: 1.5rem;
   list-style: none;
   padding: 0;
@@ -2368,29 +2494,304 @@ a.outline-row:hover h3 {
 }
 
 .product {
-  --gap: 0.6rem;
-  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.8rem 0.8rem 0.9rem;
   background: var(--color-paper);
   border: 2px solid var(--color-ink);
   border-radius: 24px;
+  box-shadow: 0 4px 0 rgb(58 36 22 / 0.14);
 }
 
-.product img,
+/* A picture of a product. They come on white, so each has a thin grey edge to hold it apart from the card. */
+.product-pic,
+.gallery-big,
+.thumbs-col button {
+  display: block;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #d8d3cb;
+  border-radius: 14px;
+}
+
+.product-pic img,
+.gallery-big img,
 .product-blank {
+  display: block;
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
-  border-radius: 10px;
+}
+
+.product-blank {
   background: var(--color-tile);
 }
 
 .product h3 {
+  margin: 0.2rem 0.3rem 0;
   font-size: 1.25rem;
 }
 
-.product .price {
+.product h3 a {
+  text-decoration: none;
+}
+
+.product h3 a:hover {
+  text-decoration: underline;
+}
+
+.product-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 0.3rem;
+}
+
+.price {
   margin: 0;
   font-weight: 700;
+}
+
+.product .buy-row {
+  margin-top: auto;
+  padding: 0.3rem 0.3rem 0;
+  align-items: center;
+}
+
+.product .buy-row select {
+  flex: 1 1 6.5rem;
+  min-width: 0;
+  padding: 0.55rem 0.8rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.product .buy-row .button,
+.buy-wide {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.button svg {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.product .added {
+  margin: 0 0.3rem;
+}
+
+/* The colours a thing comes in: a dot each. The one chosen has a ring. */
+.swatches {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.swatches button {
+  width: 2.3rem;
+  height: 2.3rem;
+  padding: 0;
+  border: 2px solid rgb(58 36 22 / 0.35);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.swatches button[aria-checked='true'] {
+  border-color: var(--color-ink);
+  outline: 3px solid var(--color-yellow);
+  outline-offset: 2px;
+}
+
+.swatches.small {
+  gap: 0.35rem;
+  justify-content: flex-end;
+}
+
+.swatches.small button {
+  width: 1.15rem;
+  height: 1.15rem;
+  border-width: 1.5px;
+}
+
+.swatches.small button[aria-checked='true'] {
+  outline-width: 2px;
+  outline-offset: 1px;
+}
+
+/* ---- One product, on its own page ---------------------------------------------------- */
+
+.product-page {
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* Where this is: the shop, the shelf, the thing. */
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.6rem;
+  font-size: 0.95rem;
+}
+
+.crumbs a {
+  text-decoration: none;
+}
+
+.crumbs a:hover {
+  text-decoration: underline;
+}
+
+.product-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 2.5rem;
+}
+
+@media (max-width: 52rem) {
+  .product-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+.gallery.with-thumbs {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.8rem;
+}
+
+.gallery-big {
+  border-radius: 22px;
+}
+
+.thumbs-col {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+}
+
+.thumbs-col button {
+  padding: 0;
+  cursor: pointer;
+}
+
+.thumbs-col button[aria-pressed='true'] {
+  border: 2px solid var(--color-yellow);
+}
+
+.thumbs-col img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+@media (max-width: 40rem) {
+  .gallery.with-thumbs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .thumbs-col {
+    order: 2;
+    grid-auto-flow: column;
+    grid-auto-columns: 4rem;
+    overflow-x: auto;
+  }
+}
+
+.product-buy {
+  display: grid;
+  gap: 1rem;
+}
+
+.product-buy h1 {
+  font-size: clamp(2.2rem, 6vw, 3.2rem);
+  line-height: 1.05;
+}
+
+.product-buy .price {
+  font-size: 1.7rem;
+}
+
+.product-buy > p {
+  margin: 0;
+}
+
+.pick p {
+  margin: 0 0 0.5rem;
+}
+
+.sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sizes button {
+  min-width: 3.2rem;
+  padding-inline: 0.9rem;
+}
+
+.buy-wide {
+  width: 100%;
+  margin-top: 0.4rem;
+}
+
+.product-buy .added {
+  min-height: 1.4em;
+  margin: -0.4rem 0 0;
+}
+
+/* On a product's page the three lines stand in a row with no strip round them. */
+.product-buy .perk-strip {
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 0;
+  justify-content: space-between;
+  font-weight: 400;
+  font-size: 0.95rem;
+}
+
+.product-buy .perk-strip li {
+  flex-direction: column;
+  flex: 1 1 0;
+  padding: 0 0.4rem;
+  text-align: center;
+  border: 0;
+}
+
+.product-buy .perk-strip svg {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.product-details {
+  max-width: 46rem;
+}
+
+/* What it is made of, a tick to each. */
+.checks {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checks li {
+  padding-left: 1.9rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232f7d5b' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") no-repeat 0 0.2em / 1.2rem;
 }
 
 .field select {

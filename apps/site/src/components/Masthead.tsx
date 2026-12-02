@@ -5,7 +5,7 @@ import { logOut } from '../client/logout';
 import { IN_APP, onWebsite } from '../client/server';
 import { Avatar } from './Avatar';
 
-export type PageName = 'home' | 'dashboard' | 'courses' | 'course' | 'learn' | 'review' | 'progress' | 'profile' | 'settings' | 'login' | 'account' | 'shop' | 'feedback';
+export type PageName = 'home' | 'dashboard' | 'courses' | 'course' | 'learn' | 'review' | 'progress' | 'profile' | 'settings' | 'login' | 'account' | 'shop' | 'product' | 'feedback';
 
 /**
  * Somebody's picture in the corner, and under it the places that are theirs.

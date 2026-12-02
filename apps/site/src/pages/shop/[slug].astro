@@ -1,0 +1,35 @@
+---
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { SHOP } from '@pooplessons/shop/catalog';
+import { CLEAN } from '../../brand';
+import { App } from '../../components/App';
+import { Masthead } from '../../components/Masthead';
+import Base from '../../layouts/Base.astro';
+
+// A page for each product in the catalog, made when the site is built. The
+// catalog is synced by a commit, and a commit builds the site, so a new
+// product has its page as soon as it is on the shelves.
+// The edition for the app stores has no shop, and a product may be named with a word that edition does not use.
+export function getStaticPaths() {
+  if (CLEAN) return [];
+  return SHOP.products.map((product) => ({ params: { slug: product.slug ?? product.id }, props: { name: product.name, slug: product.slug ?? product.id } }));
+}
+
+const { name, slug } = Astro.props;
+
+// More pictures of a product go in public/shop/extra/<its name>/. Whatever is there is shown, in the order of its file names.
+const folder = join(process.cwd(), 'public', 'shop', 'extra', slug);
+const extras = existsSync(folder)
+  ? readdirSync(folder)
+      .filter((file) => /\.(png|jpe?g|webp)$/i.test(file))
+      .sort()
+      .map((file) => `/shop/extra/${slug}/${file}`)
+  : [];
+---
+
+<Base title={`${name}: Poop Lessons`} description={`${name}, from the Poop Lessons shop. Printed when you order it.`}>
+  <App page="product" extras={extras} client:only="react">
+    <Masthead slot="fallback" me={undefined} page="shop" />
+  </App>
+</Base>

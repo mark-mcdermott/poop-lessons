@@ -10,8 +10,10 @@ import {
 import { useEffect, useState, type SubmitEvent } from 'react';
 import { api, said } from '../client/api';
 import { cart, useCart } from '../client/cart';
+import { countInCart, productUrl, sizeOf, useChoice, type Choice } from '../client/choice';
 import { useKept } from '../client/kept';
 import { useQuery } from '../client/useMe';
+import { Cheer } from './Mascot';
 
 const NO_ADDRESS: Address = { name: '', line1: '', line2: null, city: '', state: null, postalCode: '', country: 'US' };
 
@@ -20,40 +22,101 @@ function days(quote: ShippingQuote): string {
   return quote.minDays === quote.maxDays ? `${quote.maxDays} days` : `${quote.minDays} to ${quote.maxDays} days`;
 }
 
-/** One thing for sale: its picture, its sizes, and the button that puts one in the cart. */
-function Product({ product }: { product: ShopProduct }) {
-  const [variantId, setVariantId] = useState(product.variants[0]?.id ?? '');
-  const lines = useCart();
-  const variant = product.variants.find((candidate) => candidate.id === variantId) ?? product.variants[0];
-  if (!variant) return null;
-  // How many of this thing, in any size, the cart holds.
-  const inCart = lines.reduce((sum, line) => (product.variants.some((choice) => choice.id === line.variantId) ? sum + line.quantity : sum), 0);
+/** The colours a product comes in, as dots to press. */
+export function Swatches({ choice, small }: { choice: Choice; small?: boolean }) {
+  if (choice.colours.length === 0) return null;
   return (
-    <li className="product stack">
-      {product.image ? <img src={product.image} alt="" loading="lazy" /> : <div className="product-blank" aria-hidden="true" />}
-      <h3>{product.name}</h3>
-      <p className="price">{formatPrice(variant.priceCents)}</p>
+    <span className={small ? 'swatches small' : 'swatches'} role="radiogroup" aria-label="Colour">
+      {choice.colours.map((colour) => (
+        <button
+          key={colour.name}
+          type="button"
+          role="radio"
+          aria-checked={colour.name === choice.colour?.name}
+          aria-label={colour.name}
+          title={colour.name}
+          style={{ background: colour.code ?? 'var(--color-crease)' }}
+          onClick={() => choice.setColour(colour.name)}
+        />
+      ))}
+    </span>
+  );
+}
+
+export function CartIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 4h2.5l2 11h10l2-8H7" />
+      <circle cx="9.5" cy="19" r="1.4" />
+      <circle cx="16.5" cy="19" r="1.4" />
+    </svg>
+  );
+}
+
+/** One thing for sale, as a card: its picture, its colours, its sizes, and the button that puts one in the cart. */
+function Product({ product }: { product: ShopProduct }) {
+  const choice = useChoice(product);
+  const lines = useCart();
+  if (!choice) return null;
+  const inCart = countInCart(product, lines);
+  const url = productUrl(product);
+  return (
+    <li className="product">
+      <a className="product-pic" href={url} tabIndex={-1} aria-hidden="true">
+        {choice.image ? <img src={choice.image} alt="" loading="lazy" /> : <span className="product-blank" />}
+      </a>
+      <h3>
+        <a href={url}>{product.name}</a>
+      </h3>
+      <div className="product-line">
+        <p className="price">{formatPrice(choice.variant.priceCents)}</p>
+        <Swatches choice={choice} small />
+      </div>
       <div className="buy-row">
-        {product.variants.length > 1 && (
-          <label className="field">
-            <span>Size</span>
-            <select value={variant.id} onChange={(event) => setVariantId(event.target.value)}>
-              {product.variants.map((choice) => (
-                <option key={choice.id} value={choice.id}>
-                  {choice.label}
-                </option>
-              ))}
-            </select>
-          </label>
+        {choice.sizes.length > 1 && (
+          <select aria-label="Size" value={choice.variant.id} onChange={(event) => choice.setVariant(event.target.value)}>
+            {choice.sizes.map((size) => (
+              <option key={size.id} value={size.id}>
+                {/* A letter or two has room for the word before it. A measurement does not. */}
+                {sizeOf(size).length <= 3 ? `Size: ${sizeOf(size)}` : sizeOf(size)}
+              </option>
+            ))}
+          </select>
         )}
-        <button className="button" type="button" onClick={() => cart.add(variant.id)}>
-          Add to cart
+        <button className="button" type="button" onClick={() => cart.add(choice.variant.id)}>
+          <CartIcon /> Add to cart
         </button>
       </div>
       <p className="note added" role="status">
         {inCart > 0 ? `Added. ${inCart} in your cart.` : ''}
       </p>
     </li>
+  );
+}
+
+/** What is true of everything in the shop, in three short lines. */
+export function Perks() {
+  return (
+    <ul className="perk-strip">
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19l7-7" />
+        </svg>
+        Printed to order
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 3 4 7v10l8 4 8-4V7zM4 7l8 4 8-4M12 11v10" />
+        </svg>
+        Ships to you
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M9 4 4 7l2 4 2-1v10h8V10l2 1 2-4-5-3a3 3 0 0 1-6 0z" />
+        </svg>
+        Quality gear
+      </li>
+    </ul>
   );
 }
 
@@ -75,6 +138,12 @@ export function ShopPage() {
   const [problem, setProblem] = useState<string | null>(null);
   /** The cart only asks where to send things once "Check out" is pressed, so adding something never looks like being hurried to pay. */
   const [checkingOut, setCheckingOut] = useState(false);
+  /** Which shelf is being looked at, or null for all of them. A product's page links here with one named. */
+  const wanted = useQuery('shelf');
+  const [shelf, setShelf] = useState<string | null>(null);
+  useEffect(() => {
+    if (wanted) setShelf(wanted);
+  }, [wanted]);
 
   // The order went through: the cart has done its job.
   useEffect(() => {
@@ -113,6 +182,7 @@ export function ShopPage() {
   }
   if (!shop) return <main className="wrap" aria-busy="true" />;
 
+  const shelves = [...new Set(shop.products.flatMap((product) => (product.category ? [product.category] : [])))];
   const priced = priceCart(shop, lines);
   const subtotal = subtotalCents(priced);
   const pieces = priced.reduce((sum, line) => sum + line.quantity, 0);
@@ -151,10 +221,19 @@ export function ShopPage() {
 
   return (
     <main className="wrap-wide stack" style={{ '--gap': '2rem' } as React.CSSProperties}>
-      <header className="page-head">
-        <h1>The shop</h1>
-        <p>Poop Lessons University gear. Every piece is printed when you order it and sent straight to you.</p>
+      <header className="shop-head">
+        <div>
+          <h1>
+            <Cheer />
+            The Shop
+            <Cheer />
+          </h1>
+          <p>Poop Lessons University gear. Every piece is printed when you order it and sent straight to you.</p>
+        </div>
+        <img src="/professor-lounging.webp" width={900} height={588} alt="" />
       </header>
+
+      <Perks />
 
       {priced.length > 0 && (
         <p className="slip">
@@ -168,11 +247,25 @@ export function ShopPage() {
           <p>Hoodies, stickers and mugs are on the way. Come back soon.</p>
         </section>
       ) : (
-        <ul className="products">
-          {shop.products.map((product) => (
-            <Product key={product.id} product={product} />
-          ))}
-        </ul>
+        <>
+          {/* A way to see one shelf at a time, once there is more than one. */}
+          {shelves.length > 1 && (
+            <div className="shelves" role="group" aria-label="Show">
+              {['All', ...shelves].map((name) => (
+                <button key={name} type="button" aria-pressed={(shelf ?? 'All') === name} onClick={() => setShelf(name === 'All' ? null : name)}>
+                  {name}
+                </button>
+              ))}
+            </div>
+          )}
+          <ul className="products">
+            {shop.products
+              .filter((product) => !shelf || product.category === shelf)
+              .map((product) => (
+                <Product key={product.id} product={product} />
+              ))}
+          </ul>
+        </>
       )}
 
       {priced.length > 0 && (
