@@ -107,6 +107,11 @@ export function LessonPage({ me, refresh }: Account) {
         <section className="sheet stack">
           <h2>This lesson did not get written</h2>
           <p>The model that writes lessons did not answer. Nothing you have done is lost.</p>
+          {lesson.failure && (
+            <p className="note" style={{ overflowWrap: 'anywhere' }}>
+              <strong>Why (only you see this):</strong> {lesson.failure}
+            </p>
+          )}
           <div>
             <button className="button" type="button" onClick={() => { setLesson({ ...lesson, status: 'writing' }); void load(true); }}>
               Write it again

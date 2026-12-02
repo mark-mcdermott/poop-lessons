@@ -141,6 +141,8 @@ export const lesson = pgTable(
     writingStartedAt: moment('writing_started_at'),
     /** One sentence on what it taught, which the lessons after it are told. */
     takeaway: text('takeaway').notNull().default(''),
+    /** Why the last writing of it failed, in the model's or the parser's own words. Null once it is written. For whoever runs the site. */
+    failure: text('failure'),
     /** How it was written, for telling afterwards which kind of lesson people liked. */
     depth: text('depth').$type<Depth>(),
     estMinutes: integer('est_minutes').notNull().default(3),

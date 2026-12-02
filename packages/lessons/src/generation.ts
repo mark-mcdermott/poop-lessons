@@ -125,6 +125,54 @@ export function parseGeneratedOutline(raw: unknown): GeneratedOutline {
   return { ...outline, lessons: outline.lessons.slice(0, COURSE_TARGET.maxLessons) };
 }
 
+/**
+ * A lesson's shape, in the form a model can be held to. Left to write JSON
+ * unaided, a model now and then breaks it, most often in a long body with
+ * quotes, line breaks or a grid of drum hits in it, and the whole lesson is
+ * lost. Held to this, what comes back always parses. It says nothing a
+ * model's schema cannot enforce (lengths, ranges): the parse above still
+ * checks those.
+ */
+export const LESSON_JSON_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['title', 'estMinutes', 'takeaway', 'segments'],
+  properties: {
+    title: { type: 'string' },
+    estMinutes: { type: 'integer' },
+    takeaway: { type: 'string' },
+    segments: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['title', 'type', 'body', 'questions'],
+        properties: {
+          title: { type: 'string' },
+          type: { type: 'string', enum: [...SEGMENT_KINDS] },
+          body: { type: 'string' },
+          questions: {
+            type: 'array',
+            items: {
+              type: 'object',
+              additionalProperties: false,
+              required: ['type', 'prompt'],
+              properties: {
+                type: { type: 'string', enum: [...QUESTION_KINDS] },
+                prompt: { type: 'string' },
+                options: { type: 'array', items: { type: 'string' } },
+                correctIndex: { type: 'integer' },
+                expectedAnswer: { type: 'string' },
+                explanation: { type: 'string' },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+} as const;
+
 export function parseGeneratedLesson(raw: unknown): GeneratedLesson {
   return generatedLessonSchema.parse(raw);
 }

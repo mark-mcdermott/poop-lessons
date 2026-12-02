@@ -155,6 +155,8 @@ export interface LessonView {
   completed: boolean;
   /** Said to the learner when this lesson was pitched up or down from the last answers. */
   pacingReason: string | null;
+  /** Why the lesson was not written, when it was not and the reader runs the site. Null to anybody else. */
+  failure: string | null;
   /** What this learner has already said about this lesson, if anything. */
   feedback: LessonFeedback | null;
   segments: SegmentView[];

@@ -1,6 +1,6 @@
 import type { FeedbackReport, LessonFeedback, LessonFeedbackRequest } from '@pooplessons/lessons';
-import { ADMIN_EMAILS } from 'astro:env/server';
 import { and, desc, eq } from 'drizzle-orm';
+import { adminEmails, isAdmin } from './admin';
 import { ownedLesson } from './courses';
 import { getDb } from './db';
 import { course, lesson, lessonFeedback, user } from './db/schema';
@@ -11,19 +11,6 @@ import { Refused } from './site';
 // or down and a word on why; whoever runs the site can also mark it out of
 // ten. It is kept to be read, by people, to find the lessons that fall flat
 // and what they have in common. Nothing here changes a lesson by itself.
-
-/** The addresses of whoever runs the site, as ADMIN_EMAILS lists them. */
-function adminEmails(): string[] {
-  return (ADMIN_EMAILS ?? '')
-    .split(',')
-    .map((entry) => entry.trim().toLowerCase())
-    .filter(Boolean);
-}
-
-/** Whether an account is one that runs the site. An address has to be confirmed before it can log in, so the address is enough. */
-export function isAdmin(account: Pick<SignedInUser, 'email'>): boolean {
-  return adminEmails().includes(account.email.toLowerCase());
-}
 
 /**
  * Keeps what an account says about one of its lessons. There is one word to
@@ -91,3 +78,5 @@ export async function feedbackReport(account: SignedInUser): Promise<FeedbackRep
     averageRating: marks.length > 0 ? Math.round((marks.reduce((sum, mark) => sum + mark, 0) / marks.length) * 10) / 10 : null,
   };
 }
+
+export { isAdmin };

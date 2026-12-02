@@ -419,3 +419,34 @@ describe('how a reader likes lessons written', () => {
     expect((await getMe(learner)).depth).toBe('fuller');
   });
 });
+
+// A lesson that does not get written says why, to whoever runs the site and to nobody else.
+describe('a lesson that was not written', () => {
+  const why = 'Try 1: Unexpected token. Try 2: Anthropic answered 529.';
+  const broken = { ...writer, lesson: () => Promise.reject(new Error(why)) };
+
+  async function settled(who: SignedInUser, lessonId: string) {
+    for (let tries = 0; tries < 50; tries += 1) {
+      const view = await getLessonView(who, lessonId);
+      if (view.status === 'ready' || view.status === 'failed') return view;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    throw new Error('The lesson never settled.');
+  }
+
+  it('keeps the reason, shows it only to whoever runs the site, and clears it once written', async () => {
+    // One of the addresses the test settings name as running the site.
+    const chief = await addUser('chief@example.com');
+    const learner = await addUser('unlucky@example.com');
+
+    useWriter({ writer: broken, model: 'stand-in' });
+    const theirs = (await createCourse(learner, { topic: 'Oats', difficulty: 'beginner' }, 'free')).lessons[0]!.id;
+    const own = (await createCourse(chief, { topic: 'Bran', difficulty: 'beginner' }, 'free')).lessons[0]!.id;
+    expect(await settled(learner, theirs)).toMatchObject({ status: 'failed', failure: null });
+    expect(await settled(chief, own)).toMatchObject({ status: 'failed', failure: why });
+
+    useWriter({ writer, model: 'stand-in' });
+    await getLessonView(chief, own, true);
+    expect(await settled(chief, own)).toMatchObject({ status: 'ready', failure: null });
+  });
+});

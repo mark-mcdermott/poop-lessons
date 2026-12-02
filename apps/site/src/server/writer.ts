@@ -3,6 +3,7 @@ import {
   buildOutlinePrompt,
   DEFAULT_DEPTH,
   extractJson,
+  LESSON_JSON_SCHEMA,
   lessonIsUsable,
   lessonStructureIssues,
   parseGeneratedLesson,
@@ -24,8 +25,8 @@ const ATTEMPTS = 2;
  * failure. A refusal of the topic is never asked for again.
  */
 export function writerOn(model: Pick<Model, 'complete'>): LessonWriter {
-  async function ask<T>(prompt: string, maxTokens: number, read: (raw: unknown) => T, usable: (value: T) => boolean): Promise<T> {
-    let last: unknown = new Error('The model was never asked.');
+  async function ask<T>(prompt: string, maxTokens: number, read: (raw: unknown) => T, usable: (value: T) => boolean, jsonSchema?: object): Promise<T> {
+    const went: string[] = [];
     for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
       try {
         const text = await model.complete({
@@ -33,22 +34,26 @@ export function writerOn(model: Pick<Model, 'complete'>): LessonWriter {
           messages: [{ role: 'user', content: prompt }],
           maxTokens,
           json: true,
+          // The first try holds the model to the shape, so what comes back always parses. The second
+          // asks the plain way: if the shape itself were ever what a model choked on, lessons still get written.
+          ...(jsonSchema && attempt === 0 ? { jsonSchema } : {}),
         });
         const value = read(JSON.parse(extractJson(text)));
         if (usable(value)) return value;
-        last = new Error('What the model wrote could not be used as it was.');
+        went.push('What the model wrote could not be used as it was.');
       } catch (error) {
         if (error instanceof TopicRefused) throw error;
-        last = error;
+        went.push(error instanceof Error ? error.message : String(error));
       }
     }
-    throw last;
+    // Both tries, in order: the second alone would hide why the first one failed.
+    throw new Error(went.map((why, index) => `Try ${index + 1}: ${why}`).join(' '));
   }
 
   return {
     outline: (request) => ask(buildOutlinePrompt(request), 1500, parseGeneratedOutline, () => true),
     lesson: async (request) => {
-      const lesson = await ask<GeneratedLesson>(buildLessonPrompt(request), SITTING[request.depth ?? DEFAULT_DEPTH].maxTokens, parseGeneratedLesson, lessonIsUsable);
+      const lesson = await ask<GeneratedLesson>(buildLessonPrompt(request), SITTING[request.depth ?? DEFAULT_DEPTH].maxTokens, parseGeneratedLesson, lessonIsUsable, LESSON_JSON_SCHEMA);
       // Not a reason to refuse the lesson, but worth knowing about: this is where a prompt is going wrong.
       const issues = lessonStructureIssues(lesson);
       if (issues.length > 0) console.warn(`Lesson "${lesson.title}" came back with a shape problem: ${issues.join('; ')}`);

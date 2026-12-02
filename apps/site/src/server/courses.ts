@@ -22,6 +22,7 @@ import {
   type Tier,
 } from '@pooplessons/lessons';
 import { and, asc, desc, eq, inArray, lt, notExists, or, sql } from 'drizzle-orm';
+import { isAdmin } from './admin';
 import { getDb } from './db';
 import { attempt, course, learner, lesson, lessonFeedback, lessonProgress, question, segment } from './db/schema';
 import { consumeRateLimit } from './rate-limit';
@@ -345,6 +346,7 @@ export async function ensureWritten(lessonId: number, options: WriteOptions = {}
         difficulty,
         pacingReason,
         depth,
+        failure: null,
         model: made.model,
       })
       .where(eq(lesson.id, taken.id));
@@ -352,7 +354,8 @@ export async function ensureWritten(lessonId: number, options: WriteOptions = {}
   } catch (error) {
     console.error(`Lesson ${taken.uuid} was not written.`, error);
     await db.delete(segment).where(eq(segment.lessonId, taken.id));
-    await db.update(lesson).set({ status: 'failed' }).where(eq(lesson.id, taken.id));
+    const failure = (error instanceof Error ? error.message : String(error)).slice(0, 1000);
+    await db.update(lesson).set({ status: 'failed', failure }).where(eq(lesson.id, taken.id));
     return 'failed';
   }
 }
@@ -442,7 +445,8 @@ export async function getLessonView(account: SignedInUser, lessonUuid: string, r
     }
     const status = await ensureWritten(row.id, { retry });
     row = { ...row, status };
-    if (status === 'ready') ({ lesson: row } = await ownedLesson(account, lessonUuid));
+    // Read again either way: written, it has its text; failed, it has why.
+    if (status === 'ready' || status === 'failed') ({ lesson: row } = await ownedLesson(account, lessonUuid));
   }
 
   const view: LessonView = {
@@ -457,6 +461,8 @@ export async function getLessonView(account: SignedInUser, lessonUuid: string, r
     estMinutes: row.estMinutes,
     completed: completed.has(row.id),
     pacingReason: row.pacingReason,
+    // Why it was not written is for whoever runs the site: to anybody else it would be noise.
+    failure: row.status === 'failed' && isAdmin(account) ? row.failure : null,
     feedback: null,
     segments: [],
   };
