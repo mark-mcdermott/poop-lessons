@@ -7,6 +7,7 @@ import { CoursesPage } from './CoursesPage';
 import { DashboardPage } from './DashboardPage';
 import { Home } from './Home';
 import { LessonPage } from './LessonPage';
+import { FeedbackPage } from './FeedbackPage';
 import { Footer, Masthead, type PageName } from './Masthead';
 import { ProfilePage } from './ProfilePage';
 import { ProgressPage } from './ProgressPage';
@@ -15,13 +16,13 @@ import { SettingsPage } from './SettingsPage';
 import { ShopPage } from './ShopPage';
 
 /** Pages that are only for somebody logged in. Anybody else is sent to log in. */
-const PRIVATE: readonly PageName[] = ['dashboard', 'courses', 'course', 'learn', 'review', 'progress', 'profile', 'settings'];
+const PRIVATE: readonly PageName[] = ['dashboard', 'courses', 'course', 'learn', 'review', 'progress', 'profile', 'settings', 'feedback'];
 
 /**
  * A page of the app. Each address is its own prerendered page that mounts
  * this with its name; who is logged in is asked once, here, and handed down.
  */
-const PAGES: readonly PageName[] = ['dashboard', 'courses', 'course', 'learn', 'review', 'progress', 'profile', 'settings', 'login', 'account', 'shop'];
+const PAGES: readonly PageName[] = ['dashboard', 'courses', 'course', 'learn', 'review', 'progress', 'profile', 'settings', 'login', 'account', 'shop', 'feedback'];
 
 /**
  * The page an address names. A phone app may be handed the front page's file
@@ -66,6 +67,8 @@ export function App({ page: built }: { page: PageName }) {
         <ReviewPage {...account} />
       ) : page === 'progress' ? (
         <ProgressPage {...account} />
+      ) : page === 'feedback' ? (
+        <FeedbackPage {...account} />
       ) : (
         <AccountPage {...account} />
       )}

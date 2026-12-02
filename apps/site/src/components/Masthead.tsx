@@ -5,7 +5,7 @@ import { logOut } from '../client/logout';
 import { IN_APP, onWebsite } from '../client/server';
 import { Avatar } from './Avatar';
 
-export type PageName = 'home' | 'dashboard' | 'courses' | 'course' | 'learn' | 'review' | 'progress' | 'profile' | 'settings' | 'login' | 'account' | 'shop';
+export type PageName = 'home' | 'dashboard' | 'courses' | 'course' | 'learn' | 'review' | 'progress' | 'profile' | 'settings' | 'login' | 'account' | 'shop' | 'feedback';
 
 /**
  * Somebody's picture in the corner, and under it the places that are theirs.
@@ -53,6 +53,11 @@ function AccountMenu({ me, page }: { me: Me; page: PageName }) {
         <a href="/settings/" aria-current={here('settings')}>
           Settings
         </a>
+        {me.admin && (
+          <a href="/feedback/" aria-current={here('feedback')}>
+            Lesson feedback
+          </a>
+        )}
         <button type="button" onClick={() => void logOut()}>
           Log out
         </button>

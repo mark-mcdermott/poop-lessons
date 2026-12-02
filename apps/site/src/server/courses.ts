@@ -21,7 +21,7 @@ import {
 } from '@pooplessons/lessons';
 import { and, asc, desc, eq, inArray, lt, or, sql } from 'drizzle-orm';
 import { getDb } from './db';
-import { attempt, course, lesson, lessonProgress, question, segment } from './db/schema';
+import { attempt, course, lesson, lessonFeedback, lessonProgress, question, segment } from './db/schema';
 import { consumeRateLimit } from './rate-limit';
 import type { SignedInUser } from './session';
 import { afterResponse, Refused } from './site';
@@ -404,9 +404,17 @@ export async function getLessonView(account: SignedInUser, lessonUuid: string, r
     estMinutes: row.estMinutes,
     completed: completed.has(row.id),
     pacingReason: row.pacingReason,
+    feedback: null,
     segments: [],
   };
   if (row.status !== 'ready') return view;
+
+  const [said] = await db
+    .select({ helpful: lessonFeedback.helpful, rating: lessonFeedback.rating, comment: lessonFeedback.comment })
+    .from(lessonFeedback)
+    .where(and(eq(lessonFeedback.userId, account.id), eq(lessonFeedback.lessonId, row.id)))
+    .limit(1);
+  view.feedback = said ?? null;
 
   const segments = await db.select().from(segment).where(eq(segment.lessonId, row.id)).orderBy(asc(segment.position));
   const segmentIds = segments.map((entry) => entry.id);

@@ -235,6 +235,26 @@ export const lessonProgress = pgTable(
   (table) => [uniqueIndex('lesson_progress_user_lesson_uq').on(table.userId, table.lessonId)],
 );
 
+/** What a learner thought of a lesson: a thumb up or down, a word on it, and from whoever runs the site a mark out of ten. One each. */
+export const lessonFeedback = pgTable(
+  'lesson_feedback',
+  {
+    id: rowId(),
+    uuid: publicId(),
+    userId: owner(),
+    lessonId: integer('lesson_id')
+      .notNull()
+      .references(() => lesson.id, { onDelete: 'cascade' }),
+    helpful: boolean('helpful'),
+    /** 1 to 10. */
+    rating: integer('rating'),
+    comment: text('comment'),
+    createdAt: moment('created_at').notNull().defaultNow(),
+    updatedAt: moment('updated_at').notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('lesson_feedback_user_lesson_uq').on(table.userId, table.lessonId)],
+);
+
 /** A learner's running totals. One row each, made the first time they earn anything. */
 export const learner = pgTable('learners', {
   id: rowId(),

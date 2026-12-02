@@ -6,6 +6,7 @@ import { confetti } from '../client/cheer';
 import { freshen, take } from '../client/kept';
 import { useQuery, type Account } from '../client/useMe';
 import { Markdown } from './Markdown';
+import { LessonFeedbackBox } from './LessonFeedbackBox';
 import { Question, type Given } from './Question';
 import { TutorPanel } from './TutorPanel';
 
@@ -168,6 +169,7 @@ export function LessonPage({ me, refresh }: Account) {
             </p>
           ))}
           <p className="note">The questions you answered will come back in Review, spaced out so they stick.</p>
+          <LessonFeedbackBox lessonId={lesson.id} before={lesson.feedback} admin={me?.admin === true} />
           <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
             {done.nextLessonId ? (
               <>

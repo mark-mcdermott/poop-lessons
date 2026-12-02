@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { createCourse, deleteCourse, getCourse, getLessonView, listCourses } from '../src/server/courses';
 import { appealAnswer } from '../src/server/appeals';
 import { getDb } from '../src/server/db';
+import { feedbackReport, saveFeedback } from '../src/server/feedback';
 import { lesson, lessonProgress, question, reviewCard, subscription, user } from '../src/server/db/schema';
 import { useSecondMarker } from '../src/server/grader';
 import { completeLesson, getMe, getProgress, submitAnswer } from '../src/server/learning';
@@ -324,5 +325,52 @@ describe('a second look at a wrong mark', () => {
     const changed = await appealAnswer(learner, { id: missed.appealId! }, soon);
     expect(changed).toMatchObject({ correct: true, appeal: 'changed', xp: 5, intervalDays: 1 });
     expect(await refusal(appealAnswer(learner, { id: missed.appealId! }, soon))).toBe('no_appeal');
+  });
+});
+
+// What learners think of a lesson, and who gets to read it.
+describe('what learners say about a lesson', () => {
+  let learner: SignedInUser;
+  let boss: SignedInUser;
+  let lessonId: string;
+
+  beforeAll(async () => {
+    useWriter({ writer, model: 'stand-in' });
+    learner = await addUser('thumbs@example.com');
+    // The address the test settings name as running the site.
+    boss = await addUser('boss@example.com');
+    lessonId = (await createCourse(learner, { topic: 'Crust', difficulty: 'beginner' }, 'free')).lessons[0]!.id;
+    await ready(learner, lessonId);
+  });
+
+  it('keeps one word to a lesson from each learner, and changes it when more is said', async () => {
+    expect((await ready(learner, lessonId)).feedback).toBeNull();
+    expect(await saveFeedback(learner, lessonId, { helpful: false })).toEqual({ helpful: false, rating: null, comment: null });
+    expect(await saveFeedback(learner, lessonId, { comment: 'Too easy.' })).toEqual({ helpful: false, rating: null, comment: 'Too easy.' });
+    expect(await saveFeedback(learner, lessonId, { helpful: true })).toEqual({ helpful: true, rating: null, comment: 'Too easy.' });
+    expect((await ready(learner, lessonId)).feedback).toEqual({ helpful: true, rating: null, comment: 'Too easy.' });
+  });
+
+  it('takes a mark out of ten only from whoever runs the site', async () => {
+    expect((await getMe(learner)).admin).toBe(false);
+    expect((await getMe(boss)).admin).toBe(true);
+    expect(await refusal(saveFeedback(learner, lessonId, { rating: 9 }))).toBe('not_allowed');
+    // Not about somebody else's lesson, though, whoever is asking.
+    expect(await refusal(saveFeedback(boss, lessonId, { rating: 9 }))).toBe('not_found');
+    const own = (await createCourse(boss, { topic: 'Crumb', difficulty: 'beginner' }, 'free')).lessons[0]!.id;
+    await ready(boss, own);
+    expect(await saveFeedback(boss, own, { rating: 4, comment: 'Flat.' })).toEqual({ helpful: null, rating: 4, comment: 'Flat.' });
+  });
+
+  it('shows it all to whoever runs the site, and to nobody else', async () => {
+    expect(await refusal(feedbackReport(learner))).toBe('not_found');
+    const report = await feedbackReport(boss);
+    expect(report).toMatchObject({ thumbsUp: 1, thumbsDown: 0, averageRating: 4 });
+    expect(report.entries.map((entry) => [entry.courseTitle, entry.fromAdmin, entry.comment]).sort()).toEqual([
+      ['Crumb', true, 'Flat.'],
+      ['Crust', false, 'Too easy.'],
+    ]);
+    // Who said it does not leave the server.
+    expect(JSON.stringify(report)).not.toContain('@example.com');
   });
 });

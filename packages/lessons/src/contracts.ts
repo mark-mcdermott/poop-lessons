@@ -30,6 +30,17 @@ export type AnswerRequest = z.infer<typeof answerRequestSchema>;
 export const reviewRequestSchema = z.object({ cardId: z.uuid(), ...answer });
 export type ReviewRequest = z.infer<typeof reviewRequestSchema>;
 
+/**
+ * What somebody thought of a lesson. Anything left out is left as it was. The
+ * mark out of ten is taken only from whoever runs the site.
+ */
+export const lessonFeedbackRequestSchema = z.object({
+  helpful: z.boolean().optional(),
+  rating: z.number().int().min(1).max(10).optional(),
+  comment: z.string().trim().max(2000).optional(),
+});
+export type LessonFeedbackRequest = z.infer<typeof lessonFeedbackRequestSchema>;
+
 /** Asks for a second look at a written answer that was marked wrong. The id is the one the mark came with. */
 export const appealRequestSchema = z.object({ id: z.uuid() });
 export type AppealRequest = z.infer<typeof appealRequestSchema>;
@@ -92,6 +103,37 @@ export interface SegmentView {
   questions: QuestionView[];
 }
 
+/** What one learner said about one lesson. */
+export interface LessonFeedback {
+  /** Thumbs up or down. Null until one is pressed. */
+  helpful: boolean | null;
+  /** Out of ten, from whoever runs the site. */
+  rating: number | null;
+  comment: string | null;
+}
+
+/** One learner's word on one lesson, as whoever runs the site reads it. */
+export interface FeedbackEntry extends LessonFeedback {
+  id: string;
+  lessonId: string;
+  lessonTitle: string;
+  courseTitle: string;
+  position: number;
+  /** The model that wrote the lesson. */
+  model: string | null;
+  /** True when it is from somebody who runs the site. */
+  fromAdmin: boolean;
+  updatedAt: string;
+}
+
+export interface FeedbackReport {
+  entries: FeedbackEntry[];
+  thumbsUp: number;
+  thumbsDown: number;
+  /** The mean of the marks out of ten, or null when there are none. */
+  averageRating: number | null;
+}
+
 export interface LessonView {
   id: string;
   courseId: string;
@@ -105,6 +147,8 @@ export interface LessonView {
   completed: boolean;
   /** Said to the learner when this lesson was pitched up or down from the last answers. */
   pacingReason: string | null;
+  /** What this learner has already said about this lesson, if anything. */
+  feedback: LessonFeedback | null;
   segments: SegmentView[];
 }
 
@@ -179,6 +223,8 @@ export interface Me {
   courseLimit: number | null;
   /** Whether a paid plan can be bought here yet. */
   billingOpen: boolean;
+  /** True for whoever runs the site. */
+  admin: boolean;
 }
 
 export interface Progress {

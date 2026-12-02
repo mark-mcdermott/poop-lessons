@@ -24,3 +24,4 @@ export const PRINTFUL_WEBHOOK_SECRET: string | undefined = undefined;
 export const PRINTFUL_API_URL: string | undefined = undefined;
 export const SHOP_CATALOG: string | undefined = undefined;
 export const APP_ORIGINS: string | undefined = undefined;
+export const ADMIN_EMAILS: string | undefined = 'boss@example.com';

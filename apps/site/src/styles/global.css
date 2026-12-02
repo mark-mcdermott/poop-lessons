@@ -1553,6 +1553,124 @@ a.course-card:hover h3 {
   border-radius: 10px;
 }
 
+/*
+  At the end of a lesson: was it any good? Ruled off from the score above it,
+  since it is a question to the learner and not part of their result.
+*/
+.lesson-feedback {
+  padding-top: 1.2rem;
+  border-top: 2px dashed var(--color-crease);
+}
+
+.thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+
+.thumbs > span {
+  display: inline-flex;
+  gap: 0.5rem;
+}
+
+.thumbs button,
+.marks button {
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  padding: 0;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.thumbs button svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.thumbs button:hover:not(:disabled),
+.marks button:hover:not(:disabled) {
+  background: var(--color-crease);
+}
+
+.thumbs button[aria-pressed='true'],
+.marks button[aria-pressed='true'] {
+  background: var(--color-yellow);
+}
+
+/* The marks out of ten, for whoever runs the site. */
+.marks > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+}
+
+.marks button {
+  width: 2.3rem;
+  height: 2.3rem;
+  font-size: 0.95rem;
+}
+
+.lesson-feedback textarea {
+  min-height: 4.2rem;
+}
+
+/* Everything said about the lessons, a line each: what it was about and what was said, then the marks. */
+.feedback-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.feedback-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.4rem 1rem;
+  padding-block: 0.9rem;
+  border-bottom: 2px dashed var(--color-crease);
+}
+
+.feedback-list li:last-child {
+  border-bottom: 0;
+}
+
+.feedback-what > * {
+  display: block;
+  margin: 0;
+}
+
+.feedback-what p {
+  margin-top: 0.4rem;
+}
+
+.feedback-marks {
+  display: grid;
+  justify-items: end;
+  align-content: start;
+  gap: 0.2rem;
+  font-size: 0.95rem;
+}
+
+.feedback-marks b {
+  font-size: 1.15rem;
+}
+
+.feedback-marks [data-helpful='true'] {
+  color: var(--color-vacant);
+}
+
+.feedback-marks [data-helpful='false'] {
+  color: var(--color-engaged);
+}
+
 /* Over the puzzle a lesson opens with: it is there to be wondered about, not answered. */
 .wonder {
   margin: 0;

@@ -20,6 +20,7 @@ import { and, asc, eq, gte, inArray } from 'drizzle-orm';
 import { billingOpen, tierOf } from './billing';
 import { appealOf, ensureWritten, listCourses, ownedLesson, shownAttempt, touchCourse } from './courses';
 import { getDb } from './db';
+import { isAdmin } from './feedback';
 import { attempt, course, learner, lesson, lessonProgress, question, segment } from './db/schema';
 import { mark } from './grader';
 import { dueCount, seedReviewCard } from './review';
@@ -189,6 +190,7 @@ export async function getMe(account: SignedInUser, now: Date = new Date()): Prom
     coursesUnderWay: courses.filter((entry) => entry.lessonsCompleted < entry.lessonsTotal).length,
     courseLimit: tier === 'pro' ? null : FREE_COURSE_LIMIT,
     billingOpen: billingOpen(),
+    admin: isAdmin(account),
   };
 }
 
