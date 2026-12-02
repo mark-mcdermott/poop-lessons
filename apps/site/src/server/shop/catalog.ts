@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { SHOP_CATALOG } from 'astro:env/server';
-import { SHOP, ShopCatalogSchema, type ShopCatalog } from '@pooplessons/shop';
+import { ShopCatalogSchema, type ShopCatalog } from '@pooplessons/shop';
+import { SHOP } from '@pooplessons/shop/catalog';
 
 let catalog: ShopCatalog | null = null;
 

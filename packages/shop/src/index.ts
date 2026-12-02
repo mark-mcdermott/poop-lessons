@@ -1,11 +1,14 @@
 import { z } from 'zod';
-import shopData from '../data/shop.json';
 
 // The shop's catalog: what is for sale, in which sizes, for how much, and
 // where it can be sent. `data/shop.json` is written by `pnpm shop:sync` from
 // the Printful store. The page shows prices from it and the server charges
 // from it, so the two cannot disagree. Shipping is not in it: Printful
 // quotes that for each address.
+//
+// The catalog itself is in `./catalog`, apart from this, and only the server
+// reads it: a page that imported it would carry every product's name in its
+// script, into editions of the site that do not show the shop at all.
 
 const Cents = z.number().int().positive();
 
@@ -56,7 +59,6 @@ export const ShopAnswerSchema = ShopCatalogSchema.extend({
 export type ShopAnswer = z.infer<typeof ShopAnswerSchema>;
 
 export const SHOP_CURRENCY = 'usd';
-export const SHOP: ShopCatalog = ShopCatalogSchema.parse(shopData);
 
 /** The shop is open once there is something to sell and somewhere to send it. */
 export function shopIsOpen(catalog: ShopCatalog): boolean {

@@ -6,6 +6,7 @@
   "description": "The merchandise shop's catalog, cart and address schemas.",
   "exports": {
     ".": "./src/index.ts",
+    "./catalog": "./src/catalog.ts",
     "./data/*": "./data/*"
   },
   "dependencies": {

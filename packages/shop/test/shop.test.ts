@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { toCatalogCountries, toCatalogProduct, toCents } from '../../../scripts/sync-shop.mjs';
 import {
   AddressSchema,
-  SHOP,
   ShopCatalogSchema,
   ShopProductSchema,
   addressProblem,
@@ -12,6 +11,7 @@ import {
   subtotalCents,
   type ShopCatalog,
 } from '../src';
+import { SHOP } from '../src/catalog';
 
 const catalog: ShopCatalog = {
   syncedAt: null,
