@@ -157,9 +157,8 @@ body > main {
 .roll-logo {
   position: relative;
   display: block;
-  width: clamp(10.5rem, 40vw, 15.5rem);
+  width: clamp(11.5rem, 44vw, 17rem);
   margin-left: -0.5rem;
-  rotate: -4deg;
   container-type: inline-size;
 }
 
@@ -171,11 +170,12 @@ body > main {
 
 .roll-logo span {
   position: absolute;
-  inset: 20% 26% 20% 8%;
+  /* On the sheet that runs out to the right of the roll, which takes the left quarter. */
+  inset: 36% 7% 14% 25%;
   display: grid;
   place-items: center;
-  rotate: 2.5deg;
-  font-size: 10.2cqw;
+  rotate: 1.5deg;
+  font-size: 9.6cqw;
   line-height: 1;
   white-space: nowrap;
 }
