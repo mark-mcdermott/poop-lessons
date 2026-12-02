@@ -170,14 +170,15 @@ export function LessonPage({ me, refresh }: Account) {
           ))}
           <p className="note">The questions you answered will come back in Review, spaced out so they stick.</p>
           <LessonFeedbackBox lessonId={lesson.id} before={lesson.feedback} admin={me?.admin === true} />
-          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+          {/* Carrying on is on the right, where "Next" has been all lesson. Where the two do not fit on a line it goes on top. */}
+          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap-reverse' }}>
             {done.nextLessonId ? (
               <>
-                <a className="button" href={`/learn/?lesson=${done.nextLessonId}`}>
-                  Read the next lesson
-                </a>
                 <a className="button quiet" href="/dashboard/">
                   That is enough for now
+                </a>
+                <a className="button" href={`/learn/?lesson=${done.nextLessonId}`}>
+                  Read the next lesson
                 </a>
               </>
             ) : (
