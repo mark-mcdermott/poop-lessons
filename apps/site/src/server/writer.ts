@@ -1,11 +1,13 @@
 import {
   buildLessonPrompt,
   buildOutlinePrompt,
+  DEFAULT_DEPTH,
   extractJson,
   lessonIsUsable,
   lessonStructureIssues,
   parseGeneratedLesson,
   parseGeneratedOutline,
+  SITTING,
   TopicRefused,
   WRITER_SYSTEM_PROMPT,
   type GeneratedLesson,
@@ -46,7 +48,7 @@ export function writerOn(model: Pick<Model, 'complete'>): LessonWriter {
   return {
     outline: (request) => ask(buildOutlinePrompt(request), 1500, parseGeneratedOutline, () => true),
     lesson: async (request) => {
-      const lesson = await ask<GeneratedLesson>(buildLessonPrompt(request), 4000, parseGeneratedLesson, lessonIsUsable);
+      const lesson = await ask<GeneratedLesson>(buildLessonPrompt(request), SITTING[request.depth ?? DEFAULT_DEPTH].maxTokens, parseGeneratedLesson, lessonIsUsable);
       // Not a reason to refuse the lesson, but worth knowing about: this is where a prompt is going wrong.
       const issues = lessonStructureIssues(lesson);
       if (issues.length > 0) console.warn(`Lesson "${lesson.title}" came back with a shape problem: ${issues.join('; ')}`);

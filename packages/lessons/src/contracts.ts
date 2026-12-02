@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Badge } from './badges';
-import { DIFFICULTIES, TOPIC_MAX_LENGTH, type Difficulty, type QuestionKind, type SegmentKind } from './generation';
+import { DEPTHS, DIFFICULTIES, TOPIC_MAX_LENGTH, type Depth, type Difficulty, type QuestionKind, type SegmentKind } from './generation';
 import type { LevelProgress } from './learning';
 import type { Tier } from './plan';
 
@@ -12,7 +12,13 @@ import type { Tier } from './plan';
 export const createCourseRequestSchema = z.object({
   topic: z.string().trim().min(2).max(TOPIC_MAX_LENGTH),
   difficulty: z.enum(DIFFICULTIES).default('beginner'),
+  /** How the reader likes it written. Given, it becomes the account's choice from here on. */
+  depth: z.enum(DEPTHS).optional(),
 });
+
+/** What an account can choose about its lessons. */
+export const preferencesRequestSchema = z.object({ depth: z.enum(DEPTHS) });
+export type PreferencesRequest = z.infer<typeof preferencesRequestSchema>;
 export type CreateCourseRequest = z.infer<typeof createCourseRequestSchema>;
 
 const answer = {
@@ -121,6 +127,8 @@ export interface FeedbackEntry extends LessonFeedback {
   position: number;
   /** The model that wrote the lesson. */
   model: string | null;
+  /** How it was written: quick, fuller or deep. Null for one written before there was a choice. */
+  depth: Depth | null;
   /** True when it is from somebody who runs the site. */
   fromAdmin: boolean;
   updatedAt: string;
@@ -225,6 +233,8 @@ export interface Me {
   billingOpen: boolean;
   /** True for whoever runs the site. */
   admin: boolean;
+  /** How this reader likes lessons written. */
+  depth: Depth;
 }
 
 export interface Progress {

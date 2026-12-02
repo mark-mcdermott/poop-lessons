@@ -1,4 +1,4 @@
-import { FREE_COURSE_LIMIT } from '@pooplessons/lessons';
+import { DEPTH_LABEL, DEPTH_MEANS, DEPTHS, FREE_COURSE_LIMIT, type Depth } from '@pooplessons/lessons';
 import { useState, type SubmitEvent } from 'react';
 import { api, said } from '../client/api';
 import { auth } from '../client/auth';
@@ -13,6 +13,7 @@ export function SettingsPage({ me, refresh }: Account) {
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [password, setPassword] = useState('');
+  const [rewritten, setRewritten] = useState(false);
 
   if (!me) return null;
 
@@ -24,6 +25,21 @@ export function SettingsPage({ me, refresh }: Account) {
       window.location.assign(url);
     } catch (thrown) {
       setError(said(thrown));
+      setBusy(false);
+    }
+  }
+
+  async function write(depth: Depth) {
+    if (depth === me?.depth) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api.post('/api/preferences', { depth });
+      await refresh();
+      setRewritten(true);
+    } catch (thrown) {
+      setError(said(thrown));
+    } finally {
       setBusy(false);
     }
   }
@@ -58,6 +74,21 @@ export function SettingsPage({ me, refresh }: Account) {
           </button>
         </p>
       )}
+
+      <section className="sheet stack">
+        <h2>How your lessons are written</h2>
+        <div className="choices" role="radiogroup" aria-label="How your lessons are written">
+          {DEPTHS.map((choice) => (
+            <button key={choice} type="button" role="radio" className="choice" aria-checked={me.depth === choice} aria-pressed={me.depth === choice} disabled={busy} onClick={() => void write(choice)}>
+              <b>{DEPTH_LABEL[choice]}</b>
+              <span>{DEPTH_MEANS[choice]}</span>
+            </button>
+          ))}
+        </div>
+        <p className="note">
+          {rewritten ? 'Done. Your next lesson in each course will be written this way.' : 'It applies to every lesson written from now on, in every course. Lessons you have already started stay as they are.'}
+        </p>
+      </section>
 
       <section className="sheet stack">
         <h2>{me.tier === 'pro' ? 'You are on Pro' : 'You are on the free plan'}</h2>

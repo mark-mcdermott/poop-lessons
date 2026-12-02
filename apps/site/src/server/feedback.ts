@@ -70,6 +70,7 @@ export async function feedbackReport(account: SignedInUser): Promise<FeedbackRep
       lessonTitle: lesson.title,
       position: lesson.position,
       model: lesson.model,
+      depth: lesson.depth,
       courseTitle: course.title,
       email: user.email,
     })

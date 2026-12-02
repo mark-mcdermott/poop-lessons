@@ -138,7 +138,37 @@ describe('the writer is told to ask fair questions about the world', () => {
     expect(lesson).toContain('never write the same sentence in both');
   });
 
+  it('asks for a prediction only where the answer can be reasoned out', () => {
+    expect(lesson).toContain('it is a guess and not a prediction: leave the predict and its reveal out');
+  });
+
   it('plans practical topics around things the reader can do', () => {
     expect(outline).toContain('things they can actually do');
+  });
+});
+
+// How it is written is the reader's choice, apart from how much they know.
+describe('a lesson is written at the depth its reader chose', () => {
+  const ask = (depth?: 'quick' | 'fuller' | 'deep') =>
+    buildLessonPrompt({ course: 'Anything', difficulty: 'beginner', outline: [{ title: 'One', aim: 'Explain one.' }], position: 0, taught: [], depth });
+
+  it('is the quick and plain kind when nothing was chosen', () => {
+    expect(ask()).toBe(ask('quick'));
+    expect(ask()).toContain('about 3 minutes');
+    expect(ask()).toContain('a good friend who knows the subject');
+  });
+
+  it('gives a fuller one more room and an encyclopedia\'s voice', () => {
+    expect(ask('fuller')).toContain('about 6 minutes');
+    expect(ask('fuller')).toContain('no more than 900 words');
+    expect(ask('fuller')).toContain('encyclopedia article');
+    expect(ask('fuller')).not.toContain('a good friend who knows the subject');
+  });
+
+  it('gives a deep one a textbook\'s voice, and never spoon-feeds', () => {
+    expect(ask('deep')).toContain('about 9 minutes');
+    expect(ask('deep')).toContain('university textbook');
+    expect(ask('deep')).toContain('never spoon-feed');
+    expect(ask('deep')).not.toContain('Short is the point');
   });
 });

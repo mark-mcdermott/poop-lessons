@@ -1,4 +1,4 @@
-import type { Appeal, Difficulty, LessonStatus, QuestionKind, ReviewCard, ReviewRating, SegmentKind } from '@pooplessons/lessons';
+import type { Appeal, Depth, Difficulty, LessonStatus, QuestionKind, ReviewCard, ReviewRating, SegmentKind } from '@pooplessons/lessons';
 import type { Address } from '@pooplessons/shop';
 import { bigint, boolean, doublePrecision, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
@@ -141,6 +141,8 @@ export const lesson = pgTable(
     writingStartedAt: moment('writing_started_at'),
     /** One sentence on what it taught, which the lessons after it are told. */
     takeaway: text('takeaway').notNull().default(''),
+    /** How it was written, for telling afterwards which kind of lesson people liked. */
+    depth: text('depth').$type<Depth>(),
     estMinutes: integer('est_minutes').notNull().default(3),
     /** What it was pitched at, which is the course's difficulty moved by how the last answers went. */
     difficulty: text('difficulty').$type<Difficulty>(),
@@ -266,6 +268,8 @@ export const learner = pgTable('learners', {
   /** The last day anything was finished, as YYYY-MM-DD in UTC. */
   lastActiveDay: text('last_active_day'),
   reviewsDone: integer('reviews_done').notNull().default(0),
+  /** How this learner likes lessons written. Null until they say: then it is the quick and plain kind. */
+  depth: text('depth').$type<Depth>(),
   updatedAt: moment('updated_at').notNull().defaultNow(),
 });
 

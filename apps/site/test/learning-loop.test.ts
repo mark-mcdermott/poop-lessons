@@ -1,7 +1,7 @@
 import type { GeneratedLesson, LessonRequest, LessonWriter } from '@pooplessons/lessons';
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { createCourse, deleteCourse, getCourse, getLessonView, listCourses } from '../src/server/courses';
+import { chooseDepth, createCourse, deleteCourse, getCourse, getLessonView, listCourses } from '../src/server/courses';
 import { appealAnswer } from '../src/server/appeals';
 import { getDb } from '../src/server/db';
 import { feedbackReport, saveFeedback } from '../src/server/feedback';
@@ -372,5 +372,50 @@ describe('what learners say about a lesson', () => {
     ]);
     // Who said it does not leave the server.
     expect(JSON.stringify(report)).not.toContain('@example.com');
+  });
+});
+
+// How the lessons are written is the reader's choice, and it goes with the account.
+describe('how a reader likes lessons written', () => {
+  let learner: SignedInUser;
+  let firstId: string;
+  let secondId: string;
+
+  beforeAll(async () => {
+    useWriter({ writer, model: 'stand-in' });
+    learner = await addUser('depth@example.com');
+    const course = await createCourse(learner, { topic: 'Rye', difficulty: 'beginner' }, 'free');
+    firstId = course.lessons[0]!.id;
+    secondId = course.lessons[1]!.id;
+  });
+
+  it('is quick and plain until they say otherwise', async () => {
+    expect((await getMe(learner)).depth).toBe('quick');
+    await ready(learner, firstId);
+    expect(asked.at(-1)?.depth).toBe('quick');
+  });
+
+  it('rewrites a lesson not yet answered, and leaves one that has been', async () => {
+    const [mcq] = (await ready(learner, firstId)).segments[4]!.questions;
+    await submitAnswer(learner, { questionId: mcq!.id, selectedIndex: 1 });
+    await completeLesson(learner, firstId);
+    await ready(learner, secondId);
+    const before = asked.length;
+
+    await chooseDepth(learner.id, 'deep');
+    expect((await getMe(learner)).depth).toBe('deep');
+
+    // The first has been done: it stays as it was written.
+    await ready(learner, firstId);
+    expect(asked.length).toBe(before);
+    // The second was only waiting to be read: it is written again, the new way.
+    await ready(learner, secondId);
+    expect(asked.length).toBe(before + 1);
+    expect(asked.at(-1)).toMatchObject({ position: 1, depth: 'deep' });
+  });
+
+  it('takes the choice made when a course is started', async () => {
+    await createCourse(learner, { topic: 'Spelt', difficulty: 'beginner', depth: 'fuller' }, 'free');
+    expect((await getMe(learner)).depth).toBe('fuller');
   });
 });

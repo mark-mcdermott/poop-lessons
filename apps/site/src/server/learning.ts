@@ -18,7 +18,7 @@ import {
 } from '@pooplessons/lessons';
 import { and, asc, eq, gte, inArray } from 'drizzle-orm';
 import { billingOpen, tierOf } from './billing';
-import { appealOf, ensureWritten, listCourses, ownedLesson, shownAttempt, touchCourse } from './courses';
+import { appealOf, depthOf, ensureWritten, listCourses, ownedLesson, shownAttempt, touchCourse } from './courses';
 import { getDb } from './db';
 import { isAdmin } from './feedback';
 import { attempt, course, learner, lesson, lessonProgress, question, segment } from './db/schema';
@@ -170,11 +170,12 @@ export async function completeLesson(account: SignedInUser, lessonUuid: string, 
 
 /** The account asking, with what its pages show in their header. */
 export async function getMe(account: SignedInUser, now: Date = new Date()): Promise<Me> {
-  const [stats, tier, reviewsDue, courses] = await Promise.all([
+  const [stats, tier, reviewsDue, courses, depth] = await Promise.all([
     learnerStats(account.id),
     tierOf(account.id),
     dueCount(account.id, now),
     listCourses(account),
+    depthOf(account.id),
   ]);
   return {
     id: account.uuid,
@@ -191,6 +192,7 @@ export async function getMe(account: SignedInUser, now: Date = new Date()): Prom
     courseLimit: tier === 'pro' ? null : FREE_COURSE_LIMIT,
     billingOpen: billingOpen(),
     admin: isAdmin(account),
+    depth,
   };
 }
 

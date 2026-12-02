@@ -72,6 +72,7 @@ export function FeedbackPage({ me }: Account) {
                     {entry.courseTitle}, lesson {entry.position + 1} · {when(entry.updatedAt)}
                     {entry.fromAdmin ? ' · you' : ''}
                     {entry.model ? ` · ${entry.model}` : ''}
+                    {entry.depth ? ` · ${entry.depth}` : ''}
                   </span>
                   {entry.comment && <p>{entry.comment}</p>}
                 </div>

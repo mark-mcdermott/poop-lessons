@@ -164,6 +164,78 @@ export const COURSE_TARGET = {
   minScoredQuestions: 2,
 } as const;
 
+// ---- How it is written ---------------------------------------------------------
+//
+// How much somebody knows is one thing; how they like to read is another. A
+// reader who knows nothing about a subject may still want it at full
+// strength, and be bored by anything less. So the depth of the writing is its
+// own choice, and it is the reader's, kept with their account.
+
+export const DEPTHS = ['quick', 'fuller', 'deep'] as const;
+export type Depth = (typeof DEPTHS)[number];
+
+/** What a lesson was before there was a choice, and what it is for anybody who has not made one. */
+export const DEFAULT_DEPTH: Depth = 'quick';
+
+/** What each is called to the reader. */
+export const DEPTH_LABEL: Record<Depth, string> = {
+  quick: 'Quick and plain',
+  fuller: 'Like Wikipedia',
+  deep: 'Like a textbook',
+};
+
+/** And what it means for the lessons, in a line. */
+export const DEPTH_MEANS: Record<Depth, string> = {
+  quick: 'About 3 minutes a lesson, in everyday words.',
+  fuller: 'About 6 minutes. Denser, with the names, dates and terms.',
+  deep: 'About 9 minutes. The evidence, the arguments, and where experts disagree.',
+};
+
+interface Sitting {
+  minutes: number;
+  maxWords: number;
+  minSegments: number;
+  maxSegments: number;
+  /** What the room is for. */
+  use: string;
+  /** How the prose should read. */
+  voice: string;
+  /** The most the model may write back. */
+  maxTokens: number;
+}
+
+const NO_FURNITURE = 'No headings inside a body, no bullet lists of facts, no emoji, no jokes about bathrooms.';
+
+export const SITTING: Record<Depth, Sitting> = {
+  quick: {
+    minutes: COURSE_TARGET.lessonMinutes,
+    maxWords: COURSE_TARGET.maxWords,
+    minSegments: COURSE_TARGET.minSegments,
+    maxSegments: COURSE_TARGET.maxSegments,
+    use: 'Short is the point. If it does not fit, teach less, not faster.',
+    voice: `Write the way a good friend who knows the subject talks: plain, warm, concrete. ${NO_FURNITURE}`,
+    maxTokens: 4000,
+  },
+  fuller: {
+    minutes: 6,
+    maxWords: 900,
+    minSegments: 4,
+    maxSegments: 7,
+    use: 'Use the room to go further into the one idea, with the specifics that make it real, not to add more ideas.',
+    voice: `Write the way a very good encyclopedia article reads: dense, specific and even-handed. Give the real names, dates, figures and terms, each explained once in passing. Get to the point in the first sentence of every body. Do not talk down to the reader, do not say a thing twice, and do not pad with encouragement. ${NO_FURNITURE}`,
+    maxTokens: 5500,
+  },
+  deep: {
+    minutes: 9,
+    maxWords: 1300,
+    minSegments: 4,
+    maxSegments: 7,
+    use: 'Use the room for depth: the causes behind the one idea, the evidence for it, and the argument about it. A mechanism may run to several paragraphs.',
+    voice: `Write the way a good university textbook reads, for a well-read adult who enjoys a dense argument. Use the field's own terminology precisely. Give the causes and the evidence behind a claim, and where historians, scientists or practitioners disagree, say who argues what and on what grounds. Never simplify to the point of being wrong, never spoon-feed, never repeat a point, and never praise the reader. ${NO_FURNITURE}`,
+    maxTokens: 7500,
+  },
+};
+
 export interface OutlineRequest {
   topic: string;
   difficulty: Difficulty;
@@ -181,6 +253,8 @@ export interface LessonRequest {
   taught: readonly string[];
   /** How the last answers went, when there is something to say about it. */
   pacing?: string;
+  /** How the reader likes it written. Left out, it is the quick and plain kind. */
+  depth?: Depth;
 }
 
 /** The seam the server fills with a real model, and a test with a fake. */
@@ -229,7 +303,7 @@ const ROLE_GUIDANCE = [
   '',
   '- "hook": a question the reader cannot yet answer, or a small fact that is surprising. It sets the debt the lesson pays off. It must NOT contain the answer. Two or three sentences.',
   '- "mechanism": the ONE idea, shown and not asserted. Walk through a concrete case step by step: what is there, what happens to it, what that causes. "X affects Y" is an assertion; following one example through from start to finish is the mechanism. Done when the reader could work out the next case without you.',
-  '- "predict": a question the reader commits to BEFORE seeing the answer. Its body poses the situation; the answer lives only in its question. Never reveal the outcome in a predict body. The body sets the scene and the question asks about it: never write the same sentence in both. If the question says everything, keep the body to the setup alone.',
+  '- "predict": a question the reader commits to BEFORE seeing the answer. Its body poses the situation; the answer lives only in its question. Never reveal the outcome in a predict body. The body sets the scene and the question asks about it: never write the same sentence in both. If the question says everything, keep the body to the setup alone. Include a predict ONLY when the reader can reason the answer out from what this lesson has already shown. If answering would take a fact not yet given (what happened next in a history, a name, a date, a figure), it is a guess and not a prediction: leave the predict and its reveal out, and let the mechanism tell it.',
   '- "reveal": what actually happens, and specifically why the intuitive answer fails. Name the wrong answer: a reader who chose it needs to know which belief to drop.',
   '- "apply": optional. A new case the reader works through with the idea they now have, so they notice they can use it.',
   '- "check": questions that test whether the idea landed, not whether a word stuck. Prefer "what happens if" over "what is the definition of". No body is needed.',
@@ -242,7 +316,6 @@ const ROLE_GUIDANCE = [
   '- Prefer a worked example over a claim, and a contrast (the same case two ways) over a paragraph.',
   '- Be right. If something is uncertain or disputed, say so plainly instead of smoothing it over. Do not invent quotations, statistics or sources.',
   '- Use words the way a well-informed person does. NEVER make up a private definition ("in this course, X means...") and then build the lesson on it. If the everyday meaning of a term is loose, say so in a sentence and move on to something useful.',
-  '- Write the way a good friend who knows the subject talks: plain, warm, concrete. No headings inside a body, no bullet lists of facts, no emoji, no jokes about bathrooms.',
 ];
 
 const QUESTION_GUIDANCE = [
@@ -266,7 +339,7 @@ const LESSON_JSON_SHAPE = [
 ];
 
 export function buildLessonPrompt(request: LessonRequest): string {
-  const target = COURSE_TARGET;
+  const sitting = SITTING[request.depth ?? DEFAULT_DEPTH];
   const lesson = request.outline[request.position];
   if (!lesson) throw new Error(`The outline has no lesson at position ${request.position}.`);
   const plan = request.outline
@@ -285,8 +358,9 @@ export function buildLessonPrompt(request: LessonRequest): string {
   }
   if (request.pacing) lines.push(request.pacing);
   lines.push(
-    `It is read in one sitting of about ${target.lessonMinutes} minutes: ${target.minSegments}-${target.maxSegments} segments and no more than ${target.maxWords} words of reading in all. Short is the point. If it does not fit, teach less, not faster.`,
+    `It is read in one sitting of about ${sitting.minutes} minutes: ${sitting.minSegments}-${sitting.maxSegments} segments and no more than ${sitting.maxWords} words of reading in all. ${sitting.use}`,
     ...ROLE_GUIDANCE,
+    `- ${sitting.voice}`,
     ...QUESTION_GUIDANCE,
     ...LESSON_JSON_SHAPE,
   );

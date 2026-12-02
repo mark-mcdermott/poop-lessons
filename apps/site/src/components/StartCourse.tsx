@@ -1,4 +1,4 @@
-import { DIFFICULTIES, DIFFICULTY_LABEL, TOPIC_MAX_LENGTH, type CourseView, type Difficulty } from '@pooplessons/lessons';
+import { DEFAULT_DEPTH, DEPTH_LABEL, DEPTHS, DIFFICULTIES, DIFFICULTY_LABEL, TOPIC_MAX_LENGTH, type CourseView, type Depth, type Difficulty } from '@pooplessons/lessons';
 import { useEffect, useState, type SubmitEvent, useRef } from 'react';
 import { api, ApiError, said } from '../client/api';
 import { forgetKept } from '../client/kept';
@@ -13,6 +13,14 @@ const IN_THE_BOX = 'How to read binary';
 export const PENDING = 'pooplessons:topic';
 /** And the level picked for it, kept the same way. */
 const PENDING_LEVEL = 'pooplessons:level';
+/** And how it is to be written, if that was changed. */
+const PENDING_DEPTH = 'pooplessons:depth';
+
+/** What was chosen before logging in, if anything was and it is still a choice there is. */
+function pendingDepth(): Depth | null {
+  const kept = window.localStorage.getItem(PENDING_DEPTH) as Depth | null;
+  return kept && DEPTHS.includes(kept) ? kept : null;
+}
 
 /** What each starting level means for the lessons, in a line. */
 const LEVEL_MEANS: Record<Difficulty, string> = {
@@ -29,6 +37,9 @@ const LEVEL_MEANS: Record<Difficulty, string> = {
 export function StartCourse({ me, refresh, picked }: Account & { /** A topic chosen elsewhere on the page, such as from the suggestions: it goes in the box and straight to the question. */ picked?: { topic: string; turn: number } }) {
   const [topic, setTopic] = useState('');
   const [difficulty, setDifficulty] = useState<Difficulty>('beginner');
+  // How the lessons are written: the account's choice, until it is changed here. Null while nothing has been changed.
+  const [depthPick, setDepthPick] = useState<Depth | null>(() => pendingDepth());
+  const depth = depthPick ?? me?.depth ?? DEFAULT_DEPTH;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | Error | null>(null);
   const [wantsAccount, setWantsAccount] = useState(false);
@@ -104,6 +115,7 @@ export function StartCourse({ me, refresh, picked }: Account & { /** A topic cho
     if (!me) {
       window.localStorage.setItem(PENDING, asked);
       window.localStorage.setItem(PENDING_LEVEL, level);
+      if (depthPick) window.localStorage.setItem(PENDING_DEPTH, depthPick);
       resume.current = true;
       setWantsAccount(true);
       return;
@@ -111,9 +123,11 @@ export function StartCourse({ me, refresh, picked }: Account & { /** A topic cho
     setBusy(true);
     setError(null);
     try {
-      const { course } = await api.post<{ course: CourseView }>('/api/courses', { topic: asked, difficulty: level });
+      const chosen = depthPick ?? pendingDepth();
+      const { course } = await api.post<{ course: CourseView }>('/api/courses', { topic: asked, difficulty: level, ...(chosen ? { depth: chosen } : {}) });
       window.localStorage.removeItem(PENDING);
       window.localStorage.removeItem(PENDING_LEVEL);
+      window.localStorage.removeItem(PENDING_DEPTH);
       // The list of courses kept in this browser does not have the new one in it.
       forgetKept();
       window.location.assign(`/learn/?lesson=${course.nextLessonId}`);
@@ -200,6 +214,19 @@ export function StartCourse({ me, refresh, picked }: Account & { /** A topic cho
                 </button>
               ))}
             </div>
+            {/* How the lessons read is a standing choice, so it is a small thing here and not a third question. */}
+            {!busy && (
+              <label className="written-as">
+                <span>Written</span>
+                <select value={depth} onChange={(event) => setDepthPick(event.target.value as Depth)}>
+                  {DEPTHS.map((choice) => (
+                    <option key={choice} value={choice}>
+                      {DEPTH_LABEL[choice]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             {error && (
               <p className="said" data-tone="bad" role="alert">
                 {error.message} {atLimit && !IN_APP && <a href="/settings/">See Pro</a>}

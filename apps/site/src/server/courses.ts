@@ -1,6 +1,7 @@
 import {
   accuracyPct,
   courseProgressPct,
+  DEFAULT_DEPTH,
   FREE_COURSE_LIMIT,
   mayStartCourse,
   PACING_WINDOW,
@@ -13,15 +14,16 @@ import {
   type CourseSummary,
   type CourseView,
   type CreateCourseRequest,
+  type Depth,
   type Difficulty,
   type GeneratedLesson,
   type LessonSummary,
   type LessonView,
   type Tier,
 } from '@pooplessons/lessons';
-import { and, asc, desc, eq, inArray, lt, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, lt, notExists, or, sql } from 'drizzle-orm';
 import { getDb } from './db';
-import { attempt, course, lesson, lessonFeedback, lessonProgress, question, segment } from './db/schema';
+import { attempt, course, learner, lesson, lessonFeedback, lessonProgress, question, segment } from './db/schema';
 import { consumeRateLimit } from './rate-limit';
 import type { SignedInUser } from './session';
 import { afterResponse, Refused } from './site';
@@ -146,6 +148,9 @@ export async function createCourse(account: SignedInUser, request: CreateCourseR
     throw new Refused('slow_down', 'That is a lot of new courses in one hour. Try again in a while.', 429);
   }
 
+  // How it is to be written goes with the account, so it is settled before the first lesson is.
+  if (request.depth) await chooseDepth(account.id, request.depth);
+
   let outline;
   try {
     outline = await made.writer.outline({ topic: request.topic, difficulty: request.difficulty });
@@ -242,6 +247,50 @@ async function saveLesson(lessonId: number, written: GeneratedLesson): Promise<v
   if (questions.length > 0) await db.insert(question).values(questions);
 }
 
+/** How an account likes its lessons written. */
+export async function depthOf(userId: number): Promise<Depth> {
+  const db = await getDb();
+  const [row] = await db.select({ depth: learner.depth }).from(learner).where(eq(learner.userId, userId)).limit(1);
+  return row?.depth ?? DEFAULT_DEPTH;
+}
+
+/**
+ * Keeps how an account likes its lessons written. It holds for every lesson
+ * written from here on, in every course. A lesson already written but not
+ * yet answered was written the old way, so it is put back to be written
+ * again: otherwise the change would not show until the lesson after next.
+ */
+export async function chooseDepth(userId: number, depth: Depth): Promise<void> {
+  const db = await getDb();
+  const was = await depthOf(userId);
+  await db.insert(learner).values({ userId, depth }).onConflictDoUpdate({ target: learner.userId, set: { depth, updatedAt: new Date() } });
+  if (was === depth) return;
+
+  const unread = await db
+    .select({ id: lesson.id })
+    .from(lesson)
+    .innerJoin(course, eq(course.id, lesson.courseId))
+    .where(
+      and(
+        eq(course.userId, userId),
+        eq(lesson.status, 'ready'),
+        notExists(db.select({ id: lessonProgress.id }).from(lessonProgress).where(and(eq(lessonProgress.lessonId, lesson.id), eq(lessonProgress.userId, userId)))),
+        notExists(
+          db
+            .select({ id: attempt.id })
+            .from(attempt)
+            .innerJoin(question, eq(question.id, attempt.questionId))
+            .innerJoin(segment, eq(segment.id, question.segmentId))
+            .where(and(eq(segment.lessonId, lesson.id), eq(attempt.userId, userId))),
+        ),
+      ),
+    );
+  const ids = unread.map((entry) => entry.id);
+  if (ids.length === 0) return;
+  await db.delete(segment).where(inArray(segment.lessonId, ids));
+  await db.update(lesson).set({ status: 'pending', takeaway: '', depth: null }).where(and(inArray(lesson.id, ids), eq(lesson.status, 'ready')));
+}
+
 /**
  * Writes a lesson if nobody else is, and says how it stands afterwards. The
  * lesson is pitched from how its learner's last answers went, and is told what
@@ -273,6 +322,8 @@ export async function ensureWritten(lessonId: number, options: WriteOptions = {}
       if (recommended.direction !== 'hold') pacingReason = recommended.reason;
     }
 
+    const depth = await depthOf(parent.userId);
+
     // Anything left by a writing that failed part way goes first.
     await db.delete(segment).where(eq(segment.lessonId, taken.id));
     const written = await made.writer.lesson({
@@ -282,6 +333,7 @@ export async function ensureWritten(lessonId: number, options: WriteOptions = {}
       position: taken.position,
       taught: outline.filter((entry) => entry.position < taken.position && entry.takeaway).map((entry) => entry.takeaway),
       pacing,
+      depth,
     });
     await saveLesson(taken.id, written);
     await db
@@ -292,6 +344,7 @@ export async function ensureWritten(lessonId: number, options: WriteOptions = {}
         estMinutes: Math.min(written.estMinutes, 10),
         difficulty,
         pacingReason,
+        depth,
         model: made.model,
       })
       .where(eq(lesson.id, taken.id));
