@@ -38,7 +38,8 @@ export function CoursePage({ me }: Account) {
 
   return (
     <main className="wrap stack" style={{ '--gap': '1.5rem' } as React.CSSProperties}>
-      <header className="stack page-head">
+      <header className="stack page-head with-cover">
+        <img className="cover" src={`/professor/subject/${course.subject}.webp`} width={440} height={440} alt="" />
         <p className="note">Course &middot; started at "{DIFFICULTY_LABEL[course.difficulty]}"</p>
         <h1>{course.title}</h1>
         <p>{course.blurb}</p>

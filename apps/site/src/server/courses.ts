@@ -3,6 +3,7 @@ import {
   courseProgressPct,
   DEFAULT_DEPTH,
   FREE_COURSE_LIMIT,
+  subjectOf,
   mayStartCourse,
   PACING_WINDOW,
   pacingNote,
@@ -69,6 +70,7 @@ function summarise(row: CourseRow, lessons: LessonRow[], scores: Map<number, num
     blurb: row.blurb,
     difficulty: row.difficulty,
     lessonsTotal: summaries.length,
+    subject: row.subject ?? subjectOf(row.topic, row.title),
     lessonsCompleted: completed,
     progressPct: courseProgressPct(completed, summaries.length),
     nextLessonId: summaries.find((entry) => !entry.completed)?.id ?? null,
@@ -169,6 +171,7 @@ export async function createCourse(account: SignedInUser, request: CreateCourseR
       topic: request.topic,
       title: outline.title,
       blurb: outline.blurb,
+      subject: outline.subject ?? subjectOf(request.topic, outline.title),
       difficulty: request.difficulty,
       model: made.model,
     })

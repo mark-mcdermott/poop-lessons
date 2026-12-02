@@ -593,10 +593,10 @@ body > main {
 
 .course-rows a {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(4rem, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1.1fr) minmax(4rem, 1fr) auto;
   align-items: center;
   gap: 1rem;
-  padding: 0.7rem 1rem 0.7rem 1.2rem;
+  padding: 0.7rem 1rem 0.7rem 0.8rem;
   border: 2px solid var(--color-crease);
   border-radius: 14px;
   text-decoration: none;
@@ -658,7 +658,7 @@ body > main {
 }
 
 .course-rows.long a:first-child {
-  grid-template-columns: minmax(0, 1.4fr) minmax(4rem, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1.4fr) minmax(4rem, 1fr) auto;
 }
 
 .row-more {
@@ -684,7 +684,7 @@ body > main {
 @media (max-width: 719px) {
   .course-rows a,
   .course-rows.long a:first-child {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
   .course-rows .gauge {
@@ -1689,6 +1689,50 @@ a.course-card:hover h3 {
 
 .feedback-marks [data-helpful='false'] {
   color: var(--color-engaged);
+}
+
+/*
+  The professor, in the corner of a part of a lesson, doing what the part is
+  for. The words run round him. He is there for company and takes no room
+  from them: on a phone he is small.
+*/
+.segment-art {
+  float: right;
+  width: clamp(5.5rem, 24vw, 9rem);
+  height: auto;
+  margin: -0.5rem -0.5rem 0.4rem 1rem;
+}
+
+/* A question keeps its full width: it starts below him, where one would otherwise be squeezed in beside him. */
+.segment-art ~ .question {
+  clear: right;
+}
+
+/* He is first in the sheet, but the sheet starts with whatever comes after him. */
+.stack > .segment-art + * {
+  margin-top: 0;
+}
+
+.segment-art.done-art {
+  width: clamp(7rem, 30vw, 12rem);
+}
+
+/* A course's cover, small, at the start of its row. */
+.row-cover {
+  width: 2.9rem;
+  height: 2.9rem;
+}
+
+/* And larger, beside the heading of its own page. */
+.page-head.with-cover .cover {
+  float: right;
+  width: clamp(6rem, 24vw, 10rem);
+  height: auto;
+  margin: 0 0 0.5rem 1.2rem;
+}
+
+.stack > .cover + * {
+  margin-top: 0;
 }
 
 /* Over the puzzle a lesson opens with: it is there to be wondered about, not answered. */

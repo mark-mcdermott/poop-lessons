@@ -47,7 +47,7 @@ export function DashboardPage(account: Account) {
 
       {current ? (
         <section className="sheet next-up">
-          <img src="/brand/professor-poo.webp?v=2" width={725} height={900} alt="" />
+          <img src={`/professor/subject/${current.subject}.webp`} width={440} height={440} alt="" />
           <div className="stack" style={{ '--gap': '0.6rem' } as React.CSSProperties}>
             <p className="eyebrow">Pick up where you left off</p>
             <h2>{current.title}</h2>
@@ -93,6 +93,7 @@ export function DashboardPage(account: Account) {
               {others.slice(0, 3).map((course) => (
                 <li key={course.id}>
                   <a href={`/learn/?lesson=${course.nextLessonId}`}>
+                    <img className="row-cover" src={`/professor/subject/${course.subject}.webp`} width={440} height={440} alt="" loading="lazy" />
                     <span>
                       <b>{course.title}</b>
                       <small>

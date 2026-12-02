@@ -99,10 +99,42 @@ export const generatedLessonSchema = z.object({
 });
 export type GeneratedLesson = z.infer<typeof generatedLessonSchema>;
 
+// ---- What a course is about, in the broadest terms ------------------------------
+//
+// Each course has a picture of the professor for its cover, and there is one
+// picture to a subject. The model that plans a course says which it is; a
+// course planned before it was asked is placed by the words in its title.
+
+export const SUBJECTS = ['music', 'history', 'science', 'technology', 'languages', 'maths', 'money', 'art', 'health', 'food', 'nature', 'general'] as const;
+export type Subject = (typeof SUBJECTS)[number];
+
+const SUBJECT_WORDS: [Subject, RegExp][] = [
+  ['music', /music|song|jazz|hip.?hop|drum|beat|chord|synth|sound design|guitar|piano|melod|rhythm|harmon|sampl/],
+  // Before languages: "The French Revolution" is history, not French.
+  ['history', /history|revolution|\bwar\b|empire|ancient|medieval|century|civili[sz]ation|dynasty|coloni|politic|philosoph/],
+  ['technology', /\bai\b|code|coding|program|software|computer|binary|algorithm|javascript|python|\bweb\b|internet|data|machine learning|network|crypto/],
+  ['money', /money|financ|invest|budget|\btax|econom|business|market|hustle|startup|\bsales\b|accounting|stock|income/],
+  ['languages', /spanish|french|german|italian|japanese|mandarin|chinese|korean|portuguese|latin|language|grammar|conjugat|vocabular|pronunc/],
+  ['maths', /math|algebra|geometry|calculus|statistic|probabilit|number|equation|trigonometr|logic/],
+  ['food', /cook|bak(e|ing)|bread|recipe|food|coffee|wine|\bbeer\b|ferment|cuisine|nutrition/],
+  ['health', /health|fitness|exercise|sleep|anatomy|medicine|medical|yoga|running|muscle|meditat|mindful|psycholog|brain/],
+  ['art', /\bart\b|paint|draw|design|photograph|film|cinema|architecture|poetry|writing|typograph|sculpt|fashion/],
+  ['nature', /nature|animal|plant|garden|bird|ocean|climate|weather|ecolog|geolog|forest|insect|evolution|planet earth/],
+  ['science', /science|physics|chemistry|biolog|astronom|space|quantum|atom|cell|energy|genetic|universe|engineering/],
+];
+
+/** Where a course goes when nobody said: by the words in its topic and title. */
+export function subjectOf(...words: string[]): Subject {
+  const text = words.join(' ').toLowerCase();
+  return SUBJECT_WORDS.find(([, pattern]) => pattern.test(text))?.[0] ?? 'general';
+}
+
 export const generatedOutlineSchema = z.object({
   /** The topic as a title, tidied: "how do planes fly??" becomes "How planes fly". */
   title: z.string().min(1),
   blurb: z.string().catch(''),
+  /** Which of the subjects it comes under. Left out or unknown, it is worked out from the title. */
+  subject: lenientEnum(SUBJECTS).optional().catch(undefined),
   lessons: z.array(z.object({ title: z.string().min(1), aim: z.string().catch('') })).min(1),
 });
 export type GeneratedOutline = z.infer<typeof generatedOutlineSchema>;
@@ -336,9 +368,10 @@ export function buildOutlinePrompt(request: OutlineRequest): string {
     'Teach what somebody who typed this topic most likely wants to come away with. For a practical topic (a skill, how to make or do something, ways to earn or save) that means things they can actually do, shown with real examples. Do NOT spend a lesson on what the topic\'s name means, or on drawing a line around what does and does not "count" as it.',
     'For each lesson give a "title" (short and specific, never "Introduction") and an "aim": one sentence saying what the reader will be able to explain or do afterwards.',
     'Also give the course a "title" (the topic, tidied into a few words) and a "blurb" (one plain sentence on what the course covers).',
+    `And a "subject": the one of these it best comes under, exactly as written: ${SUBJECTS.join(', ')}. Use "general" only when none of the others fits.`,
     'If the topic cannot responsibly be taught, because it is a request for help harming someone or is not a subject at all, answer only {"refused": "<one kind sentence saying why, to the reader>"}.',
     'Respond with JSON only, shaped as:',
-    '{ "title", "blurb", "lessons": [{ "title", "aim" }] }',
+    '{ "title", "blurb", "subject", "lessons": [{ "title", "aim" }] }',
   ].join('\n');
 }
 

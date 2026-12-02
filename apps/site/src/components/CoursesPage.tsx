@@ -39,6 +39,7 @@ export function CoursesPage(account: Account) {
             {(courses ?? []).map((course) => (
               <li key={course.id}>
                 <a href={course.nextLessonId ? `/learn/?lesson=${course.nextLessonId}` : `/course/?id=${course.id}`}>
+                  <img className="row-cover" src={`/professor/subject/${course.subject}.webp`} width={440} height={440} alt="" loading="lazy" />
                   <span>
                     <b>{course.title}</b>
                     <small>

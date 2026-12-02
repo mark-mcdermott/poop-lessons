@@ -1,4 +1,4 @@
-import type { Appeal, Depth, Difficulty, LessonStatus, QuestionKind, ReviewCard, ReviewRating, SegmentKind } from '@pooplessons/lessons';
+import type { Appeal, Depth, Difficulty, LessonStatus, QuestionKind, ReviewCard, ReviewRating, SegmentKind, Subject } from '@pooplessons/lessons';
 import type { Address } from '@pooplessons/shop';
 import { bigint, boolean, doublePrecision, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
@@ -111,6 +111,8 @@ export const course = pgTable(
     title: text('title').notNull(),
     blurb: text('blurb').notNull().default(''),
     difficulty: text('difficulty').$type<Difficulty>().notNull().default('beginner'),
+    /** What it comes under, as whoever planned it said. Null for a course planned before that was asked. */
+    subject: text('subject').$type<Subject>(),
     /** Which model wrote the outline. */
     model: text('model'),
     createdAt: moment('created_at').notNull().defaultNow(),

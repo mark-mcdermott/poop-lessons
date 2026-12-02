@@ -10,6 +10,7 @@ import {
   parseGeneratedLesson,
   parseGeneratedOutline,
   scoredQuestionCount,
+  subjectOf,
   TopicRefused,
 } from '../src';
 
@@ -170,5 +171,30 @@ describe('a lesson is written at the depth its reader chose', () => {
     expect(ask('deep')).toContain('university textbook');
     expect(ask('deep')).toContain('never spoon-feed');
     expect(ask('deep')).not.toContain('Short is the point');
+  });
+});
+
+// Each course has a picture for its cover, by what it is about.
+describe('what a course comes under', () => {
+  const plan = { title: 'T', blurb: '', lessons: [{ title: 'One', aim: '' }] };
+
+  it('is asked of whoever plans the course', () => {
+    expect(buildOutlinePrompt({ topic: 'Jazz', difficulty: 'beginner' })).toContain('"subject": the one of these it best comes under');
+  });
+
+  it('takes the answer however it is capitalised, and does without one it does not know', () => {
+    expect(parseGeneratedOutline({ ...plan, subject: ' Music ' }).subject).toBe('music');
+    expect(parseGeneratedOutline({ ...plan, subject: 'basket weaving' }).subject).toBeUndefined();
+    expect(parseGeneratedOutline(plan).subject).toBeUndefined();
+  });
+
+  it('places a course nobody placed by the words in its name', () => {
+    expect(subjectOf('hip hop drum machine patterns')).toBe('music');
+    expect(subjectOf('The French Revolution')).toBe('history');
+    expect(subjectOf('Spanish conjugations')).toBe('languages');
+    expect(subjectOf('AI side hustles')).toBe('technology');
+    expect(subjectOf('How to read binary')).toBe('technology');
+    expect(subjectOf('Sourdough', 'Baking bread at home')).toBe('food');
+    expect(subjectOf('Knots')).toBe('general');
   });
 });

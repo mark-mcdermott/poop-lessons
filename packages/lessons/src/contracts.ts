@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Badge } from './badges';
-import { DEPTHS, DIFFICULTIES, TOPIC_MAX_LENGTH, type Depth, type Difficulty, type QuestionKind, type SegmentKind } from './generation';
+import { DEPTHS, DIFFICULTIES, TOPIC_MAX_LENGTH, type Depth, type Difficulty, type QuestionKind, type SegmentKind, type Subject } from './generation';
 import type { LevelProgress } from './learning';
 import type { Tier } from './plan';
 
@@ -75,6 +75,8 @@ export interface CourseSummary {
   title: string;
   blurb: string;
   difficulty: Difficulty;
+  /** What it comes under, which is also which picture of the professor it has for a cover. */
+  subject: Subject;
   lessonsTotal: number;
   lessonsCompleted: number;
   progressPct: number;

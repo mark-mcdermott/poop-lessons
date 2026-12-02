@@ -1,4 +1,4 @@
-import type { AnswerResult, LessonCompletion, LessonView } from '@pooplessons/lessons';
+import type { AnswerResult, LessonCompletion, LessonView, SegmentKind } from '@pooplessons/lessons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, said } from '../client/api';
 import { LESSON_DONE } from '../brand';
@@ -21,6 +21,17 @@ function resumeAt(lesson: LessonView): number {
   if (!questions.some((question) => question.answered)) return 0;
   const open = lesson.segments.findIndex((segment) => segment.questions.some((question) => !question.answered));
   return open === -1 ? 0 : open;
+}
+
+/**
+ * The professor for a moment of a lesson. There are two of him for each, and
+ * lessons take them turn about, so two lessons running do not look the same.
+ * Trying it yourself has no picture of its own: it borrows the explaining
+ * one the lesson is not using.
+ */
+function artFor(moment: SegmentKind | 'done', position: number): string {
+  const [first, second] = position % 2 === 0 ? ['a', 'b'] : ['b', 'a'];
+  return moment === 'apply' ? `/professor/moment/mechanism-${second}.webp` : `/professor/moment/${moment}-${first}.webp`;
 }
 
 /** Whether two pieces of text say the same thing word for word, whatever their marks and spacing. */
@@ -145,6 +156,7 @@ export function LessonPage({ me, refresh }: Account) {
       <main className="wrap stack">
         {heading}
         <section className="sheet stack unroll" ref={sheet} tabIndex={-1} style={{ '--gap': '1.25rem' } as React.CSSProperties}>
+          <img className="segment-art done-art" src={artFor('done', lesson.position)} width={440} height={440} alt="" />
           <h2>{done.courseFinished ? 'That was the last sheet on the roll' : LESSON_DONE}</h2>
           <p className="score">{done.score}%</p>
           <dl className="facts">
@@ -245,6 +257,7 @@ export function LessonPage({ me, refresh }: Account) {
       {at === 0 && lesson.pacingReason && <p className="said">{lesson.pacingReason}</p>}
       <section key={segment.id} className="sheet stack unroll" ref={sheet} tabIndex={-1} style={{ '--gap': '1.4rem', outline: 'none' } as React.CSSProperties}>
         {/* The opening puzzle asks nothing yet. Said so, since a question with no box to answer in looks like something is missing. */}
+        <img className="segment-art" src={artFor(segment.kind, lesson.position)} width={440} height={440} alt="" />
         {wondering && <p className="wonder">Something to wonder about</p>}
         <h2 className="segment-title" style={wondering ? { marginTop: '0.3rem' } : undefined}>
           {segment.title}
