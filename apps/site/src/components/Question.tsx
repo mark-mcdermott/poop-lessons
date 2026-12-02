@@ -39,6 +39,9 @@ export function Question({ question, result, scored, onAnswer, onAppeal }: Props
   const fresh = useRef(false);
   const [flourish, setFlourish] = useState<number | null>(null);
   const [looking, setLooking] = useState(false);
+  // The note on how an answer was marked can be put away. A new mark brings it back.
+  const [shut, setShut] = useState(false);
+  useEffect(() => setShut(false), [result]);
 
   useEffect(() => {
     if (!fresh.current || !result) return;
@@ -92,23 +95,32 @@ export function Question({ question, result, scored, onAnswer, onAppeal }: Props
             ? 'Not this time.'
             : 'Not what happens.';
 
-  const verdict = result && (
+  const verdict = result && !shut && (
     <div
       // A second look brings a new verdict in: it is unrolled afresh.
       key={result.appeal ?? 'first'}
-      className="said unroll"
+      className="verdict unroll"
       data-tone={result.correct ? 'good' : scored ? 'bad' : undefined}
       data-cheer={flourish ?? undefined}
       role="status"
     >
-      <strong>{heading}</strong>{' '}
-      {result.feedback ?? result.explanation}
+      <svg className="verdict-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="16" />
+        {result.correct ? <path d="M9.5 16.5l4.5 4.5 8.5-9.5" /> : <path d="M11 11l10 10M21 11L11 21" />}
+      </svg>
+      <button type="button" className="verdict-shut" aria-label="Hide this note" onClick={() => setShut(true)}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+      <strong className="verdict-title">{heading}</strong>
+      <p>{result.feedback ?? result.explanation}</p>
       {result.feedback && result.expectedAnswer && (
-        <p style={{ margin: '0.5rem 0 0' }}>
+        <p>
           <strong>A good answer:</strong> {result.expectedAnswer}
         </p>
       )}
-      {result.xp > 0 && <span className="note"> +{result.xp} XP</span>}
+      {result.xp > 0 && <p className="note">+{result.xp} XP</p>}
       {result.appealId && (
         <p className="second-look">
           <button type="button" disabled={looking} onClick={() => void appeal(result.appealId!)}>
