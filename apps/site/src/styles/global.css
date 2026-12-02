@@ -2625,8 +2625,9 @@ body:has(.shop-floor) .footer .small-print {
   aspect-ratio: 5 / 2.9;
   object-fit: contain;
   object-position: center;
-  padding: 0.7rem;
-  filter: drop-shadow(0 3px 5px rgb(58 36 22 / 0.22));
+  /* Nearly the panel's whole height: just room for its shadow. */
+  padding: 0.45rem 0.45rem 0.6rem;
+  filter: drop-shadow(0 3px 4px rgb(58 36 22 / 0.22));
 }
 
 .gallery-big.flat img {

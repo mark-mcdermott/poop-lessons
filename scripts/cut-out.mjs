@@ -9,7 +9,7 @@
 // outline is darker still.
 //
 // A picture that is mostly empty (a sticker in the middle of a large square)
-// is also cut down to the thing itself, with a little room round it. A
+// is also cut down to the thing itself, with a sliver of room round it. A
 // garment is left on its own canvas, so every colour of it is framed alike.
 
 import sharp from 'sharp';
@@ -92,7 +92,7 @@ export async function cutOut(bytes) {
   const wide = right - left + 1;
   const tall = bottom - top + 1;
   if (right >= 0 && wide < width * SMALL && tall < height * SMALL) {
-    const side = Math.round(Math.max(wide, tall) * 1.12);
+    const side = Math.round(Math.max(wide, tall) * 1.04);
     const clear = { r: 0, g: 0, b: 0, alpha: 0 };
     picture = picture.extract({ left, top, width: wide, height: tall }).extend({
       left: Math.floor((side - wide) / 2),
