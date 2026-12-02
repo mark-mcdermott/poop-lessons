@@ -53,6 +53,9 @@ export function CartIcon() {
   );
 }
 
+/** With this many products or fewer, every shelf is shown at once and there is nothing to choose between. */
+export const SHELVES_FROM = 6;
+
 /**
  * One thing for sale, as a card: one picture, its name, its price, and the
  * colours it comes in. The picture and the name go to its own page, which is
@@ -73,7 +76,7 @@ function Product({ product }: { product: ShopProduct }) {
   }
 
   return (
-    <li className="product" onPointerEnter={warm} onFocus={warm}>
+    <li className={product.category === 'Stickers' ? 'product flat' : 'product'} onPointerEnter={warm} onFocus={warm}>
       <a className="product-pic" href={url} tabIndex={-1} aria-hidden="true">
         {choice.image ? <img src={choice.image} alt="" width={800} height={800} loading="lazy" /> : <span className="product-blank" />}
       </a>
@@ -84,7 +87,7 @@ function Product({ product }: { product: ShopProduct }) {
           </h3>
           <p className="price">{formatPrice(choice.priceCents)}</p>
         </div>
-        {choice.colours.length > 0 && (
+        {choice.colours.length > 1 && (
           <div className="product-colours">
             <Swatches choice={choice} />
             <span className="note">{choice.colour?.name}</span>
@@ -136,9 +139,10 @@ export function ShopPage() {
   /** Which shelf is being looked at, or null for all of them. A product's page links here with one named. */
   const wanted = useQuery('shelf');
   const [shelf, setShelf] = useState<string | null>(null);
+  const choosing = (shop?.products.length ?? 0) > SHELVES_FROM;
   useEffect(() => {
-    if (wanted) setShelf(wanted);
-  }, [wanted]);
+    if (wanted && choosing) setShelf(wanted);
+  }, [wanted, choosing]);
 
   // The order went through: the cart has done its job.
   useEffect(() => {
@@ -251,8 +255,8 @@ export function ShopPage() {
         </section>
       ) : (
         <>
-          {/* A way to see one shelf at a time, once there is more than one. */}
-          {shelves.length > 1 && (
+          {/* A way to see one shelf at a time, once there is enough on them to want it: a handful fits on one page. */}
+          {shelves.length > 1 && choosing && (
             <div className="shelves" role="group" aria-label="Show">
               {['All', ...shelves].map((name) => (
                 <button key={name} type="button" aria-pressed={(shelf ?? 'All') === name} onClick={() => setShelf(name === 'All' ? null : name)}>

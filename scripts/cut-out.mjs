@@ -21,7 +21,7 @@ const EDGE = 236;
 /** No picture is kept wider or taller than this: the shop never shows one larger. */
 const LARGEST = 1000;
 /** A thing narrower and shorter than this share of its canvas is cut down to itself. */
-const SMALL = 0.6;
+const SMALL = 0.85;
 
 /**
  * @param {ArrayBuffer | Buffer} bytes a PNG, JPEG or WebP

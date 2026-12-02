@@ -5,7 +5,7 @@ import { cart, useCart } from '../client/cart';
 import { countInCart, sizeOf, useChoice } from '../client/choice';
 import { useKept } from '../client/kept';
 import { useQuery } from '../client/useMe';
-import { CartIcon, Perks, Swatches } from './ShopPage';
+import { CartIcon, Perks, SHELVES_FROM, Swatches } from './ShopPage';
 
 /** What Printful says about a blank: a paragraph or two, then its points, then now and then a warning about the fit. */
 function readDescription(text: string): { lead: string[]; points: string[]; notes: string[] } {
@@ -136,10 +136,21 @@ export function ProductPage({ extras = [] }: { extras?: string[] }) {
       </main>
     );
   }
-  return <Detail key={product.id} product={product} extras={extras} wanted={wanted} />;
+  return <Detail key={product.id} product={product} extras={extras} wanted={wanted} shelved={shop.products.length > SHELVES_FROM} />;
 }
 
-function Detail({ product, extras, wanted }: { product: ShopAnswer['products'][number]; extras: string[]; wanted: string | null }) {
+function Detail({
+  product,
+  extras,
+  wanted,
+  shelved,
+}: {
+  product: ShopAnswer['products'][number];
+  extras: string[];
+  wanted: string | null;
+  /** Whether the shop is showing its shelves one at a time, so there is a shelf to go back to. */
+  shelved: boolean;
+}) {
   const choice = useChoice(product, wanted);
   const lines = useCart();
   // A small picture pressed is shown in place of the colour's own. It stays through a change of colour only if it is
@@ -169,7 +180,7 @@ function Detail({ product, extras, wanted }: { product: ShopAnswer['products'][n
           {product.category && (
             <>
               <span aria-hidden="true">›</span>
-              <a href={`/shop/?shelf=${encodeURIComponent(product.category)}`}>{product.category}</a>
+              {shelved ? <a href={`/shop/?shelf=${encodeURIComponent(product.category)}`}>{product.category}</a> : <span>{product.category}</span>}
             </>
           )}
           <span aria-hidden="true">›</span>
@@ -187,7 +198,7 @@ function Detail({ product, extras, wanted }: { product: ShopAnswer['products'][n
                 ))}
               </div>
             )}
-            <div className="gallery-big">{big ? <img src={big} alt={called} width={800} height={800} /> : <span className="product-blank" />}</div>
+            <div className={product.category === 'Stickers' ? 'gallery-big flat' : 'gallery-big'}>{big ? <img src={big} alt={called} width={800} height={800} /> : <span className="product-blank" />}</div>
           </div>
 
           <div className="product-buy">
