@@ -13,7 +13,7 @@ import { cart, useCart } from '../client/cart';
 import { productUrl, useChoice, type Choice } from '../client/choice';
 import { useKept } from '../client/kept';
 import { useQuery } from '../client/useMe';
-import { Cheer } from './Mascot';
+import { Burst } from './Mascot';
 
 const NO_ADDRESS: Address = { name: '', line1: '', line2: null, city: '', state: null, postalCode: '', country: 'US' };
 
@@ -87,10 +87,10 @@ function Product({ product }: { product: ShopProduct }) {
           </h3>
           <p className="price">{formatPrice(choice.priceCents)}</p>
         </div>
+        {/* Only the dots here: each says its colour's name to a screen reader, and the product's own page spells it out. */}
         {choice.colours.length > 1 && (
           <div className="product-colours">
             <Swatches choice={choice} />
-            <span className="note">{choice.colour?.name}</span>
           </div>
         )}
       </div>
@@ -103,16 +103,26 @@ export function Perks() {
   return (
     <ul className="perks-row">
       <li>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19l7-7" />
+        <svg viewBox="0 0 32 32" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M6 26C5 14 12 6 27 5c0 14-7 21-19 21z" fill="#7fd6a4" />
+          <path d="M5 28 19 13" fill="none" />
         </svg>
         Printed to order
       </li>
       <li>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M12 3 4 7v10l8 4 8-4V7zM4 7l8 4 8-4M12 11v10" />
+        <svg viewBox="0 0 32 32" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M16 4 5 9v14l11 5 11-5V9z" fill="#f6c44f" />
+          <path d="M16 14 5 9l11-5 11 5z" fill="#fbdc8e" />
+          <path d="M16 14v14M10.5 6.5l11 5v4.5" fill="none" />
         </svg>
         Ships to you
+      </li>
+      <li>
+        <svg viewBox="0 0 32 32" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M16 3.5c1.2 6.8 4.2 10.300 12 12.500-7.800 2.200-10.800 5.700-12 12.500-1.200-6.800-4.200-10.300-12-12.500 7.800-2.200 10.800-5.700 12-12.500z" fill="#f6c44f" />
+          <path d="M26 3v5M23.500 5.500h5" fill="none" />
+        </svg>
+        Impress your friends
       </li>
     </ul>
   );
@@ -225,9 +235,9 @@ export function ShopPage() {
       <header className="wrap-wide shop-head">
         <div>
           <h1>
-            <Cheer />
+            <Burst />
             The Shop
-            <Cheer />
+            <Burst />
           </h1>
           <p>Poop Lessons University gear. Every piece is printed when you order it and sent straight to you.</p>
         </div>
@@ -237,7 +247,7 @@ export function ShopPage() {
       {/* From here down the page is cream, and its top edge is a wave that rises behind the professor. */}
       <div className="shop-floor">
         <svg className="shop-wave" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 160V118C70 88 150 92 230 112C320 134 400 138 490 116C590 92 640 46 740 20C860 -10 990 2 1070 50C1120 80 1160 112 1200 120V160Z" />
+          <path d="M0 160V126C12 104 40 90 78 90C112 90 128 104 160 108C196 112 214 96 252 96C292 96 308 116 346 118C392 120 410 100 452 96C500 92 520 108 562 100C604 92 618 62 660 44C700 26 730 30 770 20C830 4 900 2 950 22C984 36 992 58 1030 62C1064 66 1080 56 1110 66C1150 80 1168 108 1200 112V160Z" />
         </svg>
         <div className="wrap-wide shop-in">
           <Perks />

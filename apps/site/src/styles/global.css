@@ -230,14 +230,24 @@ body > main {
   gap: 0.3rem 0.8rem;
   background: var(--color-paper);
   border: 2px solid var(--color-ink);
-  border-radius: 18px;
+  /* Its ends are half circles. */
+  border-radius: 999px;
+}
+
+.masthead.bar .brand {
+  font-size: 1.95rem;
 }
 
 .masthead.bar nav {
   gap: 0.2rem;
+  /* A pixel lower than the middle, which is where the letters look centred. */
+  position: relative;
+  top: 1px;
 }
 
 .masthead.bar nav a {
+  display: inline-flex;
+  align-items: center;
   padding: 0.35rem 1.05rem;
   border-radius: 999px;
   font-weight: 600;
@@ -249,8 +259,10 @@ body > main {
 }
 
 .masthead.bar nav a[aria-current='page'] {
+  padding-block: 0.22rem;
   background: #f9dcae;
   font-weight: 700;
+  font-size: 1.2rem;
 }
 
 @media (max-width: 719px) {
@@ -281,30 +293,44 @@ body > main {
 
   /* In the bar, the name and the picture share the first row and the links take the second. */
   .masthead.bar {
-    padding: 0.5rem 0.6rem 0.45rem 1rem;
+    padding: 0.5rem 0.6rem 0.45rem 1.1rem;
+    /* Two rows tall here, so the corners are as round as one row would make them. */
+    border-radius: 26px;
   }
 
   .masthead.bar .brand {
-    font-size: 1.35rem;
+    font-size: 1.5rem;
+  }
+
+  /* No room on a phone for the place you are to be lettered larger: its colour says it. */
+  .masthead.bar nav a[aria-current='page'] {
+    padding-block: 0.3rem;
+    font-size: inherit;
   }
 
   .masthead.bar nav {
     order: 3;
     flex-basis: 100%;
     justify-content: space-between;
-    margin-left: -0.5rem;
+    margin-left: -0.45rem;
   }
 
   .masthead.bar nav a {
-    padding: 0.3rem 0.7rem;
+    padding: 0.3rem 0.55rem;
   }
 }
 
 .count {
-  display: inline-block;
-  min-width: 1.4em;
-  margin-left: 0.3em;
+  /* A disc with its number dead in the middle, itself in the middle of the line it is on. */
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 1.55em;
+  height: 1.55em;
+  margin-left: 0.35em;
   padding: 0 0.4em;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
   border-radius: 999px;
   background: var(--color-terracotta);
   color: var(--color-paper);
@@ -2275,30 +2301,31 @@ a.outline-row:hover h3 {
 
 /* The footer: a paler band across the bottom, its top edge a row of soft bumps. */
 .footer {
+  --cloud: var(--color-pale);
   position: relative;
-  margin-top: 6rem;
-  background: var(--color-pale);
+  margin-top: 4.2rem;
+  background: var(--cloud);
 }
 
 .footer::before {
   content: '';
   position: absolute;
   inset: auto 0 100% 0;
-  height: 2.2rem;
-  background: radial-gradient(ellipse 50% 100% at 50% 100%, var(--color-pale) 99%, transparent 100%) center 0 / 11rem 100% repeat-x;
+  height: 2.8rem;
+  background: radial-gradient(ellipse 50% 100% at 50% 100%, var(--cloud) 99%, transparent 100%) center 0 / 11rem 100% repeat-x;
 }
 
 .footer-in {
   display: flex;
   justify-content: center;
   align-items: baseline;
-  gap: 0.8rem 2.2rem;
+  gap: 0.8rem 2.4rem;
   flex-wrap: wrap;
-  padding: 0.6rem 0 2.4rem;
+  padding: 1.3rem 0 2.6rem;
 }
 
 .footer a {
-  font-size: 1.05rem;
+  font-size: 1.2rem;
   font-weight: 700;
   color: var(--color-ink);
   text-decoration: none;
@@ -2379,12 +2406,22 @@ a.outline-row:hover h3 {
   position: relative;
   flex: 1 0 auto;
   background: var(--color-paper);
-  padding-bottom: 5rem;
+  padding-bottom: 3.4rem;
 }
 
-/* The footer's scallops come up out of the cream, with nothing between, and say nothing about lessons here. */
+/*
+  The footer's clouds come up out of the cream, with nothing between, and say
+  nothing about lessons here. Against cream they are the mint of the top of
+  the page; the paler one is for pages that are mint already.
+*/
 body:has(.shop-floor) .footer {
+  --cloud: var(--color-tile);
   margin-top: 0;
+}
+
+html:has(.shop-floor),
+body:has(.shop-floor)::after {
+  background: var(--color-tile);
 }
 
 body:has(.shop-floor) .footer .small-print {
@@ -2396,7 +2433,7 @@ body:has(.shop-floor) .footer .small-print {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
   align-items: end;
   gap: 1rem 2rem;
   margin-top: 2rem;
@@ -2409,26 +2446,28 @@ body:has(.shop-floor) .footer .small-print {
 .shop-head h1 {
   display: flex;
   align-items: center;
-  gap: 0.22em;
-  font-size: clamp(2.6rem, 9vw, 4.8rem);
+  gap: 0.2em;
+  font-size: clamp(2.8rem, 9.5vw, 5.3rem);
   line-height: 1;
 }
 
 .shop-head h1 svg {
   flex: none;
-  width: 0.72em;
-  height: 0.72em;
+  width: 0.5em;
+  height: 0.75em;
 }
 
-.shop-head h1 svg:first-child {
+/* The drops fly outwards: the one after the words is the one before them, turned round. */
+.shop-head h1 svg:last-child {
   scale: -1 1;
 }
 
 .shop-head p {
   max-width: 33rem;
   /* It starts under the heading's first letter, past the mark that stands before it. */
-  margin: 0.7rem 0 0 clamp(2.45rem, 8.5vw, 4.5rem);
-  font-size: 1.15rem;
+  margin: 0.8rem 0 0 clamp(1.95rem, 6.65vw, 3.7rem);
+  font-size: clamp(1.1rem, 2.6vw, 1.3rem);
+  font-weight: 500;
 }
 
 .shop-head img {
@@ -2480,8 +2519,8 @@ body:has(.shop-floor) .footer .small-print {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-weight: 600;
-  font-size: 1.1rem;
+  font-weight: 700;
+  font-size: 1.2rem;
 }
 
 .perks-row li {
@@ -2497,9 +2536,9 @@ body:has(.shop-floor) .footer .small-print {
 
 .perks-row svg {
   flex: none;
-  width: 1.9rem;
-  height: 1.9rem;
-  color: var(--color-brown);
+  width: 2.5rem;
+  height: 2.5rem;
+  stroke: var(--color-ink);
 }
 
 /* One shelf at a time, or all of them: small and squarer than the buttons that do things. */
@@ -2553,9 +2592,8 @@ body:has(.shop-floor) .footer .small-print {
   padding: 0.5rem 0.5rem 1.1rem;
   background: #fffdf9;
   border-radius: 22px;
-  box-shadow:
-    0 1px 2px rgb(58 36 22 / 0.06),
-    0 6px 18px rgb(58 36 22 / 0.07);
+  /* A line under the card more than a shadow: it goes straight down, and hardly fades. */
+  box-shadow: 0 5px 1px rgb(58 36 22 / 0.16);
 }
 
 /*
@@ -2577,14 +2615,14 @@ body:has(.shop-floor) .footer .small-print {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 5 / 3.1;
+  aspect-ratio: 5 / 3.3;
   object-fit: cover;
   object-position: center 28%;
 }
 
 /* A sticker is shown whole, with room round it and a little shadow under it, as if it lay on the card. */
 .product.flat .product-pic img {
-  aspect-ratio: 5 / 2.6;
+  aspect-ratio: 5 / 2.9;
   object-fit: contain;
   object-position: center;
   padding: 0.7rem;
@@ -2621,16 +2659,16 @@ body:has(.shop-floor) .footer .small-print {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.4rem 1rem;
-  padding: 0.9rem 0.9rem 0;
+  gap: 0.4rem 0.4rem;
+  padding: 1.1rem 1rem 0.3rem;
 }
 
 .product-words > div:first-child {
-  flex: 1 1 9.5rem;
+  flex: 1 1 12.2rem;
 }
 
 .product h3 {
-  font-size: 1.45rem;
+  font-size: 1.55rem;
   line-height: 1.15;
   text-wrap: balance;
 }
@@ -2651,10 +2689,11 @@ body:has(.shop-floor) .footer .small-print {
 }
 
 .product .price {
-  margin-top: 0.25rem;
+  margin-top: 0.3rem;
+  font-size: 1.3rem;
 }
 
-/* The colours a card's product comes in, and under them the name of the one showing. */
+/* The colours a card's product comes in, level with the middle of its name and price. */
 .product-colours {
   display: grid;
   justify-items: end;
@@ -2662,10 +2701,7 @@ body:has(.shop-floor) .footer .small-print {
   margin-inline: -0.35rem;
 }
 
-.product-colours .note {
-  margin: -0.1rem 0.35rem 0;
-  font-size: 0.9rem;
-}
+
 
 /*
   The colours a thing comes in: a dot each, with room round it for a finger.
@@ -2708,13 +2744,13 @@ body:has(.shop-floor) .footer .small-print {
 
 /* On a card they are a touch smaller, and sit closer, so seven fit on a line. */
 .product .swatches button {
-  width: 2.3rem;
-  height: 2.4rem;
+  width: 2.15rem;
+  height: 2.75rem;
 }
 
 .product .swatches button::before {
-  width: 1.6rem;
-  height: 1.6rem;
+  width: 1.8rem;
+  height: 1.8rem;
 }
 
 /* ---- One product, on its own page ---------------------------------------------------- */
@@ -2924,6 +2960,17 @@ body:has(.shop-floor) .footer .small-print {
 
 .product-buy .perks-row li:first-child {
   padding-left: 0;
+}
+
+/* All three on one line beside the picture: smaller drawings, and less room between. */
+.product-buy .perks-row li {
+  gap: 0.35rem;
+  padding-inline: 0.5rem;
+}
+
+.product-buy .perks-row svg {
+  width: 1.6rem;
+  height: 1.6rem;
 }
 
 /* What it is and what it is made of, on the cream, across the page, lined up with everything above. */
@@ -3153,10 +3200,27 @@ label.option {
   }
 
   .perks-row {
-    font-size: 1rem;
+    font-size: 1.05rem;
   }
 
   .perks-row li {
     padding-inline: 1rem;
+  }
+
+  .perks-row svg {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  /* Three will not go on one line here, so they stand in a column with nothing drawn between them. */
+  .perks-row {
+    flex-direction: column;
+    align-items: flex-start;
+    width: fit-content;
+    margin-inline: auto;
+  }
+
+  .perks-row li + li {
+    border-left: 0;
   }
 }

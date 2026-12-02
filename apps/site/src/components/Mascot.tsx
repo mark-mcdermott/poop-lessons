@@ -26,6 +26,22 @@ export function Cheer() {
 }
 
 /**
+ * Three yellow drops flying off a heading: fat at the far end, fine at the end
+ * nearer the words. As drawn it goes on the left of the heading; the one on
+ * the right is this turned round.
+ */
+export function Burst() {
+  const drop = 'M0 -2.3A2.3 2.3 0 0 0 0 2.3L10.5 1A1 1 0 0 0 10.5 -1Z';
+  return (
+    <svg className="burst" viewBox="0 0 16 24" fill="var(--color-yellow)" aria-hidden="true">
+      <path d={drop} transform="translate(4.2 3.6) rotate(27)" />
+      <path d={drop} transform="translate(2.6 12)" />
+      <path d={drop} transform="translate(4.2 20.4) rotate(-27)" />
+    </svg>
+  );
+}
+
+/**
  * The rippled bottom edge of a card: so many waves across, whatever the
  * card's width. It carries the card's side borders down and round the waves.
  */
