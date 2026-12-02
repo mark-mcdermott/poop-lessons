@@ -21,7 +21,8 @@ export interface RateRule {
  */
 export const SITE_RATE_RULES = {
   '/site/course/user': { window: 60 * 60, max: 10 },
-  '/site/lesson/user': { window: 60 * 60, max: 40 },
+  // Named anew when it stopped counting the page's waiting, so nobody is held to a count made the old way.
+  '/site/lesson/written': { window: 60 * 60, max: 40 },
   '/site/tutor/user': { window: 10 * 60, max: 30 },
   '/site/appeal/user': { window: 60 * 60, max: 30 },
 } as const satisfies Record<string, RateRule>;

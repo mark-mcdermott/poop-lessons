@@ -439,8 +439,10 @@ export async function getLessonView(account: SignedInUser, lessonUuid: string, r
   if (before && !completed.has(before.id)) throw new Refused('locked', 'Finish the lesson before this one first.', 403);
 
   if (row.status !== 'ready') {
-    const writable = row.status !== 'failed' || retry;
-    if (writable && !(await consumeRateLimit(String(account.id), '/site/lesson/user'))) {
+    // Counted once, by the request that sets a writing going. The page asks again every little while until the
+    // lesson is there, and those askings are not lessons: counted, a slow lesson used up the hour by being waited for.
+    const starts = row.status === 'pending' || (row.status === 'failed' && retry);
+    if (starts && !(await consumeRateLimit(String(account.id), '/site/lesson/written'))) {
       throw new Refused('slow_down', 'That is a lot of lessons in one hour. Come back in a while.', 429);
     }
     const status = await ensureWritten(row.id, { retry });
