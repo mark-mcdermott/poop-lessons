@@ -34,7 +34,8 @@ function SizeGuide({ name, tables }: { name: string; tables: SizeTable[] }) {
   const box = useRef<HTMLDialogElement>(null);
   const units = [...new Set(tables.map((table) => table.unit))];
   const [unit, setUnit] = useState(units[0]);
-  const shown = tables.filter((table) => table.unit === unit);
+  // The garment's own measurements first: they are the ones to hold a favourite hoodie up against.
+  const shown = tables.filter((table) => table.unit === unit).sort((one, other) => Number(other.kind === 'garment') - Number(one.kind === 'garment'));
 
   return (
     <>
@@ -98,7 +99,7 @@ function SizeGuide({ name, tables }: { name: string; tables: SizeTable[] }) {
               </div>
             );
           })}
-          <p className="note">Measurements are the maker's own. A garment can differ from them by an inch or so.</p>
+          <p className="note">These are the maker's own measurements for this garment.</p>
         </div>
       </dialog>
     </>
