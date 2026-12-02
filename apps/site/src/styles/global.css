@@ -2338,6 +2338,8 @@ a.outline-row:hover h3 {
   object-fit: cover;
   border-radius: 10px;
   background: var(--color-tile);
+  /* A thin grey edge, so a picture on white does not run out into the card. */
+  border: 1px solid #d8d3cb;
 }
 
 .product h3 {
