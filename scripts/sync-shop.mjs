@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Reads the products of the Printful store, and the countries Printful
 // delivers to, and writes the shop's catalog
-// (packages/shop/data/shop.json), with a picture of each product under
-// apps/site/public/shop. It only reads from Printful.
+// (packages/shop/data/shop.json), with a picture of each product, and of
+// each colour it comes in, under apps/site/public/shop. It only reads from
+// Printful.
 //
 //   pnpm shop:sync
 //
@@ -26,28 +27,73 @@ export function toCents(price) {
   return cents;
 }
 
+/** "Know Your Shit Unisex Hoodie" becomes "know-your-shit-unisex-hoodie", for the product's address. */
+export function slugOf(name) {
+  return name
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/** The shelf a product goes on, from its name and what Printful calls the blank it is printed on. */
+const SHELVES = [
+  ['Hoodies', /hoodie|sweatshirt|pullover/],
+  ['Stickers', /sticker/],
+  ['Tees', /t-shirt|tee\b|shirt/],
+  ['Hats', /\bhat\b|\bcap\b|beanie/],
+  ['Mugs', /\bmug\b|tumbler|bottle/],
+  ['Bags', /\bbag\b|tote|backpack/],
+];
+
+export function shelfOf(name, typeName = '') {
+  const words = `${name} ${typeName}`.toLowerCase();
+  return SHELVES.find(([, pattern]) => pattern.test(words))?.[0] ?? 'Other';
+}
+
+/** The mock-up Printful made of one variant, with the design on it, or null. */
+export function mockupOf(variant) {
+  return (variant.files ?? []).find((file) => file.type === 'preview')?.preview_url ?? null;
+}
+
 /**
  * One product as the catalog holds it, from Printful's answer to
  * GET /store/products/{id}. Variants Printful is told to ignore are left out.
+ *
+ * `more` is what else was gathered about it, all of it optional: `blank` is
+ * Printful's answer to GET /products/{id} for the garment it is printed on
+ * (the colours' codes and the description come from there), and `pictures`
+ * maps a colour to the path of its picture on this site.
  */
-export function toCatalogProduct({ sync_product: product, sync_variants: variants }, image) {
+export function toCatalogProduct({ sync_product: product, sync_variants: variants }, image, more = {}) {
   const forSale = variants.filter((variant) => !variant.is_ignored);
   if (forSale.length === 0) throw new Error(`"${product.name}" has no variants for sale`);
   const colours = new Set(forSale.map((variant) => variant.color).filter(Boolean));
+  const blankVariants = new Map((more.blank?.variants ?? []).map((variant) => [variant.id, variant]));
+  const description = more.blank?.product?.description?.trim();
   return {
     id: String(product.id),
+    slug: slugOf(product.name) || String(product.id),
     name: product.name,
     image,
+    category: shelfOf(product.name, more.blank?.product?.type_name),
+    ...(description ? { description: description.slice(0, 4000) } : {}),
     variants: forSale.map((variant) => {
       if (String(variant.currency).toUpperCase() !== 'USD') {
         throw new Error(`"${variant.name}" is priced in ${variant.currency}; the shop charges in USD`);
       }
       const parts = [colours.size > 1 ? variant.color : null, variant.size].filter(Boolean);
+      const colourCode = blankVariants.get(variant.variant_id)?.color_code;
+      const picture = variant.color ? more.pictures?.get(variant.color) : null;
       return {
         id: String(variant.id),
         catalogVariantId: variant.variant_id,
         label: parts.length > 0 ? parts.join(' / ') : variant.name,
         priceCents: toCents(variant.retail_price),
+        ...(variant.color ? { color: variant.color } : {}),
+        ...(/^#[0-9a-f]{6}$/i.test(colourCode ?? '') ? { colorCode: colourCode.toLowerCase() } : {}),
+        ...(variant.size ? { size: variant.size } : {}),
+        ...(picture ? { image: picture } : {}),
       };
     }),
   };
@@ -64,19 +110,46 @@ export function toCatalogCountries(countries) {
     .sort((a, b) => a.name.localeCompare(b.name, 'en'));
 }
 
-/** Saves the product's picture beside the site's other files and returns its path there. */
-async function savePicture(product) {
-  if (!product.thumbnail_url) return null;
-  const response = await fetch(product.thumbnail_url);
+/** Fetches a picture, saves it beside the site's other files under `name`, and returns its path there. Null when there is none to be had. */
+async function savePicture(url, name, what) {
+  if (!url) return null;
+  const response = await fetch(url);
   const extension = IMAGE_TYPES[response.headers.get('content-type')?.split(';')[0] ?? ''];
   if (!response.ok || !extension) {
-    console.warn(`sync-shop: no usable picture for "${product.name}" (${response.status})`);
+    console.warn(`sync-shop: no usable picture for ${what} (${response.status})`);
     return null;
   }
   mkdirSync(imageDir, { recursive: true });
-  const name = `${product.id}.${extension}`;
-  writeFileSync(join(imageDir, name), Buffer.from(await response.arrayBuffer()));
-  return `/shop/${name}`;
+  writeFileSync(join(imageDir, `${name}.${extension}`), Buffer.from(await response.arrayBuffer()));
+  return `/shop/${name}.${extension}`;
+}
+
+/** A picture for each colour a product comes in: the mock-up of the first variant in that colour. */
+async function colourPictures({ sync_product: product, sync_variants: variants }) {
+  const pictures = new Map();
+  for (const variant of variants.filter((entry) => !entry.is_ignored && entry.color)) {
+    if (pictures.has(variant.color)) continue;
+    const saved = await savePicture(mockupOf(variant), `${product.id}-${slugOf(variant.color)}`, `"${product.name}" in ${variant.color}`);
+    // Kept even when there is none, so the next variant in this colour is not asked for again.
+    pictures.set(variant.color, saved);
+  }
+  return pictures;
+}
+
+/** What Printful says about the blank a product is printed on. Not having it is not a reason to stop: the shop sells without it. */
+async function blankOf(printful, { sync_variants: variants }, known) {
+  const blankId = variants.find((variant) => variant.product?.product_id)?.product?.product_id;
+  if (!blankId) return null;
+  if (!known.has(blankId)) {
+    known.set(
+      blankId,
+      await printful(`/products/${blankId}`).catch((error) => {
+        console.warn(`sync-shop: nothing more about blank ${blankId}: ${error.message}`);
+        return null;
+      }),
+    );
+  }
+  return known.get(blankId);
 }
 
 async function main() {
@@ -85,9 +158,20 @@ async function main() {
 
   const listed = await printful('/store/products?limit=100');
   const products = [];
+  const blanks = new Map();
   for (const entry of listed.filter((product) => !product.is_ignored)) {
     const detail = await printful(`/store/products/${entry.id}`);
-    products.push(toCatalogProduct(detail, await savePicture(detail.sync_product)));
+    const picture = await savePicture(detail.sync_product.thumbnail_url, String(detail.sync_product.id), `"${detail.sync_product.name}"`);
+    products.push(
+      toCatalogProduct(detail, picture, { blank: await blankOf(printful, detail, blanks), pictures: await colourPictures(detail) }),
+    );
+  }
+
+  // Two products of one name would share an address: the later one gets its id on the end.
+  const taken = new Set();
+  for (const product of products) {
+    if (taken.has(product.slug)) product.slug = `${product.slug}-${product.id}`;
+    taken.add(product.slug);
   }
 
   const countries = toCatalogCountries(await printful('/countries'));

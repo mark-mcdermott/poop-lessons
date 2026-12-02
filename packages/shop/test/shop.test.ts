@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toCatalogCountries, toCatalogProduct, toCents } from '../../../scripts/sync-shop.mjs';
+import { mockupOf, shelfOf, slugOf, toCatalogCountries, toCatalogProduct, toCents } from '../../../scripts/sync-shop.mjs';
 import {
   AddressSchema,
   ShopCatalogSchema,
@@ -85,9 +85,37 @@ describe('reading a product from Printful', () => {
     const product = toCatalogProduct(detail, '/shop/494200338.png');
     expect(ShopProductSchema.safeParse(product).success).toBe(true);
     expect(product.variants).toEqual([
-      { id: '1', catalogVariantId: 24975, label: 'S', priceCents: 3650 },
-      { id: '2', catalogVariantId: 24976, label: 'M', priceCents: 3800 },
+      { id: '1', catalogVariantId: 24975, label: 'S', priceCents: 3650, color: 'Bone', size: 'S' },
+      { id: '2', catalogVariantId: 24976, label: 'M', priceCents: 3800, color: 'Bone', size: 'M' },
     ]);
+    expect(product).toMatchObject({ slug: 'unisex-hoodie', category: 'Hoodies' });
+  });
+
+  it('adds what Printful says about the blank, and a picture for each colour', () => {
+    const blank = {
+      product: { type_name: 'Hoodie', description: '  Soft fleece.\n• Kangaroo pocket  ' },
+      variants: [
+        { id: 24975, color_code: '#E5DCC8' },
+        { id: 24976, color_code: 'not a colour' },
+      ],
+    };
+    const product = toCatalogProduct(detail, null, { blank, pictures: new Map([['Bone', '/shop/494200338-bone.png']]) });
+    expect(ShopProductSchema.safeParse(product).success).toBe(true);
+    expect(product.description).toBe('Soft fleece.\n• Kangaroo pocket');
+    expect(product.variants[0]).toMatchObject({ colorCode: '#e5dcc8', image: '/shop/494200338-bone.png' });
+    expect(product.variants[1]).not.toHaveProperty('colorCode');
+  });
+
+  it('names a product for its address, puts it on a shelf, and finds its mock-up', () => {
+    expect(slugOf('Know Your Shit Unisex Hoodie')).toBe('know-your-shit-unisex-hoodie');
+    expect(slugOf('  Café  “Crest” Tee! ')).toBe('cafe-crest-tee');
+    expect(shelfOf('Academic Crest Sticker')).toBe('Stickers');
+    expect(shelfOf('P Hat')).toBe('Hats');
+    expect(shelfOf('Poop Lessons University Tee')).toBe('Tees');
+    expect(shelfOf('Thing', 'Kiss-Cut Stickers')).toBe('Stickers');
+    expect(shelfOf('Lamp')).toBe('Other');
+    expect(mockupOf({ files: [{ type: 'default', preview_url: 'a' }, { type: 'preview', preview_url: 'b' }] })).toBe('b');
+    expect(mockupOf({})).toBeNull();
   });
 
   it('names the colour too when there is more than one', () => {

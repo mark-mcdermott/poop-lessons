@@ -20,15 +20,28 @@ export const ShopVariantSchema = z.object({
   /** What the buyer picks: a size, or a size and colour. */
   label: z.string().min(1),
   priceCents: Cents,
+  /** The colour's name, when the product comes in colours. */
+  color: z.string().min(1).optional(),
+  /** And how to paint a dot of it: "#rrggbb". */
+  colorCode: z.string().regex(/^#[0-9a-f]{6}$/).optional(),
+  size: z.string().min(1).optional(),
+  /** A picture of the product in this colour, as a path on this site. */
+  image: z.string().startsWith('/').optional(),
 });
 export type ShopVariant = z.infer<typeof ShopVariantSchema>;
 
 export const ShopProductSchema = z.object({
   /** Printful's sync product id. */
   id: z.string().regex(/^\d+$/),
+  /** What its own page is called in an address. Left out of a catalog written before products had pages. */
+  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional(),
   name: z.string().min(1),
   /** A path on this site, or null when there is no picture yet. */
   image: z.string().startsWith('/').nullable(),
+  /** The shelf it goes on: "Hoodies", "Stickers" and so on. */
+  category: z.string().min(1).optional(),
+  /** What Printful says about the thing it is printed on: the cloth, the cut, the weight. */
+  description: z.string().min(1).optional(),
   variants: z.array(ShopVariantSchema).min(1),
 });
 export type ShopProduct = z.infer<typeof ShopProductSchema>;
