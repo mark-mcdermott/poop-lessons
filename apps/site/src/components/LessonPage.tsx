@@ -4,7 +4,6 @@ import { api, said } from '../client/api';
 import { LESSON_DONE } from '../brand';
 import { confetti } from '../client/cheer';
 import { freshen, take } from '../client/kept';
-import { IN_APP } from '../client/server';
 import { useQuery, type Account } from '../client/useMe';
 import { Markdown } from './Markdown';
 import { Question, type Given } from './Question';
@@ -194,6 +193,8 @@ export function LessonPage({ me, refresh }: Account) {
   if (!segment) return null;
   const last = at === lesson.segments.length - 1;
   const answered = segment.questions.every((question) => results[question.id]);
+  // The puzzle a lesson opens with: something to turn over, with nothing to answer.
+  const wondering = segment.kind === 'hook' && segment.questions.length === 0;
   // A part whose text is only its question over again: the question is shown once.
   const repeated = segment.questions.some((question) => sameWords(question.prompt, segment.body));
 
@@ -235,7 +236,11 @@ export function LessonPage({ me, refresh }: Account) {
       </div>
       {at === 0 && lesson.pacingReason && <p className="said">{lesson.pacingReason}</p>}
       <section key={segment.id} className="sheet stack unroll" ref={sheet} tabIndex={-1} style={{ '--gap': '1.4rem', outline: 'none' } as React.CSSProperties}>
-        <h2 className="segment-title">{segment.title}</h2>
+        {/* The opening puzzle asks nothing yet. Said so, since a question with no box to answer in looks like something is missing. */}
+        {wondering && <p className="wonder">Something to wonder about</p>}
+        <h2 className="segment-title" style={wondering ? { marginTop: '0.3rem' } : undefined}>
+          {segment.title}
+        </h2>
         {segment.body && !repeated && <Markdown>{segment.body}</Markdown>}
         {segment.questions.map((question) => (
           <Question
@@ -260,7 +265,7 @@ export function LessonPage({ me, refresh }: Account) {
             </button>
           ) : (
             <button className="button" type="button" disabled={!answered} onClick={() => setAt(at + 1)}>
-              Next
+              {wondering ? 'Find out why' : 'Next'}
             </button>
           )}
           {!answered && <span className="note">Answer to carry on.</span>}
@@ -273,17 +278,18 @@ export function LessonPage({ me, refresh }: Account) {
               <TutorPanel key={segment.id} segmentId={segment.id} />
             </section>
           ) : (
-            <p className="slip">
-              <button type="button" className="textlink" onClick={() => setTutor(true)}>
-                Stuck? Ask the tutor about this part
-              </button>
-            </p>
+            // Said in words on the first part of a lesson. After that the lifebelt alone is enough, and stays out of the way.
+            <button type="button" className={at === 0 ? 'tutor-ask slip' : 'tutor-ask'} aria-label="Stuck? Ask the tutor about this part" title="Stuck? Ask the tutor" onClick={() => setTutor(true)}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <circle cx="12" cy="12" r="3.6" />
+                <path d="M5.7 5.7l3.7 3.7M14.6 14.6l3.7 3.7M18.3 5.7l-3.7 3.7M9.4 14.6l-3.7 3.7" />
+              </svg>
+              {at === 0 && <span>Stuck? Ask the tutor about this part</span>}
+            </button>
           )
-        ) : IN_APP ? null : (
-          <p className="note slip">
-            Stuck? <a href="/settings/">Pro has a tutor</a> that answers questions about the part you are on.
-          </p>
-        ))}
+        ) : // Nothing for an account without the tutor: a line about it under every part read as an advert, and for a plan not yet on sale.
+        null)}
     </main>
   );
 }

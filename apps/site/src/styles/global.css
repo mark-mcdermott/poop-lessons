@@ -1553,6 +1553,52 @@ a.course-card:hover h3 {
   border-radius: 10px;
 }
 
+/* Over the puzzle a lesson opens with: it is there to be wondered about, not answered. */
+.wonder {
+  margin: 0;
+  color: var(--color-brown);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+/*
+  The way to the tutor. On the first part of a lesson it is a slip with words
+  on it; after that, only the lifebelt, small and to one side.
+*/
+.tutor-ask {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  justify-content: center;
+  padding: 0;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.tutor-ask.slip {
+  width: auto;
+  height: auto;
+  padding: 0.4rem 0.9rem 0.4rem 0.6rem;
+  border-radius: 10px;
+}
+
+.tutor-ask:hover {
+  background: var(--color-yellow);
+}
+
+.tutor-ask svg {
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
 /* How much of the roll is left: one square for each sheet. */
 .squares {
   display: flex;
