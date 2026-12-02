@@ -170,12 +170,12 @@ body > main {
 
 .roll-logo span {
   position: absolute;
-  /* On the sheet that runs out to the right of the roll, which takes the left quarter. */
-  inset: 36% 7% 14% 25%;
+  /* Centred across the whole of it, from the roll's left edge to the end of the sheet, and below the roll's open end. */
+  inset: 38% 2% 12% 2%;
   display: grid;
   place-items: center;
   rotate: 1.5deg;
-  font-size: 9.6cqw;
+  font-size: 10.8cqw;
   line-height: 1;
   white-space: nowrap;
 }
