@@ -87,7 +87,8 @@ export function Home(account: Account) {
     <main className="wrap-wide stack" style={{ '--gap': '4rem' } as React.CSSProperties}>
       <section className="hero">
         <svg className="blob" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M3 52C0 30 12 12 31 6c14-4.5 24 3 38 1 16-2.500 28 8 30 30 2 24-6 46-22 55-12 6.500-22-2-36 1C24 97 5 80 3 52Z" />
+          {/* Traced from the drawing: a shoulder up to a peak left of the middle, a long shallow top, a full right side, and a bottom that hangs lowest under the words. */}
+          <path d="M0 55C-0.7 47.1 -0.2 38.6 2 32C4.2 25.4 8.2 20.2 13 15.5C17.8 10.8 25.5 6.6 31 4C36.5 1.4 40.8 -0.2 46 0C51.2 0.2 56.7 3.7 62 5C67.3 6.3 73 6.2 78 8C83 9.8 88.3 9 92 16C95.7 23 99.2 39 100 50C100.8 61 99.3 74.1 96.5 82C93.7 89.9 87.8 94.5 83 97.5C78.2 100.5 73.2 100.1 68 100C62.8 99.9 57.5 98.8 52 97C46.5 95.2 40.5 90.8 35 89C29.5 87.2 23.8 87.6 19 86C14.2 84.4 9.2 84.7 6 79.5C2.8 74.3 0.7 62.9 0 55Z" />
         </svg>
         <img className="professor" src="/brand/professor-poo.webp?v=2" width={725} height={900} alt="Professor Poo, a cheerful poop in glasses and a varsity sweater, holding a book" />
         <div className="hero-words">
