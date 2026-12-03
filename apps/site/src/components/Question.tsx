@@ -2,6 +2,7 @@ import type { AnswerResult, QuestionView } from '@pooplessons/lessons';
 import { useEffect, useRef, useState } from 'react';
 import { said } from '../client/api';
 import { confetti, rightAnswer } from '../client/cheer';
+import { cheer } from '../client/cheers';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
@@ -37,6 +38,8 @@ export function Question({ question, result, scored, onAnswer, onAppeal }: Props
   const shownAt = useRef(Date.now());
   // Set when an answer is sent from here, so only a fresh mark is cheered and not one shown again on a later visit.
   const fresh = useRef(false);
+  // What is said if the answer is right: picked once for this question, so it does not change while it is on the page.
+  const [glad] = useState(cheer);
   const [flourish, setFlourish] = useState<number | null>(null);
   const [looking, setLooking] = useState(false);
   // The note on how an answer was marked can be put away. A new mark brings it back.
@@ -87,10 +90,8 @@ export function Question({ question, result, scored, onAnswer, onAppeal }: Props
       : result.appeal === 'kept'
         ? 'Looked again: not this time.'
         : result.correct
-          ? scored
-            ? 'Right.'
-            : // Not "good guess": that calls a right prediction luck.
-              'Called it.'
+          ? // One of a hundred glad things, and never "good guess": that calls a right answer luck.
+            glad
           : scored
             ? 'Not this time.'
             : 'Not what happens.';

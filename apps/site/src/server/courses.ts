@@ -22,7 +22,7 @@ import {
   type LessonView,
   type Tier,
 } from '@pooplessons/lessons';
-import { and, asc, desc, eq, inArray, lt, notExists, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, ne, notExists, or, sql } from 'drizzle-orm';
 import { isAdmin } from './admin';
 import { getDb } from './db';
 import { attempt, course, learner, lesson, lessonFeedback, lessonProgress, question, segment } from './db/schema';
@@ -151,8 +151,9 @@ export async function createCourse(account: SignedInUser, request: CreateCourseR
     throw new Refused('slow_down', 'That is a lot of new courses in one hour. Try again in a while.', 429);
   }
 
-  // How it is to be written goes with the account, so it is settled before the first lesson is.
-  if (request.depth) await chooseDepth(account.id, request.depth);
+  // How this course is to be written: what was picked as it was started, or the account's usual way. It goes with
+  // the course and leaves the account's own choice as it was.
+  const depth = request.depth ?? (await depthOf(account.id));
 
   let outline;
   try {
@@ -172,6 +173,7 @@ export async function createCourse(account: SignedInUser, request: CreateCourseR
       title: outline.title,
       blurb: outline.blurb,
       subject: outline.subject ?? subjectOf(request.topic, outline.title),
+      depth,
       difficulty: request.difficulty,
       model: made.model,
     })
@@ -259,16 +261,23 @@ export async function depthOf(userId: number): Promise<Depth> {
 }
 
 /**
- * Keeps how an account likes its lessons written. It holds for every lesson
- * written from here on, in every course. A lesson already written but not
- * yet answered was written the old way, so it is put back to be written
- * again: otherwise the change would not show until the lesson after next.
+ * Keeps how an account likes its lessons written. It is what a new course
+ * starts out offering, and it holds for every lesson written from here on in
+ * the courses there already are, whatever each was started with: saying it
+ * here is saying it for all of them. A lesson already written but not yet
+ * answered was written the old way, so it is put back to be written again:
+ * otherwise the change would not show until the lesson after next.
  */
 export async function chooseDepth(userId: number, depth: Depth): Promise<void> {
   const db = await getDb();
   const was = await depthOf(userId);
   await db.insert(learner).values({ userId, depth }).onConflictDoUpdate({ target: learner.userId, set: { depth, updatedAt: new Date() } });
-  if (was === depth) return;
+  const own = await db
+    .update(course)
+    .set({ depth: null })
+    .where(and(eq(course.userId, userId), isNotNull(course.depth), ne(course.depth, depth)))
+    .returning({ id: course.id });
+  if (was === depth && own.length === 0) return;
 
   const unread = await db
     .select({ id: lesson.id })
@@ -278,6 +287,7 @@ export async function chooseDepth(userId: number, depth: Depth): Promise<void> {
       and(
         eq(course.userId, userId),
         eq(lesson.status, 'ready'),
+        or(isNull(lesson.depth), ne(lesson.depth, depth)),
         notExists(db.select({ id: lessonProgress.id }).from(lessonProgress).where(and(eq(lessonProgress.lessonId, lesson.id), eq(lessonProgress.userId, userId)))),
         notExists(
           db
@@ -326,7 +336,7 @@ export async function ensureWritten(lessonId: number, options: WriteOptions = {}
       if (recommended.direction !== 'hold') pacingReason = recommended.reason;
     }
 
-    const depth = await depthOf(parent.userId);
+    const depth = parent.depth ?? (await depthOf(parent.userId));
 
     // Anything left by a writing that failed part way goes first.
     await db.delete(segment).where(eq(segment.lessonId, taken.id));

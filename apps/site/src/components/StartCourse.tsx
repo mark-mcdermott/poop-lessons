@@ -1,4 +1,4 @@
-import { DEFAULT_DEPTH, DEPTH_LABEL, DEPTHS, DIFFICULTIES, DIFFICULTY_LABEL, TOPIC_MAX_LENGTH, type CourseView, type Depth, type Difficulty } from '@pooplessons/lessons';
+import { DEFAULT_DEPTH, DEPTH_LABEL, DEPTH_MEANS, DEPTHS, DIFFICULTIES, DIFFICULTY_LABEL, TOPIC_MAX_LENGTH, type CourseView, type Depth, type Difficulty } from '@pooplessons/lessons';
 import { useEffect, useState, type SubmitEvent, useRef } from 'react';
 import { api, ApiError, said } from '../client/api';
 import { forgetKept } from '../client/kept';
@@ -30,9 +30,48 @@ const LEVEL_MEANS: Record<Difficulty, string> = {
 };
 
 /**
+ * One question with three answers side by side, one of them picked already,
+ * and under them a line saying what the picked one means.
+ */
+function Pick<T extends string>({
+  title,
+  choices,
+  label,
+  means,
+  value,
+  busy,
+  onPick,
+}: {
+  title: string;
+  choices: readonly T[];
+  label: Record<T, string>;
+  means: Record<T, string>;
+  value: T;
+  busy: boolean;
+  onPick: (choice: T) => void;
+}) {
+  return (
+    <fieldset className="pick" disabled={busy}>
+      <legend>{title}</legend>
+      <div className="pick-row" role="radiogroup" aria-label={title}>
+        {choices.map((choice) => (
+          <button key={choice} type="button" role="radio" aria-checked={value === choice} onClick={() => onPick(choice)}>
+            {label[choice]}
+          </button>
+        ))}
+      </div>
+      <p className="note" aria-live="polite">
+        {means[value]}
+      </p>
+    </fieldset>
+  );
+}
+
+/**
  * The card a course is started from. It asks for a topic, then how much of it
- * is known already, then (for a visitor) for an account to keep the lessons
- * in. The front page and the courses page both use it.
+ * is known already and how the lessons should read (both answered in advance,
+ * so one press carries on), then (for a visitor) for an account to keep the
+ * lessons in. The front page and the courses page both use it.
  */
 export function StartCourse({ me, refresh, picked }: Account & { /** A topic chosen elsewhere on the page, such as from the suggestions: it goes in the box and straight to the question. */ picked?: { topic: string; turn: number } }) {
   const [topic, setTopic] = useState('');
@@ -45,6 +84,7 @@ export function StartCourse({ me, refresh, picked }: Account & { /** A topic cho
   const [wantsAccount, setWantsAccount] = useState(false);
   const topicBox = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const go = useRef<HTMLButtonElement>(null);
   const pressedOutside = useRef(false);
 
   /** Whether a press landed on the dimmed page around the box and not on the box. */
@@ -75,7 +115,10 @@ export function StartCourse({ me, refresh, picked }: Account & { /** A topic cho
   useEffect(() => {
     const box = dialog.current;
     if (!box) return;
-    if (step === 'level' && !box.open) box.showModal();
+    if (step === 'level' && !box.open) {
+      box.showModal();
+      go.current?.focus();
+    }
     if (step === 'topic' && box.open) box.close();
   }, [step]);
 
@@ -123,8 +166,9 @@ export function StartCourse({ me, refresh, picked }: Account & { /** A topic cho
     setBusy(true);
     setError(null);
     try {
-      const chosen = depthPick ?? pendingDepth();
-      const { course } = await api.post<{ course: CourseView }>('/api/courses', { topic: asked, difficulty: level, ...(chosen ? { depth: chosen } : {}) });
+      // What was picked here, or before an account was made; failing both, what the account usually has.
+      const chosen = depthPick ?? pendingDepth() ?? me.depth ?? DEFAULT_DEPTH;
+      const { course } = await api.post<{ course: CourseView }>('/api/courses', { topic: asked, difficulty: level, depth: chosen });
       window.localStorage.removeItem(PENDING);
       window.localStorage.removeItem(PENDING_LEVEL);
       window.localStorage.removeItem(PENDING_DEPTH);
@@ -172,7 +216,7 @@ export function StartCourse({ me, refresh, picked }: Account & { /** A topic cho
         className="ask"
         ref={dialog}
         onClose={changeTopic}
-        aria-label="One quick question"
+        aria-label="Two quick questions"
         // A press that starts and ends outside the box shuts it. One that starts inside, such as a drag to select text, does not.
         onMouseDown={(event) => (pressedOutside.current = outside(event))}
         onClick={(event) => {
@@ -200,33 +244,29 @@ export function StartCourse({ me, refresh, picked }: Account & { /** A topic cho
             </p>
           </div>
         ) : (
-          <div className="stack" style={{ '--gap': '1.4rem' } as React.CSSProperties}>
-            <h2 className="form-title">One quick question</h2>
+          <form
+            className="stack"
+            style={{ '--gap': '1.3rem' } as React.CSSProperties}
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!busy) void begin(difficulty);
+            }}
+          >
+            <h2 className="form-title">Two quick questions</h2>
             <p className="level-ask">
               <strong>{topic.trim()}</strong>
-              How much of this do you know already?
+              Both are answered already. Change them, or just start.
             </p>
-            <div className="choices" role="group" aria-label="How much you know already">
-              {DIFFICULTIES.map((level) => (
-                <button key={level} type="button" className="choice" aria-pressed={busy && difficulty === level} disabled={busy} onClick={() => void begin(level)}>
-                  <b>{DIFFICULTY_LABEL[level]}</b>
-                  <span>{LEVEL_MEANS[level]}</span>
-                </button>
-              ))}
-            </div>
-            {/* How the lessons read is a standing choice, so it is a small thing here and not a third question. */}
-            {!busy && (
-              <label className="written-as">
-                <span>Written</span>
-                <select value={depth} onChange={(event) => setDepthPick(event.target.value as Depth)}>
-                  {DEPTHS.map((choice) => (
-                    <option key={choice} value={choice}>
-                      {DEPTH_LABEL[choice]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
+            <Pick
+              title="How much of this do you know already?"
+              choices={DIFFICULTIES}
+              label={DIFFICULTY_LABEL}
+              means={LEVEL_MEANS}
+              value={difficulty}
+              busy={busy}
+              onPick={setDifficulty}
+            />
+            <Pick title="How should the lessons read?" choices={DEPTHS} label={DEPTH_LABEL} means={DEPTH_MEANS} value={depth} busy={busy} onPick={setDepthPick} />
             {error && (
               <p className="said" data-tone="bad" role="alert">
                 {error.message} {atLimit && !IN_APP && <a href="/settings/">See Pro</a>}
@@ -237,17 +277,19 @@ export function StartCourse({ me, refresh, picked }: Account & { /** A topic cho
                 <i className="waiting" /> Planning your course. The plan comes first, then your first lesson.
               </p>
             ) : (
-              <p className="note level-ways">
-                <button type="button" className="textlink" onClick={changeTopic}>
-                  &larr; Change the topic
+              <>
+                {/* It has the focus when the box opens, so Return alone carries on. */}
+                <button className="button sunny" type="submit" ref={go}>
+                  Start the course
                 </button>
-                {/* Not sure, or not bothered: the middle answer is a fair place to start, and the lessons adjust from there. */}
-                <button type="button" className="textlink" onClick={() => void begin('intermediate')}>
-                  Skip
-                </button>
-              </p>
+                <p className="note level-ways">
+                  <button type="button" className="textlink" onClick={changeTopic}>
+                    &larr; Change the topic
+                  </button>
+                </p>
+              </>
             )}
-          </div>
+          </form>
         )}
       </dialog>
     </>

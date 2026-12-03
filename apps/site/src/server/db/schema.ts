@@ -113,6 +113,8 @@ export const course = pgTable(
     difficulty: text('difficulty').$type<Difficulty>().notNull().default('beginner'),
     /** What it comes under, as whoever planned it said. Null for a course planned before that was asked. */
     subject: text('subject').$type<Subject>(),
+    /** How this course's lessons are written, chosen when it was started. Null follows the account's own choice. */
+    depth: text('depth').$type<Depth>(),
     /** Which model wrote the outline. */
     model: text('model'),
     createdAt: moment('created_at').notNull().defaultNow(),
