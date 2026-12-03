@@ -86,7 +86,7 @@ export function SettingsPage({ me, refresh }: Account) {
           ))}
         </div>
         <p className="note">
-          {rewritten ? 'Done. Your next lesson in each course will be written this way.' : 'It applies to every lesson written from now on, in every course. Lessons you have already started stay as they are.'}
+          {rewritten ? 'Done. Your next lesson in each course will be written this way.' : 'It applies to every lesson written from now on, in every course, and it is what a new course starts out set to. You can pick differently each time you start one. Lessons you have already started stay as they are.'}
         </p>
       </section>
 

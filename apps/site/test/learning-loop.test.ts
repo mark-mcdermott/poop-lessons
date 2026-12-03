@@ -414,9 +414,28 @@ describe('how a reader likes lessons written', () => {
     expect(asked.at(-1)).toMatchObject({ position: 1, depth: 'deep' });
   });
 
-  it('takes the choice made when a course is started', async () => {
-    await createCourse(learner, { topic: 'Spelt', difficulty: 'beginner', depth: 'fuller' }, 'free');
-    expect((await getMe(learner)).depth).toBe('fuller');
+  it('writes a course the way picked as it was started, and leaves the usual way alone', async () => {
+    const course = await createCourse(learner, { topic: 'Spelt', difficulty: 'beginner', depth: 'fuller' }, 'free');
+    expect((await getMe(learner)).depth).toBe('deep');
+    await ready(learner, course.lessons[0]!.id);
+    expect(asked.at(-1)).toMatchObject({ position: 0, depth: 'fuller' });
+  });
+
+  it('starts a course the usual way when nothing is picked', async () => {
+    const course = await createCourse(learner, { topic: 'Oats', difficulty: 'beginner' }, 'free');
+    await ready(learner, course.lessons[0]!.id);
+    expect(asked.at(-1)).toMatchObject({ position: 0, depth: 'deep' });
+  });
+
+  it('takes a change to the usual way into every course, whatever each was started with', async () => {
+    const course = await createCourse(learner, { topic: 'Barley', difficulty: 'beginner', depth: 'fuller' }, 'pro');
+    const first = course.lessons[0]!.id;
+    await ready(learner, first);
+    const before = asked.length;
+    await chooseDepth(learner.id, 'quick');
+    await ready(learner, first);
+    expect(asked.length).toBe(before + 1);
+    expect(asked.at(-1)).toMatchObject({ position: 0, depth: 'quick' });
   });
 });
 

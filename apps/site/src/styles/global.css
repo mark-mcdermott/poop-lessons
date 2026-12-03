@@ -1287,24 +1287,61 @@ body > main {
   text-align: center;
 }
 
-/* Under the question: how the lessons are written, small, with a box to change it. */
-.written-as {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  color: var(--color-soft);
-  font-size: 0.95rem;
+/* One question in the box: its three answers side by side as one bar, the picked one yellow, and what it means under them. */
+.pick {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
-.written-as select {
-  width: auto;
-  padding: 0.35rem 0.6rem;
-  border: 2px solid var(--color-ink);
-  border-radius: 10px;
+.pick legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.pick-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
   background: #fff;
-  color: var(--color-ink);
+  border: 2.5px solid var(--color-ink);
+  border-radius: 14px;
+}
+
+.pick-row button {
+  padding: 0.65rem 0.3rem;
   font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.pick-row button + button {
+  border-left: 2.5px solid var(--color-ink);
+}
+
+.pick-row button[aria-checked='true'] {
+  background: var(--color-yellow);
+}
+
+.pick-row button:focus-visible {
+  outline-offset: -5px;
+}
+
+.pick .note {
+  margin: 0;
+  min-height: 2.6em;
+}
+
+.pick:disabled {
+  opacity: 0.6;
 }
 
 /* The way out, in the top corner: a small round button with a cross drawn like the arrow is. */
