@@ -79,9 +79,33 @@ export interface StreakResult {
   continued: boolean;
 }
 
-/** A calendar day as `YYYY-MM-DD`, in UTC. Streaks are kept in these. */
-export function dayOf(moment: Date): string {
+/** Whether a name is a time zone this machine knows, such as "America/Chicago". */
+export function isTimeZone(zone: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en-CA', { timeZone: zone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A calendar day as `YYYY-MM-DD`: the day it is where the reader is, when
+ * their time zone is known, and the day in UTC when it is not. Streaks are
+ * kept in these, so that a day ends at the reader's midnight and not at
+ * somebody else's.
+ */
+export function dayOf(moment: Date, zone?: string | null): string {
+  if (zone && isTimeZone(zone)) {
+    // en-CA writes a date as YYYY-MM-DD.
+    return new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(moment);
+  }
   return moment.toISOString().slice(0, 10);
+}
+
+/** The day so many days before (or, for a negative count, after) another. */
+export function dayBefore(day: string, days: number): string {
+  return new Date(Date.parse(`${day}T00:00:00Z`) - days * 86_400_000).toISOString().slice(0, 10);
 }
 
 function dayNumber(day: string): number {

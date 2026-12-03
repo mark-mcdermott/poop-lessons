@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { Badge } from './badges';
 import { DEPTHS, DIFFICULTIES, TOPIC_MAX_LENGTH, type Depth, type Difficulty, type QuestionKind, type SegmentKind, type Subject } from './generation';
-import type { LevelProgress } from './learning';
+import { isTimeZone, type LevelProgress } from './learning';
 import type { Tier } from './plan';
 
 // What the page and the server say to each other. Every id here is a row's
@@ -17,7 +17,10 @@ export const createCourseRequestSchema = z.object({
 });
 
 /** What an account can choose about its lessons. */
-export const preferencesRequestSchema = z.object({ depth: z.enum(DEPTHS) });
+/** Either or both: how lessons are written, and the time zone the reader's days are counted in. */
+export const preferencesRequestSchema = z
+  .object({ depth: z.enum(DEPTHS).optional(), timeZone: z.string().max(64).refine(isTimeZone, 'That is not a time zone.').optional() })
+  .refine((asked) => asked.depth !== undefined || asked.timeZone !== undefined, 'Nothing to keep.');
 export type PreferencesRequest = z.infer<typeof preferencesRequestSchema>;
 export type CreateCourseRequest = z.infer<typeof createCourseRequestSchema>;
 
@@ -239,6 +242,8 @@ export interface Me {
   admin: boolean;
   /** How this reader likes lessons written. */
   depth: Depth;
+  /** The time zone this reader's days are counted in, or null while it is not known and they are counted in UTC. */
+  timeZone: string | null;
 }
 
 export interface Progress {

@@ -12,11 +12,32 @@ export interface Account {
   refresh: () => Promise<void>;
 }
 
+/** The zone this page has already told the site about, so a refusal is not asked again on every refresh. */
+let toldZone: string | null = null;
+
+function timeZoneHere(): string | null {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+  } catch {
+    return null;
+  }
+}
+
 export function useMe(): Account {
   const [me, setMe] = useState<Me | null | undefined>(() => remembered.get());
   const refresh = useCallback(async () => {
     try {
-      const me = await api.get<Me>('/api/me');
+      let me = await api.get<Me>('/api/me');
+      // The days of a streak are this reader's own days, so the site is told what time zone this browser is in:
+      // once, and again only if it changes. A browser that will not say is left counted as it was.
+      const zone = timeZoneHere();
+      if (zone && zone !== me.timeZone && zone !== toldZone) {
+        toldZone = zone;
+        me = await api
+          .post('/api/preferences', { timeZone: zone })
+          .then(() => api.get<Me>('/api/me'))
+          .catch(() => me);
+      }
       remembered.set(me);
       setMe(me);
       // With this page drawn, get the others ready while it is being read.

@@ -271,8 +271,10 @@ export const learner = pgTable('learners', {
   xp: integer('xp').notNull().default(0),
   streak: integer('streak').notNull().default(0),
   bestStreak: integer('best_streak').notNull().default(0),
-  /** The last day anything was finished, as YYYY-MM-DD in UTC. */
+  /** The last day anything was finished, as YYYY-MM-DD where the learner is (in UTC while their time zone is not known). */
   lastActiveDay: text('last_active_day'),
+  /** The learner's time zone, as their browser names it, such as America/Chicago. Null until a browser has said. */
+  timeZone: text('time_zone'),
   reviewsDone: integer('reviews_done').notNull().default(0),
   /** How this learner likes lessons written. Null until they say: then it is the quick and plain kind. */
   depth: text('depth').$type<Depth>(),

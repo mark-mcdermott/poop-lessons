@@ -5,10 +5,11 @@ import { chooseDepth, createCourse, deleteCourse, getCourse, getLessonView, list
 import { appealAnswer } from '../src/server/appeals';
 import { getDb } from '../src/server/db';
 import { feedbackReport, saveFeedback } from '../src/server/feedback';
-import { lesson, lessonProgress, question, reviewCard, subscription, user } from '../src/server/db/schema';
+import { learner as learnerTable, lesson, lessonProgress, question, reviewCard, subscription, user, xpEvent } from '../src/server/db/schema';
 import { useSecondMarker } from '../src/server/grader';
 import { completeLesson, getMe, getProgress, submitAnswer } from '../src/server/learning';
 import { getReviewQueue, gradeReview } from '../src/server/review';
+import { chooseTimeZone, touchStreak } from '../src/server/rewards';
 import type { SignedInUser } from '../src/server/session';
 import { Refused } from '../src/server/site';
 import { useWriter } from '../src/server/writer';
@@ -436,6 +437,54 @@ describe('how a reader likes lessons written', () => {
     await ready(learner, first);
     expect(asked.length).toBe(before + 1);
     expect(asked.at(-1)).toMatchObject({ position: 0, depth: 'quick' });
+  });
+});
+
+// A day is the reader's own day, once their browser has said where they are.
+describe('days counted where the reader is', () => {
+  // Eight in the evening in Chicago on the 2nd: already the 3rd in UTC.
+  const evening = new Date('2026-12-03T02:00:00Z');
+  let learner: SignedInUser;
+
+  beforeAll(async () => {
+    useWriter({ writer, model: 'stand-in' });
+    learner = await addUser('zone@example.com');
+  });
+
+  it('counts in UTC until a time zone is known', async () => {
+    await touchStreak(learner.id, evening);
+    const db = await getDb();
+    const [row] = await db.select().from(learnerTable).where(eq(learnerTable.userId, learner.id));
+    expect(row?.lastActiveDay).toBe('2026-12-03');
+    expect((await getMe(learner, evening)).timeZone).toBeNull();
+  });
+
+  it('moves the last day to the reader\'s own when the zone is first said', async () => {
+    const db = await getDb();
+    // When they last earned anything: that same evening.
+    await db.update(xpEvent).set({ createdAt: evening }).where(eq(xpEvent.userId, learner.id));
+    await chooseTimeZone(learner.id, 'America/Chicago');
+    const [row] = await db.select().from(learnerTable).where(eq(learnerTable.userId, learner.id));
+    expect(row).toMatchObject({ timeZone: 'America/Chicago', lastActiveDay: '2026-12-02', streak: 1 });
+    const me = await getMe(learner, evening);
+    expect(me).toMatchObject({ timeZone: 'America/Chicago', doneToday: true, streak: 1 });
+  });
+
+  it('grows the streak the next morning, though UTC never changed day', async () => {
+    // Nine the next morning in Chicago: still the 3rd in UTC.
+    const morning = new Date('2026-12-03T15:00:00Z');
+    expect((await getMe(learner, morning)).doneToday).toBe(false);
+    expect(await touchStreak(learner.id, morning)).toMatchObject({ streak: 2, grew: true });
+  });
+
+  it('charts fourteen of the reader\'s own days, ending today', async () => {
+    const morning = new Date('2026-12-03T15:00:00Z');
+    const progress = await getProgress(learner, morning);
+    expect(progress.days).toHaveLength(14);
+    expect(progress.days.at(-1)?.day).toBe('2026-12-03');
+    expect(progress.days[0]?.day).toBe('2026-11-20');
+    // The evening before, the same reader's today was the 2nd.
+    expect((await getProgress(learner, evening)).days.at(-1)?.day).toBe('2026-12-02');
   });
 });
 

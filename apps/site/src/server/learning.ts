@@ -1,5 +1,6 @@
 import {
   accuracyPct,
+  dayBefore,
   dayOf,
   evaluateBadges,
   FREE_COURSE_LIMIT,
@@ -78,7 +79,7 @@ export async function submitAnswer(account: SignedInUser, request: AnswerRequest
 }
 
 /** What the badges are worked out from, counted fresh. */
-export async function learnerStats(userId: number): Promise<LearnerStats & { xp: number; streak: number; lastActiveDay: string | null }> {
+export async function learnerStats(userId: number): Promise<LearnerStats & { xp: number; streak: number; lastActiveDay: string | null; timeZone: string | null }> {
   const db = await getDb();
   const [totals] = await db.select().from(learner).where(eq(learner.userId, userId)).limit(1);
   const done = await db
@@ -101,6 +102,7 @@ export async function learnerStats(userId: number): Promise<LearnerStats & { xp:
     xp,
     streak: totals?.streak ?? 0,
     lastActiveDay: totals?.lastActiveDay ?? null,
+    timeZone: totals?.timeZone ?? null,
     lessonsCompleted: done.length,
     coursesCompleted: [...size].filter(([courseId, lessons]) => (finished.get(courseId) ?? 0) >= lessons).length,
     bestStreak: totals?.bestStreak ?? 0,
@@ -149,7 +151,7 @@ export async function completeLesson(account: SignedInUser, lessonUuid: string, 
   const completion = { score, correct, total: ids.length, nextLessonId: next?.uuid ?? null, courseFinished: !next };
 
   if (!first) {
-    return { ...completion, xp: 0, streak: liveStreak(statsBefore.lastActiveDay, dayOf(now), statsBefore.streak), streakGrew: false, badges: [] };
+    return { ...completion, xp: 0, streak: liveStreak(statsBefore.lastActiveDay, dayOf(now, statsBefore.timeZone), statsBefore.streak), streakGrew: false, badges: [] };
   }
 
   const lessonXp = xpForLesson(score);
@@ -184,8 +186,8 @@ export async function getMe(account: SignedInUser, now: Date = new Date()): Prom
     tier,
     xp: stats.xp,
     level: levelProgress(stats.xp),
-    streak: liveStreak(stats.lastActiveDay, dayOf(now), stats.streak),
-    doneToday: stats.lastActiveDay === dayOf(now),
+    streak: liveStreak(stats.lastActiveDay, dayOf(now, stats.timeZone), stats.streak),
+    doneToday: stats.lastActiveDay === dayOf(now, stats.timeZone),
     bestStreak: stats.bestStreak,
     reviewsDue,
     coursesUnderWay: courses.filter((entry) => entry.lessonsCompleted < entry.lessonsTotal).length,
@@ -193,6 +195,7 @@ export async function getMe(account: SignedInUser, now: Date = new Date()): Prom
     billingOpen: billingOpen(),
     admin: isAdmin(account),
     depth,
+    timeZone: stats.timeZone,
   };
 }
 
@@ -207,22 +210,24 @@ export async function getProgress(account: SignedInUser, now: Date = new Date())
     .from(attempt)
     .innerJoin(question, eq(question.id, attempt.questionId))
     .where(and(eq(attempt.userId, account.id), eq(question.scored, true)));
-  const since = new Date(now.getTime() - (DAYS_SHOWN - 1) * 86_400_000);
-  since.setUTCHours(0, 0, 0, 0);
+  // The reader's own days. A day more than is shown is asked for, since their day and the clock's do not start together.
+  const zone = stats.timeZone;
+  const today = dayOf(now, zone);
+  const since = new Date(now.getTime() - (DAYS_SHOWN + 1) * 86_400_000);
   const lately = await db
     .select({ completedAt: lessonProgress.completedAt })
     .from(lessonProgress)
     .where(and(eq(lessonProgress.userId, account.id), gte(lessonProgress.completedAt, since)));
   const perDay = new Map<string, number>();
-  for (const { completedAt } of lately) perDay.set(dayOf(completedAt), (perDay.get(dayOf(completedAt)) ?? 0) + 1);
+  for (const { completedAt } of lately) perDay.set(dayOf(completedAt, zone), (perDay.get(dayOf(completedAt, zone)) ?? 0) + 1);
   const days = Array.from({ length: DAYS_SHOWN }, (_, index) => {
-    const day = dayOf(new Date(since.getTime() + index * 86_400_000));
+    const day = dayBefore(today, DAYS_SHOWN - 1 - index);
     return { day, lessons: perDay.get(day) ?? 0 };
   });
   const [first] = await db.select({ at: min(lessonProgress.completedAt) }).from(lessonProgress).where(eq(lessonProgress.userId, account.id));
   return {
     me,
-    firstDay: first?.at ? dayOf(new Date(first.at)) : null,
+    firstDay: first?.at ? dayOf(new Date(first.at), zone) : null,
     badges: evaluateBadges(stats),
     lessonsCompleted: stats.lessonsCompleted,
     coursesCompleted: stats.coursesCompleted,

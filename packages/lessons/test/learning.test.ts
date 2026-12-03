@@ -3,7 +3,9 @@ import {
   accuracyPct,
   can,
   conceptOverlap,
+  dayBefore,
   dayOf,
+  isTimeZone,
   dueQueue,
   evaluateBadges,
   heuristicGrade,
@@ -48,6 +50,29 @@ describe('scores, XP and levels', () => {
     expect([1, 2, 3, 4].map(xpForLevel)).toEqual([0, 100, 250, 450]);
     expect(levelProgress(0)).toEqual({ level: 1, xpToNext: 100, levelPct: 0 });
     expect(levelProgress(175)).toEqual({ level: 2, xpToNext: 75, levelPct: 50 });
+  });
+});
+
+describe('a day where the reader is', () => {
+  // Eight in the evening in Chicago on the 2nd is two in the morning in UTC on the 3rd.
+  const evening = new Date('2026-12-03T02:00:00Z');
+
+  it('is the reader\'s own day when their time zone is known', () => {
+    expect(dayOf(evening, 'America/Chicago')).toBe('2026-12-02');
+    expect(dayOf(evening, 'Asia/Tokyo')).toBe('2026-12-03');
+  });
+
+  it('is the day in UTC when it is not, or when the zone is not one', () => {
+    expect(dayOf(evening)).toBe('2026-12-03');
+    expect(dayOf(evening, null)).toBe('2026-12-03');
+    expect(dayOf(evening, 'Mars/Olympus')).toBe('2026-12-03');
+    expect(isTimeZone('America/Chicago')).toBe(true);
+    expect(isTimeZone('Mars/Olympus')).toBe(false);
+  });
+
+  it('counts back and forward across a month', () => {
+    expect(dayBefore('2026-12-01', 1)).toBe('2026-11-30');
+    expect(dayBefore('2026-11-30', -1)).toBe('2026-12-01');
   });
 });
 
