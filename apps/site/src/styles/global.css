@@ -133,14 +133,26 @@ body > main {
 
 /* ---- The masthead ---------------------------------------------------------- */
 
-/* For a visitor: the name on its roll at the left, a few plain links at the right. */
+/*
+  The same for a visitor and for somebody logged in: the name on its roll at
+  the left and plain links at the right, on the page's own background, with
+  no bar, no border and no shadow. Logged in it is a little shorter and its
+  roll a little smaller, since it is seen on every page of the work.
+*/
 .masthead {
   display: flex;
   align-items: center;
   gap: 0.5rem 1.6rem;
   flex-wrap: wrap;
-  padding-top: 0.9rem;
-  padding-bottom: 0.4rem;
+  box-sizing: border-box;
+  min-height: 6rem;
+  padding-block: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.masthead.in {
+  min-height: 5rem;
+  margin-bottom: 0.9rem;
 }
 
 .brand {
@@ -160,6 +172,10 @@ body > main {
   width: clamp(10rem, 46vw, 12.5rem);
   margin-right: auto;
   margin-left: -0.3rem;
+}
+
+.masthead.in .roll-logo {
+  width: clamp(8.75rem, 40vw, 10.5rem);
 }
 
 .roll-logo img {
@@ -182,14 +198,14 @@ body > main {
 }
 
 /* Not on the page you are on: that one is underlined already. */
-.masthead:not(.bar) nav a:not(.button):not([aria-current='page']):hover {
+.masthead nav a:not(.button):not([aria-current='page']):hover {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
 }
 
-/* Where you are, for a visitor: a stroke of highlighter under the word. */
-.masthead:not(.bar) nav a[aria-current='page']::after {
+/* Where you are: a stroke of highlighter under the word. */
+.masthead nav a[aria-current='page']::after {
   content: '';
   position: absolute;
   inset: auto -0.15em -0.35em;
@@ -197,54 +213,15 @@ body > main {
   background: var(--stroke-art) center / 100% 100% no-repeat;
 }
 
+/* A count beside a word is not underlined with it: the stroke stops where the word does. */
+.masthead nav a[aria-current='page']:has(.count)::after {
+  right: 2.1em;
+}
+
 .masthead nav .get-started {
   padding: 0.5rem 1.3rem;
   box-shadow: none;
   border-width: 2px;
-}
-
-/* Logged in: a bar of paper across the top, with the places to go inside it. */
-.masthead.bar {
-  box-sizing: border-box;
-  margin-top: 0.9rem;
-  margin-bottom: 0.4rem;
-  padding: 0.4rem 0.55rem 0.4rem 1.4rem;
-  gap: 0.3rem 0.8rem;
-  background: var(--color-paper);
-  border: 2px solid var(--color-ink);
-  /* Its ends are half circles. */
-  border-radius: 999px;
-}
-
-.masthead.bar .brand {
-  font-size: 1.95rem;
-}
-
-.masthead.bar nav {
-  gap: 0.2rem;
-  /* A pixel lower than the middle, which is where the letters look centred. */
-  position: relative;
-  top: 1px;
-}
-
-.masthead.bar nav a {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.35rem 1.05rem;
-  border-radius: 999px;
-  font-weight: 600;
-}
-
-.masthead.bar nav a:hover {
-  background: var(--color-crease);
-  text-decoration: none;
-}
-
-.masthead.bar nav a[aria-current='page'] {
-  padding-block: 0.22rem;
-  background: #f9dcae;
-  font-weight: 700;
-  font-size: 1.2rem;
 }
 
 @media (max-width: 719px) {
@@ -258,47 +235,29 @@ body > main {
   }
 
   /* For a visitor on a phone: the name in the middle, and the links spread across the row under it. */
-  .masthead:not(.bar) {
+  .masthead:not(.in) {
     justify-content: center;
     gap: 0.6rem;
   }
 
-  .masthead:not(.bar) .brand {
+  .masthead:not(.in) .roll-logo {
     margin-inline: auto;
   }
 
-  .masthead:not(.bar) nav {
+  .masthead nav {
     flex-basis: 100%;
     justify-content: space-between;
     gap: 0.5rem;
   }
 
-  /* In the bar, the name and the picture share the first row and the links take the second. */
-  .masthead.bar {
-    padding: 0.5rem 0.6rem 0.45rem 1.1rem;
-    /* Two rows tall here, so the corners are as round as one row would make them. */
-    border-radius: 26px;
+  /* Logged in on a phone: the name and the picture share the first row, and the links take the second. */
+  .masthead.in {
+    gap: 0.7rem 0.8rem;
+    padding-bottom: 0.9rem;
   }
 
-  .masthead.bar .brand {
-    font-size: 1.5rem;
-  }
-
-  /* No room on a phone for the place you are to be lettered larger: its colour says it. */
-  .masthead.bar nav a[aria-current='page'] {
-    padding-block: 0.3rem;
-    font-size: inherit;
-  }
-
-  .masthead.bar nav {
+  .masthead.in nav {
     order: 3;
-    flex-basis: 100%;
-    justify-content: space-between;
-    margin-left: -0.45rem;
-  }
-
-  .masthead.bar nav a {
-    padding: 0.3rem 0.55rem;
   }
 }
 
