@@ -369,15 +369,17 @@ body > main {
 .avatar {
   display: inline-grid;
   place-items: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  border: 2.5px solid var(--color-ink);
+  /* Flat: a gold disc with a fine brown edge and no shadow under it. */
+  width: 2.375rem;
+  height: 2.375rem;
+  border: 1.5px solid var(--color-ink);
   border-radius: 50%;
   background: var(--color-yellow);
+  transition: background-color 120ms;
   color: var(--color-ink);
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: 1.05rem;
+  font-size: 1.15rem;
   line-height: 1;
   text-shadow: none;
   /* The letter sits a hair low, where the eye reads it as centred. */
@@ -388,8 +390,8 @@ body > main {
 .avatar[data-size='big'] {
   width: 5rem;
   height: 5rem;
+  border-width: 2px;
   font-size: 2.6rem;
-  box-shadow: 0 5px 0 rgb(57 36 23 / 0.16);
 }
 
 .account-menu {
@@ -404,7 +406,12 @@ body > main {
   border-radius: 50%;
   background: none;
   cursor: pointer;
-  box-shadow: 0 3px 0 rgb(57 36 23 / 0.2);
+}
+
+/* Under a pointer, or with its menu open, it is a shade deeper. */
+.avatar-button:hover .avatar,
+.account-menu[data-open='true'] .avatar {
+  background: #e9b53d;
 }
 
 .avatar-button:focus-visible {
