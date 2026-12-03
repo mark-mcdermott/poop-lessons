@@ -188,6 +188,7 @@ body > main {
   display: flex;
   align-items: center;
   gap: 1.7rem;
+  font-size: 1.125rem;
 }
 
 .masthead nav a {
@@ -1077,7 +1078,7 @@ body > main {
 .hero-motto {
   position: relative;
   display: inline-block;
-  font-size: clamp(2.7rem, 7.6vw, 5.4rem);
+  font-size: clamp(2.7rem, 7.6vw, 5.75rem);
   letter-spacing: -0.03em;
   line-height: 1;
   white-space: nowrap;
@@ -1109,19 +1110,26 @@ body > main {
 }
 
 .hero-line {
-  margin: 1.1rem 0 0;
+  margin: 1.75rem 0 0;
   text-wrap: balance;
   font-family: var(--font-display);
   font-weight: 900;
   font-variation-settings: 'SOFT' 100, 'WONK' 0;
-  font-size: clamp(1.25rem, 2.55vw, 1.7rem);
+  font-size: clamp(1.4rem, 2.67vw, 2rem);
   line-height: 1.15;
+}
+
+@media (min-width: 720px) {
+  /* Beside the Professor the line stays whole, and may run a little past its column as the motto does. */
+  .hero-line {
+    white-space: nowrap;
+  }
 }
 
 .hero-copy {
   margin: 0.6rem 0 1.4rem;
   max-width: 36rem;
-  font-size: clamp(1rem, 1.9vw, 1.2rem);
+  font-size: clamp(1.1rem, 2.25vw, 1.4rem);
   line-height: 1.4;
 }
 
@@ -1133,6 +1141,7 @@ body > main {
   list-style: none;
   padding: 0;
   margin: 1.3rem 0 0;
+  font-size: 1.125rem;
 }
 
 .perks li {
@@ -1195,7 +1204,7 @@ body > main {
 }
 
 .topic-input {
-  font-size: clamp(1.1rem, 2.4vw, 1.35rem);
+  font-size: clamp(1.15rem, 2.7vw, 1.5rem);
   font-weight: 600;
   padding: 0.95rem 1.2rem;
   border-radius: 16px;
