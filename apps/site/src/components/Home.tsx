@@ -86,9 +86,9 @@ export function Home(account: Account) {
   return (
     <main className="wrap-wide stack" style={{ '--gap': '4rem' } as React.CSSProperties}>
       <section className="hero">
-        <svg className="blob" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {/* A peanut lying on its side, as in the drawing: a waist where the top dips and the bottom lifts in the middle, and a left end that is a half circle, joined to the body by a soft turn above and below. */}
-          <path d="M-4 50C-4 46.68 -3.59 43.11 -2.86 40.05C-2.13 36.99 -0.97 33.96 0.38 31.62C1.73 29.27 3.46 27.25 5.23 25.98C6.99 24.71 9.29 24.48 10.95 24C12.6 23.52 13.81 24.02 15.15 23.1C16.48 22.18 17.75 20.22 18.95 18.5C20.15 16.78 21.1 14.72 22.35 12.8C23.6 10.88 24.67 8.27 26.45 7C28.22 5.73 30.57 5.27 33 5.2C35.43 5.13 38 5.38 41 6.6C44 7.82 46.58 12.1 51 12.5C55.42 12.9 61.58 9.17 67.5 9C73.42 8.83 81.75 8.17 86.5 11.5C91.25 14.83 93.75 22.58 96 29C98.25 35.42 99.96 42.67 100 50C100.04 57.33 98.25 66.5 96.25 73C94.25 79.5 92.04 85.16 88 89C83.96 92.84 77 95.65 72 96.05C67 96.45 62.08 91.61 58 91.4C53.92 91.19 50.62 94.03 47.5 94.8C44.38 95.57 42.02 95.96 39.25 96.05C36.48 96.14 33.35 96.49 30.9 95.35C28.44 94.21 26.49 91.51 24.5 89.2C22.5 86.89 20.5 83.55 18.95 81.5C17.39 79.45 16.48 77.82 15.15 76.9C13.81 75.98 12.6 76.48 10.95 76C9.29 75.52 6.99 75.29 5.23 74.02C3.46 72.75 1.73 70.73 0.38 68.38C-0.97 66.04 -2.13 63.01 -2.86 59.95C-3.59 56.89 -4 53.32 -4 50Z" />
+        <svg className="blob" viewBox="0 0 1128 589" preserveAspectRatio="none" aria-hidden="true">
+          {/* A peanut lying on its side, drawn by Mark: a round left end, a waist where the top dips and the bottom lifts, and a bigger right end. */}
+          <path d="M0 336C0 251 67 177 153 157C186 149 202 119 245 83C309 30 371 2 439 2C535 2 607 72 696 72C759 72 794 46 856 46C1004 46 1127 166 1127 310C1127 465 982 582 836 582C766 582 702 558 638 558C578 558 532 587 449 587C366 587 301 552 223 513C190 496 169 488 147 488C65 475 0 419 0 336Z" />
         </svg>
         <img className="professor" src="/brand/professor-poo.webp?v=2" width={725} height={900} alt="Professor Poo, a cheerful poop in glasses and a varsity sweater, holding a book" />
         <div className="hero-words">
