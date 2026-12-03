@@ -2183,22 +2183,96 @@ a.outline-row:hover h3 {
   background: var(--color-yellow);
 }
 
+/* A column a day. In each, from the floor up: the bricks (one a lesson), then how many; and under the floor the day's name. */
 .days {
+  --brick: 1.15rem;
   display: grid;
-  grid-template-columns: repeat(14, 1fr);
-  gap: 5px;
-  align-items: end;
-  height: 5rem;
+  grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+  gap: clamp(3px, 1vw, 10px);
+  /* Room for the busiest day, and never less than three bricks' worth, so one lesson is not a lone sliver. */
+  min-height: calc(var(--rows) * (var(--brick) + 4px) + 3.2rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.days i {
-  background: var(--color-crease);
-  min-height: 6px;
-  border-radius: 3px 3px 0 0;
+.days[data-kind='bars'] {
+  min-height: 9.2rem;
 }
 
-.days i[data-on='true'] {
+.days li {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  text-align: center;
+}
+
+.days-count {
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+
+.days-stack {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+}
+
+.days-stack i {
+  flex: none;
+  height: var(--brick);
   background: var(--color-yellow);
+  border: 2px solid var(--color-ink);
+  border-radius: 6px;
+}
+
+/* A day with nothing on it: a low line on the floor. */
+.days-stack i.days-none {
+  height: 6px;
+  background: var(--color-crease);
+  border: 0;
+  border-radius: 3px;
+}
+
+/* A day still to come: an empty place a brick would go in. */
+.days li[data-ahead='true'] .days-stack i.days-none {
+  height: var(--brick);
+  background: none;
+  border: 2px dashed var(--color-crease);
+  border-radius: 6px;
+}
+
+.days-name {
+  color: var(--color-soft);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.days li[data-today='true'] .days-name {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.days li[data-ahead='true'] .days-name {
+  opacity: 0.6;
+}
+
+/* Two weeks across a phone leaves no room to name every day in full: each is its first letter, and today stays "Today", small. */
+@media (max-width: 44rem) {
+  .days[data-many='true'] .days-name span {
+    display: none;
+  }
+
+  .days[data-many='true'] .days-name::before {
+    content: attr(data-short);
+  }
+
+  .days[data-many='true'] li[data-today='true'] .days-name {
+    font-size: 0.6rem;
+    line-height: 2;
+  }
 }
 
 .chat {

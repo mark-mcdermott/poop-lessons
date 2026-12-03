@@ -250,6 +250,8 @@ export interface Progress {
   accuracyPct: number | null;
   /** The last 14 days, oldest first: how many lessons were finished on each. */
   days: { day: string; lessons: number }[];
+  /** The day the first lesson was finished, or null with none yet. The chart starts there while that is recent. */
+  firstDay: string | null;
 }
 
 /** What a refusal says. `code` is for the page to act on; `message` is for the learner. */

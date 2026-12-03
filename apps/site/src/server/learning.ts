@@ -16,7 +16,7 @@ import {
   type Me,
   type Progress,
 } from '@pooplessons/lessons';
-import { and, asc, eq, gte, inArray } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, min } from 'drizzle-orm';
 import { billingOpen, tierOf } from './billing';
 import { appealOf, depthOf, ensureWritten, listCourses, ownedLesson, shownAttempt, touchCourse } from './courses';
 import { getDb } from './db';
@@ -219,8 +219,10 @@ export async function getProgress(account: SignedInUser, now: Date = new Date())
     const day = dayOf(new Date(since.getTime() + index * 86_400_000));
     return { day, lessons: perDay.get(day) ?? 0 };
   });
+  const [first] = await db.select({ at: min(lessonProgress.completedAt) }).from(lessonProgress).where(eq(lessonProgress.userId, account.id));
   return {
     me,
+    firstDay: first?.at ? dayOf(new Date(first.at)) : null,
     badges: evaluateBadges(stats),
     lessonsCompleted: stats.lessonsCompleted,
     coursesCompleted: stats.coursesCompleted,
