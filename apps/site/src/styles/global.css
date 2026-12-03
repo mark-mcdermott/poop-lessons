@@ -13,11 +13,11 @@
   wrong and right, not done and done.
 */
 @theme {
-  --color-tile: #c9f4e7;
-  --color-pale: #def9f0;
-  --color-paper: #fff8ee;
+  --color-tile: #d2f5eb;
+  --color-pale: #e0f8f1;
+  --color-paper: #fcf6eb;
   --color-crease: #efe3cf;
-  --color-ink: #3a2416;
+  --color-ink: #392417;
   --color-soft: #6f5a4a;
   --color-brown: #8a5326;
   --color-yellow: #f6c44f;
@@ -389,7 +389,7 @@ body > main {
   width: 5rem;
   height: 5rem;
   font-size: 2.6rem;
-  box-shadow: 0 5px 0 rgb(58 36 22 / 0.16);
+  box-shadow: 0 5px 0 rgb(57 36 23 / 0.16);
 }
 
 .account-menu {
@@ -404,7 +404,7 @@ body > main {
   border-radius: 50%;
   background: none;
   cursor: pointer;
-  box-shadow: 0 3px 0 rgb(58 36 22 / 0.2);
+  box-shadow: 0 3px 0 rgb(57 36 23 / 0.2);
 }
 
 .avatar-button:focus-visible {
@@ -440,7 +440,7 @@ body > main {
   background: var(--color-paper);
   border: 2.5px solid var(--color-ink);
   border-radius: 14px;
-  box-shadow: 0 6px 0 rgb(58 36 22 / 0.16);
+  box-shadow: 0 6px 0 rgb(57 36 23 / 0.16);
 }
 
 .menu-who {
@@ -833,7 +833,7 @@ body > main {
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 3px 0 rgb(58 36 22 / 0.16);
+  box-shadow: 0 3px 0 rgb(57 36 23 / 0.16);
 }
 
 .button:hover:not(:disabled) {
@@ -842,7 +842,7 @@ body > main {
 
 .button:active:not(:disabled) {
   translate: 0 2px;
-  box-shadow: 0 1px 0 rgb(58 36 22 / 0.16);
+  box-shadow: 0 1px 0 rgb(57 36 23 / 0.16);
 }
 
 /* The one big thing to press on a page, lettered like the headline. */
@@ -1279,7 +1279,7 @@ body > main {
 }
 
 .ask::backdrop {
-  background: rgb(58 36 22 / 0.45);
+  background: rgb(57 36 23 / 0.45);
 }
 
 .ask h2 {
@@ -1458,7 +1458,7 @@ body > main {
   background: #fff;
   border: 2.5px solid var(--color-ink);
   border-radius: 16px;
-  box-shadow: 0 4px 0 rgb(58 36 22 / 0.16);
+  box-shadow: 0 4px 0 rgb(57 36 23 / 0.16);
   cursor: pointer;
 }
 
@@ -1492,7 +1492,7 @@ body > main {
 
 .choice:active:not(:disabled) {
   translate: 0 2px;
-  box-shadow: 0 2px 0 rgb(58 36 22 / 0.16);
+  box-shadow: 0 2px 0 rgb(57 36 23 / 0.16);
 }
 
 .choice:disabled {
@@ -1530,7 +1530,7 @@ body > main {
   color: var(--color-ink);
   border: 2px solid var(--color-ink);
   border-radius: 999px;
-  box-shadow: 0 4px 0 rgb(58 36 22 / 0.14);
+  box-shadow: 0 4px 0 rgb(57 36 23 / 0.14);
   font: inherit;
   font-weight: 600;
   font-size: 1.15rem;
@@ -1543,7 +1543,7 @@ body > main {
 
 .pill:active {
   translate: 0 2px;
-  box-shadow: 0 2px 0 rgb(58 36 22 / 0.14);
+  box-shadow: 0 2px 0 rgb(57 36 23 / 0.14);
 }
 
 .pill svg {
@@ -2520,19 +2520,9 @@ a.outline-row:hover h3 {
   padding-bottom: 3.4rem;
 }
 
-/*
-  The footer's clouds come up out of the cream, with nothing between, and say
-  nothing about lessons here. Against cream they are the mint of the top of
-  the page; the paler one is for pages that are mint already.
-*/
+/* The footer's clouds come up out of the cream, with nothing between, and say nothing about lessons here. */
 body:has(.shop-floor) .footer {
-  --cloud: var(--color-tile);
   margin-top: 0;
-}
-
-html:has(.shop-floor),
-body:has(.shop-floor)::after {
-  background: var(--color-tile);
 }
 
 body:has(.shop-floor) .footer .small-print {
@@ -2706,7 +2696,7 @@ body:has(.shop-floor) .footer .small-print {
   background: #fffdf9;
   border-radius: 22px;
   /* A line under the card more than a shadow: it goes straight down, and hardly fades. */
-  box-shadow: 0 5px 1px rgb(58 36 22 / 0.16);
+  box-shadow: 0 5px 1px rgb(57 36 23 / 0.16);
 }
 
 /*
@@ -2740,13 +2730,13 @@ body:has(.shop-floor) .footer .small-print {
   object-position: center;
   /* Nearly the panel's whole height: just room for its shadow. */
   padding: 0.45rem 0.45rem 0.6rem;
-  filter: drop-shadow(0 3px 4px rgb(58 36 22 / 0.22));
+  filter: drop-shadow(0 3px 4px rgb(57 36 23 / 0.22));
 }
 
 .gallery-big.flat img {
   object-fit: contain;
   padding: 9%;
-  filter: drop-shadow(0 6px 10px rgb(58 36 22 / 0.22));
+  filter: drop-shadow(0 6px 10px rgb(57 36 23 / 0.22));
 }
 
 .thumbs-col button.flat img {
@@ -2845,7 +2835,7 @@ body:has(.shop-floor) .footer .small-print {
   height: 1.85rem;
   border-radius: 50%;
   background: var(--dot);
-  border: 1.5px solid rgb(58 36 22 / 0.3);
+  border: 1.5px solid rgb(57 36 23 / 0.3);
   box-sizing: border-box;
 }
 

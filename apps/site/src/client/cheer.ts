@@ -67,7 +67,7 @@ export function rightAnswer(): 'confetti' | number | null {
   return now.turn + 1;
 }
 
-const COLOURS = ['#f6c44f', '#d76b4a', '#3a2416', '#fff8ee', '#7fc8a9'];
+const COLOURS = ['#f6c44f', '#d76b4a', '#392417', '#fcf6eb', '#7fc8a9'];
 
 /** Throws confetti up from the bottom of the screen, once. It clears up after itself. */
 export function confetti(): void {

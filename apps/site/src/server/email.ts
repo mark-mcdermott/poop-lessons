@@ -69,7 +69,7 @@ interface LinkEmail {
 
 const SIGN_OFF = 'Poop Lessons is one person and a lot of coffee.';
 const BODY_STYLE =
-  "font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.6;color:#3a2416;max-width:480px";
+  "font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.6;color:#392417;max-width:480px";
 const NOTE_STYLE = 'font-size:14px;color:#6b5a4e';
 
 function linkEmail({ to, subject, lead, action, url, otherwise, expires = true }: LinkEmail): EmailMessage {
@@ -81,7 +81,7 @@ function linkEmail({ to, subject, lead, action, url, otherwise, expires = true }
     text: `${lead}\n\n${url}\n\n${note}\n\n${SIGN_OFF}\n`,
     html: `<div style="${BODY_STYLE}">
   <p>${escapeHtml(lead)}</p>
-  <p><a href="${href}" style="display:inline-block;background:#3a2416;color:#fff8ee;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:600">${escapeHtml(action)}</a></p>
+  <p><a href="${href}" style="display:inline-block;background:#392417;color:#fcf6eb;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:600">${escapeHtml(action)}</a></p>
   <p style="${NOTE_STYLE}">${escapeHtml(note)}</p>
   <p style="${NOTE_STYLE}">${SIGN_OFF}</p>
 </div>`,
@@ -193,6 +193,6 @@ export async function sendOrderEmail(order: OrderEmail): Promise<void> {
       '',
       SIGN_OFF,
     ].join('\n'),
-    html: `<div style="${BODY_STYLE}">${picture}<p>${escapeHtml(lead)}</p><table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:420px">${lines.map((line) => row(line)).join('')}<tr><td colspan="2" style="border-top:2px solid #3a2416;padding:0;font-size:0;line-height:0">&nbsp;</td></tr>${sums.map((sum, index) => row(sum, index === sums.length - 1)).join('')}</table><p><strong>Going to</strong><br>${addressLines(order.address).map(escapeHtml).join('<br>')}</p><p>${escapeHtml(wait)}</p><p style="${NOTE_STYLE}">${escapeHtml(reference)}</p><p style="${NOTE_STYLE}">${escapeHtml(SIGN_OFF)}</p></div>`,
+    html: `<div style="${BODY_STYLE}">${picture}<p>${escapeHtml(lead)}</p><table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:420px">${lines.map((line) => row(line)).join('')}<tr><td colspan="2" style="border-top:2px solid #392417;padding:0;font-size:0;line-height:0">&nbsp;</td></tr>${sums.map((sum, index) => row(sum, index === sums.length - 1)).join('')}</table><p><strong>Going to</strong><br>${addressLines(order.address).map(escapeHtml).join('<br>')}</p><p>${escapeHtml(wait)}</p><p style="${NOTE_STYLE}">${escapeHtml(reference)}</p><p style="${NOTE_STYLE}">${escapeHtml(SIGN_OFF)}</p></div>`,
   });
 }
