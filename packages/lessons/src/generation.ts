@@ -136,6 +136,17 @@ export const generatedOutlineSchema = z.object({
   blurb: z.string().catch(''),
   /** Which of the subjects it comes under. Left out or unknown, it is worked out from the title. */
   subject: lenientEnum(SUBJECTS).optional().catch(undefined),
+  /**
+   * Said to the reader when what they asked for goes past what short sittings
+   * can teach: what this course gives them of it, and what it leaves for a
+   * desk. Left out when the topic fits as it is, which most do.
+   */
+  scope: z
+    .string()
+    .trim()
+    .transform((text) => text.slice(0, 400))
+    .optional()
+    .catch(undefined),
   lessons: z.array(z.object({ title: z.string().min(1), aim: z.string().catch('') })).min(1),
 });
 export type GeneratedOutline = z.infer<typeof generatedOutlineSchema>;
@@ -386,6 +397,22 @@ function quoted(topic: string): string {
   return `<topic>${topic.replaceAll(/[<>]/g, '').trim().slice(0, TOPIC_MAX_LENGTH)}</topic>`;
 }
 
+/**
+ * Where this app stops, said to the model that plans a course.
+ *
+ * Poop Lessons teaches in short sittings: reading and a few questions, on a
+ * phone, with nothing to write on. That is enough to understand almost any
+ * subject and to remember it. It is not enough for the parts of some subjects
+ * that take long unbroken work: problem sets, proofs, building a program,
+ * essays, practice with an instrument or a body. Those are not refused. The
+ * course teaches what a sitting can, and says plainly what it has left out.
+ */
+const ONE_SITTING_GUIDANCE = [
+  'What a course here can and cannot be: every lesson is done in ONE short sitting, on a phone, by reading and answering a few questions, with no pen, paper, computer or instrument to hand. Plan only what can be learned that way: understanding how and why something works, knowing its parts and its terms, following a worked example, recognising which method fits which case, remembering it afterward.',
+  'Some topics ask for more than that: long problems that take sustained work (hard calculus or physics problem sets, proofs), writing and running whole programs, long-form writing, or skills that only practice with the real thing builds (an instrument, a sport, a spoken language\'s fluency). Do NOT refuse these, and do not plan lessons that pretend to do them. Plan the course of UNDERSTANDING that short sittings can give: the ideas, why the methods work, worked examples shown step by step. Then add a "scope": one or two friendly sentences to the reader, in the second person, saying what this course will give them and what it leaves for time at a desk, and that Poop Lessons is built for learning in short sittings. For example: "This course is about making calculus finally make sense: what the ideas mean and why the methods work. Working long problems takes pen, paper and an hour, which is more than a sitting here is for."',
+  'Leave "scope" out entirely when the topic fits short sittings as it is. Most topics do: history, how something works, concepts, vocabulary, facts.',
+];
+
 export function buildOutlinePrompt(request: OutlineRequest): string {
   const target = COURSE_TARGET;
   const sitting = SITTING[request.depth ?? DEFAULT_DEPTH];
@@ -401,9 +428,10 @@ export function buildOutlinePrompt(request: OutlineRequest): string {
     'For each lesson give a "title" (short and specific, never "Introduction") and an "aim": one sentence saying what the reader will be able to explain or do afterward.',
     'Also give the course a "title" (the topic, tidied into a few words) and a "blurb" (one plain sentence on what the course covers).',
     `And a "subject": the one of these it best comes under, exactly as written: ${SUBJECTS.join(', ')}. Use "general" only when none of the others fits.`,
+    ...ONE_SITTING_GUIDANCE,
     'If the topic cannot responsibly be taught, because it is a request for help harming someone or is not a subject at all, answer only {"refused": "<one kind sentence saying why, to the reader>"}.',
     'Respond with JSON only, shaped as:',
-    '{ "title", "blurb", "subject", "lessons": [{ "title", "aim" }] }',
+    '{ "title", "blurb", "subject", "scope" (only when needed), "lessons": [{ "title", "aim" }] }',
   ].join('\n');
 }
 
@@ -513,6 +541,7 @@ export function buildLessonPrompt(request: LessonRequest): string {
   }
   if (request.pacing) lines.push(request.pacing);
   lines.push(
+    'Everything in it can be done in the sitting, on a phone, with nothing to write on: nothing is set that needs pen and paper, a computer, or more than a minute of working out.',
     `It is read in one sitting of about ${sitting.minutes} minutes: ${sitting.minSegments}-${sitting.maxSegments} segments and no more than ${sitting.maxWords} words of reading in all. ${sitting.use}`,
     ...(sitting.format === 'chapter' ? CHAPTER_GUIDANCE : ROLE_GUIDANCE),
     `- ${sitting.voice}`,

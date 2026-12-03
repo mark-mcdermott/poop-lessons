@@ -24,6 +24,10 @@ function outline(prompt) {
   return {
     title,
     blurb: `A short course on ${topic}, one idea at a sitting.`,
+    // A topic that takes a desk gets the note a real planner would write for it.
+    ...(/calculus|proofs|build an? app/i.test(topic)
+      ? { scope: 'This course is about making calculus finally make sense: what the ideas mean and why the methods work. Working long problems takes pen, paper and an hour, which is more than a sitting here is for.' }
+      : {}),
     lessons: lessons.map((name) => ({ title: name, aim: `Explain "${name.toLowerCase()}" for ${topic} in your own words.` })),
   };
 }

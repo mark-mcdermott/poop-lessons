@@ -493,6 +493,31 @@ describe('a chapter', () => {
   });
 });
 
+// What a course leaves for a desk is said where its reader will see it.
+describe('a course that says what it leaves out', () => {
+  let learner: SignedInUser;
+  const said = 'This course is about why calculus works. Long problems are for a desk.';
+
+  beforeAll(async () => {
+    learner = await addUser('scope@example.com');
+  });
+
+  it('carries the planner\'s note on the course and on its first lesson only', async () => {
+    useWriter({ writer: { ...writer, outline: async (request) => ({ ...(await writer.outline(request)), scope: said }) }, model: 'stand-in' });
+    const course = await createCourse(learner, { topic: 'Advanced calculus', difficulty: 'beginner' }, 'pro');
+    expect(course.scope).toBe(said);
+    expect((await getCourse(learner, course.id)).scope).toBe(said);
+    expect((await ready(learner, course.lessons[0]!.id)).scope).toBe(said);
+  });
+
+  it('says nothing for a course that fits as it is', async () => {
+    useWriter({ writer, model: 'stand-in' });
+    const course = await createCourse(learner, { topic: 'Why the sky is blue', difficulty: 'beginner' }, 'pro');
+    expect(course.scope).toBeNull();
+    expect((await ready(learner, course.lessons[0]!.id)).scope).toBeNull();
+  });
+});
+
 // A learner's own picture, kept in the database.
 describe('a picture of their own', () => {
   // The first bytes of each kind, and enough after them to be going on with.

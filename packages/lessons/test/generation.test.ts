@@ -288,6 +288,36 @@ describe('a diagram is what a model says is in it', () => {
   });
 });
 
+// Where the app stops: what short sittings can teach, and what they leave for a desk.
+describe('a course is planned for short sittings, and says what it leaves out', () => {
+  const plan = buildOutlinePrompt({ topic: 'Advanced calculus', difficulty: 'intermediate' });
+
+  it('plans only what can be learned in one sitting on a phone', () => {
+    expect(plan).toContain('ONE short sitting, on a phone');
+    expect(plan).toContain('no pen, paper, computer or instrument');
+  });
+
+  it('teaches the understanding of a topic that needs a desk, and does not refuse it', () => {
+    expect(plan).toContain('Do NOT refuse these');
+    expect(plan).toContain('Plan the course of UNDERSTANDING');
+    expect(plan).toContain('"scope"');
+    expect(plan).toContain('Leave "scope" out entirely when the topic fits');
+  });
+
+  it('keeps the note a planner writes, cut to a few sentences, and does without one', () => {
+    const lessons = [{ title: 'What a limit is', aim: 'Explain a limit.' }];
+    expect(parseGeneratedOutline({ title: 'Calculus', blurb: 'Why it works.', lessons, scope: '  Long problems are for a desk.  ' }).scope).toBe('Long problems are for a desk.');
+    expect(parseGeneratedOutline({ title: 'Calculus', blurb: 'Why it works.', lessons }).scope).toBeUndefined();
+    expect(parseGeneratedOutline({ title: 'Calculus', blurb: '', lessons, scope: 'x'.repeat(900) }).scope).toHaveLength(400);
+    expect(parseGeneratedOutline({ title: 'Calculus', blurb: '', lessons, scope: 42 }).scope).toBeUndefined();
+  });
+
+  it('sets nothing in a lesson that needs pen and paper', () => {
+    const lesson = buildLessonPrompt({ course: 'Calculus', difficulty: 'beginner', outline: [{ title: 'One', aim: 'Explain one.' }], position: 0, taught: [] });
+    expect(lesson).toContain('nothing is set that needs pen and paper');
+  });
+});
+
 // One kind of English, so lessons do not drift between two.
 describe('everything a model writes for a reader is in American English', () => {
   it('says so to the lesson writer, both markers and the tutor', () => {

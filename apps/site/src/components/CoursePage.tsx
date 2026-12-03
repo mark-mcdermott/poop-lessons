@@ -43,6 +43,7 @@ export function CoursePage({ me }: Account) {
         <p className="note">Course &middot; started at "{DIFFICULTY_LABEL[course.difficulty]}"</p>
         <h1>{course.title}</h1>
         <p>{course.blurb}</p>
+        {course.scope && <p className="scope-note">{course.scope}</p>}
         <p className="with-bar" style={{ maxWidth: '30rem' }}>
           <span className="gauge" role="img" aria-label={`${course.progressPct}% complete`}>
             <i style={{ width: `${Math.max(course.progressPct, 4)}%` }} />

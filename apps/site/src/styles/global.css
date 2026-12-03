@@ -1585,6 +1585,17 @@ a.course-card:hover h3 {
   font-size: 1.1rem;
 }
 
+/* A course's word on what it leaves for a desk: a slip of yellow paper under its name. */
+.page-head .scope-note {
+  max-width: 36rem;
+  margin-top: 0.9rem;
+  padding: 0.7rem 1rem;
+  background: #fbeab8;
+  border: 2px solid var(--color-ink);
+  border-radius: 14px;
+  font-size: 1rem;
+}
+
 /* The line over the name: where this sits, in small capitals. */
 .page-head .note:first-child {
   font-size: 0.9rem;

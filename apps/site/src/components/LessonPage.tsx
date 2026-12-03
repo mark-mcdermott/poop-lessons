@@ -109,6 +109,7 @@ export function LessonPage({ me, refresh }: Account) {
         <a href={`/course/?id=${lesson.courseId}`}>{lesson.courseTitle}</a>, lesson {lesson.position + 1} of {lesson.lessonsTotal}
       </p>
       <h1 style={{ fontSize: 'clamp(1.5rem, 5vw, 2rem)' }}>{lesson.title}</h1>
+      {lesson.scope && lesson.status === 'ready' && !lesson.completed && <p className="scope-note">{lesson.scope}</p>}
     </header>
   );
 

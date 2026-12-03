@@ -81,6 +81,8 @@ export interface CourseSummary {
   topic: string;
   title: string;
   blurb: string;
+  /** What the course leaves for time at a desk, said to its reader, when what they asked for goes past short sittings. Null for most. */
+  scope: string | null;
   difficulty: Difficulty;
   /** What it comes under, which is also which picture of the professor it has for a cover. */
   subject: Subject;
@@ -166,6 +168,8 @@ export interface LessonView {
   /** How it is laid out: in steps, a part to a sheet, or as a chapter read straight through with its questions at the end. */
   format: LessonFormat;
   completed: boolean;
+  /** The course's word on what it leaves for a desk, given with its first lesson only, where it is read before anything else. */
+  scope: string | null;
   /** Said to the learner when this lesson was pitched up or down from the last answers. */
   pacingReason: string | null;
   /** Why the lesson was not written, when it was not and the reader runs the site. Null to anybody else. */
