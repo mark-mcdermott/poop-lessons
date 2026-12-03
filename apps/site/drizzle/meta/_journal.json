@@ -71,6 +71,13 @@
       "when": 1796318338740,
       "tag": "0009_lesson_place",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796319691020,
+      "tag": "0010_avatars",
+      "breakpoints": true
     }
   ]
 }
