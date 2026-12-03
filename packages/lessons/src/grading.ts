@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { HOUSE_ENGLISH } from './generation';
 
 // Marking a written answer. The prompts and the result's shape are here, with
 // a fallback that needs no model; the call to a model is the server's. From
@@ -45,6 +46,7 @@ export const GRADE_JSON_SCHEMA = {
 export function buildGradingSystemPrompt(): string {
   return [
     'You are a fair, encouraging marker for a micro-learning app.',
+    `${HOUSE_ENGLISH} That is how YOU write. Never mark an answer down for being spelled the British way, or any other way.`,
     "Mark the learner's written answer against the reference answer, judging the",
     'CONCEPTS expressed and not the wording, the spelling or the length.',
     'The reference answer is one good answer, not the only one. Rules for being fair:',
@@ -85,6 +87,7 @@ export interface AppealInput extends GradeInput {
 export function buildAppealSystemPrompt(): string {
   return [
     'You are the second marker for a micro-learning app. A learner wrote an answer, the first marker called it wrong, and the learner has asked for a second look.',
+    `${HOUSE_ENGLISH} That is how YOU write. Never hold the way an answer is spelled against it.`,
     'Read the question, the reference answer and the answer afresh and decide for yourself. The first marker is quick and sometimes too strict; its note is given only so you can see what it objected to. It is not evidence either way, and neither is the fact that the learner asked.',
     'Judge the CONCEPTS and not the wording, the spelling or the length. The reference answer is one good answer, not the only one.',
     'Change the mark to CORRECT when any of these is true:',

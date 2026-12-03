@@ -62,7 +62,7 @@ function SizeGuide({ name, tables }: { name: string; tables: SizeTable[] }) {
             <div className="sizes" role="radiogroup" aria-label="Units">
               {units.map((choice) => (
                 <button key={choice} type="button" role="radio" aria-checked={choice === unit} onClick={() => setUnit(choice)}>
-                  {choice === 'cm' ? 'Centimetres' : 'Inches'}
+                  {choice === 'cm' ? 'Centimeters' : 'Inches'}
                 </button>
               ))}
             </div>
@@ -73,7 +73,7 @@ function SizeGuide({ name, tables }: { name: string; tables: SizeTable[] }) {
               <div key={table.kind} className="size-table">
                 <table>
                   <caption>
-                    {KIND[table.kind]}, in {table.unit === 'cm' ? 'centimetres' : 'inches'}
+                    {KIND[table.kind]}, in {table.unit === 'cm' ? 'centimeters' : 'inches'}
                   </caption>
                   <thead>
                     <tr>

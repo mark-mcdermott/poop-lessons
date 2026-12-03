@@ -364,8 +364,16 @@ export interface LessonWriter {
   lesson(request: LessonRequest): Promise<GeneratedLesson>;
 }
 
-export const WRITER_SYSTEM_PROMPT =
-  'You write short lessons for Poop Lessons, where people learn anything a few minutes at a time. Respond with a single JSON object and nothing else: no prose, no explanation, no markdown code fences around it.';
+/**
+ * Which English everything a model writes for a reader is in. Left to itself
+ * a model drifts between the American and the British kind, sometimes from
+ * one lesson to the next, and a reader notices. Every prompt whose words
+ * reach a reader carries this.
+ */
+export const HOUSE_ENGLISH =
+  'Write in American English throughout: American spelling ("color", "center", "organize", "math"), American punctuation and American usage. The one exception is a word being taught or quoted as it is spelled elsewhere.';
+
+export const WRITER_SYSTEM_PROMPT = `You write short lessons for Poop Lessons, where people learn anything a few minutes at a time. ${HOUSE_ENGLISH} Respond with a single JSON object and nothing else: no prose, no explanation, no markdown code fences around it.`;
 
 const READER: Record<Difficulty, string> = {
   beginner: 'a curious adult who is new to this. Assume nothing, use plain words, and define a term the first time it appears.',
@@ -390,7 +398,7 @@ export function buildOutlinePrompt(request: OutlineRequest): string {
     `Plan ${target.minLessons}-${target.maxLessons} lessons that build on each other: each one should need the ones before it and set up the one after.`,
     'Open with whatever makes the rest make sense, not with history or definitions for their own sake. End somewhere the reader can use.',
     'Teach what somebody who typed this topic most likely wants to come away with. For a practical topic (a skill, how to make or do something, ways to earn or save) that means things they can actually do, shown with real examples. Do NOT spend a lesson on what the topic\'s name means, or on drawing a line around what does and does not "count" as it.',
-    'For each lesson give a "title" (short and specific, never "Introduction") and an "aim": one sentence saying what the reader will be able to explain or do afterwards.',
+    'For each lesson give a "title" (short and specific, never "Introduction") and an "aim": one sentence saying what the reader will be able to explain or do afterward.',
     'Also give the course a "title" (the topic, tidied into a few words) and a "blurb" (one plain sentence on what the course covers).',
     `And a "subject": the one of these it best comes under, exactly as written: ${SUBJECTS.join(', ')}. Use "general" only when none of the others fits.`,
     'If the topic cannot responsibly be taught, because it is a request for help harming someone or is not a subject at all, answer only {"refused": "<one kind sentence saying why, to the reader>"}.',
@@ -445,7 +453,7 @@ const FORMAT_GUIDANCE = [
   '- Paragraphs, short enough to see the end of. **Bold** a term the first time it is defined, and nothing else.',
   '- A calculation, a formula or a line of worked figures goes on lines of its own in a fenced block marked math, in plain characters (×, ÷, →, ≈, ², superscripts), never LaTeX. It is set large and apart. Say in the sentence before it what it is, and in the sentence after what it shows. Numbers the reader only reads in passing stay in the sentence.',
   '  ```math\n  0.5 × 2 + 1.0 × 3 = 4\n  ```',
-  '- A callout is a quotation block that opens with its kind in bold: "> **Key idea:** ...", "> **Example:** ..." or "> **Note:** ...". It is set in a coloured box at the side of the argument. Use one for the sentence a reader should leave with, for a short concrete case, or for a caution; at most two in a lesson, and never to repeat what the paragraph beside it says.',
+  '- A callout is a quotation block that opens with its kind in bold: "> **Key idea:** ...", "> **Example:** ..." or "> **Note:** ...". It is set in a colored box at the side of the argument. Use one for the sentence a reader should leave with, for a short concrete case, or for a caution; at most two in a lesson, and never to repeat what the paragraph beside it says.',
 ];
 
 /**

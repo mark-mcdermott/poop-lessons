@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildAppealSystemPrompt,
+  buildGradingSystemPrompt,
   buildLessonPrompt,
+  buildTutorSystemPrompt,
+  HOUSE_ENGLISH,
+  WRITER_SYSTEM_PROMPT,
   describeDiagram,
   DIAGRAM_KINDS,
   formatOf,
@@ -280,6 +285,21 @@ describe('a diagram is what a model says is in it', () => {
   it('can be said in words, for a reader who cannot see it', () => {
     const stack = parseDiagram('{"kind":"stack","title":"Calls","items":["c()","b()"]}')!;
     expect(describeDiagram(stack)).toBe('Calls: a stack, from the top down: c(); b().');
+  });
+});
+
+// One kind of English, so lessons do not drift between two.
+describe('everything a model writes for a reader is in American English', () => {
+  it('says so to the lesson writer, both markers and the tutor', () => {
+    expect(HOUSE_ENGLISH).toContain('American English');
+    expect(WRITER_SYSTEM_PROMPT).toContain(HOUSE_ENGLISH);
+    expect(buildGradingSystemPrompt()).toContain(HOUSE_ENGLISH);
+    expect(buildAppealSystemPrompt()).toContain(HOUSE_ENGLISH);
+    expect(buildTutorSystemPrompt({ course: 'C', lessonTitle: 'L', segmentTitle: 'S', segmentBody: 'B' }, 'hint')).toContain(HOUSE_ENGLISH);
+  });
+
+  it('never has a marker hold spelling against an answer', () => {
+    expect(buildGradingSystemPrompt()).toContain('Never mark an answer down for being spelled the British way');
   });
 });
 

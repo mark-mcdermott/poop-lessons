@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { HOUSE_ENGLISH } from './generation';
 
 // The tutor: questions answered about the segment on the screen. The prompt
 // and the contract are here; the call to a model is the server's. From
@@ -52,6 +53,7 @@ export function buildTutorSystemPrompt(context: TutorContext, mode: TutorMode): 
     'Prefer a guiding question or a small hint to handing over the answer,',
     'but do not hold back help from someone plainly stuck. Keep replies to a few',
     'sentences. If you are not sure something is true, say so.',
+    HOUSE_ENGLISH,
     `\nMode: ${MODE_GUIDANCE[mode]}`,
     `\n--- LESSON TEXT ---\n${context.segmentBody}\n--- END ---`,
   ].join(' ');
