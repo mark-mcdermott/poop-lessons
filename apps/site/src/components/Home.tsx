@@ -87,8 +87,8 @@ export function Home(account: Account) {
     <main className="wrap-wide stack" style={{ '--gap': '4rem' } as React.CSSProperties}>
       <section className="hero">
         <svg className="blob" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {/* Traced from the drawing: a shoulder up to a peak left of the middle, a long shallow top, a full right side, and a bottom that hangs lowest under the words. */}
-          <path d="M0 55C-0.7 47.1 -0.2 38.6 2 32C4.2 25.4 8.2 20.2 13 15.5C17.8 10.8 25.5 6.6 31 4C36.5 1.4 40.8 -0.2 46 0C51.2 0.2 56.7 3.7 62 5C67.3 6.3 73 6.2 78 8C83 9.8 88.3 9 92 16C95.7 23 99.2 39 100 50C100.8 61 99.3 74.1 96.5 82C93.7 89.9 87.8 94.5 83 97.5C78.2 100.5 73.2 100.1 68 100C62.8 99.9 57.5 98.8 52 97C46.5 95.2 40.5 90.8 35 89C29.5 87.2 23.8 87.6 19 86C14.2 84.4 9.2 84.7 6 79.5C2.8 74.3 0.7 62.9 0 55Z" />
+          {/* A peanut lying on its side, as in the drawing: two full ends, and a waist where the top dips and the bottom lifts in the middle. */}
+          <path d="M0 50C0 42.3 0.3 33.8 2.5 27C4.7 20.2 8.4 13.2 13 9C17.6 4.8 23.8 1.9 30 2C36.2 2.1 43.3 9.3 50 9.5C56.7 9.7 63.7 3.1 70 3C76.3 2.9 83.4 4.8 88 9C92.6 13.2 95.5 21.2 97.5 28C99.5 34.8 100 42.3 100 50C100 57.7 99.5 67 97.5 74C95.5 81 92.2 87.8 88 92C83.8 96.2 78 99.4 72 99C66 98.6 59 89.8 52 89.5C45 89.2 36.5 97.4 30 97.5C23.5 97.6 17.6 94.1 13 90C8.4 85.9 4.7 79.7 2.5 73C0.3 66.3 0 57.7 0 50Z" />
         </svg>
         <img className="professor" src="/brand/professor-poo.webp?v=2" width={725} height={900} alt="Professor Poo, a cheerful poop in glasses and a varsity sweater, holding a book" />
         <div className="hero-words">
