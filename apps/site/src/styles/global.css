@@ -1066,9 +1066,9 @@ body > main {
   /* The curve may swell a hair past the box it is drawn in, and is not cut off there. */
   overflow: visible;
   fill: var(--color-paper);
-  /* A twentieth bigger than the box it is drawn in, growing from its leftmost point, which stays where it was. */
+  /* A little bigger than the box it is drawn in, growing from its leftmost point, which stays where it was. */
   transform-origin: 0 57.05%;
-  transform: scale(1.05);
+  transform: scale(1.06);
 }
 
 .hero .professor {
