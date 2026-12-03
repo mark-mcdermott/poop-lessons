@@ -64,6 +64,13 @@
       "when": 1796288243554,
       "tag": "0008_learner_time_zone",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796318338740,
+      "tag": "0009_lesson_place",
+      "breakpoints": true
     }
   ]
 }
