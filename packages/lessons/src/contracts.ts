@@ -252,6 +252,8 @@ export interface Me {
   depth: Depth;
   /** The time zone this reader's days are counted in, or null while it is not known and they are counted in UTC. */
   timeZone: string | null;
+  /** Where their own picture is to be had, or null while they have none and are shown as their initial. */
+  avatar: string | null;
 }
 
 export interface Progress {

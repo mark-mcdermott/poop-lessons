@@ -244,6 +244,23 @@ export const lessonProgress = pgTable(
 );
 
 /**
+ * A learner's own picture, kept here in the database and nowhere else. It is
+ * small: the page that sends it has already cut it square and shrunk it. It
+ * has a table to itself so that nothing which reads an account ever carries
+ * a picture along with it. The picture is held as base64 text, which every
+ * way this site reaches its database carries without argument.
+ */
+export const avatar = pgTable('avatars', {
+  id: rowId(),
+  userId: owner().unique(),
+  /** What kind of picture it is: image/webp, image/jpeg or image/png. */
+  mime: text('mime').notNull(),
+  /** The picture itself, in base64. */
+  data: text('data').notNull(),
+  updatedAt: moment('updated_at').notNull().defaultNow(),
+});
+
+/**
  * Where a learner has got to in a lesson they have not finished: which part
  * they were last on. Kept with the account, so a lesson begun on one machine
  * opens at the same place on another.

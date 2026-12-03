@@ -18,8 +18,9 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
   try {
     response = await fetch(onServer(path), {
       method,
-      headers: { ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...sessionHeaders() },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      // A file is sent as it is, saying what kind it is; anything else is sent as JSON.
+      headers: { ...(body === undefined ? {} : { 'content-type': body instanceof Blob ? body.type || 'application/octet-stream' : 'application/json' }), ...sessionHeaders() },
+      body: body === undefined ? undefined : body instanceof Blob ? body : JSON.stringify(body),
       // An app's page is not the website's, so the website's cookie is not its to send.
       credentials: IN_APP ? 'omit' : 'same-origin',
     });

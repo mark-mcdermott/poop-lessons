@@ -20,6 +20,7 @@ import {
 import { and, asc, eq, gte, inArray, min } from 'drizzle-orm';
 import { billingOpen, tierOf } from './billing';
 import { appealOf, depthOf, ensureWritten, listCourses, ownedLesson, shownAttempt, touchCourse } from './courses';
+import { avatarOf } from './avatars';
 import { getDb } from './db';
 import { isAdmin } from './feedback';
 import { attempt, course, learner, lesson, lessonProgress, question, segment } from './db/schema';
@@ -196,6 +197,7 @@ export async function getMe(account: SignedInUser, now: Date = new Date()): Prom
     admin: isAdmin(account),
     depth,
     timeZone: stats.timeZone,
+    avatar: await avatarOf(account.id),
   };
 }
 

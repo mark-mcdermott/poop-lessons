@@ -25,6 +25,7 @@ export const SITE_RATE_RULES = {
   '/site/lesson/written': { window: 60 * 60, max: 40 },
   '/site/tutor/user': { window: 10 * 60, max: 30 },
   '/site/appeal/user': { window: 60 * 60, max: 30 },
+  '/site/avatar/user': { window: 60 * 60, max: 20 },
 } as const satisfies Record<string, RateRule>;
 
 export type SiteRateRule = keyof typeof SITE_RATE_RULES;

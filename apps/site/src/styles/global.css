@@ -369,6 +369,20 @@ body > main {
   padding-top: 1px;
 }
 
+/* Their own picture fills the disc to its edge. */
+.avatar[data-own] {
+  overflow: hidden;
+  padding: 0;
+  background: var(--color-crease);
+}
+
+.avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .avatar[data-size='big'] {
   width: 5rem;
   height: 5rem;
@@ -391,9 +405,14 @@ body > main {
 }
 
 /* Under a pointer, or with its menu open, it is a shade deeper. */
-.avatar-button:hover .avatar,
-.account-menu[data-open='true'] .avatar {
+.avatar-button:hover .avatar:not([data-own]),
+.account-menu[data-open='true'] .avatar:not([data-own]) {
   background: #e9b53d;
+}
+
+.avatar-button:hover .avatar[data-own] img,
+.account-menu[data-open='true'] .avatar[data-own] img {
+  filter: brightness(0.93);
 }
 
 .avatar-button:focus-visible {

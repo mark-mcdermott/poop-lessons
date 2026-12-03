@@ -1,6 +1,7 @@
 import type { GeneratedLesson, LessonRequest, LessonWriter } from '@pooplessons/lessons';
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { AVATAR_MAX_BYTES, keepAvatar, pictureKind, readAvatar, removeAvatar } from '../src/server/avatars';
 import { chooseDepth, createCourse, deleteCourse, getCourse, getLessonView, keepPlace, listCourses } from '../src/server/courses';
 import { appealAnswer } from '../src/server/appeals';
 import { getDb } from '../src/server/db';
@@ -489,6 +490,72 @@ describe('a chapter', () => {
     useWriter({ writer: { ...writer, outline: async (request) => (planned.push(request.depth), writer.outline(request)) }, model: 'stand-in' });
     await createCourse(learner, { topic: 'Planning', difficulty: 'beginner', depth: 'deep' }, 'pro');
     expect(planned).toEqual(['deep']);
+  });
+});
+
+// A learner's own picture, kept in the database.
+describe('a picture of their own', () => {
+  // The first bytes of each kind, and enough after them to be going on with.
+  const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
+  const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
+  const webp = new Uint8Array([0x52, 0x49, 0x46, 0x46, 9, 0, 0, 0, 0x57, 0x45, 0x42, 0x50, 1, 2]);
+  let learner: SignedInUser;
+
+  beforeAll(async () => {
+    learner = await addUser('picture@example.com');
+  });
+
+  it('tells a picture by how it begins, not by what it is called', () => {
+    expect(pictureKind(png)).toBe('image/png');
+    expect(pictureKind(jpeg)).toBe('image/jpeg');
+    expect(pictureKind(webp)).toBe('image/webp');
+    expect(pictureKind(new TextEncoder().encode('<svg onload="alert(1)">'))).toBeNull();
+    expect(pictureKind(new TextEncoder().encode('RIFF....WAVE'))).toBeNull();
+    expect(pictureKind(new Uint8Array())).toBeNull();
+  });
+
+  it('is nothing until one is given', async () => {
+    expect((await getMe(learner)).avatar).toBeNull();
+    expect(await readAvatar(learner)).toBeNull();
+  });
+
+  it('is kept, and given back byte for byte', async () => {
+    const { avatar } = await keepAvatar(learner, webp);
+    expect(avatar).toMatch(/^\/api\/avatar\?v=\d+$/);
+    expect((await getMe(learner)).avatar).toBe(avatar);
+    const kept = await readAvatar(learner);
+    expect(kept?.mime).toBe('image/webp');
+    expect([...kept!.bytes]).toEqual([...webp]);
+  });
+
+  it('is replaced by the next one, at a new address', async () => {
+    const before = (await getMe(learner)).avatar;
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await keepAvatar(learner, jpeg);
+    expect((await getMe(learner)).avatar).not.toBe(before);
+    expect((await readAvatar(learner))?.mime).toBe('image/jpeg');
+  });
+
+  it('is never anybody else\'s', async () => {
+    const other = await addUser('picture-other@example.com');
+    expect(await readAvatar(other)).toBeNull();
+    expect((await getMe(other)).avatar).toBeNull();
+  });
+
+  it('is refused when it is not a picture, is empty, or is too big', async () => {
+    await expect(keepAvatar(learner, new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"/>'))).rejects.toMatchObject({ code: 'not_a_picture' });
+    await expect(keepAvatar(learner, new Uint8Array())).rejects.toMatchObject({ code: 'no_picture' });
+    const huge = new Uint8Array(AVATAR_MAX_BYTES + 1);
+    huge.set(png);
+    await expect(keepAvatar(learner, huge)).rejects.toMatchObject({ code: 'too_big' });
+    // What was there is still there.
+    expect((await readAvatar(learner))?.mime).toBe('image/jpeg');
+  });
+
+  it('can be taken away again', async () => {
+    await removeAvatar(learner);
+    expect((await getMe(learner)).avatar).toBeNull();
+    expect(await readAvatar(learner)).toBeNull();
   });
 });
 
