@@ -78,6 +78,13 @@
       "when": 1796319691020,
       "tag": "0010_avatars",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796328049755,
+      "tag": "0011_course_scope",
+      "breakpoints": true
     }
   ]
 }
