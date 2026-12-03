@@ -76,13 +76,14 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
       {inCart}
     </span>
   );
-  // Logged in, the top of the page is a bar of paper with the places to go. Otherwise it is the name on its roll and a few plain links.
+  // The top of the page is the same thing logged in or out: the name on its roll, and plain links. Logged in, the
+  // roll is a little smaller, the links are the places to learn, and the picture stands where "Get started" did.
   if (me) {
     return (
-      <header className="wrap-wide masthead bar" data-page={page}>
+      <header className="wrap-wide masthead in" data-page={page}>
         {/* The name leads home, and home for somebody logged in is their dashboard. */}
-        <a className="brand" href="/dashboard/">
-          Poop Lessons
+        <a className="roll-logo" href="/dashboard/" aria-label="Poop Lessons: your dashboard">
+          <img src="/brand/logo.svg" alt="Poop Lessons" width={200} height={54} />
         </a>
         <nav aria-label="Main">
           <a href="/courses/" aria-current={here('courses')}>
