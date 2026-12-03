@@ -108,9 +108,8 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
   }
   return (
     <header className="wrap-wide masthead" data-page={page}>
-      <a className="brand roll-logo" href="/">
-        <img src="/brand/tp-flag.webp" width={808} height={260} alt="" />
-        <span>Poop Lessons</span>
+      <a className="roll-logo" href="/" aria-label="Poop Lessons home">
+        <img src="/brand/logo.svg" alt="Poop Lessons" width={200} height={54} />
       </a>
       {me === null && (
         <nav aria-label="Main">

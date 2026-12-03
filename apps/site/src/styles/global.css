@@ -153,37 +153,19 @@ body > main {
   margin-right: auto;
 }
 
-/* The name lettered on a little roll of paper: a drawing, with real text laid over its flat part. */
+/* The name lettered on a little roll of paper: one drawing, name and all. */
 .roll-logo {
-  position: relative;
   display: block;
-  width: clamp(11.5rem, 44vw, 17rem);
-  /* Tipped, its two ends reach a little past its box: a little room is left for them. */
-  margin-block: 0.2rem 0.3rem;
-  margin-left: -0.5rem;
-  container-type: inline-size;
+  flex: none;
+  width: clamp(10rem, 46vw, 12.5rem);
+  margin-right: auto;
+  margin-left: -0.3rem;
 }
 
 .roll-logo img {
   display: block;
   width: 100%;
   height: auto;
-  /* Tipped a touch clockwise, so the sheet runs very slightly downhill to the right. The name stays as it was. */
-  rotate: 1deg;
-}
-
-.roll-logo span {
-  position: absolute;
-  /* Centred across the whole of it, from the roll's left edge to the end of the sheet, and below the roll's open end. */
-  inset: 38% 2% 12% 2%;
-  display: grid;
-  place-items: center;
-  rotate: 1.5deg;
-  /* A pixel up at full size, and the same share of a smaller one. */
-  translate: 0 -0.4cqw;
-  font-size: 10.8cqw;
-  line-height: 1;
-  white-space: nowrap;
 }
 
 .masthead nav {
