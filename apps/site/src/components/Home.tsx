@@ -88,7 +88,7 @@ export function Home(account: Account) {
       <section className="hero">
         <svg className="blob" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           {/* A peanut lying on its side, as in the drawing: two full ends, and a waist where the top dips and the bottom lifts in the middle. */}
-          <path d="M0 50C0 42.3 0.3 33.8 2.5 27C4.7 20.2 8.4 13.2 13 9C17.6 4.8 23.8 1.9 30 2C36.2 2.1 43.3 9.3 50 9.5C56.7 9.7 63.7 3.1 70 3C76.3 2.9 83.4 4.8 88 9C92.6 13.2 95.5 21.2 97.5 28C99.5 34.8 100 42.3 100 50C100 57.7 99.5 67 97.5 74C95.5 81 92.2 87.8 88 92C83.8 96.2 78 99.4 72 99C66 98.6 59 89.8 52 89.5C45 89.2 36.5 97.4 30 97.5C23.5 97.6 17.6 94.1 13 90C8.4 85.9 4.7 79.7 2.5 73C0.3 66.3 0 57.7 0 50Z" />
+          <path d="M0 50C0 42.3 0.3 33.8 2.5 27C4.7 20.2 8.4 13.2 13 9C17.6 4.8 23.8 1.3 30 2C36.2 2.7 43.3 12.8 50 13C56.7 13.2 63.7 3.7 70 3C76.3 2.3 83.4 4.8 88 9C92.6 13.2 95.5 21.2 97.5 28C99.5 34.8 100 42.3 100 50C100 57.7 99.5 67 97.5 74C95.5 81 92.2 87.8 88 92C83.8 96.2 78 98.8 72 99C66 99.2 59 93.2 52 93C45 92.8 36.5 98 30 97.5C23.5 97 17.6 94.1 13 90C8.4 85.9 4.7 79.7 2.5 73C0.3 66.3 0 57.7 0 50Z" />
         </svg>
         <img className="professor" src="/brand/professor-poo.webp?v=2" width={725} height={900} alt="Professor Poo, a cheerful poop in glasses and a varsity sweater, holding a book" />
         <div className="hero-words">
