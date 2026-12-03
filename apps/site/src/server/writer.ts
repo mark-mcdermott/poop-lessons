@@ -37,6 +37,9 @@ export function writerOn(model: Pick<Model, 'complete'>): LessonWriter {
           // The first try holds the model to the shape, so what comes back always parses. The second
           // asks the plain way: if the shape itself were ever what a model choked on, lessons still get written.
           ...(jsonSchema && attempt === 0 ? { jsonSchema } : {}),
+          // Likewise the first try says how hard to think: enough to plan a lesson, not so much that it is slow
+          // to come. The second leaves that to the model, in case a model is ever set that takes no such setting.
+          ...(attempt === 0 ? { effort: 'medium' as const } : {}),
         });
         const value = read(JSON.parse(extractJson(text)));
         if (usable(value)) return value;

@@ -16,7 +16,7 @@ const atRunTime = () => envField.string({ context: 'server', access: 'secret', o
 export default defineConfig({
   site: 'https://pooplessons.com',
   output: 'static',
-  adapter: onVercel ? vercel({ maxDuration: 120 }) : node({ mode: 'standalone' }),
+  adapter: onVercel ? vercel({ maxDuration: 300 }) : node({ mode: 'standalone' }),
   integrations: [react()],
   // A link's page is fetched as it is pressed, so it is there by the time the press ends.
   prefetch: { prefetchAll: true, defaultStrategy: 'tap' },

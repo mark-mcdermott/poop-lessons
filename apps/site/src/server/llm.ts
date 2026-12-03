@@ -26,7 +26,18 @@ export interface Completion {
   jsonSchema?: object;
   /** Asks for a JSON object of no fixed shape. */
   json?: boolean;
+  /** How hard the model should think before it answers, where the provider has such a setting. Left to the provider when not given. */
+  effort?: 'low' | 'medium' | 'high';
 }
+
+/**
+ * Room for a model to think in, on top of the room for its answer. Anthropic's
+ * newer models think before they write unless told not to, and count that
+ * thinking against the same limit as the answer: with no room for it, a long
+ * answer is cut off before its end. This is a ceiling, not a cost: only what
+ * is written is paid for.
+ */
+const THINKING_ROOM = 16_000;
 
 /**
  * The jobs a model does here. Each can be given a model of its own, but for
@@ -66,11 +77,14 @@ async function refusedBy(provider: string, response: Response): Promise<Error> {
 async function anthropicComplete(apiKey: string, model: string, request: Completion): Promise<string> {
   const body: Record<string, unknown> = {
     model,
-    max_tokens: request.maxTokens ?? 1024,
+    max_tokens: (request.maxTokens ?? 1024) + THINKING_ROOM,
     system: request.system,
     messages: request.messages,
   };
-  if (request.jsonSchema) body.output_config = { format: { type: 'json_schema', schema: request.jsonSchema } };
+  const config: Record<string, unknown> = {};
+  if (request.jsonSchema) config.format = { type: 'json_schema', schema: request.jsonSchema };
+  if (request.effort) config.effort = request.effort;
+  if (Object.keys(config).length > 0) body.output_config = config;
   const response = await fetch(`${ANTHROPIC_API_URL || 'https://api.anthropic.com'}/v1/messages`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
