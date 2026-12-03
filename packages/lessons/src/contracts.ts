@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Badge } from './badges';
-import { DEPTHS, DIFFICULTIES, TOPIC_MAX_LENGTH, type Depth, type Difficulty, type QuestionKind, type SegmentKind, type Subject } from './generation';
+import { DEPTHS, DIFFICULTIES, TOPIC_MAX_LENGTH, type Depth, type Difficulty, type LessonFormat, type QuestionKind, type SegmentKind, type Subject } from './generation';
 import { isTimeZone, type LevelProgress } from './learning';
 import type { Tier } from './plan';
 
@@ -49,6 +49,10 @@ export const lessonFeedbackRequestSchema = z.object({
   comment: z.string().trim().max(2000).optional(),
 });
 export type LessonFeedbackRequest = z.infer<typeof lessonFeedbackRequestSchema>;
+
+/** Where a reader has got to in a lesson: the part they are on, counted from 0. */
+export const lessonPlaceRequestSchema = z.object({ at: z.number().int().min(0).max(50) });
+export type LessonPlaceRequest = z.infer<typeof lessonPlaceRequestSchema>;
 
 /** Asks for a second look at a written answer that was marked wrong. The id is the one the mark came with. */
 export const appealRequestSchema = z.object({ id: z.uuid() });
@@ -157,6 +161,10 @@ export interface LessonView {
   aim: string;
   status: LessonStatus;
   estMinutes: number;
+  /** The part the reader was last on, counted from 0, or null when they have not been in it before. */
+  place: number | null;
+  /** How it is laid out: in steps, a part to a sheet, or as a chapter read straight through with its questions at the end. */
+  format: LessonFormat;
   completed: boolean;
   /** Said to the learner when this lesson was pitched up or down from the last answers. */
   pacingReason: string | null;

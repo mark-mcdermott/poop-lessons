@@ -1940,6 +1940,342 @@ a.outline-row:hover h3 {
   margin-top: 0.9em;
 }
 
+/* A line of figures, set apart: large, in the middle, with room above and below, so the eye stops on it. */
+.prose .display-math {
+  margin-block: 1.3em;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  background: #fffdf9;
+  border-block: 2px solid var(--color-crease);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.05em, 4.6vw, 1.3em);
+  line-height: 1.5;
+  text-align: center;
+  /* A line too long for a phone breaks, where it can, sooner than run off the edge. */
+  text-wrap: balance;
+  font-variant-numeric: lining-nums;
+}
+
+/* A box at the side of the argument: the thing to leave with, a case of it, or a caution. Its colour says which. */
+.prose .callout {
+  margin-block: 1.3em;
+  padding: 0.85rem 1.1rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 14px;
+  background: #fbeab8;
+  font-size: 0.97em;
+}
+
+.prose .callout[data-kind='example'] {
+  background: #dff3e8;
+}
+
+.prose .callout[data-kind='note'] {
+  background: #fbe4dc;
+}
+
+.prose .callout > * {
+  margin: 0;
+}
+
+.prose .callout > * + * {
+  margin-top: 0.6em;
+}
+
+/* Its first words say what it is, and are lettered like a label. */
+.prose .callout > p:first-child > strong:first-child {
+  font-family: var(--font-display);
+  font-weight: 900;
+}
+
+/* ---- Diagrams: what a lesson is about, drawn in boxes and lines ---------------- */
+
+.diagram {
+  margin: 1.5em 0;
+  padding: 1.1rem 1rem 0.9rem;
+  background: #fffdf9;
+  border: 2px solid var(--color-ink);
+  border-radius: 16px;
+}
+
+.diagram figcaption {
+  margin-top: 0.8rem;
+  color: var(--color-soft);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.diagram ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.diagram-body {
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+/* A stack: boxes piled up, the top one in yellow. */
+.d-stack {
+  display: grid;
+  gap: 5px;
+  max-width: 22rem;
+  margin-inline: auto !important;
+}
+
+.d-stack li {
+  position: relative;
+  padding: 0.6rem 3rem;
+  background: var(--color-paper);
+  border: 2px solid var(--color-ink);
+  border-radius: 8px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.d-stack li:first-child {
+  background: var(--color-yellow);
+}
+
+.d-tag {
+  position: absolute;
+  right: 0.6rem;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 0.7rem;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+/* Steps in order: numbered boxes down the page, a line joining each to the next. */
+.d-flow {
+  display: grid;
+  gap: 1.1rem;
+  max-width: 26rem;
+  margin-inline: auto !important;
+}
+
+.d-flow li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--color-paper);
+  border: 2px solid var(--color-ink);
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.d-flow li + li::before {
+  content: '';
+  position: absolute;
+  left: 1.55rem;
+  bottom: 100%;
+  height: 1.1rem;
+  border-left: 2px solid var(--color-ink);
+}
+
+.d-number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  background: var(--color-yellow);
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.85rem;
+}
+
+/* Things in the order they happened: a line down the left with a dot for each. */
+.d-timeline {
+  display: grid;
+  gap: 0.9rem;
+  margin-left: 0.5rem !important;
+  padding-left: 1.3rem !important;
+  border-left: 3px solid var(--color-ink);
+}
+
+.d-timeline li {
+  position: relative;
+  display: grid;
+  gap: 0.1rem;
+}
+
+.d-timeline li::before {
+  content: '';
+  position: absolute;
+  left: calc(-1.3rem - 9px);
+  top: 0.2rem;
+  width: 11px;
+  height: 11px;
+  background: var(--color-yellow);
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+}
+
+.d-timeline strong {
+  font-family: var(--font-display);
+  font-weight: 900;
+}
+
+/* Two or three things side by side. */
+.d-compare {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  table-layout: fixed;
+}
+
+.prose .d-compare th,
+.prose .d-compare td {
+  padding: 0.5rem 0.6rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-paper);
+  text-align: center;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.prose .d-compare thead th {
+  background: var(--color-yellow);
+  border: 2px solid var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 900;
+}
+
+.prose .d-compare thead td {
+  background: none;
+}
+
+.prose .d-compare tbody th {
+  background: none;
+  text-align: right;
+  font-weight: 700;
+}
+
+/* Numbered places with something in each: a row of cells, each over its number. */
+.d-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem 0;
+}
+
+.d-grid li {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 3.4rem;
+  text-align: center;
+}
+
+.d-grid strong {
+  margin-left: -2px;
+  padding: 0.6rem 0.5rem;
+  background: var(--color-paper);
+  border: 2px solid var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 900;
+}
+
+.d-grid li:first-child strong {
+  margin-left: 0;
+  border-radius: 8px 0 0 8px;
+}
+
+.d-grid li:last-child strong {
+  border-radius: 0 8px 8px 0;
+}
+
+.d-grid span {
+  color: var(--color-soft);
+  font-size: 0.8rem;
+}
+
+/* A few amounts against each other: a bar for each, its name before and its number after. */
+.d-bars {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: 0.5rem 0.7rem;
+  align-items: center;
+}
+
+.d-bars li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.d-bars span {
+  max-width: 9rem;
+  font-weight: 600;
+}
+
+.d-bars i {
+  height: 1.3rem;
+  background: var(--color-yellow);
+  border: 2px solid var(--color-ink);
+  border-radius: 6px;
+}
+
+.d-bars strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- A lesson that is a chapter: read straight through, asked about at the end --- */
+
+.chapter {
+  display: grid;
+  /* One column no wider than the sheet, whatever is in it: a long line of figures scrolls inside its own box. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.4rem;
+}
+
+.chapter-time {
+  margin: 0 0 -1.2rem;
+  color: var(--color-soft);
+  font-size: 0.95rem;
+}
+
+.chapter-part {
+  display: flow-root;
+}
+
+.chapter-part .segment-title {
+  margin-bottom: 0.9rem;
+}
+
+/* The page is for reading: a little larger, and the lines a little further apart, than a few short steps need. */
+.chapter .prose {
+  font-size: 1.17rem;
+  line-height: 1.7;
+}
+
+.chapter .prose > * + * {
+  margin-top: 1.05em;
+}
+
+/* The questions at the end of the chapter, on yellow, as in the back of a textbook. */
+.chapter-questions {
+  margin-top: 0.4rem;
+  padding: 1.6rem clamp(1rem, 4vw, 1.8rem) 1.8rem;
+  background: #fbeab8;
+  border: 2px solid var(--color-ink);
+  border-radius: 18px;
+}
+
+.chapter-questions > h2 {
+  font-size: 1.6rem;
+}
+
 .prose blockquote {
   margin-inline: 0;
   padding-left: 1rem;
@@ -2028,6 +2364,11 @@ a.outline-row:hover h3 {
 .option .letter {
   font-weight: 800;
   font-family: var(--font-display);
+}
+
+/* Pressed, and waiting to be marked: it stays pressed, in yellow, until the mark is back. */
+.option[data-state='picked'] {
+  background: var(--color-yellow);
 }
 
 .option[data-state='right'] {

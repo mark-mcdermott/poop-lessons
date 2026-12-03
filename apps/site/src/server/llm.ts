@@ -5,6 +5,7 @@ import {
   LESSON_MODEL,
   OPENAI_API_KEY,
   OPENAI_API_URL,
+  TEXTBOOK_MODEL,
   TUTOR_MODEL,
 } from 'astro:env/server';
 
@@ -43,7 +44,7 @@ const THINKING_ROOM = 16_000;
  * The jobs a model does here. Each can be given a model of its own, but for
  * the second look, which has the stronger default and no setting.
  */
-export type Job = 'lesson' | 'grader' | 'tutor' | 'appeal';
+export type Job = 'lesson' | 'textbook' | 'grader' | 'tutor' | 'appeal';
 
 export interface Model {
   provider: 'anthropic' | 'openai';
@@ -53,19 +54,22 @@ export interface Model {
 }
 
 // The defaults, by job: something strong writes the lessons, something quick
-// and cheap marks answers, and the tutor sits between. LESSON_MODEL,
-// GRADER_MODEL and TUTOR_MODEL name another.
+// and cheap marks answers, and the tutor sits between. The strongest writes
+// the lessons that are chapters of a textbook: there are fewer of them, each
+// is long, and thin writing shows. LESSON_MODEL, TEXTBOOK_MODEL, GRADER_MODEL
+// and TUTOR_MODEL name another.
 const ANTHROPIC_DEFAULT: Record<Job, string> = {
   lesson: 'claude-sonnet-5-5',
+  textbook: 'claude-opus-5-5',
   grader: 'claude-haiku-5-5',
   tutor: 'claude-sonnet-5-5',
   // A second opinion is worth having only from a stronger marker than the first.
   appeal: 'claude-sonnet-5-5',
 };
-const OPENAI_DEFAULT: Record<Job, string> = { lesson: 'gpt-4o', grader: 'gpt-4o-mini', tutor: 'gpt-4o-mini', appeal: 'gpt-4o' };
+const OPENAI_DEFAULT: Record<Job, string> = { lesson: 'gpt-4o', textbook: 'gpt-4o', grader: 'gpt-4o-mini', tutor: 'gpt-4o-mini', appeal: 'gpt-4o' };
 
 function named(job: Job): string | undefined {
-  return { lesson: LESSON_MODEL, grader: GRADER_MODEL, tutor: TUTOR_MODEL, appeal: undefined }[job] || undefined;
+  return { lesson: LESSON_MODEL, textbook: TEXTBOOK_MODEL, grader: GRADER_MODEL, tutor: TUTOR_MODEL, appeal: undefined }[job] || undefined;
 }
 
 async function refusedBy(provider: string, response: Response): Promise<Error> {

@@ -7,3 +7,4 @@ export * from './pacing';
 export * from './plan';
 export * from './review';
 export * from './tutor';
+export * from './diagrams';

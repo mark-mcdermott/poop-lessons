@@ -1,7 +1,7 @@
 import type { GeneratedLesson, LessonRequest, LessonWriter } from '@pooplessons/lessons';
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { chooseDepth, createCourse, deleteCourse, getCourse, getLessonView, listCourses } from '../src/server/courses';
+import { chooseDepth, createCourse, deleteCourse, getCourse, getLessonView, keepPlace, listCourses } from '../src/server/courses';
 import { appealAnswer } from '../src/server/appeals';
 import { getDb } from '../src/server/db';
 import { feedbackReport, saveFeedback } from '../src/server/feedback';
@@ -437,6 +437,58 @@ describe('how a reader likes lessons written', () => {
     await ready(learner, first);
     expect(asked.length).toBe(before + 1);
     expect(asked.at(-1)).toMatchObject({ position: 0, depth: 'quick' });
+  });
+});
+
+// A lesson written like a textbook is one page, with its questions at the end.
+describe('a chapter', () => {
+  let learner: SignedInUser;
+  const reading = (title: string) => ({ title, type: 'mechanism' as const, body: 'A good many words about it.', questions: [] });
+  const asking = { title: 'Questions', type: 'check' as const, body: '', questions: [{ type: 'mcq' as const, prompt: 'Which?', options: ['This', 'That'], correctIndex: 0, explanation: 'This.' }] };
+
+  beforeAll(async () => {
+    learner = await addUser('chapter@example.com');
+  });
+
+  it('is what a lesson at textbook depth is shown as, when it was written as one', async () => {
+    useWriter({ writer: { ...writer, lesson: async () => ({ title: 'One', estMinutes: 9, takeaway: 'It.', segments: [reading('What it is'), reading('Why'), asking] }) }, model: 'stand-in' });
+    const course = await createCourse(learner, { topic: 'Chapters', difficulty: 'beginner', depth: 'deep' }, 'pro');
+    const view = await ready(learner, course.lessons[0]!.id);
+    expect(view.format).toBe('chapter');
+  });
+
+  it('is still read in steps when it was written the old way, with a question part way through', async () => {
+    const guess = { title: 'Guess', type: 'predict' as const, body: 'Suppose.', questions: asking.questions };
+    const reveal = { title: 'So', type: 'reveal' as const, body: 'Thus.', questions: [] };
+    useWriter({ writer: { ...writer, lesson: async () => ({ title: 'One', estMinutes: 9, takeaway: 'It.', segments: [reading('What it is'), guess, reveal, asking] }) }, model: 'stand-in' });
+    const course = await createCourse(learner, { topic: 'Old chapters', difficulty: 'beginner', depth: 'deep' }, 'pro');
+    expect((await ready(learner, course.lessons[0]!.id)).format).toBe('steps');
+  });
+
+  it('is never what a quick lesson is shown as', async () => {
+    useWriter({ writer: { ...writer, lesson: async () => ({ title: 'One', estMinutes: 3, takeaway: 'It.', segments: [reading('What it is'), asking] }) }, model: 'stand-in' });
+    const course = await createCourse(learner, { topic: 'Quick ones', difficulty: 'beginner', depth: 'quick' }, 'pro');
+    expect((await ready(learner, course.lessons[0]!.id)).format).toBe('steps');
+  });
+
+  it('keeps the part a reader was on with their account, and gives it back', async () => {
+    useWriter({ writer, model: 'stand-in' });
+    const course = await createCourse(learner, { topic: 'Places', difficulty: 'beginner' }, 'pro');
+    const id = course.lessons[0]!.id;
+    expect((await ready(learner, id)).place).toBeNull();
+    await keepPlace(learner, id, 2);
+    await keepPlace(learner, id, 3);
+    expect((await ready(learner, id)).place).toBe(3);
+    // Somebody else's lesson has no place to keep.
+    const other = await addUser('place-other@example.com');
+    await expect(keepPlace(other, id, 1)).rejects.toThrow();
+  });
+
+  it('plans the course knowing how it will be written', async () => {
+    const planned: (string | undefined)[] = [];
+    useWriter({ writer: { ...writer, outline: async (request) => (planned.push(request.depth), writer.outline(request)) }, model: 'stand-in' });
+    await createCourse(learner, { topic: 'Planning', difficulty: 'beginner', depth: 'deep' }, 'pro');
+    expect(planned).toEqual(['deep']);
   });
 });
 

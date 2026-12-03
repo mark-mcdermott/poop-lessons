@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildLessonPrompt,
+  describeDiagram,
+  DIAGRAM_KINDS,
+  formatOf,
+  parseDiagram,
   buildOutlinePrompt,
   COURSE_TARGET,
   extractJson,
@@ -171,6 +175,111 @@ describe('a lesson is written at the depth its reader chose', () => {
     expect(ask('deep')).toContain('university textbook');
     expect(ask('deep')).toContain('never spoon-feed');
     expect(ask('deep')).not.toContain('Short is the point');
+  });
+});
+
+// A textbook is not a quiz with paragraphs between: it is read through, and asked about at the end.
+describe('a lesson written like a textbook is a chapter', () => {
+  const ask = (depth?: 'quick' | 'fuller' | 'deep') =>
+    buildLessonPrompt({ course: 'Anything', difficulty: 'beginner', outline: [{ title: 'One', aim: 'Explain one.' }], position: 0, taught: [], depth });
+
+  it('is laid out as a chapter only at textbook depth', () => {
+    expect(formatOf('deep')).toBe('chapter');
+    expect(formatOf('fuller')).toBe('steps');
+    expect(formatOf('quick')).toBe('steps');
+    expect(formatOf(null)).toBe('steps');
+  });
+
+  it('is read straight through, with nothing asked until the end', () => {
+    const chapter = ask('deep');
+    expect(chapter).toContain('ONE SECTION OF A TEXTBOOK CHAPTER');
+    expect(chapter).toContain('NEVER use "hook", "predict" or "reveal"');
+    expect(chapter).toContain('They have NO questions');
+    expect(chapter).toContain('exactly one "check" segment');
+    // The step-by-step recipe is not given as well: the two would pull against each other.
+    expect(chapter).not.toContain('a question the reader commits to BEFORE seeing the answer');
+  });
+
+  it('shows a worked example and never sets the reader sums', () => {
+    const chapter = ask('deep');
+    expect(chapter).toContain('WORKED IN FULL ON THE PAGE');
+    expect(chapter).toContain('NEVER ask the reader to guess, to pause and think, to work something out, or to do arithmetic');
+  });
+
+  it('asks only what the text says in so many words', () => {
+    expect(ask('deep')).toContain('answerable from what THIS lesson says in so many words');
+  });
+
+  it('leaves the short kinds of lesson in steps', () => {
+    expect(ask('quick')).toContain('a question the reader commits to BEFORE seeing the answer');
+    expect(ask('quick')).not.toContain('SECTION OF A TEXTBOOK');
+  });
+
+  it('plans a textbook course in sections, and a quick one an idea at a time', () => {
+    const plan = (depth?: 'quick' | 'deep') => buildOutlinePrompt({ topic: 'How large language models work', difficulty: 'beginner', depth });
+    expect(plan('deep')).toContain('each lesson is one section of it');
+    expect(plan('deep')).toContain('contents page of a well-made textbook');
+    expect(plan('deep')).not.toContain('exactly ONE idea');
+    expect(plan()).toContain('exactly ONE idea');
+    expect(plan()).toBe(plan('quick'));
+  });
+
+  it('does not miss a hook in a chapter, which has none', () => {
+    const reading = { title: 'What it is', type: 'mechanism' as const, body: 'Words.', questions: [] };
+    const check = { title: 'Questions', type: 'check' as const, body: '', questions: [{ type: 'mcq' as const, prompt: 'Which?', options: ['a', 'b'], correctIndex: 0 }] };
+    expect(lessonStructureIssues({ segments: [reading, reading, check] })).toEqual([]);
+  });
+});
+
+// What a page sets apart from the run of the words, at any depth.
+describe('a lesson is told how to set figures, callouts and diagrams apart', () => {
+  const prompt = buildLessonPrompt({ course: 'Anything', difficulty: 'beginner', outline: [{ title: 'One', aim: 'Explain one.' }], position: 0, taught: [] });
+
+  it('puts a calculation on lines of its own, and never in LaTeX', () => {
+    expect(prompt).toContain('fenced block marked math');
+    expect(prompt).toContain('never LaTeX');
+  });
+
+  it('names the three kinds of callout', () => {
+    expect(prompt).toContain('> **Key idea:**');
+    expect(prompt).toContain('> **Example:**');
+    expect(prompt).toContain('> **Note:**');
+  });
+
+  it('asks for a diagram only where an idea has a shape, and names every kind', () => {
+    expect(prompt).toContain('never add one for decoration');
+    for (const kind of DIAGRAM_KINDS) expect(prompt).toContain(`"kind":"${kind}"`);
+  });
+});
+
+describe('a diagram is what a model says is in it', () => {
+  it('reads each kind', () => {
+    expect(parseDiagram('{"kind":"stack","title":"Calls","items":["c()","b()","a()"]}')).toMatchObject({ kind: 'stack', items: ['c()', 'b()', 'a()'] });
+    expect(parseDiagram('{"kind":"flow","steps":["one","two"]}')).toMatchObject({ kind: 'flow', steps: ['one', 'two'] });
+    expect(parseDiagram('{"kind":"timeline","events":[{"when":"1789","what":"Bastille"},{"when":"1793","what":"Terror"}]}')?.kind).toBe('timeline');
+    expect(parseDiagram('{"kind":"compare","columns":["A","B"],"rows":[{"label":"Speed","values":["fast","slow"]}]}')?.kind).toBe('compare');
+    expect(parseDiagram('{"kind":"grid","cells":[{"label":"0","value":"42"},{"label":"1","value":""}]}')?.kind).toBe('grid');
+    expect(parseDiagram('{"kind":"bars","unit":"%","bars":[{"label":"a","value":1},{"label":"b","value":2}]}')?.kind).toBe('bars');
+  });
+
+  it('is none at all when it cannot be drawn', () => {
+    expect(parseDiagram('not json')).toBeNull();
+    expect(parseDiagram('{"kind":"pie","slices":[1,2]}')).toBeNull();
+    expect(parseDiagram('{"kind":"stack","items":["only one"]}')).toBeNull();
+    // A row that does not match its columns belongs to some other table.
+    expect(parseDiagram('{"kind":"compare","columns":["A","B"],"rows":[{"label":"x","values":["1"]}]}')).toBeNull();
+    expect(parseDiagram('{"kind":"bars","bars":[{"label":"a","value":-1},{"label":"b","value":2}]}')).toBeNull();
+  });
+
+  it('cuts a label that runs on, and keeps the diagram', () => {
+    const long = 'word '.repeat(60);
+    const stack = parseDiagram(JSON.stringify({ kind: 'stack', items: [long, 'short'] }));
+    expect(stack?.kind === 'stack' && stack.items[0]!.length).toBe(80);
+  });
+
+  it('can be said in words, for a reader who cannot see it', () => {
+    const stack = parseDiagram('{"kind":"stack","title":"Calls","items":["c()","b()"]}')!;
+    expect(describeDiagram(stack)).toBe('Calls: a stack, from the top down: c(); b().');
   });
 });
 

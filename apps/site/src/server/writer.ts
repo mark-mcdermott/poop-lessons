@@ -3,6 +3,7 @@ import {
   buildOutlinePrompt,
   DEFAULT_DEPTH,
   extractJson,
+  formatOf,
   LESSON_JSON_SCHEMA,
   lessonIsUsable,
   lessonStructureIssues,
@@ -11,6 +12,7 @@ import {
   SITTING,
   TopicRefused,
   WRITER_SYSTEM_PROMPT,
+  type Depth,
   type GeneratedLesson,
   type LessonWriter,
 } from '@pooplessons/lessons';
@@ -79,8 +81,9 @@ export function useWriter(writer: NamedWriter | null): void {
 }
 
 /** The writer and the name of the model behind it, or null while the site has no model key. */
-export function getWriter(): NamedWriter | null {
+export function getWriter(depth?: Depth): NamedWriter | null {
   if (standIn) return standIn;
-  const model = modelFor('lesson');
+  // A chapter of a textbook asks more of whoever writes it than a few short steps do, and has a model of its own.
+  const model = modelFor(depth && formatOf(depth) === 'chapter' ? 'textbook' : 'lesson');
   return model ? { writer: writerOn(model), model: model.name } : null;
 }

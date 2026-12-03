@@ -33,6 +33,8 @@ interface Props {
 /** One question, asked and then marked in place. Lessons and review both ask with it. */
 export function Question({ question, result, scored, onAnswer, onAppeal }: Props) {
   const [busy, setBusy] = useState(false);
+  // The option pressed, held as pressed from the press until its mark is back, so the button never looks let go of in between.
+  const [picked, setPicked] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [text, setText] = useState('');
   const shownAt = useRef(Date.now());
@@ -57,11 +59,14 @@ export function Question({ question, result, scored, onAnswer, onAppeal }: Props
 
   async function answer(given: Omit<Given, 'responseMs'>) {
     setBusy(true);
+    setPicked(given.selectedIndex ?? null);
     setError(null);
     fresh.current = true;
     try {
       await onAnswer({ ...given, responseMs: Date.now() - shownAt.current });
     } catch (thrown) {
+      // It was not taken: the option is let go of, and can be pressed again.
+      setPicked(null);
       setError(said(thrown));
     } finally {
       setBusy(false);
@@ -145,7 +150,11 @@ export function Question({ question, result, scored, onAnswer, onAppeal }: Props
         <div className="options">
           {(question.options ?? []).map((option, index) => {
             const state = !result
-              ? undefined
+              ? picked === null
+                ? undefined
+                : index === picked
+                  ? 'picked'
+                  : 'other'
               : index === result.correctIndex
                 ? 'right'
                 : index === result.selectedIndex
@@ -162,6 +171,11 @@ export function Question({ question, result, scored, onAnswer, onAppeal }: Props
               >
                 <span className="letter">{LETTERS[index]}</span>
                 <span>{option}</span>
+                {state === 'picked' && (
+                  <span className="mark">
+                    <i className="waiting" /> Checking
+                  </span>
+                )}
                 {state === 'right' && <span className="mark">Right answer</span>}
                 {state === 'wrong' && <span className="mark">Your answer</span>}
               </button>

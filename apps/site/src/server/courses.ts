@@ -1,4 +1,5 @@
 import {
+  formatOf,
   accuracyPct,
   courseProgressPct,
   DEFAULT_DEPTH,
@@ -25,7 +26,7 @@ import {
 import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, ne, notExists, or, sql } from 'drizzle-orm';
 import { isAdmin } from './admin';
 import { getDb } from './db';
-import { attempt, course, learner, lesson, lessonFeedback, lessonProgress, question, segment } from './db/schema';
+import { attempt, course, learner, lesson, lessonFeedback, lessonProgress, question, segment, lessonPlace } from './db/schema';
 import { consumeRateLimit } from './rate-limit';
 import type { SignedInUser } from './session';
 import { afterResponse, Refused } from './site';
@@ -138,8 +139,7 @@ export async function deleteCourse(account: SignedInUser, courseUuid: string): P
  * not, and the page asks after it.
  */
 export async function createCourse(account: SignedInUser, request: CreateCourseRequest, tier: Tier): Promise<CourseView> {
-  const made = getWriter();
-  if (!made) throw new Refused('no_writer', 'Lessons cannot be written yet: the site has no model key.', 503);
+  if (!getWriter()) throw new Refused('no_writer', 'Lessons cannot be written yet: the site has no model key.', 503);
   if (!mayStartCourse(tier, await coursesUnderWay(account.id))) {
     throw new Refused(
       'course_limit',
@@ -154,10 +154,12 @@ export async function createCourse(account: SignedInUser, request: CreateCourseR
   // How this course is to be written: what was picked as it was started, or the account's usual way. It goes with
   // the course and leaves the account's own choice as it was.
   const depth = request.depth ?? (await depthOf(account.id));
+  // A course written as a textbook is planned by the model that will write it.
+  const made = getWriter(depth)!;
 
   let outline;
   try {
-    outline = await made.writer.outline({ topic: request.topic, difficulty: request.difficulty });
+    outline = await made.writer.outline({ topic: request.topic, difficulty: request.difficulty, depth });
   } catch (error) {
     if (error instanceof TopicRefused) throw new Refused('topic_refused', error.message, 422);
     console.error('An outline did not come back.', error);
@@ -319,10 +321,11 @@ export async function ensureWritten(lessonId: number, options: WriteOptions = {}
   }
 
   try {
-    const made = getWriter();
-    if (!made) throw new Error('The site has no model key.');
     const [parent] = await db.select().from(course).where(eq(course.id, taken.courseId)).limit(1);
     if (!parent) throw new Error('The lesson has no course.');
+    const depth = parent.depth ?? (await depthOf(parent.userId));
+    const made = getWriter(depth);
+    if (!made) throw new Error('The site has no model key.');
     const outline = await db.select().from(lesson).where(eq(lesson.courseId, parent.id)).orderBy(asc(lesson.position));
 
     let difficulty: Difficulty = parent.difficulty;
@@ -335,8 +338,6 @@ export async function ensureWritten(lessonId: number, options: WriteOptions = {}
       pacing = pacingNote(recommended, accuracy);
       if (recommended.direction !== 'hold') pacingReason = recommended.reason;
     }
-
-    const depth = parent.depth ?? (await depthOf(parent.userId));
 
     // Anything left by a writing that failed part way goes first.
     await db.delete(segment).where(eq(segment.lessonId, taken.id));
@@ -479,6 +480,8 @@ export async function getLessonView(account: SignedInUser, lessonUuid: string, r
     // Why it was not written is for whoever runs the site: to anybody else it would be noise.
     failure: row.status === 'failed' && isAdmin(account) ? row.failure : null,
     feedback: null,
+    place: null,
+    format: 'steps',
     segments: [],
   };
   if (row.status !== 'ready') return view;
@@ -489,6 +492,9 @@ export async function getLessonView(account: SignedInUser, lessonUuid: string, r
     .where(and(eq(lessonFeedback.userId, account.id), eq(lessonFeedback.lessonId, row.id)))
     .limit(1);
   view.feedback = said ?? null;
+
+  const [kept] = await db.select({ at: lessonPlace.at }).from(lessonPlace).where(and(eq(lessonPlace.userId, account.id), eq(lessonPlace.lessonId, row.id))).limit(1);
+  view.place = kept?.at ?? null;
 
   const segments = await db.select().from(segment).where(eq(segment.lessonId, row.id)).orderBy(asc(segment.position));
   const segmentIds = segments.map((entry) => entry.id);
@@ -525,6 +531,11 @@ export async function getLessonView(account: SignedInUser, lessonUuid: string, r
         };
       }),
   }));
+  // A chapter is a lesson written as one, with every question at its end. A lesson written at textbook depth
+  // before there were chapters has questions part way through, and is still read in steps.
+  const lastReading = view.segments.findLastIndex((entry) => entry.questions.length === 0);
+  const firstAsking = view.segments.findIndex((entry) => entry.questions.length > 0);
+  if (formatOf(row.depth) === 'chapter' && firstAsking > lastReading) view.format = 'chapter';
   return view;
 }
 
@@ -532,4 +543,15 @@ export async function getLessonView(account: SignedInUser, lessonUuid: string, r
 export async function touchCourse(courseId: number): Promise<void> {
   const db = await getDb();
   await db.update(course).set({ updatedAt: sql`now()` }).where(eq(course.id, courseId));
+}
+
+/** Keeps the part of a lesson a reader has got to, so the lesson opens there next time, on whatever machine. */
+export async function keepPlace(account: SignedInUser, lessonUuid: string, at: number): Promise<{ at: number }> {
+  const { lesson: row } = await ownedLesson(account, lessonUuid);
+  const db = await getDb();
+  await db
+    .insert(lessonPlace)
+    .values({ userId: account.id, lessonId: row.id, at })
+    .onConflictDoUpdate({ target: [lessonPlace.userId, lessonPlace.lessonId], set: { at, updatedAt: new Date() } });
+  return { at };
 }

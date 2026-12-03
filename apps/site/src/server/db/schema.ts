@@ -243,6 +243,26 @@ export const lessonProgress = pgTable(
   (table) => [uniqueIndex('lesson_progress_user_lesson_uq').on(table.userId, table.lessonId)],
 );
 
+/**
+ * Where a learner has got to in a lesson they have not finished: which part
+ * they were last on. Kept with the account, so a lesson begun on one machine
+ * opens at the same place on another.
+ */
+export const lessonPlace = pgTable(
+  'lesson_place',
+  {
+    id: rowId(),
+    userId: owner(),
+    lessonId: integer('lesson_id')
+      .notNull()
+      .references(() => lesson.id, { onDelete: 'cascade' }),
+    /** The part, counted from 0. */
+    at: integer('at').notNull(),
+    updatedAt: moment('updated_at').notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('lesson_place_user_lesson_uq').on(table.userId, table.lessonId)],
+);
+
 /** What a learner thought of a lesson: a thumb up or down, a word on it, and from whoever runs the site a mark out of ten. One each. */
 export const lessonFeedback = pgTable(
   'lesson_feedback',

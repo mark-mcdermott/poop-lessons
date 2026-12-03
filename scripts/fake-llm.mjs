@@ -28,6 +28,66 @@ function outline(prompt) {
   };
 }
 
+/** A lesson written as a section of a textbook, with one of everything the page sets apart, so each can be seen. */
+function chapter(prompt) {
+  const title = prompt.match(/This lesson is "([^"]*)"/)?.[1] ?? 'A lesson';
+  const fence = '```';
+  return {
+    title,
+    estMinutes: 9,
+    takeaway: 'A program keeps track of the functions it is in the middle of on a stack, adding one when a function is called and taking it off when it returns.',
+    segments: [
+      {
+        title: 'What a call stack is for',
+        type: 'mechanism',
+        body: [
+          'A running program is almost always in the middle of several things at once. A function that draws a page calls one that lays out a paragraph, which calls one that measures a word. When the innermost of these finishes, the program has to pick up exactly where it left off in the one that called it. The **call stack** is the record that makes this possible.',
+          'Each time a function is called, the program writes down where it was and what it was holding, in a block called a **stack frame**, and puts that frame on top of the pile. When the function returns, its frame is taken off and the program resumes from the frame beneath.',
+          `${fence}diagram\n{"kind":"stack","title":"The stack while a word is being measured","items":["measureWord()","layoutParagraph()","drawPage()","main()"]}\n${fence}`,
+          'Only the top frame is ever active. Everything under it is waiting.',
+          '> **Key idea:** The stack is last in, first out. The function called most recently is always the first to finish.',
+        ].join('\n\n'),
+        questions: [],
+      },
+      {
+        title: 'How deep it can go',
+        type: 'mechanism',
+        body: [
+          'A stack is given a fixed amount of memory when a thread starts, commonly between one and eight megabytes. Every frame uses some of it: the return address, the arguments, and the local variables of that call.',
+          'If each frame of a function takes 64 bytes and the stack has one megabyte, the number of calls that fit is',
+          `${fence}math\n1,048,576 ÷ 64 = 16,384 frames\n${fence}`,
+          'which is why a function that calls itself without ever stopping fails quickly and always in the same way: a **stack overflow**.',
+          `${fence}diagram\n{"kind":"bars","title":"Default stack size for a new thread","unit":"MB","bars":[{"label":"Windows","value":1},{"label":"macOS, main thread","value":8},{"label":"Linux","value":8}]}\n${fence}`,
+          '> **Note:** These are defaults, and a program may ask for more or less. The principle does not change: the stack is finite.',
+        ].join('\n\n'),
+        questions: [],
+      },
+      {
+        title: 'Following one call through',
+        type: 'apply',
+        body: [
+          'Take a function that adds the numbers from 3 down to 1 by calling itself.',
+          `${fence}diagram\n{"kind":"flow","title":"sum(3), call by call","steps":["sum(3) is called and waits for sum(2)","sum(2) is called and waits for sum(1)","sum(1) returns 1","sum(2) returns 2 + 1 = 3","sum(3) returns 3 + 3 = 6"]}\n${fence}`,
+          'Three frames are pushed before any is popped, and they come off in the opposite order from the one they went on in.',
+          `${fence}diagram\n{"kind":"compare","title":"Stack and heap","columns":["Stack","Heap"],"rows":[{"label":"Freed","values":["when the function returns","when the program says so"]},{"label":"Size","values":["small and fixed","large and growing"]},{"label":"Holds","values":["calls in progress","data that outlives a call"]}]}\n${fence}`,
+          '> **Example:** A debugger\'s "stack trace" is this pile printed out, top frame first.',
+        ].join('\n\n'),
+        questions: [],
+      },
+      {
+        title: 'Questions',
+        type: 'check',
+        body: '',
+        questions: [
+          { type: 'mcq', prompt: 'Which frame on the call stack is active?', options: ['The oldest one', 'The one on top', 'All of them at once', 'The largest one'], correctIndex: 1, explanation: 'Only the top frame runs. The others are waiting for it to return.' },
+          { type: 'mcq', prompt: 'What causes a stack overflow?', options: ['A function returning too early', 'Too many frames for the memory the stack was given', 'Two functions with the same name'], correctIndex: 1, explanation: 'The stack has a fixed size, and each call uses some of it.' },
+          { type: 'short_answer', prompt: 'In a sentence: what happens to a function\'s frame when the function returns?', expectedAnswer: 'It is taken off the top of the stack and the program resumes in the function beneath.', explanation: 'Returning pops the frame, and the caller carries on.' },
+        ],
+      },
+    ],
+  };
+}
+
 function lesson(prompt) {
   const course = prompt.match(/short course called "([^"]*)"/)?.[1] ?? 'this';
   const title = prompt.match(/This lesson is "([^"]*)"/)?.[1] ?? 'A lesson';
@@ -93,7 +153,7 @@ function secondLook(prompt) {
 function reply(body) {
   const prompt = body.messages?.at(-1)?.content ?? '';
   if (/^Plan a short course/.test(prompt)) return JSON.stringify(outline(prompt));
-  if (/^You are writing lesson/.test(prompt)) return JSON.stringify(lesson(prompt));
+  if (/^You are writing lesson/.test(prompt)) return JSON.stringify(/SECTION OF A TEXTBOOK/.test(prompt) ? chapter(prompt) : lesson(prompt));
   if (/second marker/.test(body.system ?? '')) return JSON.stringify(secondLook(prompt));
   if (/marker/.test(body.system ?? '')) return JSON.stringify(grade(prompt));
   return 'I am the fake tutor, so this is filler. A real one would answer from the lesson text. What part of it would you say in your own words first?';

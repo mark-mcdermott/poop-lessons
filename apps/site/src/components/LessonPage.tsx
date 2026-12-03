@@ -4,6 +4,7 @@ import { api, said } from '../client/api';
 import { LESSON_DONE } from '../brand';
 import { confetti } from '../client/cheer';
 import { freshen, take } from '../client/kept';
+import { resumeAt } from '../client/place';
 import { useQuery, type Account } from '../client/useMe';
 import { Markdown } from './Markdown';
 import { LessonFeedbackBox } from './LessonFeedbackBox';
@@ -14,14 +15,6 @@ import { TutorPanel } from './TutorPanel';
 const POLL_MS = 2500;
 
 const WAITING = ['Writing your lesson', 'Unrolling a fresh sheet', 'Checking the facts twice', 'Nearly there'];
-
-/** Where to open a lesson: at the top, or, once it has been started, at the first part with a question still to answer. */
-function resumeAt(lesson: LessonView): number {
-  const questions = lesson.segments.flatMap((segment) => segment.questions);
-  if (!questions.some((question) => question.answered)) return 0;
-  const open = lesson.segments.findIndex((segment) => segment.questions.some((question) => !question.answered));
-  return open === -1 ? 0 : open;
-}
 
 /**
  * The professor for a moment of a lesson. There are two of him for each, and
@@ -90,6 +83,14 @@ export function LessonPage({ me, refresh }: Account) {
     sheet.current?.focus({ preventScroll: true });
     setTutor(false);
   }, [at, done]);
+
+  // The part being read is kept with the account as it changes, so the lesson opens there on any machine.
+  // If the keeping fails, nothing is lost but the bookmark, and the reader is not told.
+  const ready = lesson?.status === 'ready';
+  useEffect(() => {
+    if (!ready || !id || lesson?.format !== 'steps' || lesson.place === at) return;
+    void api.post(`/api/lessons/${id}/place`, { at }).catch(() => undefined);
+  }, [at, ready, id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (id === null || error) {
     return (
@@ -205,6 +206,68 @@ export function LessonPage({ me, refresh }: Account) {
             )}
           </div>
         </section>
+      </main>
+    );
+  }
+
+  if (lesson.format === 'chapter') {
+    // Read straight through: every part on the one sheet, in order, and everything asked about it at the end.
+    const reading = lesson.segments.filter((entry) => entry.questions.length === 0);
+    const asking = lesson.segments.filter((entry) => entry.questions.length > 0);
+    const allAnswered = asking.every((entry) => entry.questions.every((question) => results[question.id]));
+    const first = reading[0];
+    return (
+      <main className="wrap stack">
+        {heading}
+        <article className="sheet chapter" ref={sheet} tabIndex={-1} style={{ outline: 'none' }}>
+          <p className="chapter-time">About {lesson.estMinutes} minutes of reading, then {asking.reduce((count, entry) => count + entry.questions.length, 0)} questions</p>
+          {reading.map((entry, index) => (
+            <section key={entry.id} className="chapter-part" data-kind={entry.kind}>
+              {index === 0 && <img className="segment-art" src={artFor('mechanism', lesson.position)} width={440} height={440} alt="" />}
+              {entry.kind === 'apply' && <p className="wonder">Worked example</p>}
+              <h2 className="segment-title">{entry.title}</h2>
+              <Markdown>{entry.body}</Markdown>
+            </section>
+          ))}
+          <section className="chapter-questions stack" style={{ '--gap': '1.6rem' } as React.CSSProperties}>
+            <h2>Questions</h2>
+            {asking.flatMap((entry) =>
+              entry.questions.map((question) => (
+                <Question
+                  key={question.id}
+                  question={question}
+                  scored={entry.scored}
+                  result={results[question.id] ?? null}
+                  onAnswer={(given) => answer(question.id, given)}
+                  onAppeal={(appealId) => appeal(question.id, appealId)}
+                />
+              )),
+            )}
+            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
+              <button className="button" type="button" disabled={!allAnswered || finishing} onClick={finish}>
+                {finishing ? <i className="waiting" /> : null}
+                {lesson.completed ? 'See my score' : 'Finish the lesson'}
+              </button>
+              {!allAnswered && <span className="note">Answer them to finish.</span>}
+            </div>
+          </section>
+        </article>
+        {first &&
+          me?.tier === 'pro' &&
+          (tutor ? (
+            <section className="sheet unroll">
+              <TutorPanel key={first.id} segmentId={first.id} />
+            </section>
+          ) : (
+            <button type="button" className="tutor-ask slip" aria-label="Stuck? Ask the tutor about this lesson" title="Stuck? Ask the tutor" onClick={() => setTutor(true)}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <circle cx="12" cy="12" r="3.6" />
+                <path d="M5.7 5.7l3.7 3.7M14.6 14.6l3.7 3.7M18.3 5.7l-3.7 3.7M9.4 14.6l-3.7 3.7" />
+              </svg>
+              <span>Stuck? Ask the tutor about this lesson</span>
+            </button>
+          ))}
       </main>
     );
   }
