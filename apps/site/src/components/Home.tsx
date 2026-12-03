@@ -88,7 +88,7 @@ export function Home(account: Account) {
       <section className="hero">
         <svg className="blob" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           {/* A peanut lying on its side, as in the drawing: two full ends, and a waist where the top dips and the bottom lifts in the middle. */}
-          <path d="M-5 50C-5 42.33 -1.5 33.83 1.5 27C4.5 20.17 8.25 13.5 13 9C17.75 4.5 23.83 -0.67 30 0C36.17 0.67 43.33 11.83 50 13C56.67 14.17 63.75 7.67 70 7C76.25 6.33 83.12 5.5 87.5 9C91.88 12.5 94.17 21.17 96.25 28C98.33 34.83 100 42.33 100 50C100 57.67 98.33 66.92 96.25 74C94.17 81.08 91.54 88 87.5 92.5C83.46 97 77.92 100.92 72 101C66.08 101.08 59 93.25 52 93C45 92.75 36.5 99.92 30 99.5C23.5 99.08 17.75 94.92 13 90.5C8.25 86.08 4.5 79.75 1.5 73C-1.5 66.25 -5 57.67 -5 50Z" />
+          <path d="M-5 50C-5 43 1.08 35.42 4.5 29C7.92 22.58 11.25 16.33 15.5 11.5C19.75 6.67 24.25 -0.25 30 0C35.75 0.25 43.33 11.83 50 13C56.67 14.17 63.75 7.67 70 7C76.25 6.33 83.12 5.5 87.5 9C91.88 12.5 94.17 21.17 96.25 28C98.33 34.83 100 42.33 100 50C100 57.67 98.33 66.92 96.25 74C94.17 81.08 91.54 88 87.5 92.5C83.46 97 77.92 100.92 72 101C66.08 101.08 59 93.25 52 93C45 92.75 36.08 100.33 30 99.5C23.92 98.67 19.75 92.75 15.5 88C11.25 83.25 7.92 77.33 4.5 71C1.08 64.67 -5 57 -5 50Z" />
         </svg>
         <img className="professor" src="/brand/professor-poo.webp?v=2" width={725} height={900} alt="Professor Poo, a cheerful poop in glasses and a varsity sweater, holding a book" />
         <div className="hero-words">
