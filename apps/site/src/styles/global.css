@@ -1110,7 +1110,8 @@ body > main {
 }
 
 .hero-line {
-  margin: 1.75rem 0 0;
+  /* Clear of the stroke under the motto, which hangs below it, and then some: the motto stands alone. */
+  margin: 2.6rem 0 0;
   text-wrap: balance;
   font-family: var(--font-display);
   font-weight: 900;
@@ -1122,12 +1123,13 @@ body > main {
 @media (min-width: 720px) {
   /* Beside the Professor the line stays whole, and may run a little past its column as the motto does. */
   .hero-line {
+    margin-top: 3.3rem;
     white-space: nowrap;
   }
 }
 
 .hero-copy {
-  margin: 0.6rem 0 1.4rem;
+  margin: 0.9rem 0 1.75rem;
   max-width: 36rem;
   font-size: clamp(1.1rem, 2.25vw, 1.4rem);
   line-height: 1.4;
@@ -1140,7 +1142,7 @@ body > main {
   gap: 0.4rem 2rem;
   list-style: none;
   padding: 0;
-  margin: 1.3rem 0 0;
+  margin: 1.5rem 0 0;
   font-size: 1.125rem;
 }
 
