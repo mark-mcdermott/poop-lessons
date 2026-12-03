@@ -1062,6 +1062,8 @@ body > main {
   z-index: -1;
   width: 100%;
   height: 100%;
+  /* The curve may swell a hair past the box it is drawn in, and is not cut off there. */
+  overflow: visible;
   fill: var(--color-paper);
 }
 
