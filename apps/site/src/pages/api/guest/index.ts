@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { TURNSTILE_SITE_KEY } from 'astro:env/server';
+import { SUPPORT_EMAIL, TURNSTILE_SITE_KEY } from 'astro:env/server';
 import { and, eq, notExists, sql } from 'drizzle-orm';
 import { forAccount } from '../../../server/api';
 import { getDb } from '../../../server/db';
@@ -10,13 +10,14 @@ import { json, Refused } from '../../../server/site';
 export const prerender = false;
 
 /**
- * Whether somebody may learn here with no account, and the key their browser
- * needs to show it is a person's. Anybody may ask: it is what the page needs
+ * Whether somebody may learn here with no account, whether they may buy Pro
+ * with none, the key their browser needs to show it is a person's, and where
+ * to write for help. Anybody may ask: it is what the page needs
  * to know before offering to begin.
  */
 export const GET: APIRoute = async () => {
-  const { open } = await guestLimits();
-  return json({ open, siteKey: open ? (TURNSTILE_SITE_KEY ?? null) : null });
+  const { open, proOpen } = await guestLimits();
+  return json({ open, proOpen, siteKey: open || proOpen ? (TURNSTILE_SITE_KEY ?? null) : null, support: SUPPORT_EMAIL ?? null });
 };
 
 /**

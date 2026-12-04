@@ -113,7 +113,7 @@ describe('beginning as a guest', () => {
     const refused = await authCall('/sign-in/anonymous', { body: {} });
     expect(refused.status).toBe(403);
     expect(await (await getDb()).select().from(user)).toHaveLength(0);
-    expect(await (await ask(guestInfo, '/api/guest')).json()).toEqual({ open: false, siteKey: null });
+    expect(await (await ask(guestInfo, '/api/guest')).json()).toMatchObject({ open: false, proOpen: false, siteKey: null });
   });
 
   it('makes somebody with nothing proved, who is counted and can be asked who they are', async () => {
@@ -123,7 +123,7 @@ describe('beginning as a guest', () => {
     expect(await getMe(who)).toMatchObject({ guest: true, email: '', tier: 'free', courseLimit: 1, admin: false });
     expect((await guestDay()).identities).toBe(1);
     expect(await guestConversion()).toMatchObject({ guests: 1, registered: 0, pro: 0 });
-    expect(await (await ask(guestInfo, '/api/guest')).json()).toEqual({ open: true, siteKey: null });
+    expect(await (await ask(guestInfo, '/api/guest')).json()).toMatchObject({ open: true, proOpen: false, siteKey: null });
   });
 
   it('is so many a day from one address', async () => {
@@ -176,6 +176,61 @@ describe('what a guest may learn', () => {
     for (const topic of ['bread', 'jam']) await written(who, (await createCourse(who, { topic, difficulty: 'beginner' }, 'pro', 'here')).lessons[0]!.id);
     expect(await listCourses(who)).toHaveLength(2);
     expect((await guestDay()).courses).toBe(0);
+  });
+});
+
+describe('limits under requests made at the same moment', () => {
+  it('still hold: one course under way, and no more written than the day allows', async () => {
+    const { who } = await begin();
+    const tries = await Promise.allSettled(['bread', 'jam', 'tea', 'rye', 'oats'].map((topic) => createCourse(who, { topic, difficulty: 'beginner' }, 'free', 'here')));
+    const made = tries.filter((one) => one.status === 'fulfilled');
+    expect(made).toHaveLength(1);
+    expect(await listCourses(who)).toHaveLength(1);
+    for (const one of made) if (one.status === 'fulfilled') await written(who, one.value.lessons[0]!.id);
+    // However many asked, the day's count is never past what one guest may start in a day.
+    expect((await guestDay()).courses).toBeLessThanOrEqual(OPEN.coursesPerDay);
+  });
+
+  it('still hold for everybody together: the day\'s budget is not overspent by many guests asking at once', async () => {
+    // Room for three courses' worth today, and ten guests asking in the same instant.
+    await setGuestLimits({ ...OPEN, siteDailyBudgetCents: 3, courseCostCents: 1, lessonCostCents: 0, identitiesPerIpPerDay: 1000 });
+    const guests = await Promise.all(Array.from({ length: 10 }, (_, n) => begin(`198.51.100.${n + 1}`)));
+    const tries = await Promise.allSettled(guests.map(({ who }, n) => createCourse(who, { topic: `topic ${n}`, difficulty: 'beginner' }, 'free', `place-${n}`)));
+    expect(tries.filter((one) => one.status === 'fulfilled')).toHaveLength(3);
+    for (const one of tries) if (one.status === 'rejected') expect(one.reason).toMatchObject({ code: 'guest_limit' });
+    const day = await guestDay();
+    expect(day.courses).toBe(3);
+    expect(day.spentCentiCents).toBeLessThanOrEqual(300);
+    for (const [n, one] of tries.entries()) if (one.status === 'fulfilled') await written(guests[n]!.who, one.value.lessons[0]!.id);
+  });
+});
+
+describe('switching guests off', () => {
+  it('stops new guests and free writing for guests, and leaves a guest who paid as they were', async () => {
+    const { who: paid } = await begin();
+    const { who: free } = await begin('203.0.113.2');
+    await (await getDb()).insert(subscription).values({ userId: paid.id, stripeCustomerId: 'cus_paid', stripeSubscriptionId: 'sub_paid', status: 'active' });
+    await setGuestLimits({ ...OPEN, open: false, proOpen: false });
+    expect((await authCall('/sign-in/anonymous', { body: {} })).status).toBe(403);
+    await expect(createCourse(free, { topic: 'jam', difficulty: 'beginner' }, 'free', 'here')).rejects.toMatchObject({ code: 'guest_limit' });
+    // The one who paid is on Pro, and Pro is not held to what guests may do.
+    const made = await createCourse(paid, { topic: 'bread', difficulty: 'beginner' }, 'pro', 'here');
+    expect((await written(paid, made.lessons[0]!.id)).status).toBe('ready');
+    expect(await getMe(paid)).toMatchObject({ tier: 'pro', guest: true });
+    // And they can still make it an account.
+    const asked = await ask(keep, '/api/guest/save', { body: { email: 'paid@example.com' }, cookie: undefined });
+    expect(asked.status).toBe(401);
+  });
+});
+
+describe('a log-in link', () => {
+  it('works once: opened a second time it logs nobody in', async () => {
+    await authCall('/sign-in/magic-link', { body: { email: 'once@example.com', callbackURL: '/dashboard/' } });
+    const link = linkIn(sent[0]!);
+    const first = await authCall(pathOf(link).replace('/api/auth', ''));
+    expect(cookieOf(first)).toContain('session_token');
+    const second = await authCall(pathOf(link).replace('/api/auth', ''));
+    expect(cookieOf(second)).not.toContain('session_token');
   });
 });
 

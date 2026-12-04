@@ -35,6 +35,7 @@ export default defineConfig({
       TURNSTILE_SITE_KEY: atRunTime(),
       TURNSTILE_SECRET_KEY: atRunTime(),
       CRON_SECRET: atRunTime(),
+      SUPPORT_EMAIL: atRunTime(),
       ANTHROPIC_API_KEY: atRunTime(),
       ANTHROPIC_API_URL: atRunTime(),
       OPENAI_API_KEY: atRunTime(),

@@ -8,11 +8,13 @@ import { getAuth } from '../src/server/auth';
 import { createPortalUrl, endPlanOf, handleStripeEvent, tierOf } from '../src/server/billing';
 import { createCourse, getLessonView, listCourses } from '../src/server/courses';
 import { getDb } from '../src/server/db';
-import { course, guestJourney, guestUsage, learner, order, rateLimit, subscription, user, xpEvent } from '../src/server/db/schema';
+import { course, guestJourney, guestOffer, guestUsage, learner, order, rateLimit, subscription, user, xpEvent } from '../src/server/db/schema';
 import { useEmailSender, type EmailMessage } from '../src/server/email';
 import { clearIdleGuests, guestConversion, setGuestLimits } from '../src/server/guests';
 import { getMe } from '../src/server/learning';
-import { adoptPurchase, mergeGuest } from '../src/server/merge';
+import { POST as answer } from '../src/pages/api/guest/offer';
+import { POST as supportMove } from '../src/pages/api/admin/purchase';
+import { answerOffer, moveForSupport, noteGuestLoggedIn, offerFor } from '../src/server/merge';
 import { resolveUser, type SignedInUser } from '../src/server/session';
 import { useWriter } from '../src/server/writer';
 
@@ -24,21 +26,25 @@ import { useWriter } from '../src/server/writer';
 const O = 'http://localhost:4321';
 let sent: EmailMessage[] = [];
 let cancelled: string[] = [];
-let refunded: unknown[] = [];
+let refunded: { payment_intent: string }[] = [];
 let renamed: unknown[] = [];
 let stripeDown = false;
 
 const stripe = {
   subscriptions: {
-    retrieve: async (id: string) => ({ id, latest_invoice: `in_${id}` }),
+    retrieve: async (id: string) => ({ id, status: cancelled.includes(id) ? 'canceled' : 'active', latest_invoice: `in_${id}`, metadata: {} }),
     cancel: async (id: string) => {
       if (stripeDown) throw new Error('Stripe is down.');
       cancelled.push(id);
+      return { id, status: 'canceled', latest_invoice: `in_${id}`, metadata: {} };
     },
     update: async (id: string, asked: unknown) => void renamed.push([id, asked]),
   },
   invoicePayments: { list: async ({ invoice }: { invoice: string }) => ({ data: [{ payment: { payment_intent: `pi_for_${invoice}` } }] }) },
-  refunds: { create: async (asked: unknown) => void refunded.push(asked) },
+  refunds: {
+    list: async ({ payment_intent }: { payment_intent: string }) => ({ data: refunded.filter((one) => one.payment_intent === payment_intent) }),
+    create: async (asked: { payment_intent: string }) => void refunded.push(asked),
+  },
   billingPortal: { sessions: { create: async () => ({ url: 'https://billing.stripe.test/portal' }) } },
 } as unknown as Stripe;
 
@@ -112,7 +118,7 @@ beforeEach(async () => {
   const db = await getDb();
   await db.delete(rateLimit);
   await db.delete(guestUsage);
-  await setGuestLimits({ ...DEFAULT_GUEST_LIMITS, open: true, identitiesPerIpPerDay: 1000 });
+  await setGuestLimits({ ...DEFAULT_GUEST_LIMITS, open: true, proOpen: true, identitiesPerIpPerDay: 1000 });
   sent = [];
   cancelled = [];
   refunded = [];
@@ -127,75 +133,120 @@ afterEach(async () => {
   await db.delete(guestJourney);
 });
 
+/** The guest asks to keep their progress under an address that has an account, and its owner opens the link in the guest's browser. */
+async function logInFromGuestBrowser(cookie: string, email: string): Promise<string> {
+  sent = [];
+  const request = new Request(`${O}/api/guest/save`, { method: 'POST', headers: { origin: O, 'content-type': 'application/json', cookie }, body: JSON.stringify({ email }) });
+  await keep({ request, url: new URL(request.url), params: {} } as never);
+  return cookiesAfter(await authCall(linkIn(sent[0]!), { cookie }), cookie);
+}
+
+const say = (cookie: string, what: string) => {
+  const request = new Request(`${O}/api/guest/offer`, { method: 'POST', headers: { origin: O, 'content-type': 'application/json', cookie }, body: JSON.stringify({ answer: what }) });
+  return Promise.resolve(answer({ request, url: new URL(request.url), params: {} } as never));
+};
+
 describe('a guest who logs in to an account they already have', () => {
-  it('brings everything they did with them, and the guest is gone', async () => {
+  it('is logged in and nothing moves: they are asked, and saying yes brings what was learned and nothing else', async () => {
     const owner = await account('reader@example.com');
     const db = await getDb();
     await db.insert(learner).values({ userId: owner.id, xp: 100, streak: 5, bestStreak: 9, lastActiveDay: '2026-12-01', reviewsDone: 10 });
     const { cookie, guest } = await learned();
-    const [bought] = await db.insert(order).values({ userId: guest.id, items: [], subtotalCents: 0, shippingCents: 0, totalCents: 0, shippingAddress: {} as never, shippingMethod: 'post' }).returning();
 
-    // They ask to keep it under an address that has an account: nothing moves on the strength of that.
-    const request = new Request(`${O}/api/guest/save`, { method: 'POST', headers: { origin: O, 'content-type': 'application/json', cookie }, body: JSON.stringify({ email: 'reader@example.com' }) });
-    await keep({ request, url: new URL(request.url), params: {} } as never);
+    const now = await logInFromGuestBrowser(cookie, 'reader@example.com');
+    expect(await who(now)).toMatchObject({ id: owner.id, email: 'reader@example.com', guest: false });
+    // Logged in, and that is all: the course is still the guest's, and the owner is asked.
     expect(await listCourses(owner)).toHaveLength(0);
     expect(await people()).toHaveLength(2);
+    expect((await getMe(owner)).guestOffer).toEqual({ learning: { courses: 1, lessons: 0, xp: 40 }, pro: false, second: false, orders: 0 });
 
-    // The owner opens the link in the guest's browser: that is logging in, and it joins them.
-    const opened = await authCall(linkIn(sent[0]!), { cookie });
-    const now = (await who(cookiesAfter(opened, cookie)))!;
-    expect(now).toMatchObject({ id: owner.id, email: 'reader@example.com', guest: false });
-    expect((await listCourses(now)).map((one) => one.title)).toEqual(['bread']);
+    expect((await say(now, 'learning')).status).toBe(200);
+    expect((await listCourses(owner)).map((one) => one.title)).toEqual(['bread']);
     const [totals] = await db.select().from(learner).where(eq(learner.userId, owner.id));
     // The XP and reviews add up; the streak is whichever was going most lately; the best is the best of both.
     expect(totals).toMatchObject({ xp: 140, reviewsDone: 13, streak: 2, bestStreak: 9, lastActiveDay: '2026-12-04' });
     expect(await db.select().from(xpEvent).where(eq(xpEvent.userId, owner.id))).toHaveLength(1);
-    expect((await db.select().from(order).where(eq(order.id, bought!.id)))[0]).toMatchObject({ userId: owner.id });
     expect((await people()).map((one) => one.email)).toEqual(['reader@example.com']);
+    expect((await getMe(owner)).guestOffer).toBeNull();
     expect(await guestConversion()).toMatchObject({ guests: 1, registered: 1 });
+    // Asked and answered: there is nothing to say yes to twice.
+    expect((await say(now, 'learning')).status).toBe(404);
+    expect(guest.id).not.toBe(owner.id);
   });
 
-  it('is joined when they log in with a password too, and a guest who learned nothing just goes', async () => {
+  it('who says "just log me in" keeps their account as it was, and is not asked again', async () => {
+    const owner = await account('reader@example.com');
+    const { cookie, guest } = await learned();
+    const now = await logInFromGuestBrowser(cookie, 'reader@example.com');
+    expect((await say(now, 'decline')).status).toBe(200);
+    expect(await listCourses(owner)).toHaveLength(0);
+    expect((await getMe(owner)).guestOffer).toBeNull();
+    // What was learned on that device is left where it was, for the clearing-out of idle guests to deal with.
+    expect(await (await getDb()).select().from(course).where(eq(course.userId, guest.id))).toHaveLength(1);
+  });
+
+  it('is asked the same when they log in with a password, and a guest who did nothing just goes', async () => {
     const auth = await getAuth();
     await auth.api.signUpEmail({ body: { name: 'Pat', email: 'pat@example.com', password: 'correct horse battery' } });
     const db = await getDb();
     await db.update(user).set({ emailVerified: true }).where(eq(user.email, 'pat@example.com'));
-    const { cookie, guest } = await learned();
+    const { cookie } = await learned();
     const inNow = await authCall('/sign-in/email', { body: { email: 'pat@example.com', password: 'correct horse battery' }, cookie });
-    expect(inNow.status).toBe(200);
-    const now = (await who(cookiesAfter(inNow, cookie)))!;
-    expect(now.email).toBe('pat@example.com');
-    expect(await listCourses(now)).toHaveLength(1);
-    expect(await db.select().from(user).where(eq(user.id, guest.id))).toHaveLength(0);
+    const pat = (await who(cookiesAfter(inNow, cookie)))!;
+    expect(await listCourses(pat)).toHaveLength(0);
+    expect((await getMe(pat)).guestOffer).toMatchObject({ learning: { courses: 1 } });
+    // Another device, a guest who never did anything: logging in leaves nothing to ask, and no guest behind.
+    await db.delete(guestOffer);
+    const { cookie: idle, guest: nobody } = await begin();
+    await authCall('/sign-in/email', { body: { email: 'pat@example.com', password: 'correct horse battery' }, cookie: idle });
+    expect((await getMe(pat)).guestOffer).toBeNull();
+    expect(await db.select().from(user).where(eq(user.id, nobody.id))).toHaveLength(0);
   });
 });
 
-describe('what is never joined', () => {
-  it('is an account to an account, a guest to a guest, or anybody to an address nobody proved', async () => {
+describe('who may be asked, and who may answer', () => {
+  it('is only an account with a proved address, about a real guest, and only the account that logged in', async () => {
     const one = await account('one@example.com');
     const two = await account('two@example.com');
     const unproved = await account('maybe@example.com', false);
     const { guest } = await learned();
     const { guest: other } = await begin();
-    expect(await mergeGuest(one.id, two.id, stripe)).toBe('nothing');
-    expect(await mergeGuest(guest.id, other.id, stripe)).toBe('nothing');
-    expect(await mergeGuest(guest.id, unproved.id, stripe)).toBe('nothing');
-    expect(await mergeGuest(guest.id, guest.id, stripe)).toBe('nothing');
+    await noteGuestLoggedIn(one.id, two.id);
+    await noteGuestLoggedIn(guest.id, other.id);
+    await noteGuestLoggedIn(guest.id, unproved.id);
+    await noteGuestLoggedIn(guest.id, guest.id);
+    expect(await (await getDb()).select().from(guestOffer)).toHaveLength(0);
+    // The owner of `one` logged in from the guest's browser. Nobody else can answer for it.
+    await noteGuestLoggedIn(guest.id, one.id);
+    for (const asker of [two, unproved, other, guest]) await expect(answerOffer(asker, 'learning', stripe)).rejects.toMatchObject({ code: 'nothing_waiting' });
     expect(await listCourses(guest)).toHaveLength(1);
     expect(await people()).toHaveLength(5);
   });
 });
 
-describe('a guest with Pro joining an account', () => {
-  it('that has no plan takes Pro with them, and the account can manage it', async () => {
+describe('what was bought as a guest', () => {
+  it('does not come with the learning: Pro and orders stay where they were bought until they are asked for by name', async () => {
     const owner = await account('reader@example.com');
     const db = await getDb();
-    // The account once began a checkout and left: it has a customer of its own and no plan.
-    await db.insert(subscription).values({ userId: owner.id, stripeCustomerId: 'cus_old' });
     const { guest } = await learned();
     await onPro(guest.id, 'sub_guest', 'reader@example.com');
-    expect(await mergeGuest(guest.id, owner.id, stripe)).toBe('merged');
+    const [bought] = await db.insert(order).values({ userId: guest.id, items: [], subtotalCents: 0, shippingCents: 0, totalCents: 0, shippingAddress: {} as never, shippingMethod: 'post' }).returning();
+    await noteGuestLoggedIn(guest.id, owner.id);
+    expect(await offerFor(owner.id)).toEqual({ learning: { courses: 1, lessons: 0, xp: 40 }, pro: true, second: false, orders: 1 });
+
+    await answerOffer(owner, 'learning', stripe);
+    expect(await listCourses(owner)).toHaveLength(1);
+    expect(await tierOf(owner.id)).toBe('free');
+    expect(await tierOf(guest.id)).toBe('pro');
+    expect((await db.select().from(order).where(eq(order.id, bought!.id)))[0]).toMatchObject({ userId: guest.id });
+    // The guest is kept, because the purchases are on them, and is never cleared out. The owner can still decide.
+    expect(await people()).toHaveLength(2);
+    expect(await clearIdleGuests(new Date('2030-01-01T00:00:00Z'))).toBe(0);
+    expect(await offerFor(owner.id)).toEqual({ learning: null, pro: true, second: false, orders: 1 });
+
+    await answerOffer(owner, 'purchases', stripe);
     expect(await tierOf(owner.id)).toBe('pro');
+    expect((await db.select().from(order).where(eq(order.id, bought!.id)))[0]).toMatchObject({ userId: owner.id });
     const rows = await db.select().from(subscription);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ userId: owner.id, stripeCustomerId: 'cus_sub_guest', stripeSubscriptionId: 'sub_guest', status: 'active', purchaseEmail: null });
@@ -203,66 +254,97 @@ describe('a guest with Pro joining an account', () => {
     expect(renamed).toEqual([['sub_guest', { metadata: { user: owner.uuid } }]]);
     expect(await createPortalUrl(owner, O, stripe)).toBe('https://billing.stripe.test/portal');
     expect(await people()).toHaveLength(1);
+    expect(await offerFor(owner.id)).toBeNull();
     // Stripe's later news of that plan finds the account, by its customer.
-    await handleStripeEvent({ type: 'customer.subscription.deleted', data: { object: { id: 'sub_guest', customer: 'cus_sub_guest', status: 'canceled', metadata: { user: guest.uuid }, items: { data: [] } } } } as unknown as Stripe.Event, stripe);
+    await handleStripeEvent({ type: 'customer.subscription.deleted', data: { object: { id: 'sub_guest' } } } as unknown as Stripe.Event, { ...stripe, subscriptions: { retrieve: async () => ({ id: 'sub_guest', customer: 'cus_sub_guest', status: 'canceled', metadata: {}, items: { data: [] } }) } } as unknown as Stripe);
     expect(await tierOf(owner.id)).toBe('free');
   });
 
-  it('that has Pro already keeps the account\'s plan: the guest\'s is cancelled and refunded', async () => {
+  it('is never theirs for having the same address: an account whose address matches a purchase is offered nothing', async () => {
+    const owner = await account('reader@example.com');
+    const { guest } = await learned();
+    await onPro(guest.id, 'sub_guest', 'reader@example.com');
+    // The owner logs in somewhere else. Their address is the one given at the checkout, and that is all they have.
+    expect((await getMe(owner)).guestOffer).toBeNull();
+    for (const what of ['purchases', 'learning', 'cancel'] as const) await expect(answerOffer(owner, what, stripe)).rejects.toMatchObject({ code: 'nothing_waiting' });
+    expect(await tierOf(owner.id)).toBe('free');
+    expect(await tierOf(guest.id)).toBe('pro');
+  });
+
+  it('as a second plan, is cancelled and refunded when the owner asks, and the account\'s own plan stands', async () => {
     const owner = await account('reader@example.com');
     await onPro(owner.id, 'sub_owner');
     const { guest } = await learned();
     await onPro(guest.id, 'sub_guest');
-    expect(await mergeGuest(guest.id, owner.id, stripe)).toBe('merged');
+    await noteGuestLoggedIn(guest.id, owner.id);
+    expect(await offerFor(owner.id)).toMatchObject({ pro: true, second: true });
+    // Nothing happens to either plan until they say so.
+    expect(cancelled).toEqual([]);
+    await answerOffer(owner, 'purchases', stripe);
     expect(cancelled).toEqual(['sub_guest']);
-    expect(refunded).toEqual([{ payment_intent: 'pi_for_in_sub_guest' }]);
+    expect(refunded).toEqual([{ payment_intent: 'pi_for_in_sub_guest', reason: 'duplicate' }]);
     const rows = await (await getDb()).select().from(subscription);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ userId: owner.id, stripeSubscriptionId: 'sub_owner', status: 'active' });
-    expect(await listCourses(owner)).toHaveLength(1);
+  });
+
+  it('is left exactly as it was when Stripe cannot be reached, and asking again finishes it without a second refund', async () => {
+    const owner = await account('reader@example.com');
+    await onPro(owner.id, 'sub_owner');
+    const { guest } = await begin();
+    await onPro(guest.id, 'sub_guest');
+    await noteGuestLoggedIn(guest.id, owner.id);
+    stripeDown = true;
+    await expect(answerOffer(owner, 'purchases', stripe)).rejects.toMatchObject({ code: 'plan_not_cancelled' });
+    const db = await getDb();
+    expect((await db.select().from(subscription).where(eq(subscription.userId, guest.id)))[0]).toMatchObject({ stripeSubscriptionId: 'sub_guest', status: 'active' });
+    expect(await offerFor(owner.id)).toMatchObject({ pro: true, second: true });
+    stripeDown = false;
+    await answerOffer(owner, 'purchases', stripe);
+    expect(cancelled).toEqual(['sub_guest']);
+    expect(refunded).toHaveLength(1);
+    expect(await db.select().from(subscription)).toHaveLength(1);
     expect(await people()).toHaveLength(1);
   });
 
-  it('whose second plan Stripe would not cancel keeps it on record: the guest stays, with the plan and nothing else, and is never cleared out', async () => {
+  it('can be cancelled where it is, by the owner who logged in from that browser, without taking it', async () => {
     const owner = await account('reader@example.com');
-    await onPro(owner.id, 'sub_owner');
-    const { guest } = await learned();
+    const { guest } = await begin();
     await onPro(guest.id, 'sub_guest');
-    stripeDown = true;
-    expect(await mergeGuest(guest.id, owner.id, stripe)).toBe('merged');
-    expect(await listCourses(owner)).toHaveLength(1);
-    const db = await getDb();
-    expect(await db.select().from(course).where(eq(course.userId, guest.id))).toHaveLength(0);
-    expect((await db.select().from(subscription).where(eq(subscription.userId, guest.id)))[0]).toMatchObject({ stripeSubscriptionId: 'sub_guest' });
-    expect(await clearIdleGuests(new Date('2030-01-01T00:00:00Z'))).toBe(0);
+    await noteGuestLoggedIn(guest.id, owner.id);
+    await answerOffer(owner, 'cancel', stripe);
+    expect(cancelled).toEqual(['sub_guest']);
+    expect(refunded).toEqual([]);
+    expect(await tierOf(owner.id)).toBe('free');
+    expect(await tierOf(guest.id)).toBe('free');
+    expect(await offerFor(owner.id)).toBeNull();
   });
 });
 
-describe('a Pro bought with no account, at an address that has one', () => {
-  it('waits for the account\'s owner to ask for it, and is theirs when they do', async () => {
-    const owner = await account('reader@example.com');
-    const { guest } = await learned();
-    await onPro(guest.id, 'sub_guest', 'reader@example.com');
-    // Nothing happened by itself.
-    expect(await tierOf(owner.id)).toBe('free');
-    expect(await getMe(owner)).toMatchObject({ tier: 'free', proWaiting: true });
-    await adoptPurchase(owner, stripe);
-    expect(await getMe(owner)).toMatchObject({ tier: 'pro', proWaiting: false });
-    expect(await listCourses(owner)).toHaveLength(1);
-    expect(await people()).toHaveLength(1);
-    await expect(adoptPurchase(owner, stripe)).rejects.toMatchObject({ code: 'nothing_waiting' });
-  });
+describe('a buyer who lost the browser they bought in', () => {
+  const ask = (cookie: string, body: unknown) => {
+    const request = new Request(`${O}/api/admin/purchase`, { method: 'POST', headers: { origin: O, 'content-type': 'application/json', cookie }, body: JSON.stringify(body) });
+    return Promise.resolve(supportMove({ request, url: new URL(request.url), params: {} } as never));
+  };
+  const logIn = async (email: string) => {
+    sent = [];
+    await authCall('/sign-in/magic-link', { body: { email, callbackURL: '/dashboard/' } });
+    return cookiesAfter(await authCall(linkIn(sent[0]!)));
+  };
 
-  it('is not for anybody else, or for an account whose address was never proved, or for a guest', async () => {
-    const stranger = await account('stranger@example.com');
-    const unproved = await account('reader@example.com', false);
-    const { guest } = await begin();
-    await onPro(guest.id, 'sub_guest', 'reader@example.com');
-    const { guest: other } = await begin();
-    for (const asker of [stranger, unproved, other, guest]) await expect(adoptPurchase(asker, stripe)).rejects.toMatchObject({ code: 'nothing_waiting' });
-    expect(await getMe(unproved)).toMatchObject({ proWaiting: false });
-    expect(await tierOf(guest.id)).toBe('pro');
-    expect(await people()).toHaveLength(4);
+  it('is helped by whoever runs the site, and by nobody else', async () => {
+    const buyer = await account('buyer@example.com');
+    const { guest } = await learned();
+    await onPro(guest.id, 'sub_guest', 'typo@example.com');
+    const body = { purchaseEmail: 'typo@example.com', accountEmail: 'buyer@example.com' };
+    expect((await ask(await logIn('reader@example.com'), body)).status).toBe(404);
+    expect((await ask((await begin()).cookie, body)).status).toBe(404);
+    expect(await tierOf(buyer.id)).toBe('free');
+    await moveForSupport('typo@example.com', 'buyer@example.com', stripe);
+    expect(await tierOf(buyer.id)).toBe('pro');
+    expect(await listCourses(buyer)).toHaveLength(1);
+    await expect(moveForSupport('typo@example.com', 'buyer@example.com', stripe)).rejects.toMatchObject({ code: 'not_found' });
+    await expect(moveForSupport('nobody@example.com', 'buyer@example.com', stripe)).rejects.toMatchObject({ code: 'not_found' });
   });
 });
 

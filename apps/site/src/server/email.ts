@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { formatPrice, type Address } from '@pooplessons/shop';
-import { EMAIL_FROM, EMAIL_OUTBOX, PUBLIC_SITE_URL, RESEND_API_KEY } from 'astro:env/server';
+import { EMAIL_FROM, EMAIL_OUTBOX, PUBLIC_SITE_URL, RESEND_API_KEY, SUPPORT_EMAIL } from 'astro:env/server';
 import { Resend } from 'resend';
 
 /** How long a link in an email works. The emails say so, and the auth config uses it. */
@@ -239,10 +239,10 @@ export async function sendActivateProEmail(to: string, url: string): Promise<voi
     linkEmail({
       to,
       subject: 'Your Poop Lessons Pro is on. One more step',
-      lead: 'Thank you for going Pro. It is on already, in the browser you bought it in. Open this link to put it, and everything you have done, under this address, so you can get back to it from anywhere and manage your plan.',
+      lead: 'Thank you for going Pro. It is on already, in the browser you bought it in. Open this link in that same browser to put Pro, and everything you have done, under this address, so you can get back to it from anywhere. It only works there: that is how we know the purchase is yours.',
       action: 'Secure my account',
       url,
-      otherwise: 'If the link has run out, ask for a new one from the log in page with this address. If you did not buy Pro, ignore this.',
+      otherwise: `You can change or cancel the plan from Settings in that browser at any time. If you can no longer get to it, ${SUPPORT_EMAIL ? `write to ${SUPPORT_EMAIL}` : 'reply to this email'} and we will help. If you did not buy Pro, ignore this.`,
     }),
   );
 }
@@ -253,8 +253,8 @@ export async function sendJoinAccountEmail(to: string, url: string): Promise<voi
     linkEmail({
       to,
       subject: 'You already have a Poop Lessons account',
-      lead: 'Somebody, hopefully you, asked to keep what they did on Poop Lessons as a guest under this address, which already has an account. Open this link in the browser you were learning in, and what you did as a guest is added to your account.',
-      action: 'Log in and keep it',
+      lead: 'Somebody, hopefully you, used this address on Poop Lessons as a guest, and it already has an account. Open this link in the browser you were using as a guest to log in. You will then be asked whether to bring what you did there to your account.',
+      action: 'Log in',
       url,
       otherwise: 'If that was not you, ignore this and nothing changes.',
     }),

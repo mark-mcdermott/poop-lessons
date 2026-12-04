@@ -132,7 +132,8 @@ export async function spendForGuest(kind: GuestSpend, guest: { id: number }, add
 /** Whether one more guest may begin from this address today, counting it if so. */
 export async function mayBeginAsGuest(address: string | null, now: Date = new Date()): Promise<boolean> {
   const the = await guestLimits(now.getTime());
-  if (!the.open) return false;
+  // A guest is begun to learn, or to buy: either being open is enough to begin. What they may then do is checked where they do it.
+  if (!the.open && !the.proOpen) return false;
   if (address && !(await consumeQuota(`ip:${address}:begin`, the.identitiesPerIpPerDay, now.getTime()))) return false;
   return true;
 }

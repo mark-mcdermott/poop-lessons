@@ -350,6 +350,24 @@ export const guestJourney = pgTable('guest_journeys', {
 });
 
 /**
+ * A guest's browser logged in to an account. Nothing moved: this is the note
+ * that the account's owner held that guest's browser, which is what lets them
+ * choose to bring the guest's learning, or its purchases, to the account. It
+ * goes when the guest does.
+ */
+export const guestOffer = pgTable('guest_offers', {
+  id: rowId(),
+  /** The account that logged in. One note each: a later guest takes the place of an earlier. */
+  userId: owner().unique(),
+  guestId: integer('guest_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  /** True once the owner has said yes or no to the learning, so they are not asked again. */
+  learningSettled: boolean('learning_settled').notNull().default(false),
+  createdAt: moment('created_at').notNull().defaultNow(),
+});
+
+/**
  * What all guests together have had in a day: how many began, how many
  * courses and lessons were written for them, and what that is reckoned to
  * have cost. One row a day, counted up in one statement so that servers

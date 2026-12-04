@@ -246,8 +246,11 @@ export interface Me {
   guest: boolean;
   /** For a guest who bought Pro: the address they gave at the checkout, where the link that makes it an account was sent. Null otherwise. */
   claimEmail: string | null;
-  /** True when a Pro bought with no account, at this account's own address, is waiting to be added to it. */
-  proWaiting: boolean;
+  /**
+   * Set when this account logged in from a browser that had been learning, or had bought, as a guest: what there is
+   * to bring over, for its owner to say yes or no to. Learning and purchases are asked apart. Null when nothing waits.
+   */
+  guestOffer: { learning: { courses: number; lessons: number; xp: number } | null; pro: boolean; second: boolean; orders: number } | null;
   tier: Tier;
   xp: number;
   level: LevelProgress;

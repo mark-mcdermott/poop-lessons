@@ -1,5 +1,6 @@
 import { useEffect, useState, type SubmitEvent } from 'react';
 import { auth } from '../client/auth';
+import { guestInfo } from '../client/guest';
 import type { Account } from '../client/useMe';
 import { AuthForm } from './AuthForm';
 import { GetPro } from './GetPro';
@@ -42,6 +43,13 @@ function ResetForm({ token }: { token: string }) {
   );
 }
 
+/** Who to write to, for somebody who cannot get back to a purchase by themselves. */
+function Support() {
+  const [address, setAddress] = useState<string | null>(null);
+  useEffect(() => void guestInfo().then((info) => setAddress(info.support)), []);
+  return <> If you can no longer get to that browser, {address ? <>write to <a href={`mailto:${address}`}>{address}</a></> : 'reply to the email we sent you'} and we will help.</>;
+}
+
 /** The account: who is logged in, the plan they are on, and the ways out. */
 export function AccountPage({ me, refresh }: Account) {
   const [query, setQuery] = useState<URLSearchParams | null>(null);
@@ -67,7 +75,8 @@ export function AccountPage({ me, refresh }: Account) {
   // A link that could not do what it was for says so here, above the way in.
   const LINK_SAID: Record<string, string> = {
     old: 'That link has run out or was already used. Ask for a new one below.',
-    taken: 'That address has an account of its own now. Log in to it below, in the browser you were learning in, and what you did as a guest is added to it.',
+    taken: 'That address has an account of its own now. Log in to it below, in the browser you were learning in, and you will be asked whether to bring what you did as a guest.',
+    browser: 'That link only works in the browser Pro was bought in: that is how we know the purchase is yours. Open it there. You can change or cancel the plan from Settings in that browser too.',
     failed: 'Something went wrong opening that link. Ask for a new one below.',
   };
   const linkSaid = LINK_SAID[query.get('link') ?? ''];
@@ -96,6 +105,7 @@ export function AccountPage({ me, refresh }: Account) {
           {linkSaid && (
             <p className="said" data-tone="bad" role="alert">
               {linkSaid}
+              {query.get('link') === 'browser' && <Support />}
             </p>
           )}
           <AuthForm

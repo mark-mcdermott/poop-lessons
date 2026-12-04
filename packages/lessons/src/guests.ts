@@ -16,6 +16,8 @@ import { z } from 'zod';
 export const guestLimitsSchema = z.object({
   /** Whether anybody may learn without an account at all. Off until it is switched on. */
   open: z.boolean(),
+  /** Whether somebody with no account may buy Pro. A switch of its own, off until it is switched on: turning it off stops new purchases and touches nobody who has bought. */
+  proOpen: z.boolean(),
   /** Courses a guest may have under way at once. */
   activeCourses: z.number().int().min(0).max(20),
   /** Courses one guest may start in a day, however many they finish or remove. */
@@ -45,6 +47,7 @@ export type GuestLimits = z.infer<typeof guestLimitsSchema>;
 /** What holds until somebody sets otherwise: closed, and modest when opened. */
 export const DEFAULT_GUEST_LIMITS: GuestLimits = {
   open: false,
+  proOpen: false,
   activeCourses: 1,
   coursesPerDay: 2,
   lessonsPerDay: 12,

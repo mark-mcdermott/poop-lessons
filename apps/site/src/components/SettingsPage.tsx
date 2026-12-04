@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { api, said } from '../client/api';
 import { auth } from '../client/auth';
 import { forgetKept, useKept } from '../client/kept';
-import { GuestLimitsForm } from './GuestLimitsForm';
+import { GuestLimitsForm, MovePurchaseForm } from './GuestLimitsForm';
 import { logOut } from '../client/logout';
 import { remembered } from '../client/remembered';
 import { IN_APP } from '../client/server';
@@ -74,12 +74,12 @@ export function SettingsPage({ me, refresh }: Account) {
     }
   }
 
-  /** The owner of this account takes a Pro that was bought at their address with no account. */
-  async function adopt() {
+  /** The owner of this account says what to do with what was bought as a guest in the browser they logged in from. */
+  async function answerOffer(answer: 'purchases' | 'cancel') {
     setBusy(true);
     setError(null);
     try {
-      await api.post('/api/billing/adopt');
+      await api.post('/api/guest/offer', { answer });
       await refresh();
     } catch (thrown) {
       setError(said(thrown));
@@ -156,16 +156,30 @@ export function SettingsPage({ me, refresh }: Account) {
         </p>
       </section>
 
-      {me.proWaiting && (
-        // Pro was bought with no account, giving this account's address. It is added only when its owner says so.
-        <p className="said" data-tone="good">
-          {me.tier === 'pro'
-            ? 'A second Pro was bought with your email address, with no account. Add it here and it is cancelled and refunded, and anything learned with it joins this account.'
-            : 'Pro was bought with your email address, with no account. Add it to this account, along with anything learned with it.'}{' '}
-          <button type="button" className="textlink" disabled={busy} onClick={() => void adopt()}>
-            {me.tier === 'pro' ? 'Sort it out' : 'Add it to my account'}
-          </button>
-        </p>
+      {me.guestOffer && (me.guestOffer.pro || me.guestOffer.orders > 0) && (
+        // Bought as a guest in the browser this account logged in from. It is kept apart from what was learned, and
+        // moves only when the account's owner asks for exactly that.
+        <section className="sheet stack">
+          <h2>Bought on this device as a guest</h2>
+          <p>
+            {me.guestOffer.pro
+              ? me.guestOffer.second
+                ? 'A Pro plan was bought on this device with no account, and your account has Pro already. Nobody needs two: move it here and the second plan is cancelled and refunded in full.'
+                : 'A Pro plan was bought on this device with no account. It is not on your account. If it is yours, you can move it here.'
+              : 'An order from the shop was made on this device with no account. If it is yours, you can add it to your account.'}
+          </p>
+          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <button className="button" type="button" disabled={busy} onClick={() => void answerOffer('purchases')}>
+              {me.guestOffer.pro ? (me.guestOffer.second ? 'Cancel and refund the second plan' : 'Move Pro to my account') : 'Add it to my account'}
+            </button>
+            {me.guestOffer.pro && !me.guestOffer.second && (
+              <button className="button quiet" type="button" disabled={busy} onClick={() => void answerOffer('cancel')}>
+                Cancel that plan
+              </button>
+            )}
+          </div>
+          <p className="note">Not yours? Leave it. Nothing here moves by itself.</p>
+        </section>
       )}
 
       <section className="sheet stack" id="plan" ref={plan}>
@@ -174,29 +188,30 @@ export function SettingsPage({ me, refresh }: Account) {
           <>
             <p>As many courses as you like, a stronger model writing your lessons, and the tutor in every lesson.</p>
             {me.guest && (
-              // Bought with no account. Pro is on here already; the plan is managed once it is under an address.
+              // Bought with no account. Pro is on here already, and can be changed or cancelled from this browser as it is.
               <p className="said" data-tone="good">
                 {me.claimEmail ? (
                   <>
-                    One more step: we sent a link to <strong>{me.claimEmail}</strong>. Open it to put Pro, and everything you have
-                    done, under that address. Then you can get back to it from anywhere, and change or cancel your plan here.{' '}
+                    One more step: we sent a link to <strong>{me.claimEmail}</strong>. Open it in this browser to put Pro, and everything you have
+                    done, under that address, so you can get back to it from anywhere.{' '}
                     {resent ? (
                       'Sent again.'
                     ) : (
                       <button type="button" className="textlink" disabled={busy} onClick={() => void sendAgain(me.claimEmail ?? '')}>
                         Send it again
                       </button>
-                    )}
+                    )}{' '}
+                    Wrong address? <a href="/login/?keep=1">Use another</a>.
                   </>
                 ) : (
                   <>
                     One more step: <a href="/login/?keep=1">put it under your email address</a>, so you can get back to it from
-                    anywhere and change or cancel your plan.
+                    anywhere.
                   </>
                 )}
               </p>
             )}
-            {!IN_APP && !me.guest && (
+            {!IN_APP && (
               <div>
                 <button className="button quiet" type="button" disabled={busy} onClick={() => go('/api/billing/portal')}>
                   Change or cancel my plan
@@ -224,6 +239,10 @@ export function SettingsPage({ me, refresh }: Account) {
                 </div>
                 <p className="note">Pro is new and still in beta. What it includes may change as it settles.</p>
               </>
+            ) : me.guest ? (
+              <p className="note">
+                To go Pro, <a href="/login/?keep=1">keep your progress under an email address</a> first.
+              </p>
             ) : (
               <p className="note">Pro is not on sale yet.</p>
             )}
@@ -242,6 +261,7 @@ export function SettingsPage({ me, refresh }: Account) {
           <h2>Guests</h2>
           <p>What somebody may do with no account. Only you see this.</p>
           <GuestLimitsForm />
+          <MovePurchaseForm />
         </section>
       )}
 

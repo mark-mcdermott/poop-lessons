@@ -3,8 +3,8 @@ import { STRIPE_API_URL, STRIPE_PRICE_ID, STRIPE_SECRET_KEY } from 'astro:env/se
 import { and, desc, eq, sql } from 'drizzle-orm';
 import Stripe from 'stripe';
 import { getDb } from './db';
-import { subscription, user } from './db/schema';
-import { noteGuest, tidyEmail } from './guests';
+import { order, subscription, user } from './db/schema';
+import { guestLimits, noteGuest, tidyEmail } from './guests';
 import type { SignedInUser } from './session';
 import { Refused } from './site';
 
@@ -118,6 +118,8 @@ export async function createCheckoutUrl(
   // One plan each. A second is refused here, before any money moves; the webhook has its own guard for two that race.
   if ((await tierOf(account.id)) === 'pro') throw new Refused('already_pro', 'This account is already on Pro.', 409);
   if (account.guest) {
+    // Buying with no account has a switch of its own. Off, a guest is asked to make an account first; nobody who has bought is touched.
+    if (!(await guestLimits()).proOpen) throw new Refused('guest_pro_closed', 'Make a free account first, then you can go Pro from it.', 403);
     // Noted before they leave for Stripe: from here on this guest is never cleared out for being idle.
     const db = await getDb();
     await db.insert(subscription).values({ userId: account.id }).onConflictDoNothing();
@@ -140,9 +142,13 @@ export async function createCheckoutUrl(
 /** Stripe's page for changing the card or ending the plan. */
 export async function createPortalUrl(account: SignedInUser, origin: string, client: Stripe | null = getStripe()): Promise<string> {
   if (!client) throw CLOSED;
-  // Stripe's page shows the card and the invoices. A guest is whoever holds the browser, with nothing proved: they
-  // make it an account first, by a link to their address, and manage the plan from there.
-  if (account.guest) throw new Refused('claim_first', 'Open the link we emailed you first, to put Pro under your address. Then you can change or cancel it here.', 409);
+  // A guest who bought can always change or cancel from the browser they bought in, with no account made: holding
+  // that browser is what shows the purchase is theirs. A guest who bought nothing has no customer and nothing to manage.
+  if (account.guest) {
+    const db = await getDb();
+    const [row] = await db.select({ customer: subscription.stripeCustomerId }).from(subscription).where(eq(subscription.userId, account.id)).limit(1);
+    if (!row?.customer) throw new Refused('no_plan', 'There is no plan to change here.', 409);
+  }
   const db = await getDb();
   const [row] = await db
     .select({ stripeCustomerId: subscription.stripeCustomerId })
@@ -158,27 +164,47 @@ function customerId(customer: string | Stripe.Customer | Stripe.DeletedCustomer)
   return typeof customer === 'string' ? customer : customer.id;
 }
 
+/** The mark put on a plan at Stripe before it is cancelled as somebody's second. A cancelled plan that carries it is owed its refund. */
+const SECOND_PLAN = 'second_plan';
+
 /**
- * Ends a subscription that should never have been, and gives the money back.
- * It is for a second plan bought by somebody who has one already, which no
- * check before the checkout can always stop. A failure here is logged loudly:
- * it is somebody charged twice, and needs a person to put right. It says
- * whether the subscription was ended.
+ * Ends a subscription that should never have been, and gives the money back:
+ * a second plan for somebody who has one, which no check before the checkout
+ * can always stop. It throws if it could not finish.
+ *
+ * It can be run again after stopping part way, and as often as Stripe repeats
+ * its news, and comes to the same thing. Stripe is asked how the plan stands
+ * before it is cancelled, and what has been refunded before anything is, and
+ * Stripe itself will not refund a payment twice. Before it is cancelled the
+ * plan is marked, at Stripe, as a second one: so that if the refund is cut
+ * short, the next news of that plan finishes it (see `applySubscription`).
  */
-export async function cancelAndRefund(client: Stripe, sub: Stripe.Subscription): Promise<boolean> {
-  try {
-    await client.subscriptions.cancel(sub.id);
-    const invoice = typeof sub.latest_invoice === 'string' ? sub.latest_invoice : sub.latest_invoice?.id;
-    if (!invoice) return true;
-    const paid = await client.invoicePayments.list({ invoice, limit: 10 });
-    for (const one of paid.data) {
-      const intent = one.payment?.payment_intent;
-      if (intent) await client.refunds.create({ payment_intent: typeof intent === 'string' ? intent : intent.id });
+export async function cancelAndRefund(client: Stripe, subscriptionId: string): Promise<void> {
+  let sub = await client.subscriptions.retrieve(subscriptionId);
+  if (sub.status !== 'canceled') {
+    if (sub.metadata?.[SECOND_PLAN] !== 'yes') await client.subscriptions.update(subscriptionId, { metadata: { [SECOND_PLAN]: 'yes' } });
+    try {
+      sub = await client.subscriptions.cancel(subscriptionId);
+    } catch (error) {
+      // Cancelled a moment ago by another hand: asked again, Stripe says so.
+      sub = await client.subscriptions.retrieve(subscriptionId);
+      if (sub.status !== 'canceled') throw error;
     }
-    return true;
-  } catch (error) {
-    console.error(`A SECOND Pro subscription (${sub.id}) was bought by somebody who has one, and could not be cancelled and refunded. It needs doing by hand in Stripe.`, error);
-    return false;
+  }
+  const invoice = typeof sub.latest_invoice === 'string' ? sub.latest_invoice : sub.latest_invoice?.id;
+  if (!invoice) return;
+  const paid = await client.invoicePayments.list({ invoice, limit: 10 });
+  for (const one of paid.data) {
+    const intent = one.payment?.payment_intent;
+    if (!intent) continue;
+    const payment_intent = typeof intent === 'string' ? intent : intent.id;
+    const already = await client.refunds.list({ payment_intent, limit: 1 });
+    if (already.data.length > 0) continue;
+    try {
+      await client.refunds.create({ payment_intent, reason: 'duplicate' });
+    } catch (error) {
+      if ((error as { code?: string }).code !== 'charge_already_refunded') throw error;
+    }
   }
 }
 
@@ -196,8 +222,12 @@ interface Applied {
  *
  * Nobody has two plans. News of an active subscription for an account that
  * already has another active one is not written down: the newcomer is
- * cancelled and refunded, and the one on file stands. And late news of a
- * subscription that is not the one on file, and is over, changes nothing.
+ * cancelled and refunded, and the one on file stands. Stripe is asked first
+ * whether the one on file really is still going, since news can come late
+ * and out of order: if it is over, the newcomer takes its place. And late
+ * news of a subscription that is not the one on file, and is over, changes
+ * nothing. If Stripe cannot be reached this throws, and Stripe sends the
+ * news again later.
  */
 async function applySubscription(sub: Stripe.Subscription, client: Stripe): Promise<Applied> {
   const db = await getDb();
@@ -214,6 +244,8 @@ async function applySubscription(sub: Stripe.Subscription, client: Stripe): Prom
     updatedAt: new Date(),
   };
   const active = tierForStripeStatus(sub.status) === 'pro';
+  // A second plan that was cancelled here, perhaps with its refund cut short: the refund is finished now. Done already, this does nothing.
+  if (sub.status === 'canceled' && sub.metadata?.[SECOND_PLAN] === 'yes') await cancelAndRefund(client, sub.id);
   const who = { id: user.id, uuid: user.uuid, guest: user.isAnonymous, email: user.email };
 
   // Whose it is: the account that has this customer, or failing that the one the subscription names.
@@ -230,9 +262,13 @@ async function applySubscription(sub: Stripe.Subscription, client: Stripe): Prom
 
   const onFile = found?.row;
   const another = Boolean(onFile?.stripeSubscriptionId) && onFile?.stripeSubscriptionId !== sub.id;
-  if (another && active && tierForStripeStatus(onFile?.status) === 'pro') {
-    await cancelAndRefund(client, sub);
-    return { owner, active: true };
+  if (another && active && onFile?.stripeSubscriptionId && tierForStripeStatus(onFile.status) === 'pro') {
+    const kept = await client.subscriptions.retrieve(onFile.stripeSubscriptionId);
+    if (tierForStripeStatus(kept.status) === 'pro') {
+      await cancelAndRefund(client, sub.id);
+      return { owner, active: true };
+    }
+    // The plan on file ended and the news of it has not come yet. The newcomer is the only plan: it is written down below.
   }
   if (another && !active) return { owner, active: tierForStripeStatus(onFile?.status) === 'pro' };
 
@@ -280,7 +316,8 @@ export async function handleStripeEvent(event: Stripe.Event, client: Stripe, tel
   if (event.type === 'checkout.session.completed') {
     const bought = event.data.object.subscription;
     if (!bought) return;
-    const { owner, active } = await applySubscription(typeof bought === 'string' ? await client.subscriptions.retrieve(bought) : bought, client);
+    // Asked of Stripe as it stands now, not as it stood when the news was written: news can be late, and come twice.
+    const { owner, active } = await applySubscription(await client.subscriptions.retrieve(typeof bought === 'string' ? bought : bought.id), client);
     // A guest bought with no account. The address Stripe collected is kept, and a link goes to it that makes this an
     // account. Stripe sends its news more than once: the link is sent the first time the address is heard, and not again.
     const email = event.data.object.customer_details?.email;
@@ -302,6 +339,16 @@ export async function handleStripeEvent(event: Stripe.Event, client: Stripe, tel
     event.type === 'customer.subscription.updated' ||
     event.type === 'customer.subscription.deleted'
   ) {
-    await applySubscription(event.data.object, client);
+    // The same: an old "active" that arrives after a "canceled" must not switch Pro back on.
+    await applySubscription(await client.subscriptions.retrieve(event.data.object.id), client);
   }
+}
+
+/** Whether there is anything bought on somebody: a plan, a checkout they went to, or an order from the shop. */
+export async function holdsPurchase(userId: number): Promise<boolean> {
+  const db = await getDb();
+  const [plan] = await db.select({ id: subscription.id }).from(subscription).where(eq(subscription.userId, userId)).limit(1);
+  if (plan) return true;
+  const [bought] = await db.select({ id: order.id }).from(order).where(eq(order.userId, userId)).limit(1);
+  return Boolean(bought);
 }

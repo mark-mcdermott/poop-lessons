@@ -2,6 +2,7 @@ import type { CourseSummary, Progress, Suggestion } from '@pooplessons/lessons';
 import { useState } from 'react';
 import { useKept } from '../client/kept';
 import { useQuery, type Account } from '../client/useMe';
+import { GuestOfferCard } from './GuestOfferCard';
 import { StartCourse } from './StartCourse';
 
 /** How far through a course somebody is, as a bar. */
@@ -23,16 +24,15 @@ function regular(days: number): string {
  * start something new, and any review that is due.
  */
 export function DashboardPage(account: Account) {
-  const { me } = account;
+  const { me, refresh } = account;
   // What was listed last time shows at once; the fresh list replaces it when it arrives.
   const { data, error } = useKept<{ courses: CourseSummary[] }>('/api/courses');
   const { data: progress } = useKept<Progress>('/api/progress');
   // Topics to try, so the box a topic goes in is not a blank page. What was offered last time shows at once.
   const { data: ideas } = useKept<{ suggestions: Suggestion[] }>('/api/suggestions');
   const [picked, setPicked] = useState<{ topic: string; turn: number }>();
-  // Back from a link that kept a guest's progress, or joined it to an account they had: said once, at the top.
+  // Back from a link that kept a guest's progress: said once, at the top.
   const kept = useQuery('kept') !== null;
-  const joined = useQuery('joined') !== null;
   const courses = data?.courses ?? (error ? [] : null);
 
   if (!me) return null;
@@ -42,11 +42,13 @@ export function DashboardPage(account: Account) {
 
   return (
     <main className="wrap-wide stack" style={{ '--gap': '1.75rem' } as React.CSSProperties}>
-      {(kept || joined) && !me.guest && (
+      {kept && !me.guest && (
         <p className="said" data-tone="good" role="status">
-          {kept ? 'Your progress is kept. You can get back to it from anywhere with a link to your email.' : 'You are logged in, and what you did as a guest is with your account.'}
+          Your progress is kept. You can get back to it from anywhere with a link to your email.
         </p>
       )}
+      {/* Logged in from a browser that had been learning as a guest: asked, and nothing brought over unless they say so. */}
+      <GuestOfferCard me={me} refresh={refresh} />
       {me.guest && (
         // A guest's progress lives in this browser until it is kept under an address. Said plainly, once, where they land.
         <p className="said" role="note">

@@ -24,7 +24,7 @@ import {
   type LessonView,
   type Tier,
 } from '@pooplessons/lessons';
-import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, ne, notExists, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, ne, notExists, or, sql } from 'drizzle-orm';
 import { isAdmin } from './admin';
 import { getDb } from './db';
 import { attempt, course, learner, lesson, lessonFeedback, lessonProgress, question, segment, lessonPlace, user } from './db/schema';
@@ -204,6 +204,18 @@ export async function createCourse(
     .values(outline.lessons.map((entry, position) => ({ courseId: saved.id, position, title: entry.title, aim: entry.aim })))
     .returning();
 
+  // Two requests at the same moment can both pass the check above, each before the other's course exists. So it is
+  // asked again now that this one does: if that put them over, the later of the two is taken back and refused.
+  // A course begun in the same moment may not have its lessons yet, so one that is that new is counted as under way.
+  const justNow = gte(course.createdAt, new Date(Date.now() - 5 * 60 * 1000));
+  const unplanned = limit === null ? [] : await db.select({ id: course.id }).from(course).where(and(eq(course.userId, account.id), ne(course.id, saved.id), justNow, notExists(db.select({ one: sql`1` }).from(lesson).where(eq(lesson.courseId, course.id)))));
+  if (limit !== null && (await coursesUnderWay(account.id)) + unplanned.length > limit) {
+    const [earlier] = await db.select({ id: course.id }).from(course).where(and(eq(course.userId, account.id), lt(course.id, saved.id), justNow)).limit(1);
+    if (earlier) {
+      await db.delete(course).where(eq(course.id, saved.id));
+      throw new Refused('course_limit', 'Another course was being started at the same moment, and that is as many as you can have under way. Finish one first.', 403);
+    }
+  }
   const first = lessons.find((entry) => entry.position === 0);
   if (first) afterResponse(ensureWritten(first.id), 'Writing a first lesson');
   return summarise(saved, lessons, new Map());

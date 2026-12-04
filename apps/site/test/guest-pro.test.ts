@@ -3,6 +3,7 @@ import type Stripe from 'stripe';
 import { eq } from 'drizzle-orm';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { GET as openLink } from '../src/pages/api/guest/claim';
+import { POST as keep } from '../src/pages/api/guest/save';
 import { POST as wayIn } from '../src/pages/api/link';
 import { getAuth } from '../src/server/auth';
 import { createCheckoutUrl, createPortalUrl, handleStripeEvent, tierOf } from '../src/server/billing';
@@ -22,22 +23,45 @@ const O = 'http://localhost:4321';
 let sent: EmailMessage[] = [];
 let checkouts: Stripe.Checkout.SessionCreateParams[] = [];
 let cancelled: string[] = [];
-let refunded: unknown[] = [];
+let refunded: { payment_intent: string }[] = [];
+/** Makes the stand-in for Stripe fail the next time it is asked for this, and only then. */
+let failing: 'cancel' | 'refund' | null = null;
 const known = new Map<string, Stripe.Subscription>();
 
 const stripe = {
   checkout: { sessions: { create: async (asked: Stripe.Checkout.SessionCreateParams) => (checkouts.push(asked), { url: 'https://checkout.stripe.test/pay' }) } },
   customers: { create: async () => ({ id: 'cus_account' }) },
-  subscriptions: { retrieve: async (id: string) => known.get(id)!, cancel: async (id: string) => void cancelled.push(id) },
+  subscriptions: {
+    retrieve: async (id: string) => known.get(id)!,
+    update: async (id: string, asked: { metadata: Record<string, string> }) => void known.set(id, { ...known.get(id)!, metadata: { ...known.get(id)!.metadata, ...asked.metadata } }),
+    // Cancelling changes how the subscription stands, as it does at Stripe. It can be made to fail, once.
+    cancel: async (id: string) => {
+      if (failing === 'cancel') throw ((failing = null), new Error('Stripe is down.'));
+      cancelled.push(id);
+      known.set(id, { ...known.get(id)!, status: 'canceled' });
+      return known.get(id)!;
+    },
+  },
   invoicePayments: { list: async ({ invoice }: { invoice: string }) => ({ data: [{ payment: { payment_intent: `pi_for_${invoice}` } }] }) },
-  refunds: { create: async (asked: unknown) => void refunded.push(asked) },
+  refunds: {
+    list: async ({ payment_intent }: { payment_intent: string }) => ({ data: refunded.filter((one) => one.payment_intent === payment_intent) }),
+    create: async (asked: { payment_intent: string }) => {
+      if (failing === 'refund') throw ((failing = null), new Error('Stripe is down.'));
+      refunded.push(asked);
+    },
+  },
   billingPortal: { sessions: { create: async () => ({ url: 'https://billing.stripe.test/portal' }) } },
 } as unknown as Stripe;
 
 function sub(id: string, customer: string, status: string, named: string): Stripe.Subscription {
   return { id, customer, status, metadata: { user: named }, latest_invoice: `in_${id}`, items: { data: [{ current_period_end: 1_800_000_000 }] } } as unknown as Stripe.Subscription;
 }
-const event = (type: string, object: unknown) => ({ type, data: { object } }) as unknown as Stripe.Event;
+/** News from Stripe. What it says of a subscription is recorded as how that subscription stands, unless Stripe already knows better. */
+const event = (type: string, object: unknown, stale = false) => {
+  const about = object as { id?: string };
+  if (!stale && type.startsWith('customer.subscription.') && about.id) known.set(about.id, object as Stripe.Subscription);
+  return { type, data: { object } } as unknown as Stripe.Event;
+};
 const hook = new Request(`${O}/api/webhooks/stripe`, { method: 'POST' });
 const tell = (guest: { uuid: string; email: string }, email: string) => tellBuyer(hook, guest, email);
 
@@ -81,7 +105,8 @@ beforeEach(async () => {
   const db = await getDb();
   await db.delete(rateLimit);
   await db.delete(guestUsage);
-  await setGuestLimits({ ...DEFAULT_GUEST_LIMITS, open: true, identitiesPerIpPerDay: 1000 });
+  await setGuestLimits({ ...DEFAULT_GUEST_LIMITS, open: true, proOpen: true, identitiesPerIpPerDay: 1000 });
+  failing = null;
   sent = [];
   checkouts = [];
   cancelled = [];
@@ -136,10 +161,17 @@ describe('a guest who has paid', () => {
     expect(await guestConversion()).toMatchObject({ guests: 1, registered: 0, pro: 1, proRate: 1 });
   });
 
-  it('cannot see the card or the invoices until the link is opened, and can after', async () => {
+  it('can change or cancel the plan from the browser they bought in, with no account made, and one who bought nothing cannot', async () => {
+    const { guest } = await begin();
+    await buy(guest, 'buyer@example.com');
+    expect(await createPortalUrl(guest, O, stripe)).toBe('https://billing.stripe.test/portal');
+    const { guest: other } = await begin();
+    await expect(createPortalUrl(other, O, stripe)).rejects.toMatchObject({ code: 'no_plan' });
+  });
+
+  it('makes it an account by opening the link in the browser they bought in', async () => {
     const { cookie, guest } = await begin();
     await buy(guest, 'buyer@example.com');
-    await expect(createPortalUrl(guest, O, stripe)).rejects.toMatchObject({ code: 'claim_first' });
     const opened = await open(linkIn(sent[0]!), cookie);
     expect(opened.headers.get('location')).toBe(`${O}/dashboard/?kept=1`);
     const account = (await who(cookie))!;
@@ -147,24 +179,41 @@ describe('a guest who has paid', () => {
     expect(await tierOf(account.id)).toBe('pro');
     expect(await createPortalUrl(account, O, stripe)).toBe('https://billing.stripe.test/portal');
     expect(await guestConversion()).toMatchObject({ registered: 1, pro: 1 });
+    expect(await (await getDb()).select().from(user)).toHaveLength(1);
   });
 
-  it('who lost the browser they bought in gets the purchase back by asking for a link with that address', async () => {
-    const { guest } = await begin();
-    await buy(guest, 'buyer@example.com');
+  it('whose address was mistyped at the checkout is safe: whoever reads that address cannot take the purchase', async () => {
+    const { cookie, guest } = await begin();
+    await buy(guest, 'stranger@example.com');
+    // The stranger opens the link, in a browser that has never been here, and then in one where they are a guest too.
+    const elsewhere = await open(linkIn(sent[0]!));
+    expect(elsewhere.headers.get('location')).toBe(`${O}/login/?link=browser`);
+    expect(cookieOf(elsewhere)).toBe('');
+    const { cookie: theirs } = await begin();
+    expect((await open(linkIn(sent[0]!), theirs)).headers.get('location')).toBe(`${O}/login/?link=browser`);
+    // Asking for the way in with that address sends the same link again: no better.
     sent = [];
-    expect(await askWayIn('BUYER@example.com')).toEqual({ sent: true });
-    expect(sent[0]).toMatchObject({ to: 'buyer@example.com', subject: 'Your Poop Lessons Pro is on. One more step' });
-    // Opened in a browser that has never been here.
-    const opened = await open(linkIn(sent[0]!));
-    const account = (await who(cookieOf(opened)))!;
-    expect(account).toMatchObject({ id: guest.id, email: 'buyer@example.com', guest: false });
-    expect(await tierOf(account.id)).toBe('pro');
-    expect(await (await getDb()).select().from(user)).toHaveLength(1);
-    // From then on the same form just logs them in.
+    expect(await askWayIn('stranger@example.com')).toEqual({ sent: true });
+    expect(sent[0]).toMatchObject({ to: 'stranger@example.com', subject: 'Your Poop Lessons Pro is on. One more step' });
+    expect(sent[0]!.text).toContain('help@pooplessons.test');
+    expect((await open(linkIn(sent[0]!))).headers.get('location')).toBe(`${O}/login/?link=browser`);
+    // Nothing changed hands. The buyer still has Pro where they bought it, and is still a guest.
+    const [still] = await (await getDb()).select().from(user).where(eq(user.id, guest.id));
+    expect(still).toMatchObject({ isAnonymous: true });
+    expect(await tierOf(guest.id)).toBe('pro');
+    expect((await who(cookie))!.id).toBe(guest.id);
+  });
+
+  it('whose address was mistyped can put it right from their own browser, under the address they meant', async () => {
+    const { cookie, guest } = await begin();
+    await buy(guest, 'stranger@example.com');
     sent = [];
-    await askWayIn('buyer@example.com');
-    expect(sent[0]).toMatchObject({ subject: 'Your link to Poop Lessons' });
+    const request = new Request(`${O}/api/guest/save`, { method: 'POST', headers: { origin: O, 'content-type': 'application/json', cookie }, body: JSON.stringify({ email: 'buyer@example.com' }) });
+    await keep({ request, url: new URL(request.url), params: {} } as never);
+    expect(sent[0]).toMatchObject({ to: 'buyer@example.com' });
+    await open(linkIn(sent[0]!), cookie);
+    expect(await who(cookie)).toMatchObject({ id: guest.id, email: 'buyer@example.com', guest: false });
+    expect(await tierOf(guest.id)).toBe('pro');
   });
 
   it('with an address that already has an account, is not joined to it: its owner is sent the way in, and Pro stays where it was bought', async () => {
@@ -202,6 +251,81 @@ describe('the way in by email', () => {
   });
 });
 
+describe('buying with no account, as a switch of its own', () => {
+  it('is refused while it is off, though guests may learn, and nobody who has paid is touched by switching it off', async () => {
+    const { guest: paid } = await begin();
+    await buy(paid, 'buyer@example.com');
+    await setGuestLimits({ ...DEFAULT_GUEST_LIMITS, open: true, proOpen: false, identitiesPerIpPerDay: 1000 });
+    const { guest } = await begin();
+    await expect(createCheckoutUrl(guest, O, { client: stripe, price: 'price_pro' })).rejects.toMatchObject({ code: 'guest_pro_closed' });
+    expect(await getMe(guest)).toMatchObject({ guest: true, tier: 'free' });
+    expect(await (await getDb()).select().from(subscription).where(eq(subscription.userId, guest.id))).toHaveLength(0);
+    // An account buys as it always did.
+    const [row] = await (await getDb()).insert(user).values({ name: 'Acc', email: 'acc@example.com', emailVerified: true }).returning();
+    expect(await createCheckoutUrl({ id: row!.id, uuid: row!.uuid, name: 'Acc', email: 'acc@example.com', guest: false }, O, { client: stripe, price: 'price_pro' })).toBe('https://checkout.stripe.test/pay');
+    // Everything off: the guest who paid keeps Pro, hears Stripe's news, and can still manage and secure the plan.
+    await setGuestLimits({ ...DEFAULT_GUEST_LIMITS, open: false, proOpen: false });
+    expect(await getMe(paid)).toMatchObject({ tier: 'pro', courseLimit: null });
+    expect(await createPortalUrl(paid, O, stripe)).toBe('https://billing.stripe.test/portal');
+    await handleStripeEvent(event('customer.subscription.updated', sub('sub_guest', 'cus_sub_guest', 'past_due', paid.uuid)), stripe, tell);
+    expect(await tierOf(paid.id)).toBe('pro');
+  });
+});
+
+describe('news from Stripe that is late, repeated or out of order', () => {
+  it('cannot switch Pro back on: an old "active" arriving after the plan ended changes nothing', async () => {
+    const { guest } = await begin();
+    await buy(guest, 'buyer@example.com');
+    await handleStripeEvent(event('customer.subscription.deleted', sub('sub_guest', 'cus_sub_guest', 'canceled', guest.uuid)), stripe, tell);
+    expect(await tierOf(guest.id)).toBe('free');
+    // Written before the cancelling, delivered after it. Stripe, asked, says how the plan stands now.
+    await handleStripeEvent(event('customer.subscription.updated', sub('sub_guest', 'cus_sub_guest', 'active', guest.uuid), true), stripe, tell);
+    await handleStripeEvent(event('checkout.session.completed', { subscription: 'sub_guest', customer_details: { email: 'buyer@example.com' }, metadata: {} }), stripe, tell);
+    expect(await tierOf(guest.id)).toBe('free');
+  });
+
+  it('does not cancel a new plan because of an old one whose ending has not been heard yet', async () => {
+    const { guest } = await begin();
+    await buy(guest, 'buyer@example.com', 'sub_first');
+    // The first plan ended at Stripe; the news of that is still on its way. Then they bought again.
+    known.set('sub_first', sub('sub_first', 'cus_sub_first', 'canceled', guest.uuid));
+    known.set('sub_next', sub('sub_next', 'cus_sub_next', 'active', guest.uuid));
+    await handleStripeEvent(event('checkout.session.completed', { subscription: 'sub_next', customer_details: { email: 'buyer@example.com' }, metadata: {} }), stripe, tell);
+    expect(cancelled).toEqual([]);
+    expect(refunded).toEqual([]);
+    expect((await (await getDb()).select().from(subscription))[0]).toMatchObject({ stripeSubscriptionId: 'sub_next', status: 'active' });
+    // The late news of the first ending then changes nothing.
+    await handleStripeEvent(event('customer.subscription.deleted', sub('sub_first', 'cus_sub_first', 'canceled', guest.uuid)), stripe, tell);
+    expect(await tierOf(guest.id)).toBe('pro');
+  });
+
+  it('refunds a second plan once, however often the news comes and wherever it stopped the first time', async () => {
+    const { guest } = await begin();
+    await buy(guest, 'buyer@example.com', 'sub_first');
+    known.set('sub_second', sub('sub_second', 'cus_other', 'active', guest.uuid));
+    const news = () => handleStripeEvent(event('checkout.session.completed', { subscription: 'sub_second', customer_details: { email: 'buyer@example.com' }, metadata: {} }), stripe, tell);
+    // Stripe fails as the plan is cancelled: nothing is done, and it is said, so that Stripe sends the news again.
+    failing = 'cancel';
+    await expect(news()).rejects.toThrow('Stripe is down.');
+    expect(cancelled).toEqual([]);
+    // Again: cancelled this time, and Stripe fails as the money goes back.
+    failing = 'refund';
+    await expect(news()).rejects.toThrow('Stripe is down.');
+    expect(cancelled).toEqual(['sub_second']);
+    expect(refunded).toEqual([]);
+    // Again: it is not cancelled twice, and the refund is finished. Then twice more for luck.
+    await news();
+    await news();
+    await handleStripeEvent(event('customer.subscription.deleted', known.get('sub_second')), stripe, tell);
+    await news();
+    expect(cancelled).toEqual(['sub_second']);
+    expect(refunded).toEqual([{ payment_intent: 'pi_for_in_sub_second', reason: 'duplicate' }]);
+    // The plan they meant to keep was never touched.
+    expect((await (await getDb()).select().from(subscription))[0]).toMatchObject({ stripeSubscriptionId: 'sub_first', status: 'active' });
+    expect(await tierOf(guest.id)).toBe('pro');
+  });
+});
+
 describe('two plans for one person', () => {
   it('are never both kept: the second is cancelled and refunded, and the first stands', async () => {
     const { guest } = await begin();
@@ -209,7 +333,7 @@ describe('two plans for one person', () => {
     known.set('sub_second', sub('sub_second', 'cus_other', 'active', guest.uuid));
     await handleStripeEvent(event('checkout.session.completed', { subscription: 'sub_second', customer_details: { email: 'buyer@example.com' }, metadata: {} }), stripe, tell);
     expect(cancelled).toEqual(['sub_second']);
-    expect(refunded).toEqual([{ payment_intent: 'pi_for_in_sub_second' }]);
+    expect(refunded).toEqual([{ payment_intent: 'pi_for_in_sub_second', reason: 'duplicate' }]);
     const db = await getDb();
     const rows = await db.select().from(subscription);
     expect(rows).toHaveLength(1);

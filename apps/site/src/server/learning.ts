@@ -19,7 +19,7 @@ import {
 } from '@pooplessons/lessons';
 import { and, asc, eq, gte, inArray, isNotNull, min } from 'drizzle-orm';
 import { billingOpen, tierOf, purchaseEmailOf } from './billing';
-import { purchaseWaitingFor } from './merge';
+import { offerFor } from './merge';
 import { appealOf, depthOf, ensureWritten, listCourses, ownedLesson, shownAttempt, touchCourse } from './courses';
 import { avatarOf } from './avatars';
 import { getDb } from './db';
@@ -189,7 +189,7 @@ export async function getMe(account: SignedInUser, now: Date = new Date()): Prom
     email: account.guest ? '' : account.email,
     guest: account.guest,
     claimEmail: account.guest ? await purchaseEmailOf(account.id) : null,
-    proWaiting: account.guest ? false : (await purchaseWaitingFor(account.id)) !== null,
+    guestOffer: account.guest ? null : await offerFor(account.id),
     tier,
     xp: stats.xp,
     level: levelProgress(stats.xp),
@@ -199,7 +199,8 @@ export async function getMe(account: SignedInUser, now: Date = new Date()): Prom
     reviewsDue,
     coursesUnderWay: courses.filter((entry) => entry.lessonsCompleted < entry.lessonsTotal).length,
     courseLimit: courseLimitFor(tier, account.guest, await guestLimits()),
-    billingOpen: billingOpen(),
+    // For a guest, buying has a switch of its own.
+    billingOpen: billingOpen() && (!account.guest || (await guestLimits()).proOpen),
     hasPassword: await hasPassword(account.id),
     admin: isAdmin(account),
     depth,

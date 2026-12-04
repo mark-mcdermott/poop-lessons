@@ -120,6 +120,13 @@
       "when": 1796394175339,
       "tag": "0016_purchase_email",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796395868975,
+      "tag": "0017_guest_offers",
+      "breakpoints": true
     }
   ]
 }

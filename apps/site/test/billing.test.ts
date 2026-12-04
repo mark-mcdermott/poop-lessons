@@ -28,7 +28,10 @@ function sub(id: string, customer: string, status: string, named?: string): Stri
   return { id, customer, status, metadata: named ? { user: named } : {}, items: { data: [{ current_period_end: periodEnd }] } } as unknown as Stripe.Subscription;
 }
 
+/** News from Stripe. What it says of a subscription is also what Stripe answers when asked how that subscription stands now. */
 function event(type: string, object: unknown): Stripe.Event {
+  const about = object as { id?: string; status?: string };
+  if (type.startsWith('customer.subscription.') && about.id) known.set(about.id, object as Stripe.Subscription);
   return { type, data: { object } } as unknown as Stripe.Event;
 }
 

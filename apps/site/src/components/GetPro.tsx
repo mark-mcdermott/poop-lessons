@@ -24,14 +24,16 @@ export function GetPro({ me, refresh }: Account) {
     setBusy(true);
     setError(null);
     try {
-      if (!me && !(await beginAsGuest())) {
+      if (!me && !(await beginAsGuest('buy'))) {
         setNeedsAccount(true);
         return;
       }
       const { url } = await api.post<{ url: string }>('/api/billing/checkout');
       window.location.assign(url);
     } catch (thrown) {
-      setError(said(thrown));
+      // A guest, where buying with no account is switched off: an account is the way.
+      if ((thrown as { code?: string }).code === 'guest_pro_closed') setNeedsAccount(true);
+      else setError(said(thrown));
     } finally {
       setBusy(false);
     }

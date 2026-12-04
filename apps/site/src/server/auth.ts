@@ -9,7 +9,7 @@ import { getDb } from './db';
 import * as schema from './db/schema';
 import { LINK_LIFETIME_SECONDS, sendExistingAccountEmail, sendJoinAccountEmail, sendPasswordResetEmail, sendSignInLinkEmail, sendVerificationEmail } from './email';
 import { addressOf, GUEST_EMAIL_DOMAIN, isPerson, mayBeginAsGuest, noteGuestBegan } from './guests';
-import { mergeGuest } from './merge';
+import { noteGuestLoggedIn } from './merge';
 import { isRecord, withPublicIds } from './public-ids';
 import { RATE_LIMIT_ON, SITE_RATE_RULES } from './rate-limit';
 import { afterResponse, siteUrl } from './site';
@@ -194,12 +194,12 @@ async function build() {
         emailDomainName: GUEST_EMAIL_DOMAIN,
         generateName: () => 'Guest',
         disableDeleteAnonymousUser: true,
-        // A guest's browser has just logged in to an account. Logging in is the proof that they are the same person,
-        // so what the guest did is joined to the account. If the joining fails the log-in still stands, and it is said loudly.
+        // A guest's browser has just logged in to an account. Nothing is moved by that: the owner is asked, on the
+        // next page, whether to bring what the guest learned, and apart from that what the guest bought.
         onLinkAccount: async ({ anonymousUser, newUser }) => {
           const [from, to] = [Number(anonymousUser.user.id), Number(newUser.user.id)];
           if (!Number.isInteger(from) || !Number.isInteger(to) || from === to) return;
-          await mergeGuest(from, to).catch((error: unknown) => console.error(`Guest ${from} logged in to account ${to} and what they did could NOT be joined to it.`, error));
+          await noteGuestLoggedIn(from, to).catch((error: unknown) => console.error(`Guest ${from} logged in to account ${to} and it could NOT be noted, so they will not be asked about what the guest did.`, error));
         },
       }),
       // Logging in by a link sent to the address, with no password. An

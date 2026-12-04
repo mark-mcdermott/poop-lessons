@@ -12,7 +12,7 @@ interface Kept {
 const percent = (rate: number | null) => (rate === null ? 'none yet' : `${(rate * 100).toFixed(1)}%`);
 
 /** Each number that can be set, in the order it is shown, with what it means. */
-const FIELDS: { name: Exclude<keyof GuestLimits, 'open'>; label: string; step?: string }[] = [
+const FIELDS: { name: Exclude<keyof GuestLimits, 'open' | 'proOpen'>; label: string; step?: string }[] = [
   { name: 'activeCourses', label: 'Courses a guest may have under way' },
   { name: 'coursesPerDay', label: 'Courses one guest may start in a day' },
   { name: 'lessonsPerDay', label: 'Lessons written for one guest in a day' },
@@ -84,6 +84,11 @@ export function GuestLimitsForm() {
         <input type="checkbox" checked={draft.open} onChange={(event) => setDraft({ ...draft, open: event.target.checked })} />
         <span>Let people learn without an account</span>
       </label>
+      <label className="check">
+        <input type="checkbox" checked={draft.proOpen} onChange={(event) => setDraft({ ...draft, proOpen: event.target.checked })} />
+        <span>Let people buy Pro without an account</span>
+      </label>
+      <p className="note">The two are apart. Switching either off stops new guests doing it, and changes nothing for anybody who has paid.</p>
       {FIELDS.map(({ name, label, step }) => (
         <label key={name} className="field">
           <span>{label}</span>
@@ -104,6 +109,58 @@ export function GuestLimitsForm() {
       <div>
         <button className="button" type="submit" disabled={busy}>
           Keep these limits
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/**
+ * For a buyer who wrote in: moves a Pro bought with no account to their
+ * account. It is the way back for somebody who lost the browser they bought
+ * in, once they have shown the purchase is theirs (the invoice number from
+ * Stripe's receipt and the card's last four, checked in Stripe, do that).
+ */
+export function MovePurchaseForm() {
+  const [purchaseEmail, setPurchaseEmail] = useState('');
+  const [accountEmail, setAccountEmail] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<{ tone: 'good' | 'bad'; text: string } | null>(null);
+
+  async function move(event: SubmitEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setNote(null);
+    try {
+      await api.post('/api/admin/purchase', { purchaseEmail, accountEmail });
+      setNote({ tone: 'good', text: 'Moved. The account has the plan now.' });
+    } catch (thrown) {
+      setNote({ tone: 'bad', text: said(thrown) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="stack" onSubmit={move}>
+      <h3>Move a guest's purchase to an account</h3>
+      <p className="note">Only after the buyer has shown it is theirs. The account must exist, with its address confirmed.</p>
+      <label className="field">
+        <span>Address given at the checkout</span>
+        <input type="email" required value={purchaseEmail} onChange={(event) => setPurchaseEmail(event.target.value)} />
+      </label>
+      <label className="field">
+        <span>Address of the account to move it to</span>
+        <input type="email" required value={accountEmail} onChange={(event) => setAccountEmail(event.target.value)} />
+      </label>
+      {note && (
+        <p className="said" data-tone={note.tone} role="status">
+          {note.text}
+        </p>
+      )}
+      <div>
+        <button className="button quiet" type="submit" disabled={busy}>
+          Move the purchase
         </button>
       </div>
     </form>

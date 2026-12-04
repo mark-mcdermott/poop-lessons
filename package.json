@@ -17,6 +17,7 @@
     "typecheck": "tsc --noEmit -p packages/lessons && tsc --noEmit -p packages/shop && pnpm --filter @pooplessons/mobile typecheck && pnpm --filter @pooplessons/site check",
     "test": "pnpm test:unit",
     "test:unit": "vitest run",
+    "test:live": "LIVE=1 vitest run apps/site/test/live",
     "fake:llm": "node scripts/fake-llm.mjs",
     "db:generate": "pnpm --filter @pooplessons/site db:generate",
     "db:migrate": "pnpm --filter @pooplessons/site db:migrate",

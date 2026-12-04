@@ -4218,3 +4218,18 @@ label.option {
     border-left: 0;
   }
 }
+
+/* Asked after logging in from a browser that had been learning as a guest: one clear yes, and a quieter no beneath it. */
+.offer {
+  max-width: 36rem;
+}
+
+.offer-answers {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: center;
+}
+
+.offer-answers .button {
+  width: 100%;
+}

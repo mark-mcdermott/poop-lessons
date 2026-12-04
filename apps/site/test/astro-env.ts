@@ -30,3 +30,4 @@ export const ADMIN_EMAILS: string | undefined = 'boss@example.com, chief@example
 export const TURNSTILE_SITE_KEY: string | undefined = undefined;
 export const TURNSTILE_SECRET_KEY: string | undefined = undefined;
 export const CRON_SECRET: string | undefined = undefined;
+export const SUPPORT_EMAIL: string | undefined = 'help@pooplessons.test';

@@ -7,7 +7,12 @@ import { IN_APP } from './server';
 // the server that a person is asking, and beginning.
 
 interface GuestInfo {
+  /** Whether somebody may learn with no account. */
   open: boolean;
+  /** Whether somebody may buy Pro with no account. A switch of its own. */
+  proOpen: boolean;
+  /** Where to write for help, if the site has said. */
+  support: string | null;
   /** The key Turnstile needs in the browser, or null where there is none (a laptop). */
   siteKey: string | null;
 }
@@ -16,8 +21,9 @@ let info: Promise<GuestInfo> | null = null;
 
 /** Whether somebody may begin with no account here, asked once a page. Never in the phone apps, which have an account from the start. */
 export function guestInfo(): Promise<GuestInfo> {
-  if (IN_APP) return Promise.resolve({ open: false, siteKey: null });
-  info ??= api.get<GuestInfo>('/api/guest').catch(() => ({ open: false, siteKey: null }));
+  const closed = { open: false, proOpen: false, siteKey: null, support: null };
+  if (IN_APP) return Promise.resolve(closed);
+  info ??= api.get<GuestInfo>('/api/guest').catch(() => closed);
   return info;
 }
 
@@ -89,9 +95,9 @@ async function personToken(siteKey: string): Promise<string | null> {
  * person. True when there is now a session; false when there is not, for any
  * reason, and an account should be offered as it always was.
  */
-export async function beginAsGuest(): Promise<boolean> {
-  const { open, siteKey } = await guestInfo();
-  if (!open) return false;
+export async function beginAsGuest(to: 'learn' | 'buy' = 'learn'): Promise<boolean> {
+  const { open, proOpen, siteKey } = await guestInfo();
+  if (!(to === 'buy' ? proOpen : open)) return false;
   const token = siteKey ? await personToken(siteKey) : null;
   if (siteKey && !token) return false;
   const { error } = await auth.signIn.anonymous({ fetchOptions: { headers: token ? { 'x-turnstile-token': token } : {} } });

@@ -28,8 +28,14 @@ export const POST: APIRoute = async ({ request }) => {
   const shopOrder =
     (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') &&
     event.data.object.metadata?.order;
-  if (shopOrder) await fulfil(event.data.object as Stripe.Checkout.Session);
-  // A guest who bought is sent their link from here, where there is a request to build its address from.
-  else await handleStripeEvent(event, stripe, (guest, email) => tellBuyer(request, guest, email));
+  try {
+    if (shopOrder) await fulfil(event.data.object as Stripe.Checkout.Session);
+    // A guest who bought is sent their link from here, where there is a request to build its address from.
+    else await handleStripeEvent(event, stripe, (guest, email) => tellBuyer(request, guest, email));
+  } catch (error) {
+    // Said plainly to Stripe, which sends the news again later. Everything done with it can be done twice.
+    console.error(`Stripe's news of ${event.type} (${event.id}) could not be acted on. Stripe will send it again.`, error);
+    return json({ message: 'Not done. Send it again.' }, 500);
+  }
   return json({ received: true });
 };
