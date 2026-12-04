@@ -17,9 +17,10 @@ import Base from '../layouts/Base.astro';
           those minutes.
         </p>
         <p>
-          Name anything you want to understand. An AI model plans a short course on it, {COURSE_TARGET.minLessons} to
-          {COURSE_TARGET.maxLessons} lessons long. Each lesson teaches one idea and takes about
-          {COURSE_TARGET.lessonMinutes} minutes.
+          {/* A number that starts a line loses the space before it when the page is built, so each stays on the line of the word before it. */}
+          Name anything you want to understand. An AI model plans a short course on
+          it, {COURSE_TARGET.minLessons} to {COURSE_TARGET.maxLessons} lessons long.
+          Each lesson teaches one idea and takes about {COURSE_TARGET.lessonMinutes} minutes.
         </p>
         <h2>How a lesson goes</h2>
         <p>
