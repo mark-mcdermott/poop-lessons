@@ -320,6 +320,23 @@ export const learner = pgTable('learners', {
   updatedAt: moment('updated_at').notNull().defaultNow(),
 });
 
+/**
+ * What a model said a learner might study next, kept so that it is asked only
+ * when what they have studied changes. One row each.
+ */
+export const suggestion = pgTable('suggestions', {
+  id: rowId(),
+  uuid: publicId(),
+  userId: owner().unique(),
+  /** The topics, best fit first. Empty when the model had nothing usable to say. */
+  topics: jsonb('topics').$type<string[]>().notNull(),
+  /** What had been studied when these were asked for, in short. When it no longer matches, they are asked for again. */
+  basis: text('basis').notNull(),
+  /** Which model suggested them. Null when none answered. */
+  model: text('model'),
+  updatedAt: moment('updated_at').notNull().defaultNow(),
+});
+
 /** Where each bit of XP came from. The total is on the learner's row; this is the record of it. */
 export const xpEvent = pgTable(
   'xp_events',

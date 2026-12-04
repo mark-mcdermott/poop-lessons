@@ -154,8 +154,16 @@ function secondLook(prompt) {
   };
 }
 
+/** Topics to study next: a few made from what the prompt says was studied, so a page has something that looks the part. */
+function suggestions(prompt) {
+  const studied = [...prompt.matchAll(/^- (.+?) \(asked for as/gm)].map((found) => found[1]);
+  const made = studied.flatMap((title) => [`More ${title.toLowerCase()}`, `${title} in practice`, `Beyond ${title.toLowerCase()}`]);
+  return { topics: made.slice(0, 8) };
+}
+
 function reply(body) {
   const prompt = body.messages?.at(-1)?.content ?? '';
+  if (/^Suggest topics for this learner/.test(prompt)) return JSON.stringify(suggestions(prompt));
   if (/^Plan a short course/.test(prompt)) return JSON.stringify(outline(prompt));
   if (/^You are writing lesson/.test(prompt)) return JSON.stringify(/SECTION OF A TEXTBOOK/.test(prompt) ? chapter(prompt) : lesson(prompt));
   if (/second marker/.test(body.system ?? '')) return JSON.stringify(secondLook(prompt));

@@ -1,3 +1,4 @@
+import { STARTER_TOPICS } from '@pooplessons/lessons';
 import { useEffect, useState } from 'react';
 import { MOTTO } from '../brand';
 import type { Account } from '../client/useMe';
@@ -8,17 +9,13 @@ import { PENDING, StartCourse } from './StartCourse';
 const words = MOTTO.split(' ');
 const [mottoStart, mottoEnd] = [words.slice(0, -1).join(' '), words.at(-1)];
 
-/** Topics to show off what can be asked for, each with a little picture. */
-const TRIES = [
-  { topic: 'History of hip-hop', icon: 'headphones' },
-  { topic: 'Jazz theory', icon: 'notes' },
-  { topic: 'Sound design', icon: 'wave' },
-  { topic: 'The French Revolution', icon: 'crown' },
-  { topic: 'Spanish conjugations', icon: 'globe' },
-  { topic: 'AI side hustles', icon: 'chip' },
-] as const;
+/** The little picture each of the starter topics has, in their order. The topics are also what a dashboard offers somebody who has studied nothing yet, so they are kept with the rest of what is suggested. */
+const ICONS = ['headphones', 'notes', 'wave', 'crown', 'globe', 'chip'] as const;
 
-type IconName = (typeof TRIES)[number]['icon'];
+type IconName = (typeof ICONS)[number];
+
+/** Topics to show off what can be asked for, each with a little picture. */
+const TRIES = STARTER_TOPICS.map((topic, at) => ({ topic, icon: ICONS[at] ?? 'chip' }));
 
 /** The little pictures on the suggestions: ink line, a touch of yellow. */
 function TopicIcon({ name }: { name: IconName }) {

@@ -3792,6 +3792,51 @@ label.option {
   cursor: pointer;
 }
 
+/* ---- Topics offered beside the box ------------------------------------------------ */
+
+/* A few topics to try, under the box a topic goes in: small buttons that wrap, each a topic that goes in the box when pressed. */
+.ideas {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.ideas p {
+  margin: 0;
+}
+
+.ideas ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.idea {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.95rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.idea:hover {
+  background: var(--color-yellow);
+}
+
+.idea svg {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
 /* ---- Editorial pages ---------------------------------------------------------------- */
 
 /*

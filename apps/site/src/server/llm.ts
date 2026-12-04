@@ -42,9 +42,10 @@ const THINKING_ROOM = 16_000;
 
 /**
  * The jobs a model does here. Each can be given a model of its own, but for
- * the second look, which has the stronger default and no setting.
+ * the second look, which has the stronger default and no setting, and for
+ * suggesting topics, which has the cheap one and no setting.
  */
-export type Job = 'lesson' | 'textbook' | 'grader' | 'tutor' | 'appeal';
+export type Job = 'lesson' | 'textbook' | 'grader' | 'tutor' | 'appeal' | 'suggest';
 
 export interface Model {
   provider: 'anthropic' | 'openai';
@@ -65,11 +66,13 @@ const ANTHROPIC_DEFAULT: Record<Job, string> = {
   tutor: 'claude-sonnet-5-5',
   // A second opinion is worth having only from a stronger marker than the first.
   appeal: 'claude-sonnet-5-5',
+  // Naming a few topics is light work, and is done for everybody: the quick and cheap one.
+  suggest: 'claude-haiku-5-5',
 };
-const OPENAI_DEFAULT: Record<Job, string> = { lesson: 'gpt-4o', textbook: 'gpt-4o', grader: 'gpt-4o-mini', tutor: 'gpt-4o-mini', appeal: 'gpt-4o' };
+const OPENAI_DEFAULT: Record<Job, string> = { lesson: 'gpt-4o', textbook: 'gpt-4o', grader: 'gpt-4o-mini', tutor: 'gpt-4o-mini', appeal: 'gpt-4o', suggest: 'gpt-4o-mini' };
 
 function named(job: Job): string | undefined {
-  return { lesson: LESSON_MODEL, textbook: TEXTBOOK_MODEL, grader: GRADER_MODEL, tutor: TUTOR_MODEL, appeal: undefined }[job] || undefined;
+  return { lesson: LESSON_MODEL, textbook: TEXTBOOK_MODEL, grader: GRADER_MODEL, tutor: TUTOR_MODEL, appeal: undefined, suggest: undefined }[job] || undefined;
 }
 
 async function refusedBy(provider: string, response: Response): Promise<Error> {

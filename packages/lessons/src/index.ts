@@ -8,3 +8,4 @@ export * from './plan';
 export * from './review';
 export * from './tutor';
 export * from './diagrams';
+export * from './suggestions';

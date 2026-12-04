@@ -1,4 +1,5 @@
-import type { CourseSummary, Progress } from '@pooplessons/lessons';
+import type { CourseSummary, Progress, Suggestion } from '@pooplessons/lessons';
+import { useState } from 'react';
 import { useKept } from '../client/kept';
 import type { Account } from '../client/useMe';
 import { StartCourse } from './StartCourse';
@@ -26,6 +27,9 @@ export function DashboardPage(account: Account) {
   // What was listed last time shows at once; the fresh list replaces it when it arrives.
   const { data, error } = useKept<{ courses: CourseSummary[] }>('/api/courses');
   const { data: progress } = useKept<Progress>('/api/progress');
+  // Topics to try, so the box a topic goes in is not a blank page. What was offered last time shows at once.
+  const { data: ideas } = useKept<{ suggestions: Suggestion[] }>('/api/suggestions');
+  const [picked, setPicked] = useState<{ topic: string; turn: number }>();
   const courses = data?.courses ?? (error ? [] : null);
 
   if (!me) return null;
@@ -149,7 +153,29 @@ export function DashboardPage(account: Account) {
           </svg>
           {fresh ? 'Curious about something?' : 'Curious about something else?'}
         </h2>
-        <StartCourse {...account} />
+        <StartCourse {...account} picked={picked} />
+        {ideas && ideas.suggestions.length > 0 && (
+          <div className="ideas">
+            <p className="note" id="ideas-label">
+              {fresh ? 'Or try one of these:' : 'Or pick up one of these:'}
+            </p>
+            <ul aria-labelledby="ideas-label">
+              {ideas.suggestions.map(({ topic, kind }) => (
+                <li key={topic}>
+                  {/* It goes in the box and on to the question, as the front page's do. One from nowhere near what has been studied is marked with a little star. */}
+                  <button type="button" className="idea" data-kind={kind} title={kind === 'wildcard' ? 'Something different' : undefined} onClick={() => setPicked((was) => ({ topic, turn: (was?.turn ?? 0) + 1 }))}>
+                    {kind === 'wildcard' && (
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 2.5l2.2 6.3 6.3 2.2-6.3 2.2L12 19.5l-2.2-6.3L3.5 11l6.3-2.2z" fill="var(--color-yellow)" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                      </svg>
+                    )}
+                    {topic}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
 
       <section className="keep-fresh">
