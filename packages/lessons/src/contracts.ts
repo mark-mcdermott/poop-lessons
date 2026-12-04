@@ -244,6 +244,8 @@ export interface Me {
   email: string;
   /** True for somebody learning with no account yet: what they do is kept, in this browser only, until they make it an account. */
   guest: boolean;
+  /** For a guest who bought Pro: the address they gave at the checkout, where the link that makes it an account was sent. Null otherwise. */
+  claimEmail: string | null;
   tier: Tier;
   xp: number;
   level: LevelProgress;

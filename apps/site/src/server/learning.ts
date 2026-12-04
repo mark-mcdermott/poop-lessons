@@ -18,7 +18,7 @@ import {
   type Progress,
 } from '@pooplessons/lessons';
 import { and, asc, eq, gte, inArray, min } from 'drizzle-orm';
-import { billingOpen, tierOf } from './billing';
+import { billingOpen, tierOf, purchaseEmailOf } from './billing';
 import { appealOf, depthOf, ensureWritten, listCourses, ownedLesson, shownAttempt, touchCourse } from './courses';
 import { avatarOf } from './avatars';
 import { getDb } from './db';
@@ -187,6 +187,7 @@ export async function getMe(account: SignedInUser, now: Date = new Date()): Prom
     // A guest's address is made up and reaches nobody: it is not shown as theirs.
     email: account.guest ? '' : account.email,
     guest: account.guest,
+    claimEmail: account.guest ? await purchaseEmailOf(account.id) : null,
     tier,
     xp: stats.xp,
     level: levelProgress(stats.xp),

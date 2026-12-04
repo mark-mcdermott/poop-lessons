@@ -8,12 +8,8 @@ import { logOut } from '../client/logout';
 import { remembered } from '../client/remembered';
 import { IN_APP } from '../client/server';
 import type { Account } from '../client/useMe';
+import { costOf, type Price } from './price';
 
-/** A price as it is said: "$4.99 a month", "$49.00 a year", "$12.00 every 3 months". */
-function costOf(price: { cents: number; currency: string; every: string; count: number }): string {
-  const amount = new Intl.NumberFormat('en-US', { style: 'currency', currency: price.currency.toUpperCase() }).format(price.cents / 100);
-  return price.count === 1 ? `${amount} a ${price.every}` : `${amount} every ${price.count} ${price.every}s`;
-}
 
 /** The plan somebody is on, logging out, and deleting the account. */
 export function SettingsPage({ me, refresh }: Account) {
@@ -24,6 +20,7 @@ export function SettingsPage({ me, refresh }: Account) {
   const [rewritten, setRewritten] = useState(false);
   const [forgetting, setForgetting] = useState(false);
 
+  const [resent, setResent] = useState(false);
   /** A guest asks to be forgotten. The first press asks if they are sure; the second deletes them and everything they did. */
   async function forgetGuest() {
     if (!forgetting) return setForgetting(true);
@@ -41,7 +38,7 @@ export function SettingsPage({ me, refresh }: Account) {
   }
   // What Pro costs is asked of the server, which asks Stripe: it is not written into the page, so it cannot be wrong.
   const selling = Boolean(me && me.tier === 'free' && me.billingOpen && !IN_APP);
-  const { data: cost } = useKept<{ price: { cents: number; currency: string; every: string; count: number } | null }>(selling ? '/api/billing/price' : null);
+  const { data: cost } = useKept<{ price: Price | null }>(selling ? '/api/billing/price' : null);
   // A link to "#plan" arrives before there is a plan on the page to go to, so the page is brought to it once there is.
   const plan = useRef<HTMLElement>(null);
   const here = Boolean(me);
@@ -59,6 +56,20 @@ export function SettingsPage({ me, refresh }: Account) {
       window.location.assign(url);
     } catch (thrown) {
       setError(said(thrown));
+      setBusy(false);
+    }
+  }
+
+  /** A guest who bought Pro asks for their link again, at the address they gave Stripe. */
+  async function sendAgain(email: string) {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.post('/api/link', { email });
+      setResent(true);
+    } catch (thrown) {
+      setError(said(thrown));
+    } finally {
       setBusy(false);
     }
   }
@@ -129,7 +140,30 @@ export function SettingsPage({ me, refresh }: Account) {
         {me.tier === 'pro' ? (
           <>
             <p>As many courses as you like, a stronger model writing your lessons, and the tutor in every lesson.</p>
-            {!IN_APP && (
+            {me.guest && (
+              // Bought with no account. Pro is on here already; the plan is managed once it is under an address.
+              <p className="said" data-tone="good">
+                {me.claimEmail ? (
+                  <>
+                    One more step: we sent a link to <strong>{me.claimEmail}</strong>. Open it to put Pro, and everything you have
+                    done, under that address. Then you can get back to it from anywhere, and change or cancel your plan here.{' '}
+                    {resent ? (
+                      'Sent again.'
+                    ) : (
+                      <button type="button" className="textlink" disabled={busy} onClick={() => void sendAgain(me.claimEmail ?? '')}>
+                        Send it again
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    One more step: <a href="/login/?keep=1">put it under your email address</a>, so you can get back to it from
+                    anywhere and change or cancel your plan.
+                  </>
+                )}
+              </p>
+            )}
+            {!IN_APP && !me.guest && (
               <div>
                 <button className="button quiet" type="button" disabled={busy} onClick={() => go('/api/billing/portal')}>
                   Change or cancel my plan

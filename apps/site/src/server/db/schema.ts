@@ -448,6 +448,13 @@ export const subscription = pgTable('subscriptions', {
   stripeSubscriptionId: text('stripe_subscription_id'),
   /** Stripe's own word for it: active, past_due, canceled and the rest. */
   status: text('status'),
+  /**
+   * The address Stripe collected at the checkout, for a guest who bought with
+   * no account. It is where the link that makes them an account is sent, and
+   * how a purchase is found again by somebody who has lost the browser they
+   * bought in. It proves nothing by itself: only opening a link sent to it does.
+   */
+  purchaseEmail: text('purchase_email'),
   currentPeriodEnd: moment('current_period_end'),
   updatedAt: moment('updated_at').notNull().defaultNow(),
 });

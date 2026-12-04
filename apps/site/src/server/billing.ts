@@ -1,9 +1,10 @@
 import { tierForStripeStatus, type Tier } from '@pooplessons/lessons';
 import { STRIPE_API_URL, STRIPE_PRICE_ID, STRIPE_SECRET_KEY } from 'astro:env/server';
-import { eq } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import Stripe from 'stripe';
 import { getDb } from './db';
 import { subscription, user } from './db/schema';
+import { noteGuest, tidyEmail } from './guests';
 import type { SignedInUser } from './session';
 import { Refused } from './site';
 
@@ -93,15 +94,39 @@ async function customerFor(account: SignedInUser, client: Stripe): Promise<strin
   return customer.id;
 }
 
-/** Stripe's page for buying Pro. The account comes back to its own page either way. */
-export async function createCheckoutUrl(account: SignedInUser, origin: string): Promise<string> {
-  const client = getStripe();
-  if (!client || !STRIPE_PRICE_ID) throw CLOSED;
+/** The address a guest gave at the checkout, if they bought Pro and have not yet made it an account. */
+export async function purchaseEmailOf(userId: number): Promise<string | null> {
+  const db = await getDb();
+  const [row] = await db.select({ email: subscription.purchaseEmail }).from(subscription).where(eq(subscription.userId, userId)).limit(1);
+  return row?.email ?? null;
+}
+
+/**
+ * Stripe's page for buying Pro. The account comes back to its own page either way.
+ *
+ * A guest can buy too, with no account made first: Stripe is given no address
+ * for them and asks for one itself, with the card. What is bought is tied to
+ * the guest by their id, which the subscription carries, so the webhook finds
+ * them with no address at all.
+ */
+export async function createCheckoutUrl(
+  account: SignedInUser,
+  origin: string,
+  { client = getStripe(), price = STRIPE_PRICE_ID }: { client?: Stripe | null; price?: string } = {},
+): Promise<string> {
+  if (!client || !price) throw CLOSED;
+  // One plan each. A second is refused here, before any money moves; the webhook has its own guard for two that race.
   if ((await tierOf(account.id)) === 'pro') throw new Refused('already_pro', 'This account is already on Pro.', 409);
+  if (account.guest) {
+    // Noted before they leave for Stripe: from here on this guest is never cleared out for being idle.
+    const db = await getDb();
+    await db.insert(subscription).values({ userId: account.id }).onConflictDoNothing();
+  }
   const checkout = await client.checkout.sessions.create({
     mode: 'subscription',
-    customer: await customerFor(account, client),
-    line_items: [{ price: STRIPE_PRICE_ID, quantity: 1 }],
+    // A guest's address is made up: Stripe is not given it, and makes the customer itself from what the buyer types.
+    ...(account.guest ? {} : { customer: await customerFor(account, client) }),
+    line_items: [{ price, quantity: 1 }],
     client_reference_id: account.uuid,
     subscription_data: { metadata: { user: account.uuid } },
     allow_promotion_codes: true,
@@ -113,9 +138,11 @@ export async function createCheckoutUrl(account: SignedInUser, origin: string): 
 }
 
 /** Stripe's page for changing the card or ending the plan. */
-export async function createPortalUrl(account: SignedInUser, origin: string): Promise<string> {
-  const client = getStripe();
+export async function createPortalUrl(account: SignedInUser, origin: string, client: Stripe | null = getStripe()): Promise<string> {
   if (!client) throw CLOSED;
+  // Stripe's page shows the card and the invoices. A guest is whoever holds the browser, with nothing proved: they
+  // make it an account first, by a link to their address, and manage the plan from there.
+  if (account.guest) throw new Refused('claim_first', 'Open the link we emailed you first, to put Pro under your address. Then you can change or cancel it here.', 409);
   const db = await getDb();
   const [row] = await db
     .select({ stripeCustomerId: subscription.stripeCustomerId })
@@ -131,8 +158,45 @@ function customerId(customer: string | Stripe.Customer | Stripe.DeletedCustomer)
   return typeof customer === 'string' ? customer : customer.id;
 }
 
-/** Writes a subscription's state from Stripe onto the account it belongs to. One Stripe does not know is left alone. */
-async function applySubscription(sub: Stripe.Subscription): Promise<void> {
+/**
+ * Ends a subscription that should never have been, and gives the money back.
+ * It is for a second plan bought by somebody who has one already, which no
+ * check before the checkout can always stop. A failure here is logged loudly:
+ * it is somebody charged twice, and needs a person to put right.
+ */
+async function cancelAndRefund(client: Stripe, sub: Stripe.Subscription): Promise<void> {
+  try {
+    await client.subscriptions.cancel(sub.id);
+    const invoice = typeof sub.latest_invoice === 'string' ? sub.latest_invoice : sub.latest_invoice?.id;
+    if (!invoice) return;
+    const paid = await client.invoicePayments.list({ invoice, limit: 10 });
+    for (const one of paid.data) {
+      const intent = one.payment?.payment_intent;
+      if (intent) await client.refunds.create({ payment_intent: typeof intent === 'string' ? intent : intent.id });
+    }
+  } catch (error) {
+    console.error(`A SECOND Pro subscription (${sub.id}) was bought by somebody who has one, and could not be cancelled and refunded. It needs doing by hand in Stripe.`, error);
+  }
+}
+
+/** What applying a subscription came to, for whoever acts on it next. */
+interface Applied {
+  /** The account the subscription is now on, or null when it is on none. */
+  owner: { id: number; uuid: string; guest: boolean; email: string } | null;
+  /** Whether Pro is on because of it. */
+  active: boolean;
+}
+
+/**
+ * Writes a subscription's state from Stripe onto the account it belongs to.
+ * One Stripe does not know is left alone.
+ *
+ * Nobody has two plans. News of an active subscription for an account that
+ * already has another active one is not written down: the newcomer is
+ * cancelled and refunded, and the one on file stands. And late news of a
+ * subscription that is not the one on file, and is over, changes nothing.
+ */
+async function applySubscription(sub: Stripe.Subscription, client: Stripe): Promise<Applied> {
   const db = await getDb();
   const customer = customerId(sub.customer);
   // Stripe moved the period's end from the subscription onto its items. Read whichever is there.
@@ -146,28 +210,81 @@ async function applySubscription(sub: Stripe.Subscription): Promise<void> {
     currentPeriodEnd: periodEnd ? new Date(periodEnd * 1000) : null,
     updatedAt: new Date(),
   };
-  const updated = await db.update(subscription).set(state).where(eq(subscription.stripeCustomerId, customer)).returning({ id: subscription.id });
-  if (updated.length > 0) return;
+  const active = tierForStripeStatus(sub.status) === 'pro';
+  const who = { id: user.id, uuid: user.uuid, guest: user.isAnonymous, email: user.email };
 
-  // No row has that customer. The subscription still names its account.
-  const named = sub.metadata?.user;
-  if (!named) return;
-  const [owner] = await db.select({ id: user.id }).from(user).where(eq(user.uuid, named)).limit(1);
-  if (!owner) return;
+  // Whose it is: the account that has this customer, or failing that the one the subscription names.
+  let [found] = await db.select({ row: subscription, owner: who }).from(subscription).innerJoin(user, eq(user.id, subscription.userId)).where(eq(subscription.stripeCustomerId, customer)).limit(1);
+  let owner = found?.owner ?? null;
+  if (!owner) {
+    const named = sub.metadata?.user;
+    if (!named) return { owner: null, active };
+    const [byName] = await db.select(who).from(user).where(eq(user.uuid, named)).limit(1);
+    if (!byName) return { owner: null, active };
+    owner = byName;
+    [found] = await db.select({ row: subscription, owner: who }).from(subscription).innerJoin(user, eq(user.id, subscription.userId)).where(eq(subscription.userId, byName.id)).limit(1);
+  }
+
+  const onFile = found?.row;
+  const another = Boolean(onFile?.stripeSubscriptionId) && onFile?.stripeSubscriptionId !== sub.id;
+  if (another && active && tierForStripeStatus(onFile?.status) === 'pro') {
+    await cancelAndRefund(client, sub);
+    return { owner, active: true };
+  }
+  if (another && !active) return { owner, active: tierForStripeStatus(onFile?.status) === 'pro' };
+
   await db.insert(subscription).values({ userId: owner.id, ...state }).onConflictDoUpdate({ target: subscription.userId, set: state });
+  if (active) await noteGuest(owner.uuid, 'pro');
+  return { owner, active };
 }
 
+/**
+ * A guest who has bought Pro, and has not made it an account, by the address
+ * they gave at the checkout: the newest such purchase that is still on. It is
+ * how somebody who has lost the browser they bought in is found again.
+ */
+export async function guestPurchaseBy(email: string): Promise<{ uuid: string; email: string } | null> {
+  const db = await getDb();
+  const rows = await db
+    .select({ uuid: user.uuid, email: user.email, status: subscription.status })
+    .from(subscription)
+    .innerJoin(user, eq(user.id, subscription.userId))
+    .where(and(eq(subscription.purchaseEmail, tidyEmail(email)), eq(user.isAnonymous, true)))
+    .orderBy(desc(subscription.updatedAt));
+  const on = rows.find((row) => tierForStripeStatus(row.status) === 'pro');
+  return on ? { uuid: on.uuid, email: on.email } : null;
+}
+
+/** Sends a guest who has just bought the link that makes it an account. Given by whoever can build links, so this file need not. */
+export type TellBuyer = (guest: { uuid: string; email: string }, purchaseEmail: string) => Promise<void>;
+
 /** What the webhook does with an event Stripe signed. Anything it does not know is ignored. */
-export async function handleStripeEvent(event: Stripe.Event, client: Stripe): Promise<void> {
+export async function handleStripeEvent(event: Stripe.Event, client: Stripe, tellBuyer?: TellBuyer): Promise<void> {
   if (event.type === 'checkout.session.completed') {
     const bought = event.data.object.subscription;
-    if (bought) await applySubscription(typeof bought === 'string' ? await client.subscriptions.retrieve(bought) : bought);
+    if (!bought) return;
+    const { owner, active } = await applySubscription(typeof bought === 'string' ? await client.subscriptions.retrieve(bought) : bought, client);
+    // A guest bought with no account. The address Stripe collected is kept, and a link goes to it that makes this an
+    // account. Stripe sends its news more than once: the link is sent the first time the address is heard, and not again.
+    const email = event.data.object.customer_details?.email;
+    if (owner?.guest && active && email) {
+      const db = await getDb();
+      const heard = await db
+        .update(subscription)
+        .set({ purchaseEmail: tidyEmail(email) })
+        .where(and(eq(subscription.userId, owner.id), sql`${subscription.purchaseEmail} IS DISTINCT FROM ${tidyEmail(email)}`))
+        .returning({ id: subscription.id });
+      if (heard.length > 0 && tellBuyer) {
+        await tellBuyer(owner, tidyEmail(email)).catch((error: unknown) => console.error(`A guest bought Pro and the link to ${email} was not sent. They can ask for it from the log in page.`, error));
+      }
+    }
+    return;
   }
   if (
     event.type === 'customer.subscription.created' ||
     event.type === 'customer.subscription.updated' ||
     event.type === 'customer.subscription.deleted'
   ) {
-    await applySubscription(event.data.object);
+    await applySubscription(event.data.object, client);
   }
 }

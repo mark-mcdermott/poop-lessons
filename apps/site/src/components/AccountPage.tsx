@@ -2,6 +2,7 @@ import { useEffect, useState, type SubmitEvent } from 'react';
 import { auth } from '../client/auth';
 import type { Account } from '../client/useMe';
 import { AuthForm } from './AuthForm';
+import { GetPro } from './GetPro';
 
 /** Choosing a new password, from the link in the email. */
 function ResetForm({ token }: { token: string }) {
@@ -70,6 +71,17 @@ export function AccountPage({ me, refresh }: Account) {
     failed: 'Something went wrong opening that link. Ask for a new one below.',
   };
   const linkSaid = LINK_SAID[query.get('link') ?? ''];
+
+  // Buying Pro from outside, with or without an account. Somebody already on Pro has nothing to buy.
+  if (query.has('pro') && me?.tier !== 'pro') {
+    return (
+      <main className="wrap narrow">
+        <section className="sheet stack">
+          <GetPro me={me} refresh={refresh} />
+        </section>
+      </main>
+    );
+  }
 
   // A guest is logged in, in a way, but has no account: the way to one is here for them too. Logging in to an account
   // they already have, or asking for a link, both keep what they did.

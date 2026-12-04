@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import type Stripe from 'stripe';
 import { STRIPE_WEBHOOK_SECRET } from 'astro:env/server';
 import { getStripe, handleStripeEvent } from '../../../server/billing';
+import { tellBuyer } from '../../../server/claim';
 import { fulfil } from '../../../server/shop/fulfil';
 import { json } from '../../../server/site';
 
@@ -28,6 +29,7 @@ export const POST: APIRoute = async ({ request }) => {
     (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') &&
     event.data.object.metadata?.order;
   if (shopOrder) await fulfil(event.data.object as Stripe.Checkout.Session);
-  else await handleStripeEvent(event, stripe);
+  // A guest who bought is sent their link from here, where there is a request to build its address from.
+  else await handleStripeEvent(event, stripe, (guest, email) => tellBuyer(request, guest, email));
   return json({ received: true });
 };

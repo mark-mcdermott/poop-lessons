@@ -3,7 +3,8 @@ import { eq } from 'drizzle-orm';
 import { catchLink, getAuth, joins } from './auth';
 import { getDb } from './db';
 import { user } from './db/schema';
-import { LINK_LIFETIME_SECONDS, sendSaveProgressEmail } from './email';
+import { guestPurchaseBy } from './billing';
+import { LINK_LIFETIME_SECONDS, sendActivateProEmail, sendSaveProgressEmail } from './email';
 import { claimGuest, claimToken, readClaim, tidyEmail, type Claim } from './guests';
 import { consumeRateLimit } from './rate-limit';
 import type { SignedInUser } from './session';
@@ -99,4 +100,50 @@ export async function openClaim(request: Request, token: string): Promise<Respon
     if (holder?.uuid !== claim.user) return to('/login/?link=old');
   }
   return logInTo(request, tidyEmail(claim.email), outcome === 'claimed' ? '/dashboard/?kept=1' : '/dashboard/');
+}
+
+const claimLink = (request: Request, guest: { uuid: string; email: string }, email: string) =>
+  `${originFor(request)}/api/guest/claim?token=${encodeURIComponent(claimToken({ user: guest.uuid, email, was: guest.email, until: Date.now() + LINK_LIFETIME_SECONDS * 1000 }))}`;
+
+/**
+ * A guest has just bought Pro, giving Stripe an address. A link goes to that
+ * address. If it has no account, the link makes the guest that account, with
+ * Pro and everything they did. If it has one already, its owner is sent the
+ * way in to it, and joins the two by logging in: the purchase is never put on
+ * an account on the strength of an address typed at a checkout.
+ */
+export async function tellBuyer(request: Request, guest: { uuid: string; email: string }, purchaseEmail: string): Promise<void> {
+  const db = await getDb();
+  const [holder] = await db.select({ id: user.id }).from(user).where(eq(user.email, purchaseEmail));
+  if (!holder) return sendActivateProEmail(purchaseEmail, claimLink(request, guest, purchaseEmail));
+  const name = randomUUID();
+  joins.add(name);
+  const asked = await askForLink(request, purchaseEmail, '/dashboard/?joined=1', { join: name });
+  joins.delete(name);
+  if (!asked.ok) throw new Error(`Better Auth would not send the link: ${asked.status}.`);
+}
+
+/**
+ * Somebody asks for the way in, giving an address: the one form on the log in
+ * page. A link goes to the address and the answer is the same whatever is
+ * found, so the page gives nothing away.
+ *
+ * An address with an account gets a link that logs in to it. An address with
+ * none, that a guest gave when buying Pro, gets the link that makes that
+ * purchase its account: this is how a purchase is got back by somebody who
+ * has lost the browser they bought in. Any other address gets a link that
+ * makes a new account, as logging in by a link always has.
+ */
+export async function sendWayIn(given: string, request: Request, address: string | null): Promise<void> {
+  const email = tidyEmail(given);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 254) throw new Refused('bad_email', 'That does not look like an email address.', 400);
+  const counted = [await consumeRateLimit(`in-to:${email}`, '/site/link/hour'), address ? await consumeRateLimit(`in-from:${address}`, '/site/link/hour') : true];
+  if (counted.includes(false)) throw new Refused('slow_down', 'That is a lot of links in one hour. Use the last one we sent, or try again in a while.', 429);
+
+  const db = await getDb();
+  const [holder] = await db.select({ id: user.id }).from(user).where(eq(user.email, email));
+  const bought = holder ? null : await guestPurchaseBy(email);
+  if (bought) return sendActivateProEmail(email, claimLink(request, bought, email));
+  const asked = await askForLink(request, email, '/dashboard/', {});
+  if (!asked.ok) console.error(`A log-in link was not sent: Better Auth answered ${asked.status}.`);
 }

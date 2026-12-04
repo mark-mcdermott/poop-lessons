@@ -43,8 +43,8 @@ export function AuthForm({ start = 'signup', lead, onSignedIn, guest = false }: 
         await api.post('/api/guest/save', { email });
         setSent(`Check ${email} for a link. Open it and everything you have done here is kept under that address. It works for an hour.`);
       } else if (mode === 'link') {
-        const { error: refused } = await auth.signIn.magicLink({ email, name: email.split('@')[0] || 'Learner', callbackURL: '/dashboard/' });
-        if (refused) throw new Error(refused.message ?? 'That link could not be sent.');
+        // The server sends the right link for the address: into an account, or to a Pro bought with no account, or to a new one.
+        await api.post('/api/link', { email });
         setSent(`Check ${email} for a link. Open it and you are in, with no password. It works for an hour.`);
       } else if (mode === 'signup') {
         const { error: refused } = await auth.signUp.email({ name: name.trim() || email.split('@')[0] || 'Learner', email, password, callbackURL: "/?verified=1" });

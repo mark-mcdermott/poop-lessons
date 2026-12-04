@@ -233,6 +233,20 @@ export async function sendSaveProgressEmail(to: string, url: string): Promise<vo
   );
 }
 
+/** To the address a guest gave at the checkout: Pro is on, and this link makes it an account that can be got back to. */
+export async function sendActivateProEmail(to: string, url: string): Promise<void> {
+  await sendEmail(
+    linkEmail({
+      to,
+      subject: 'Your Poop Lessons Pro is on. One more step',
+      lead: 'Thank you for going Pro. It is on already, in the browser you bought it in. Open this link to put it, and everything you have done, under this address, so you can get back to it from anywhere and manage your plan.',
+      action: 'Secure my account',
+      url,
+      otherwise: 'If the link has run out, ask for a new one from the log in page with this address. If you did not buy Pro, ignore this.',
+    }),
+  );
+}
+
 /** Told to an address that already has an account, when a guest asks to keep their progress under it. */
 export async function sendJoinAccountEmail(to: string, url: string): Promise<void> {
   await sendEmail(
