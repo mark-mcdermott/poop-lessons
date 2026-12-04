@@ -3654,52 +3654,6 @@ label.option {
   cursor: pointer;
 }
 
-/*
-  Last in the file on purpose. A stack's spacing has to win over the
-  `margin: 0` that lists, fieldsets and paragraphs are given above, and the
-  two weigh the same, so the later one decides.
-*/
-.stack > * + * {
-  margin-top: var(--gap, 1rem);
-}
-
-/* A topic too long for its column wraps from the left edge, like the rest of its column. */
-.tries button {
-  text-align: left;
-}
-
-/* On a phone the colours go under the name, so they and the name of the one showing start at the left with it. */
-@media (max-width: 44rem) {
-  .product-colours {
-    justify-items: start;
-  }
-
-  .perks-row {
-    font-size: 1.05rem;
-  }
-
-  .perks-row li {
-    padding-inline: 1rem;
-  }
-
-  .perks-row svg {
-    width: 2rem;
-    height: 2rem;
-  }
-
-  /* Three will not go on one line here, so they stand in a column with nothing drawn between them. */
-  .perks-row {
-    flex-direction: column;
-    align-items: flex-start;
-    width: fit-content;
-    margin-inline: auto;
-  }
-
-  .perks-row li + li {
-    border-left: 0;
-  }
-}
-
 /* ---- Editorial pages ---------------------------------------------------------------- */
 
 /*
@@ -3764,4 +3718,50 @@ label.option {
 
 .editorial .prose h2 + * {
   margin-top: 0.5rem;
+}
+
+/*
+  Last in the file on purpose. A stack's spacing has to win over the
+  `margin: 0` that lists, fieldsets and paragraphs are given above, and the
+  two weigh the same, so the later one decides.
+*/
+.stack > * + * {
+  margin-top: var(--gap, 1rem);
+}
+
+/* A topic too long for its column wraps from the left edge, like the rest of its column. */
+.tries button {
+  text-align: left;
+}
+
+/* On a phone the colours go under the name, so they and the name of the one showing start at the left with it. */
+@media (max-width: 44rem) {
+  .product-colours {
+    justify-items: start;
+  }
+
+  .perks-row {
+    font-size: 1.05rem;
+  }
+
+  .perks-row li {
+    padding-inline: 1rem;
+  }
+
+  .perks-row svg {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  /* Three will not go on one line here, so they stand in a column with nothing drawn between them. */
+  .perks-row {
+    flex-direction: column;
+    align-items: flex-start;
+    width: fit-content;
+    margin-inline: auto;
+  }
+
+  .perks-row li + li {
+    border-left: 0;
+  }
 }
