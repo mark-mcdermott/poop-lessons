@@ -3699,3 +3699,69 @@ label.option {
     border-left: 0;
   }
 }
+
+/* ---- Editorial pages ---------------------------------------------------------------- */
+
+/*
+  A page that is there to be read, such as About and Policies: its name stands
+  above, in the middle, with the yellow drops either side and a line under it
+  saying what the page is; the words are on a sheet of cream with no line
+  round it, set wide and loose enough to read at ease.
+*/
+.editorial {
+  /* With the footer's own room above it, a good five rems between the sheet and the bumps. */
+  margin-bottom: 3.6rem;
+}
+
+.editorial-head {
+  margin: clamp(1.5rem, 5vw, 3rem) 0 2rem;
+  text-align: center;
+}
+
+.editorial-head h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  font-size: clamp(2.3rem, 7.5vw, 3.4rem);
+  line-height: 1.05;
+}
+
+.editorial-head h1 svg {
+  flex: none;
+  width: 0.5em;
+  height: 0.75em;
+}
+
+/* The drops fly outwards: the one after the words is the one before them, turned round. */
+.editorial-head h1 svg:last-child {
+  scale: -1 1;
+}
+
+.editorial-head p {
+  margin: 0.7rem 0 0;
+  font-size: clamp(1.1rem, 2.6vw, 1.3rem);
+  text-wrap: balance;
+}
+
+.editorial .sheet {
+  max-width: 47.5rem;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 5.5vw, 3rem);
+  border: 0;
+}
+
+.editorial .prose {
+  max-width: none;
+  font-size: clamp(1.0625rem, 2.4vw, 1.125rem);
+  line-height: 1.7;
+}
+
+.editorial .prose h2 {
+  margin-top: 2rem;
+  font-size: 1.5rem;
+}
+
+.editorial .prose h2 + * {
+  margin-top: 0.5rem;
+}

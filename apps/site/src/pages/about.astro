@@ -1,5 +1,6 @@
 ---
 import { COURSE_TARGET, FREE_COURSE_LIMIT } from '@pooplessons/lessons';
+import { Burst } from '../components/Mascot';
 import { Masthead, PageMasthead } from '../components/Masthead';
 import Base from '../layouts/Base.astro';
 ---
@@ -8,9 +9,12 @@ import Base from '../layouts/Base.astro';
   <PageMasthead page="about" client:only="react">
     <Masthead slot="fallback" me={undefined} page="about" />
   </PageMasthead>
-  <main class="wrap">
+  <main class="wrap editorial">
+    <header class="editorial-head">
+      <h1><Burst />About Poop Lessons<Burst /></h1>
+      <p>A little learning goes a long way.</p>
+    </header>
     <article class="sheet stack">
-      <h1 style="font-size: clamp(2rem, 7vw, 3.2rem)">About Poop Lessons</h1>
       <div class="prose">
         <p>
           You have about three minutes, a few times a day, with nothing to do but look at your phone. Poop Lessons is for
