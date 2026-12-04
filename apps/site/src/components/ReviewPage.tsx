@@ -15,7 +15,8 @@ function comesBack(days: number): string {
 function whenDue(iso: string): string {
   const minutes = Math.round((new Date(iso).getTime() - Date.now()) / 60_000);
   if (minutes < 60) return `in about ${Math.max(1, minutes)} ${minutes === 1 ? 'minute' : 'minutes'}`;
-  if (minutes < 60 * 24) return `in about ${Math.round(minutes / 60)} hours`;
+  const hours = Math.round(minutes / 60);
+  if (minutes < 60 * 24) return `in about ${hours === 1 ? 'an hour' : `${hours} hours`}`;
   const days = Math.round(minutes / (60 * 24));
   return days === 1 ? 'tomorrow' : `in ${days} days`;
 }
@@ -81,10 +82,15 @@ export function ReviewPage({ me, refresh }: Account) {
     return (
       <main className="wrap stack">
         <section className="sheet stack">
-          <h1 style={{ fontSize: 'clamp(2rem, 7vw, 3rem)' }}>{right > 0 ? 'All caught up' : 'Nothing is due'}</h1>
+          <h1 style={{ fontSize: 'clamp(2rem, 7vw, 3rem)' }}>{right > 0 ? (queue.held > 0 ? 'That will do for now' : 'All caught up') : queue.held > 0 ? 'Enough for now' : 'Nothing is due'}</h1>
           {right > 0 && <p>You got {right} right this time.</p>}
           {queue.total === 0 ? (
             <p>Questions you answer in lessons come back here, spaced out so they stick. Finish a lesson and the first ones will turn up tomorrow.</p>
+          ) : queue.held > 0 ? (
+            // More are due, and kept back so a review stays a short sitting.
+            <p>
+              {queue.held === 1 ? 'One more question is' : `${queue.held} more questions are`} waiting, and a review is a few at a time. {queue.nextDueAt ? `More come back ${whenDue(queue.nextDueAt)}.` : 'More come back within the hour.'}
+            </p>
           ) : (
             <p>{queue.nextDueAt ? `The next question comes back ${whenDue(queue.nextDueAt)}.` : 'Every question is resting.'}</p>
           )}

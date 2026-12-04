@@ -99,3 +99,41 @@ export function ratingFromQuiz(correct: boolean, responseMs?: number): ReviewRat
   if (!correct) return 'again';
   return responseMs !== undefined && responseMs < 5000 ? 'easy' : 'good';
 }
+
+// ---- How many at a time --------------------------------------------------------------
+
+/**
+ * The most questions offered for review in one go. However many are due,
+ * a learner is shown a handful: a count of sixteen beside "Review" reads as
+ * a chore, and five as a sitting.
+ */
+export const REVIEW_SITTING = 5;
+
+/** How long after a question is reviewed its place in the handful is free again. */
+export const REVIEW_REST_MS = 60 * 60 * 1000;
+
+export interface Offered {
+  /** How many of the due questions are offered now. */
+  offered: number;
+  /** How many are due but kept back for later. */
+  held: number;
+  /** When some of those kept back are next offered, as far as can be told now. Null when none is kept back, or when the next come only after some of those offered are done. */
+  moreAt: string | null;
+}
+
+/**
+ * How many of the questions that are due to offer now. No more than a
+ * handful in any hour: each one reviewed takes a place for an hour, and
+ * then gives it back. Nothing about when a question is due changes; the
+ * rest wait their turn, the longest overdue going first.
+ */
+export function offeredNow(due: number, reviewedLately: readonly Date[], now: Date): Offered {
+  const lately = reviewedLately.filter((when) => now.getTime() - when.getTime() < REVIEW_REST_MS && when.getTime() <= now.getTime());
+  const offered = Math.min(Math.max(0, due), Math.max(0, REVIEW_SITTING - lately.length));
+  const held = Math.max(0, due) - offered;
+  const first = lately.length > 0 ? Math.min(...lately.map((when) => when.getTime())) : null;
+  // With every place taken, one comes free an hour after the earliest of the reviews still counted. While some
+  // are still offered, more come only once those are done, and no time can be given for that.
+  const moreAt = held > 0 && offered === 0 && first !== null ? new Date(first + REVIEW_REST_MS).toISOString() : null;
+  return { offered, held, moreAt };
+}

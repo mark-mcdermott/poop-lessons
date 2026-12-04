@@ -221,8 +221,11 @@ export interface ReviewItem {
 }
 
 export interface ReviewQueue {
+  /** The questions offered now: a handful at most, however many are due. */
   due: ReviewItem[];
-  /** When the next card comes due, if none is now. */
+  /** How many more are due but kept back for later, so that a review stays a short sitting. */
+  held: number;
+  /** When the next question is offered, if none is now: when one comes due, or when some of those kept back are let through. */
   nextDueAt: string | null;
   total: number;
 }
