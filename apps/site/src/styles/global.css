@@ -214,6 +214,14 @@ body > main {
   background: var(--stroke-art) center / 100% 100% no-repeat;
 }
 
+/*
+  A count sits on the word's baseline, which leaves its disc a little under the middle of the letters. Beside a
+  word in the masthead it is lifted so the middle of the disc is level with the middle of the capitals.
+*/
+.masthead nav .count {
+  translate: 0 -0.125em;
+}
+
 /* A count beside a word is not underlined with it: the stroke stops where the word does. */
 .masthead nav a[aria-current='page']:has(.count)::after {
   right: 2.1em;
