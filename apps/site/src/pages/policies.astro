@@ -1,4 +1,5 @@
 ---
+import { Burst } from '../components/Mascot';
 import { Masthead, PageMasthead } from '../components/Masthead';
 import Base from '../layouts/Base.astro';
 ---
@@ -7,9 +8,12 @@ import Base from '../layouts/Base.astro';
   <PageMasthead page="policies" client:only="react">
     <Masthead slot="fallback" me={undefined} page="policies" />
   </PageMasthead>
-  <main class="wrap">
+  <main class="wrap editorial">
+    <header class="editorial-head">
+      <h1><Burst />Policies<Burst /></h1>
+      <p>What Poop Lessons keeps about you and what it does with it.</p>
+    </header>
     <article class="sheet stack">
-      <h1 style="font-size: clamp(2rem, 7vw, 3.2rem)">Policies</h1>
       <p class="said">
         This page is a first draft, written before Poop Lessons opened to anyone. It says what the site does today. It has
         not been reviewed by a lawyer and should be before the site takes payment.
