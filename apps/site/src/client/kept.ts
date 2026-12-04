@@ -122,20 +122,24 @@ export function warm(path: string): void {
  * fresh answer when it arrives. `data` is `undefined` only on a first visit,
  * before anything has come back. Pass `null` for nothing to ask yet.
  */
-export function useKept<T>(path: string | null): { data: T | undefined; error: Error | null } {
+export function useKept<T>(path: string | null): { data: T | undefined; error: Error | null; /** Whether `data` is this visit's answer, and not what was kept from an earlier one. */ fresh: boolean } {
   const [data, setData] = useState<T | undefined>(() => (path ? read<T>(path) : undefined));
   const [error, setError] = useState<Error | null>(null);
+  const [fresh, setFresh] = useState(false);
 
   useEffect(() => {
     if (!path) return;
     let stale = false;
     setData(read<T>(path));
     setError(null);
+    setFresh(false);
     api
       .get<T>(path)
       .then((answer) => {
         write(path, answer);
-        if (!stale) setData(answer);
+        if (stale) return;
+        setData(answer);
+        setFresh(true);
       })
       .catch((thrown) => {
         if (stale) return;
@@ -155,5 +159,5 @@ export function useKept<T>(path: string | null): { data: T | undefined; error: E
     };
   }, [path]);
 
-  return { data, error };
+  return { data, error, fresh };
 }

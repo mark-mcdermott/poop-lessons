@@ -69,6 +69,17 @@ export const cart = {
   clear(): void {
     write(EMPTY);
   },
+  /**
+   * Takes out every line for something that is no longer for sale, and says how many pieces went. Such a line can
+   * be neither shown nor bought, so left in it would be counted in the masthead for ever with no way to remove it.
+   */
+  keepOnly(forSale: ReadonlySet<string>): number {
+    const current = read();
+    const kept = current.filter((line) => forSale.has(line.variantId));
+    if (kept.length === current.length) return 0;
+    write(kept);
+    return current.reduce((sum, line) => sum + line.quantity, 0) - kept.reduce((sum, line) => sum + line.quantity, 0);
+  },
 };
 
 export function useCart(): Cart {

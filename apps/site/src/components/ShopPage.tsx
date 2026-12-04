@@ -136,8 +136,18 @@ export function Perks() {
 export function ShopPage() {
   const order = useQuery('order');
   const lines = useCart();
-  const { data: shop, error: shut } = useKept<ShopAnswer>('/api/store/catalog');
+  const { data: shop, error: shut, fresh } = useKept<ShopAnswer>('/api/store/catalog');
   const error = shut && !shop ? said(shut) : null;
+  /** How many pieces were taken out of the cart on this visit because they are no longer for sale. */
+  const [gone, setGone] = useState(0);
+  // Once today's shelves are known, anything in the cart that is no longer on them is taken out. Only today's
+  // answer may do this: shelves kept from an earlier visit might be missing something added since.
+  useEffect(() => {
+    if (!shop || !fresh) return;
+    const forSale = new Set(shop.products.flatMap((product) => product.variants.map((variant) => variant.id)));
+    const went = cart.keepOnly(forSale);
+    if (went > 0) setGone((before) => before + went);
+  }, [shop, fresh]);
   const [address, setAddress] = useState<Address>(NO_ADDRESS);
   const [quotes, setQuotes] = useState<ShippingQuote[] | null>(null);
   const [shippingId, setShippingId] = useState<string | null>(null);
@@ -254,6 +264,12 @@ export function ShopPage() {
         </svg>
         <div className="wrap-wide shop-in">
           <Perks />
+
+      {gone > 0 && (
+        <p className="slip" role="status">
+          {gone === 1 ? 'One thing in your cart is' : `${gone} things in your cart are`} no longer for sale, so {gone === 1 ? 'it was' : 'they were'} taken out.
+        </p>
+      )}
 
       {priced.length > 0 && (
         <p className="slip">
