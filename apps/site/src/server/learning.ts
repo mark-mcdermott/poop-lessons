@@ -17,14 +17,15 @@ import {
   type Me,
   type Progress,
 } from '@pooplessons/lessons';
-import { and, asc, eq, gte, inArray, min } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, isNotNull, min } from 'drizzle-orm';
 import { billingOpen, tierOf, purchaseEmailOf } from './billing';
+import { purchaseWaitingFor } from './merge';
 import { appealOf, depthOf, ensureWritten, listCourses, ownedLesson, shownAttempt, touchCourse } from './courses';
 import { avatarOf } from './avatars';
 import { getDb } from './db';
 import { isAdmin } from './feedback';
 import { guestLimits } from './guests';
-import { attempt, course, learner, lesson, lessonProgress, question, segment } from './db/schema';
+import { account as credential, attempt, course, learner, lesson, lessonProgress, question, segment } from './db/schema';
 import { mark } from './grader';
 import { dueCount, seedReviewCard } from './review';
 import { grantXp, touchStreak } from './rewards';
@@ -188,6 +189,7 @@ export async function getMe(account: SignedInUser, now: Date = new Date()): Prom
     email: account.guest ? '' : account.email,
     guest: account.guest,
     claimEmail: account.guest ? await purchaseEmailOf(account.id) : null,
+    proWaiting: account.guest ? false : (await purchaseWaitingFor(account.id)) !== null,
     tier,
     xp: stats.xp,
     level: levelProgress(stats.xp),
@@ -198,6 +200,7 @@ export async function getMe(account: SignedInUser, now: Date = new Date()): Prom
     coursesUnderWay: courses.filter((entry) => entry.lessonsCompleted < entry.lessonsTotal).length,
     courseLimit: courseLimitFor(tier, account.guest, await guestLimits()),
     billingOpen: billingOpen(),
+    hasPassword: await hasPassword(account.id),
     admin: isAdmin(account),
     depth,
     timeZone: stats.timeZone,
@@ -240,4 +243,11 @@ export async function getProgress(account: SignedInUser, now: Date = new Date())
     accuracyPct: answers.length > 0 ? accuracyPct(answers.filter((entry) => entry.correct).length, answers.length) : null,
     days,
   };
+}
+
+/** Whether somebody has a password to be asked for. An account made by a link alone, and a guest, have none. */
+async function hasPassword(userId: number): Promise<boolean> {
+  const db = await getDb();
+  const rows = await db.select({ id: credential.id }).from(credential).where(and(eq(credential.userId, userId), eq(credential.providerId, 'credential'), isNotNull(credential.password))).limit(1);
+  return rows.length > 0;
 }

@@ -20,14 +20,30 @@ import Base from '../layouts/Base.astro';
       <div class="prose">
         <h2>What is kept</h2>
         <p>
-          Your name, your email address and a hash of your password. The topics you ask for, the lessons written for
-          you, your answers to their questions and when you gave them. Nothing else.
+          Your name, your email address and, if you set a password, a hash of it. The topics you ask for, the lessons
+          written for you, your answers to their questions and when you gave them. Nothing else.
+        </p>
+        <h2>Learning without an account</h2>
+        <p>
+          You can start learning before you make an account. What you do is then kept under a guest with no name and
+          no address, known only by a cookie in your browser. Give an email address and open the link we send, and it
+          becomes your account with everything you did. A guest who buys nothing and does not come back is deleted,
+          with what they did, after a while. A guest who bought something is kept. To be forgotten sooner, use Forget
+          me in Settings.
+        </p>
+        <p>
+          To stop guests being made by scripts, your network address is counted for a day. It is kept only as a
+          scrambled value that cannot be turned back into the address. When you begin as a guest, Cloudflare Turnstile
+          checks that a person is there: Cloudflare sees your network address and some facts about your browser, and
+          tells us only yes or no.
         </p>
         <h2>Where it goes</h2>
         <p>
           The topic you type, and any written answer or question to the tutor, is sent to the AI provider that writes
           and marks the lessons. Your name and email are not sent with it. Email is sent through Resend. If you buy Pro,
-          the payment is taken by Stripe on Stripe's own page, and Poop Lessons never sees your card.
+          the payment is taken by Stripe on Stripe's own page, and Poop Lessons never sees your card. If you buy Pro
+          with no account, the email address you give Stripe is kept with the purchase, and a link is sent to it that
+          puts the purchase under that address.
         </p>
         <h2>The shop</h2>
         <p>
@@ -37,10 +53,11 @@ import Base from '../layouts/Base.astro';
           printer; if something arrives wrong or damaged, write and it will be put right.
         </p>
         <h2>Cookies</h2>
-        <p>One, to keep you logged in. No advertising and no tracking.</p>
+        <p>One, to keep you logged in, or to know you as a guest. No advertising and no tracking.</p>
         <h2>Leaving</h2>
         <p>
-          Delete your account from the Account page. Your courses, answers and progress are deleted with it, at once.
+          Delete your account from Settings. Your courses, answers and progress are deleted with it, at once. If you
+          are on Pro, the plan is cancelled as the account is deleted.
         </p>
         <h2>The lessons</h2>
         <p>

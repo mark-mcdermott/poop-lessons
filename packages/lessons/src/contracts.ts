@@ -246,6 +246,8 @@ export interface Me {
   guest: boolean;
   /** For a guest who bought Pro: the address they gave at the checkout, where the link that makes it an account was sent. Null otherwise. */
   claimEmail: string | null;
+  /** True when a Pro bought with no account, at this account's own address, is waiting to be added to it. */
+  proWaiting: boolean;
   tier: Tier;
   xp: number;
   level: LevelProgress;
@@ -258,6 +260,8 @@ export interface Me {
   courseLimit: number | null;
   /** Whether a paid plan can be bought here yet. */
   billingOpen: boolean;
+  /** Whether the account has a password. One made by a link alone has none, and is asked to confirm things another way. */
+  hasPassword: boolean;
   /** True for whoever runs the site. */
   admin: boolean;
   /** How this reader likes lessons written. */

@@ -74,6 +74,20 @@ export function SettingsPage({ me, refresh }: Account) {
     }
   }
 
+  /** The owner of this account takes a Pro that was bought at their address with no account. */
+  async function adopt() {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.post('/api/billing/adopt');
+      await refresh();
+    } catch (thrown) {
+      setError(said(thrown));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function write(depth: Depth) {
     if (depth === me?.depth) return;
     setBusy(true);
@@ -93,9 +107,16 @@ export function SettingsPage({ me, refresh }: Account) {
     event.preventDefault();
     setBusy(true);
     setError(null);
-    const { error: refused } = await auth.deleteUser({ password });
+    // An account made by a link has no password to ask for: Better Auth then wants a log-in from the last day.
+    const { error: refused } = await auth.deleteUser(me?.hasPassword ? { password } : {});
     if (refused) {
-      setError('That password is not right, so nothing was deleted.');
+      setError(
+        refused.code === 'PLAN_NOT_CANCELLED' && refused.message
+          ? refused.message
+          : me?.hasPassword
+            ? 'That password is not right, so nothing was deleted.'
+            : 'To be sure it is you, log out, log in again with a link, and delete your account within a day of that. Nothing was deleted.',
+      );
       setBusy(false);
       return;
     }
@@ -134,6 +155,18 @@ export function SettingsPage({ me, refresh }: Account) {
           {rewritten ? 'Done. Your next lesson in each course will be written this way.' : 'It applies to every lesson written from now on, in every course, and it is what a new course starts out set to. You can pick differently each time you start one. Lessons you have already started stay as they are.'}
         </p>
       </section>
+
+      {me.proWaiting && (
+        // Pro was bought with no account, giving this account's address. It is added only when its owner says so.
+        <p className="said" data-tone="good">
+          {me.tier === 'pro'
+            ? 'A second Pro was bought with your email address, with no account. Add it here and it is cancelled and refunded, and anything learned with it joins this account.'
+            : 'Pro was bought with your email address, with no account. Add it to this account, along with anything learned with it.'}{' '}
+          <button type="button" className="textlink" disabled={busy} onClick={() => void adopt()}>
+            {me.tier === 'pro' ? 'Sort it out' : 'Add it to my account'}
+          </button>
+        </p>
+      )}
 
       <section className="sheet stack" id="plan" ref={plan}>
         <h2>{me.tier === 'pro' ? 'You are on Pro' : 'You are on the free plan'}</h2>
@@ -247,10 +280,14 @@ export function SettingsPage({ me, refresh }: Account) {
         <p>This removes your account, your courses and everything you have learned. It cannot be undone.</p>
         {deleting ? (
           <form className="stack" onSubmit={deleteAccount}>
-            <label className="field">
-              <span>Your password, to confirm</span>
-              <input type="password" required value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" />
-            </label>
+            {me.hasPassword ? (
+              <label className="field">
+                <span>Your password, to confirm</span>
+                <input type="password" required value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" />
+              </label>
+            ) : (
+              <p>Are you sure?{me.tier === 'pro' ? ' Your Pro plan is cancelled with it.' : ''}</p>
+            )}
             {error && (
               <p className="said" data-tone="bad" role="alert">
                 {error}

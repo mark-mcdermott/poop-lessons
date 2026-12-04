@@ -162,20 +162,23 @@ function customerId(customer: string | Stripe.Customer | Stripe.DeletedCustomer)
  * Ends a subscription that should never have been, and gives the money back.
  * It is for a second plan bought by somebody who has one already, which no
  * check before the checkout can always stop. A failure here is logged loudly:
- * it is somebody charged twice, and needs a person to put right.
+ * it is somebody charged twice, and needs a person to put right. It says
+ * whether the subscription was ended.
  */
-async function cancelAndRefund(client: Stripe, sub: Stripe.Subscription): Promise<void> {
+export async function cancelAndRefund(client: Stripe, sub: Stripe.Subscription): Promise<boolean> {
   try {
     await client.subscriptions.cancel(sub.id);
     const invoice = typeof sub.latest_invoice === 'string' ? sub.latest_invoice : sub.latest_invoice?.id;
-    if (!invoice) return;
+    if (!invoice) return true;
     const paid = await client.invoicePayments.list({ invoice, limit: 10 });
     for (const one of paid.data) {
       const intent = one.payment?.payment_intent;
       if (intent) await client.refunds.create({ payment_intent: typeof intent === 'string' ? intent : intent.id });
     }
+    return true;
   } catch (error) {
     console.error(`A SECOND Pro subscription (${sub.id}) was bought by somebody who has one, and could not be cancelled and refunded. It needs doing by hand in Stripe.`, error);
+    return false;
   }
 }
 
@@ -253,6 +256,20 @@ export async function guestPurchaseBy(email: string): Promise<{ uuid: string; em
     .orderBy(desc(subscription.updatedAt));
   const on = rows.find((row) => tierForStripeStatus(row.status) === 'pro');
   return on ? { uuid: on.uuid, email: on.email } : null;
+}
+
+/**
+ * Ends somebody's plan because they are being deleted, so that nobody is
+ * charged for an account that is gone. It throws when there is a plan and it
+ * could not be ended: the deleting then does not happen.
+ */
+export async function endPlanOf(userId: number, client: Stripe | null = getStripe()): Promise<void> {
+  const db = await getDb();
+  const [row] = await db.select().from(subscription).where(eq(subscription.userId, userId)).limit(1);
+  if (!row?.stripeSubscriptionId || ['canceled', 'incomplete_expired'].includes(row.status ?? 'canceled')) return;
+  if (!client) throw CLOSED;
+  await client.subscriptions.cancel(row.stripeSubscriptionId);
+  await db.update(subscription).set({ status: 'canceled', updatedAt: new Date() }).where(eq(subscription.userId, userId));
 }
 
 /** Sends a guest who has just bought the link that makes it an account. Given by whoever can build links, so this file need not. */

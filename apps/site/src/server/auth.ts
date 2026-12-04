@@ -4,10 +4,12 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { anonymous, bearer, magicLink } from 'better-auth/plugins';
 import { appOrigins } from './app-origins';
+import { endPlanOf } from './billing';
 import { getDb } from './db';
 import * as schema from './db/schema';
 import { LINK_LIFETIME_SECONDS, sendExistingAccountEmail, sendJoinAccountEmail, sendPasswordResetEmail, sendSignInLinkEmail, sendVerificationEmail } from './email';
 import { addressOf, GUEST_EMAIL_DOMAIN, isPerson, mayBeginAsGuest, noteGuestBegan } from './guests';
+import { mergeGuest } from './merge';
 import { isRecord, withPublicIds } from './public-ids';
 import { RATE_LIMIT_ON, SITE_RATE_RULES } from './rate-limit';
 import { afterResponse, siteUrl } from './site';
@@ -122,9 +124,23 @@ async function build() {
     trustedOrigins: [...previewOrigins(), ...appOrigins()],
     database: drizzleAdapter(await getDb(), { provider: 'pg', schema }),
 
-    // Deleting needs the password again. The database takes the account's
-    // sessions, courses and everything learned with it.
-    user: { additionalFields: publicId, deleteUser: { enabled: true } },
+    // Deleting needs the password again or, for an account that has none, a
+    // log-in within the last day. The database takes the account's sessions,
+    // courses and everything learned with it. A plan is ended first, so
+    // nobody pays for an account that is gone: if it cannot be ended, the
+    // account is not deleted.
+    user: {
+      additionalFields: publicId,
+      deleteUser: {
+        enabled: true,
+        beforeDelete: async (leaving) => {
+          await endPlanOf(Number(leaving.id)).catch((error: unknown) => {
+            console.error(`Account ${leaving.id} asked to be deleted and its Pro plan could not be cancelled, so it was not deleted.`, error);
+            throw new APIError('BAD_REQUEST', { code: 'PLAN_NOT_CANCELLED', message: 'We could not cancel your Pro plan, so nothing was deleted. Cancel it from Settings first, then try again.' });
+          });
+        },
+      },
+    },
 
     emailAndPassword: {
       enabled: true,
@@ -174,7 +190,18 @@ async function build() {
       // one. Its address is made up and reaches nobody. Better Auth is told
       // never to delete a guest by itself: what becomes of one, and of what
       // they did, is decided here (see guests.ts).
-      anonymous({ emailDomainName: GUEST_EMAIL_DOMAIN, generateName: () => 'Guest', disableDeleteAnonymousUser: true }),
+      anonymous({
+        emailDomainName: GUEST_EMAIL_DOMAIN,
+        generateName: () => 'Guest',
+        disableDeleteAnonymousUser: true,
+        // A guest's browser has just logged in to an account. Logging in is the proof that they are the same person,
+        // so what the guest did is joined to the account. If the joining fails the log-in still stands, and it is said loudly.
+        onLinkAccount: async ({ anonymousUser, newUser }) => {
+          const [from, to] = [Number(anonymousUser.user.id), Number(newUser.user.id)];
+          if (!Number.isInteger(from) || !Number.isInteger(to) || from === to) return;
+          await mergeGuest(from, to).catch((error: unknown) => console.error(`Guest ${from} logged in to account ${to} and what they did could NOT be joined to it.`, error));
+        },
+      }),
       // Logging in by a link sent to the address, with no password. An
       // address with no account gets one by opening the link, which proves
       // the address as it does so.
