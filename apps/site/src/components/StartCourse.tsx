@@ -1,6 +1,7 @@
 import { DEFAULT_DEPTH, DEPTH_LABEL, DEPTH_MEANS, DEPTHS, DIFFICULTIES, DIFFICULTY_LABEL, TOPIC_MAX_LENGTH, type CourseView, type Depth, type Difficulty } from '@pooplessons/lessons';
 import { useEffect, useState, type SubmitEvent, useRef } from 'react';
 import { api, ApiError, said } from '../client/api';
+import { beginAsGuest } from '../client/guest';
 import { forgetKept } from '../client/kept';
 import type { Account } from '../client/useMe';
 import { IN_APP } from '../client/server';
@@ -165,7 +166,17 @@ export function StartCourse({
   async function begin(level: Difficulty) {
     const asked = topic.trim() || window.localStorage.getItem(PENDING) || '';
     setDifficulty(level);
-    if (!me) {
+    // With no account, begin as a guest if that is open: the course is planned straight away and the account can
+    // come later, or never. If it is not open, or the server would not have it, an account is asked for as before.
+    let here = Boolean(me);
+    if (!here) {
+      setBusy(true);
+      // The page is not told there is somebody here now: it would go off to their dashboard, and the course is still
+      // to be planned. It finds out at the lesson, where this ends.
+      here = await beginAsGuest();
+      if (!here) setBusy(false);
+    }
+    if (!here) {
       window.localStorage.setItem(PENDING, asked);
       window.localStorage.setItem(PENDING_LEVEL, level);
       if (depthPick) window.localStorage.setItem(PENDING_DEPTH, depthPick);
@@ -177,7 +188,7 @@ export function StartCourse({
     setError(null);
     try {
       // What was picked here, or before an account was made; failing both, what the account usually has.
-      const chosen = depthPick ?? pendingDepth() ?? me.depth ?? DEFAULT_DEPTH;
+      const chosen = depthPick ?? pendingDepth() ?? me?.depth ?? DEFAULT_DEPTH;
       const { course } = await api.post<{ course: CourseView }>('/api/courses', { topic: asked, difficulty: level, depth: chosen });
       window.localStorage.removeItem(PENDING);
       window.localStorage.removeItem(PENDING_LEVEL);
@@ -201,6 +212,8 @@ export function StartCourse({
   }
 
   const atLimit = error instanceof ApiError && error.code === 'course_limit';
+  /** A guest has had what a guest may have today: the way on is an account, which keeps what they did. */
+  const guestFull = error instanceof ApiError && error.code === 'guest_limit';
 
   return (
     <>
@@ -279,7 +292,8 @@ export function StartCourse({
             <Pick title="How should the lessons read?" choices={DEPTHS} label={DEPTH_LABEL} means={DEPTH_MEANS} value={depth} busy={busy} onPick={setDepthPick} />
             {error && (
               <p className="said" data-tone="bad" role="alert">
-                {error.message} {atLimit && !IN_APP && <a href="/settings/#plan">See Pro</a>}
+                {error.message} {atLimit && !IN_APP && !me?.guest && <a href="/settings/#plan">See Pro</a>}
+                {(guestFull || (atLimit && me?.guest)) && <a href="/login/?keep=1">Make a free account</a>}
               </p>
             )}
             {busy ? (

@@ -1,0 +1,101 @@
+import { api } from './api';
+import { auth } from './auth';
+import { remembered } from './remembered';
+import { IN_APP } from './server';
+
+// Beginning to learn with no account: asking whether that is open, showing
+// the server that a person is asking, and beginning.
+
+interface GuestInfo {
+  open: boolean;
+  /** The key Turnstile needs in the browser, or null where there is none (a laptop). */
+  siteKey: string | null;
+}
+
+let info: Promise<GuestInfo> | null = null;
+
+/** Whether somebody may begin with no account here, asked once a page. Never in the phone apps, which have an account from the start. */
+export function guestInfo(): Promise<GuestInfo> {
+  if (IN_APP) return Promise.resolve({ open: false, siteKey: null });
+  info ??= api.get<GuestInfo>('/api/guest').catch(() => ({ open: false, siteKey: null }));
+  return info;
+}
+
+interface Turnstile {
+  render(where: HTMLElement, options: Record<string, unknown>): string;
+  remove(widget: string): void;
+}
+
+let script: Promise<Turnstile> | null = null;
+
+/** Cloudflare's script, fetched the first time it is wanted and not before: a visitor who never begins is never sent to Cloudflare. */
+function turnstile(): Promise<Turnstile> {
+  script ??= new Promise((resolve, reject) => {
+    const tag = document.createElement('script');
+    tag.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    tag.async = true;
+    tag.onload = () => {
+      const loaded = (window as unknown as { turnstile?: Turnstile }).turnstile;
+      if (loaded) resolve(loaded);
+      else reject(new Error('Turnstile did not load.'));
+    };
+    tag.onerror = () => {
+      script = null;
+      reject(new Error('Turnstile could not be fetched.'));
+    };
+    document.head.append(tag);
+  });
+  return script;
+}
+
+/**
+ * A token from Turnstile saying a person is here, for the server to check.
+ * Nothing is asked of the person unless Cloudflare is unsure, and then its
+ * own box appears at the foot of the page. Null when no token was to be had
+ * in a reasonable time: the server will then say no, and the page offers an
+ * account in place of beginning as a guest.
+ */
+async function personToken(siteKey: string): Promise<string | null> {
+  try {
+    const api = await turnstile();
+    const where = document.createElement('div');
+    where.className = 'person-check';
+    document.body.append(where);
+    return await new Promise<string | null>((resolve) => {
+      let widget = '';
+      const done = (token: string | null) => {
+        clearTimeout(tooLong);
+        if (widget) api.remove(widget);
+        where.remove();
+        resolve(token);
+      };
+      const tooLong = setTimeout(() => done(null), 30_000);
+      widget = api.render(where, {
+        sitekey: siteKey,
+        // Shown only if Cloudflare needs the person to do something.
+        appearance: 'interaction-only',
+        callback: (token: string) => done(token),
+        'error-callback': () => done(null),
+        'timeout-callback': () => done(null),
+      });
+    });
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Begins as a guest, if that is open and the server takes whoever asks for a
+ * person. True when there is now a session; false when there is not, for any
+ * reason, and an account should be offered as it always was.
+ */
+export async function beginAsGuest(): Promise<boolean> {
+  const { open, siteKey } = await guestInfo();
+  if (!open) return false;
+  const token = siteKey ? await personToken(siteKey) : null;
+  if (siteKey && !token) return false;
+  const { error } = await auth.signIn.anonymous({ fetchOptions: { headers: token ? { 'x-turnstile-token': token } : {} } });
+  if (error) return false;
+  remembered.forget();
+  return true;
+}

@@ -34,7 +34,15 @@ async function fileInOutbox(folder: string, message: EmailMessage): Promise<void
  * failure there is logged and sign-up still answers 200: the account page
  * always offers to send it again for that reason.
  */
+let standIn: ((message: EmailMessage) => Promise<void>) | null = null;
+
+/** Puts something else in the place of sending, for tests. Null puts sending back. */
+export function useEmailSender(another: ((message: EmailMessage) => Promise<void>) | null): void {
+  standIn = another;
+}
+
 export async function sendEmail(message: EmailMessage): Promise<void> {
+  if (standIn) return standIn(message);
   if (EMAIL_OUTBOX) {
     await fileInOutbox(EMAIL_OUTBOX, message);
     return;
@@ -195,4 +203,46 @@ export async function sendOrderEmail(order: OrderEmail): Promise<void> {
     ].join('\n'),
     html: `<div style="${BODY_STYLE}">${picture}<p>${escapeHtml(lead)}</p><table cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:420px">${lines.map((line) => row(line)).join('')}<tr><td colspan="2" style="border-top:2px solid #392417;padding:0;font-size:0;line-height:0">&nbsp;</td></tr>${sums.map((sum, index) => row(sum, index === sums.length - 1)).join('')}</table><p><strong>Going to</strong><br>${addressLines(order.address).map(escapeHtml).join('<br>')}</p><p>${escapeHtml(wait)}</p><p style="${NOTE_STYLE}">${escapeHtml(reference)}</p><p style="${NOTE_STYLE}">${escapeHtml(SIGN_OFF)}</p></div>`,
   });
+}
+
+/** A link that logs its opener in: the way in with no password. */
+export async function sendSignInLinkEmail(to: string, url: string): Promise<void> {
+  await sendEmail(
+    linkEmail({
+      to,
+      subject: 'Your link to Poop Lessons',
+      lead: 'Here is your link to Poop Lessons. Open it and you are in, with no password to remember.',
+      action: 'Log me in',
+      url,
+      otherwise: 'If you did not ask for this, ignore it and nothing happens.',
+    }),
+  );
+}
+
+/** A link that makes what a guest did into an account with this address. */
+export async function sendSaveProgressEmail(to: string, url: string): Promise<void> {
+  await sendEmail(
+    linkEmail({
+      to,
+      subject: 'Keep your Poop Lessons progress',
+      lead: 'Open this link to keep everything you have done on Poop Lessons under this address. After that you can get back to it from anywhere.',
+      action: 'Keep my progress',
+      url,
+      otherwise: 'If you did not ask for this, ignore it and nothing happens.',
+    }),
+  );
+}
+
+/** Told to an address that already has an account, when a guest asks to keep their progress under it. */
+export async function sendJoinAccountEmail(to: string, url: string): Promise<void> {
+  await sendEmail(
+    linkEmail({
+      to,
+      subject: 'You already have a Poop Lessons account',
+      lead: 'Somebody, hopefully you, asked to keep what they did on Poop Lessons as a guest under this address, which already has an account. Open this link in the browser you were learning in, and what you did as a guest is added to your account.',
+      action: 'Log in and keep it',
+      url,
+      otherwise: 'If that was not you, ignore this and nothing changes.',
+    }),
+  );
 }

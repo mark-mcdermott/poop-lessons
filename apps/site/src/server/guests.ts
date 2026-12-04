@@ -9,10 +9,10 @@ import {
   type GuestSpend,
 } from '@pooplessons/lessons';
 import { BETTER_AUTH_SECRET, TURNSTILE_SECRET_KEY } from 'astro:env/server';
-import { eq, sql } from 'drizzle-orm';
-import { createHmac } from 'node:crypto';
+import { and, eq, inArray, isNull, lt, notExists, sql } from 'drizzle-orm';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { getDb } from './db';
-import { guestUsage, setting } from './db/schema';
+import { guestJourney, guestUsage, order, session, setting, subscription, user } from './db/schema';
 import { consumeQuota } from './rate-limit';
 import { Refused } from './site';
 
@@ -146,9 +146,9 @@ export async function mayBeginAsGuest(address: string | null, now: Date = new Da
  * the address, so no address is ever kept. Null when the address is not known,
  * as on a laptop.
  */
-export function addressOf(request: Request): string | null {
+export function addressOf(headers: Headers): string | null {
   // On Vercel the first of these is the address the request came from, as Vercel saw it: a sender cannot set it.
-  const address = request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+  const address = headers.get('x-real-ip') ?? headers.get('x-forwarded-for')?.split(',')[0]?.trim();
   if (!address) return null;
   return createHmac('sha256', BETTER_AUTH_SECRET ?? 'no-secret')
     .update(address)
@@ -197,4 +197,174 @@ export async function isPerson(token: string | null | undefined, secret: string 
     console.error('Turnstile could not be asked whether a guest is a person.', error);
     return false;
   }
+}
+
+// ---- What became of each guest ---------------------------------------------------------
+
+/** Notes that a guest has begun. */
+export async function noteGuestBegan(userUuid: string, now: Date = new Date()): Promise<void> {
+  const db = await getDb();
+  await db.insert(guestJourney).values({ userUuid, startedAt: now }).onConflictDoNothing();
+  await countGuestBegun(now);
+}
+
+/** Notes, the first time only, that a guest made it an account or bought Pro. Somebody who never was a guest has no row, and nothing is noted. */
+export async function noteGuest(userUuid: string, what: 'registered' | 'pro', now: Date = new Date()): Promise<void> {
+  const db = await getDb();
+  const column = what === 'registered' ? guestJourney.registeredAt : guestJourney.proAt;
+  await db
+    .update(guestJourney)
+    .set(what === 'registered' ? { registeredAt: now } : { proAt: now })
+    .where(and(eq(guestJourney.userUuid, userUuid), isNull(column)));
+}
+
+/** How many guests there have been, and how many went on to make an account or to buy Pro. */
+export async function guestConversion(): Promise<{ guests: number; registered: number; pro: number; registeredRate: number | null; proRate: number | null }> {
+  const db = await getDb();
+  const [counted] = await db
+    .select({
+      guests: sql<number>`count(*)::int`,
+      registered: sql<number>`count(${guestJourney.registeredAt})::int`,
+      pro: sql<number>`count(${guestJourney.proAt})::int`,
+    })
+    .from(guestJourney);
+  const { guests = 0, registered = 0, pro = 0 } = counted ?? {};
+  const rate = (part: number) => (guests === 0 ? null : Math.round((part / guests) * 1000) / 1000);
+  return { guests, registered, pro, registeredRate: rate(registered), proRate: rate(pro) };
+}
+
+// ---- A link that makes a guest an account ------------------------------------------------
+
+/** What a claim link says: which guest, which address they would have, and until when. */
+export interface Claim {
+  /** The guest's public id. */
+  user: string;
+  /** The address to be confirmed and made theirs. */
+  email: string;
+  /** The made-up address the guest had when the link was made. Once they have a real one the link is spent. */
+  was: string;
+  /** When it stops working, in milliseconds. */
+  until: number;
+}
+
+const sign = (payload: string) =>
+  createHmac('sha256', `claim:${BETTER_AUTH_SECRET ?? ''}`)
+    .update(payload)
+    .digest('base64url');
+
+/**
+ * Makes the token for a link that, opened, proves its opener reads the
+ * address and makes the guest an account with it. The token is signed with
+ * the site's secret, so nobody can make one, and it names the made-up address
+ * the guest has now, so it works once: after it the guest has a real one.
+ */
+export function claimToken(claim: Claim): string {
+  if (!BETTER_AUTH_SECRET) throw new Error('BETTER_AUTH_SECRET is not set, so no link can be signed.');
+  const payload = Buffer.from(JSON.stringify(claim)).toString('base64url');
+  return `${payload}.${sign(payload)}`;
+}
+
+/** What a token says, or null when it is not one of ours, has been altered, or has run out. */
+export function readClaim(token: string, now: number = Date.now()): Claim | null {
+  if (!BETTER_AUTH_SECRET) return null;
+  const [payload, signature, more] = token.split('.');
+  if (!payload || !signature || more !== undefined) return null;
+  const expected = Buffer.from(sign(payload));
+  const given = Buffer.from(signature);
+  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
+  try {
+    const claim = JSON.parse(Buffer.from(payload, 'base64url').toString()) as Partial<Claim>;
+    if (typeof claim.user !== 'string' || typeof claim.email !== 'string' || typeof claim.was !== 'string' || typeof claim.until !== 'number') return null;
+    return claim.until > now ? (claim as Claim) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** An address as it is compared and kept: no space round it, no capitals. */
+export function tidyEmail(given: string): string {
+  return given.trim().toLowerCase();
+}
+
+/** Whether an address is one of the made-up ones a guest has. */
+export function isGuestAddress(email: string): boolean {
+  return email.endsWith(`@${GUEST_EMAIL_DOMAIN}`);
+}
+
+/** The domain of a guest's made-up address. It ends in ".invalid", which no mail can ever be sent to. */
+export const GUEST_EMAIL_DOMAIN = 'guest.pooplessons.invalid';
+
+/**
+ * Makes a guest an account, in place: the address that was just proved theirs
+ * goes on their own row, so everything they did stays theirs with nothing
+ * moved. It says what happened: `claimed`; `spent`, when the link was used
+ * already or the guest is gone; or `taken`, when the address has become
+ * somebody else's account since the link was sent, which is never joined to
+ * on the strength of a link alone.
+ */
+export async function claimGuest(claim: Claim, now: Date = new Date()): Promise<'claimed' | 'spent' | 'taken'> {
+  const db = await getDb();
+  const email = tidyEmail(claim.email);
+  const [holder] = await db.select({ uuid: user.uuid }).from(user).where(eq(user.email, email));
+  if (holder) return holder.uuid === claim.user ? 'spent' : 'taken';
+  try {
+    const made = await db
+      .update(user)
+      .set({ email, emailVerified: true, isAnonymous: false, updatedAt: now })
+      // Only the guest the link names, only while they are still a guest with the address they had then.
+      .where(and(eq(user.uuid, claim.user), eq(user.isAnonymous, true), eq(user.email, claim.was)))
+      .returning({ uuid: user.uuid });
+    if (made.length === 0) return 'spent';
+  } catch (error) {
+    // Two links for one address opened at once: the address can be only one account's, and the database says whose.
+    if (error instanceof Error && /unique|duplicate/i.test(`${error.message} ${String((error as { cause?: unknown }).cause ?? '')}`)) return 'taken';
+    throw error;
+  }
+  await noteGuest(claim.user, 'registered', now);
+  return 'claimed';
+}
+
+// ---- Clearing out guests who never came back ----------------------------------------------
+
+/**
+ * Deletes guests who have not been back for longer than the limits allow,
+ * with everything they did. Somebody who bought anything is never cleared
+ * out this way, whatever else: not a guest with a subscription, or one that
+ * ever went to the checkout, or one with an order from the shop. It says how
+ * many were deleted.
+ */
+export async function clearIdleGuests(now: Date = new Date(), most = 500): Promise<number> {
+  const { idleDays } = await guestLimits(now.getTime());
+  const before = new Date(now.getTime() - idleDays * 24 * 60 * 60 * 1000);
+  const db = await getDb();
+  const idle = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(
+      and(
+        eq(user.isAnonymous, true),
+        lt(user.createdAt, before),
+        // A session is touched at most once a day as it is used: none touched since means nobody has been back.
+        notExists(db.select({ one: sql`1` }).from(session).where(and(eq(session.userId, user.id), sql`${session.updatedAt} >= ${before}`))),
+        notExists(db.select({ one: sql`1` }).from(subscription).where(eq(subscription.userId, user.id))),
+        notExists(db.select({ one: sql`1` }).from(order).where(eq(order.userId, user.id))),
+      ),
+    )
+    .limit(most);
+  if (idle.length === 0) return 0;
+  const gone = await db
+    .delete(user)
+    .where(
+      and(
+        inArray(
+          user.id,
+          idle.map((row) => row.id),
+        ),
+        // Asked again as it is done: somebody who became an account, or bought, in the moment between is left alone.
+        eq(user.isAnonymous, true),
+        notExists(db.select({ one: sql`1` }).from(subscription).where(eq(subscription.userId, user.id))),
+      ),
+    )
+    .returning({ id: user.id });
+  return gone.length;
 }

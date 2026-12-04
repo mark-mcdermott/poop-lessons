@@ -18,7 +18,7 @@ async function addUser(email: string): Promise<SignedInUser> {
   const db = await getDb();
   const [row] = await db.insert(user).values({ name: email, email, emailVerified: true }).returning();
   if (!row) throw new Error('no user');
-  return { id: row.id, uuid: row.uuid, name: row.name, email: row.email };
+  return { id: row.id, uuid: row.uuid, name: row.name, email: row.email, guest: row.isAnonymous };
 }
 
 const periodEnd = Math.floor(new Date('2027-01-04T00:00:00Z').getTime() / 1000);

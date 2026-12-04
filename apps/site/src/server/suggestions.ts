@@ -64,6 +64,8 @@ export async function suggestionsFor(account: SignedInUser, now: Date = new Date
   // The same few from nowhere near all day, where the learner is, and others tomorrow.
   const seed = `${account.uuid}:${dayOf(now, zone)}`;
   if (courses.length === 0) return mixSuggestions([], courses, seed);
+  // A guest's are all from nowhere near: nothing is spent on a model for somebody who may not come back.
+  if (account.guest) return mixSuggestions([], courses, seed);
 
   const basis = basisOf(courses);
   const [kept] = await db.select().from(suggestion).where(eq(suggestion.userId, account.id));
@@ -129,6 +131,8 @@ export async function followUpsFor(account: SignedInUser, courseUuid: string): P
   // Somebody else's course, or none, is refused here as not found.
   const finished = await getCourse(account, courseUuid);
   if (finished.lessonsTotal === 0 || finished.lessonsCompleted < finished.lessonsTotal) return [];
+  // Nor is a model asked what follows a guest's course.
+  if (account.guest) return [];
   const studied: Studied[] = (await listCourses(account)).map(({ topic, title, lessonsTotal, lessonsCompleted }) => ({ topic, title, lessonsTotal, lessonsCompleted }));
   // Anything studied since they were suggested is left out, whenever they are read.
   const stillNew = (topics: string[]) => parseSuggestions({ topics }, studied).slice(0, FOLLOW_UPS);

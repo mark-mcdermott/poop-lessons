@@ -1,3 +1,4 @@
+import { anonymousClient, magicLinkClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
 import { IN_APP, SERVER, session } from './server';
 
@@ -11,8 +12,12 @@ const ENDS_SESSION = /\/(sign-out|delete-user)$/;
  * website, keeps the token a log-in is answered with, and sends that in
  * place of the cookie.
  */
+/** Beginning as a guest, and logging in by a link with no password. */
+const plugins = [anonymousClient(), magicLinkClient()];
+
 export const auth = IN_APP
   ? createAuthClient({
+      plugins,
       baseURL: SERVER,
       fetchOptions: {
         credentials: 'omit',
@@ -24,4 +29,4 @@ export const auth = IN_APP
         },
       },
     })
-  : createAuthClient();
+  : createAuthClient({ plugins });

@@ -11,7 +11,10 @@ export interface SignedInUser {
   /** The account's public name, for anything that leaves the server. */
   uuid: string;
   name: string;
+  /** For a guest, a made-up address that reaches nobody. */
   email: string;
+  /** True for somebody learning with no account yet. */
+  guest: boolean;
 }
 
 /**
@@ -23,7 +26,7 @@ export async function resolveUser(request: Request): Promise<SignedInUser | null
   if (!session) return null;
   const db = await getDb();
   const [found] = await db
-    .select({ id: user.id, uuid: user.uuid, name: user.name, email: user.email })
+    .select({ id: user.id, uuid: user.uuid, name: user.name, email: user.email, guest: user.isAnonymous })
     .from(user)
     .where(eq(user.email, session.user.email))
     .limit(1);

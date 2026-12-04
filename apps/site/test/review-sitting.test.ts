@@ -17,7 +17,7 @@ const at = (minutes: number) => new Date(start.getTime() + minutes * 60_000);
 beforeAll(async () => {
   const db = await getDb();
   const [who] = await db.insert(user).values({ name: 'Learner', email: 'learner@example.com', emailVerified: true }).returning();
-  learner = { id: who!.id, uuid: who!.uuid, name: who!.name, email: who!.email };
+  learner = { id: who!.id, uuid: who!.uuid, name: who!.name, email: who!.email, guest: false };
   const [made] = await db.insert(course).values({ userId: learner.id, topic: 'bread', title: 'Bread' }).returning();
   const [sitting] = await db.insert(lesson).values({ courseId: made!.id, position: 0, title: 'One', status: 'ready' }).returning();
   const [part] = await db.insert(segment).values({ lessonId: sitting!.id, position: 0, kind: 'check', title: 'Check', body: '' }).returning();

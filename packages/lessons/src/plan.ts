@@ -16,8 +16,18 @@ export function can(tier: Tier, _feature: ProFeature): boolean {
 }
 
 /** Whether an account with `underWay` unfinished courses may start another. */
-export function mayStartCourse(tier: Tier, underWay: number): boolean {
-  return tier === 'pro' || underWay < FREE_COURSE_LIMIT;
+export function mayStartCourse(tier: Tier, underWay: number, limit: number | null = tier === 'pro' ? null : FREE_COURSE_LIMIT): boolean {
+  return limit === null || underWay < limit;
+}
+
+/**
+ * How many courses somebody may have under way at once, or null for as many
+ * as they like. Pro has no limit, whoever has it. A guest has the guests'
+ * limit, which whoever runs the site sets, and an account the free one.
+ */
+export function courseLimitFor(tier: Tier, guest: boolean, guests: { activeCourses: number }): number | null {
+  if (tier === 'pro') return null;
+  return guest ? guests.activeCourses : FREE_COURSE_LIMIT;
 }
 
 /**

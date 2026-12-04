@@ -1,7 +1,7 @@
 import type { CourseSummary, Progress, Suggestion } from '@pooplessons/lessons';
 import { useState } from 'react';
 import { useKept } from '../client/kept';
-import type { Account } from '../client/useMe';
+import { useQuery, type Account } from '../client/useMe';
 import { StartCourse } from './StartCourse';
 
 /** How far through a course somebody is, as a bar. */
@@ -30,6 +30,9 @@ export function DashboardPage(account: Account) {
   // Topics to try, so the box a topic goes in is not a blank page. What was offered last time shows at once.
   const { data: ideas } = useKept<{ suggestions: Suggestion[] }>('/api/suggestions');
   const [picked, setPicked] = useState<{ topic: string; turn: number }>();
+  // Back from a link that kept a guest's progress, or joined it to an account they had: said once, at the top.
+  const kept = useQuery('kept') !== null;
+  const joined = useQuery('joined') !== null;
   const courses = data?.courses ?? (error ? [] : null);
 
   if (!me) return null;
@@ -39,6 +42,17 @@ export function DashboardPage(account: Account) {
 
   return (
     <main className="wrap-wide stack" style={{ '--gap': '1.75rem' } as React.CSSProperties}>
+      {(kept || joined) && !me.guest && (
+        <p className="said" data-tone="good" role="status">
+          {kept ? 'Your progress is kept. You can get back to it from anywhere with a link to your email.' : 'You are logged in, and what you did as a guest is with your account.'}
+        </p>
+      )}
+      {me.guest && (
+        // A guest's progress lives in this browser until it is kept under an address. Said plainly, once, where they land.
+        <p className="said" role="note">
+          You are learning as a guest, so what you do is kept in this browser only. <a href="/login/?keep=1">Keep my progress</a>
+        </p>
+      )}
       <header className="welcome">
         <div>
           <h1>{fresh ? 'Welcome.' : 'Welcome back.'}</h1>

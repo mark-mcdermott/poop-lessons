@@ -240,7 +240,10 @@ export interface ReviewResult extends AnswerResult {
 export interface Me {
   id: string;
   name: string;
+  /** Empty for a guest, who has given none. */
   email: string;
+  /** True for somebody learning with no account yet: what they do is kept, in this browser only, until they make it an account. */
+  guest: boolean;
   tier: Tier;
   xp: number;
   level: LevelProgress;

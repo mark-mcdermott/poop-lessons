@@ -112,7 +112,7 @@ describe('beginning as a guest', () => {
 });
 
 describe('where a request came from', () => {
-  const from = (headers: Record<string, string>) => addressOf(new Request('https://pooplessons.com/', { headers }));
+  const from = (headers: Record<string, string>) => addressOf(new Headers(headers));
 
   it('is named the same for the same address, differently for another, and never as the address itself', () => {
     const one = from({ 'x-real-ip': '203.0.113.9' });

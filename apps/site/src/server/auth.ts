@@ -1,12 +1,13 @@
 import { BETTER_AUTH_SECRET } from 'astro:env/server';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { createAuthMiddleware } from 'better-auth/api';
-import { bearer } from 'better-auth/plugins';
+import { APIError, createAuthMiddleware } from 'better-auth/api';
+import { anonymous, bearer, magicLink } from 'better-auth/plugins';
 import { appOrigins } from './app-origins';
 import { getDb } from './db';
 import * as schema from './db/schema';
-import { LINK_LIFETIME_SECONDS, sendExistingAccountEmail, sendPasswordResetEmail, sendVerificationEmail } from './email';
+import { LINK_LIFETIME_SECONDS, sendExistingAccountEmail, sendJoinAccountEmail, sendPasswordResetEmail, sendSignInLinkEmail, sendVerificationEmail } from './email';
+import { addressOf, GUEST_EMAIL_DOMAIN, isPerson, mayBeginAsGuest, noteGuestBegan } from './guests';
 import { isRecord, withPublicIds } from './public-ids';
 import { RATE_LIMIT_ON, SITE_RATE_RULES } from './rate-limit';
 import { afterResponse, siteUrl } from './site';
@@ -31,7 +32,12 @@ function previewOrigins(): string[] {
 }
 
 /** Row ids stay on the server: whatever an endpoint answers, a record's `id` is its uuid. */
-const hideRowIds = createAuthMiddleware(async (ctx) => {
+const afterAuth = createAuthMiddleware(async (ctx) => {
+  // A guest who has just begun is counted.
+  if (ctx.path === '/sign-in/anonymous') {
+    const began = ctx.context.newSession?.user as { uuid?: string } | undefined;
+    if (began?.uuid) await noteGuestBegan(began.uuid).catch((error: unknown) => console.error('A guest who began was not counted.', error));
+  }
   const answer = ctx.context.returned;
   if (answer instanceof Response || answer instanceof Error) return;
   const shaped = withPublicIds(answer);
@@ -57,6 +63,49 @@ function tellExistingAccount(account: { email: string; emailVerified: boolean },
         auth.api.sendVerificationEmail({ body: { email: account.email, callbackURL: `${origin}/?verified=1` } }),
       );
   afterResponse(told, 'The email for a sign-up with an existing address');
+}
+
+/** The header a browser sends the token Turnstile gave it in, when it asks to begin as a guest. */
+export const PERSON_HEADER = 'x-turnstile-token';
+
+/**
+ * Beginning as a guest is the one way to an account with nothing proved, so
+ * it is the one checked here before Better Auth does anything: guests have
+ * to be let in at all, whoever asks has to be a person and not a script, and
+ * their address must not have begun too many guests today. The checks are on
+ * Better Auth's own endpoint, so there is no way round them.
+ */
+const guardGuests = createAuthMiddleware(async (ctx) => {
+  if (ctx.path !== '/sign-in/anonymous') return;
+  const headers = ctx.headers ?? new Headers();
+  const refuse = (message: string) => new APIError('FORBIDDEN', { code: 'GUESTS_CLOSED', message });
+  if (!(await isPerson(headers.get(PERSON_HEADER)))) throw refuse('We could not tell that you are a person. Make a free account to carry on.');
+  if (!(await mayBeginAsGuest(addressOf(headers)))) throw refuse('Learning without an account is not open just now. Make a free account to carry on.');
+});
+
+/**
+ * Links that are caught and not sent. Making a guest an account ends by
+ * logging them in wherever the link was opened, and the way to a session that
+ * goes through Better Auth's own doors is one of its log-in links, asked for
+ * and opened here on the server. Each is known by a name made for the asking.
+ */
+const caught = new Map<string, (url: string) => void>();
+/** Names given out here for a link that is to say "you already have an account". Only a name from this set gets that email, so nobody outside can have it sent. */
+export const joins = new Set<string>();
+
+/** Asks for a log-in link that will be handed back here and not emailed. */
+export function catchLink(name: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const tooLong = setTimeout(() => {
+      caught.delete(name);
+      reject(new Error('The log-in link was never made.'));
+    }, 10_000);
+    caught.set(name, (url) => {
+      clearTimeout(tooLong);
+      caught.delete(name);
+      resolve(url);
+    });
+  });
 }
 
 async function build() {
@@ -116,10 +165,33 @@ async function build() {
     },
 
     advanced: { database: { generateId: 'serial' } },
-    hooks: { after: hideRowIds },
-    // The phone apps cannot hold the site's cookie, so a log-in is also
-    // answered with a token they send back in a header.
-    plugins: [bearer()],
+    hooks: { before: guardGuests, after: afterAuth },
+    plugins: [
+      // The phone apps cannot hold the site's cookie, so a log-in is also
+      // answered with a token they send back in a header.
+      bearer(),
+      // A guest: an account with nothing proved, for learning before making
+      // one. Its address is made up and reaches nobody. Better Auth is told
+      // never to delete a guest by itself: what becomes of one, and of what
+      // they did, is decided here (see guests.ts).
+      anonymous({ emailDomainName: GUEST_EMAIL_DOMAIN, generateName: () => 'Guest', disableDeleteAnonymousUser: true }),
+      // Logging in by a link sent to the address, with no password. An
+      // address with no account gets one by opening the link, which proves
+      // the address as it does so.
+      magicLink({
+        expiresIn: LINK_LIFETIME_SECONDS,
+        storeToken: 'hashed',
+        sendMagicLink: async ({ email, url, metadata }) => {
+          const name = (metadata as { catch?: unknown } | undefined)?.catch;
+          const handBack = typeof name === 'string' ? caught.get(name) : undefined;
+          if (handBack) return handBack(url);
+          // To an address that has an account, from a guest who asked to keep their progress under it.
+          const join = (metadata as { join?: unknown } | undefined)?.join;
+          if (typeof join === 'string' && joins.delete(join)) return sendJoinAccountEmail(email, url);
+          await sendSignInLinkEmail(email, url);
+        },
+      }),
+    ],
   });
 }
 

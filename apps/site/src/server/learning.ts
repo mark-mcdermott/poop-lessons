@@ -3,7 +3,7 @@ import {
   dayBefore,
   dayOf,
   evaluateBadges,
-  FREE_COURSE_LIMIT,
+  courseLimitFor,
   lessonScore,
   levelProgress,
   liveStreak,
@@ -23,6 +23,7 @@ import { appealOf, depthOf, ensureWritten, listCourses, ownedLesson, shownAttemp
 import { avatarOf } from './avatars';
 import { getDb } from './db';
 import { isAdmin } from './feedback';
+import { guestLimits } from './guests';
 import { attempt, course, learner, lesson, lessonProgress, question, segment } from './db/schema';
 import { mark } from './grader';
 import { dueCount, seedReviewCard } from './review';
@@ -183,7 +184,9 @@ export async function getMe(account: SignedInUser, now: Date = new Date()): Prom
   return {
     id: account.uuid,
     name: account.name,
-    email: account.email,
+    // A guest's address is made up and reaches nobody: it is not shown as theirs.
+    email: account.guest ? '' : account.email,
+    guest: account.guest,
     tier,
     xp: stats.xp,
     level: levelProgress(stats.xp),
@@ -192,7 +195,7 @@ export async function getMe(account: SignedInUser, now: Date = new Date()): Prom
     bestStreak: stats.bestStreak,
     reviewsDue,
     coursesUnderWay: courses.filter((entry) => entry.lessonsCompleted < entry.lessonsTotal).length,
-    courseLimit: tier === 'pro' ? null : FREE_COURSE_LIMIT,
+    courseLimit: courseLimitFor(tier, account.guest, await guestLimits()),
     billingOpen: billingOpen(),
     admin: isAdmin(account),
     depth,

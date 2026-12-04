@@ -103,7 +103,14 @@ function AccountMenu({ me, page }: { me: Me; page: PageName }) {
         <a href="/dashboard/" aria-current={here('dashboard')}>
           Dashboard
         </a>
-        <a href="/profile/" aria-current={here('profile')}>
+        {me.guest && !IN_APP && (
+          // A guest has no account to log out of or to name: the way to one comes first.
+          <>
+            <a href="/login/?keep=1">Keep my progress</a>
+            <a href="/login/">Log in</a>
+          </>
+        )}
+        <a href="/profile/" aria-current={here('profile')} hidden={me.guest}>
           Profile
         </a>
         <a href="/settings/" aria-current={here('settings')}>
@@ -116,7 +123,7 @@ function AccountMenu({ me, page }: { me: Me; page: PageName }) {
             Lesson feedback
           </a>
         )}
-        <button type="button" onClick={() => void logOut()}>
+        <button type="button" onClick={() => void logOut()} hidden={me.guest}>
           Log out
         </button>
         </div>

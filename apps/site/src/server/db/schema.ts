@@ -18,6 +18,8 @@ export const user = pgTable('users', {
   name: text('name').notNull(),
   email: text('email').notNull().unique(),
   emailVerified: boolean('email_verified').notNull().default(false),
+  /** True for a guest: somebody learning with no account yet, whose address here is a made-up one that reaches nobody. */
+  isAnonymous: boolean('is_anonymous').notNull().default(false),
   image: text('image'),
   createdAt: moment('created_at').notNull().defaultNow(),
   updatedAt: moment('updated_at').notNull().defaultNow(),
@@ -330,6 +332,21 @@ export const setting = pgTable('settings', {
   key: text('key').primaryKey(),
   value: jsonb('value').notNull(),
   updatedAt: moment('updated_at').notNull().defaultNow(),
+});
+
+/**
+ * What became of each guest: when they began, and when, if ever, they made it
+ * an account or bought Pro. It is how many guests go on to do either that is
+ * wanted from it, so a row outlives its guest: it names them by their public
+ * id and is not tied to their row, which is cleared out if they never return.
+ */
+export const guestJourney = pgTable('guest_journeys', {
+  userUuid: text('user_uuid').primaryKey(),
+  startedAt: moment('started_at').notNull().defaultNow(),
+  /** When the guest confirmed an address and became an account, or was joined to one they already had. */
+  registeredAt: moment('registered_at'),
+  /** When the guest's first Pro subscription began. */
+  proAt: moment('pro_at'),
 });
 
 /**

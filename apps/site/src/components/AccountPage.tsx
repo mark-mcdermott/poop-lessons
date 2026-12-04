@@ -63,15 +63,37 @@ export function AccountPage({ me, refresh }: Account) {
   // The log in page used to be at /account/. Links in old emails still point there, so they are passed along whole.
   const old = window.location.pathname.startsWith('/account');
 
-  if (me === null) {
-    if (old) {
+  // A link that could not do what it was for says so here, above the way in.
+  const LINK_SAID: Record<string, string> = {
+    old: 'That link has run out or was already used. Ask for a new one below.',
+    taken: 'That address has an account of its own now. Log in to it below, in the browser you were learning in, and what you did as a guest is added to it.',
+    failed: 'Something went wrong opening that link. Ask for a new one below.',
+  };
+  const linkSaid = LINK_SAID[query.get('link') ?? ''];
+
+  // A guest is logged in, in a way, but has no account: the way to one is here for them too. Logging in to an account
+  // they already have, or asking for a link, both keep what they did.
+  if (me === null || me.guest) {
+    if (old && me === null) {
       window.location.replace(`/login/${window.location.search}`);
       return <main className="wrap" aria-busy="true" />;
     }
     return (
       <main className="wrap narrow">
-        <section className="sheet">
-          <AuthForm start={query.has('forgot') ? 'forgot' : query.has('new') ? 'signup' : 'login'} onSignedIn={() => window.location.assign('/dashboard/')} />
+        <section className="sheet stack">
+          {linkSaid && (
+            <p className="said" data-tone="bad" role="alert">
+              {linkSaid}
+            </p>
+          )}
+          <AuthForm
+            start={query.has('forgot') ? 'forgot' : query.has('new') ? 'signup' : 'login'}
+            guest={me?.guest === true}
+            onSignedIn={() => {
+              void refresh();
+              window.location.assign('/dashboard/');
+            }}
+          />
         </section>
       </main>
     );

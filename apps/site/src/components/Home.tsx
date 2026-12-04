@@ -1,6 +1,7 @@
 import { STARTER_TOPICS } from '@pooplessons/lessons';
 import { useEffect, useState } from 'react';
 import { MOTTO } from '../brand';
+import { useKept } from '../client/kept';
 import type { Account } from '../client/useMe';
 import { Cheer } from './Mascot';
 import { PENDING, StartCourse } from './StartCourse';
@@ -75,6 +76,8 @@ function TopicIcon({ name }: { name: IconName }) {
 export function Home(account: Account) {
   const { me } = account;
   const [picked, setPicked] = useState<{ topic: string; turn: number }>();
+  // Whether somebody may begin with no account, for saying so under the box.
+  const { data: guests } = useKept<{ open: boolean }>('/api/guest');
 
   useEffect(() => {
     if (me && !window.localStorage.getItem(PENDING)) window.location.replace('/dashboard/');
@@ -110,8 +113,8 @@ export function Home(account: Account) {
               </svg>
               Free to start
             </li>
-            {/* Not true yet: a course still asks for an account. It is in place, and hidden in the stylesheet, for the day it is. */}
-            <li className="not-yet">
+            {/* Shown only while it is true: when somebody may begin as a guest. Otherwise it is in place and hidden in the stylesheet. */}
+            <li className={guests?.open ? undefined : 'not-yet'}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
                 <circle cx="12" cy="8" r="4" />
                 <path d="M4 21c1-5 4-7 8-7s7 2 8 7" />

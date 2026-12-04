@@ -228,6 +228,21 @@ body > main {
   translate: 0 -0.125em;
 }
 
+/* Something in the account's menu, or a part of a page, that is not for whoever is here (a guest, say) is left out. */
+.menu-sheet [hidden],
+.sheet[hidden] {
+  display: none;
+}
+
+/* Cloudflare's box, for the rare time it needs a guest to do something to show they are a person. Otherwise it is empty. */
+.person-check {
+  position: fixed;
+  z-index: 60;
+  bottom: 1rem;
+  left: 50%;
+  translate: -50% 0;
+}
+
 /* A count beside a word is not underlined with it: the stroke stops where the word does. */
 .masthead nav a[aria-current='page']:has(.count)::after {
   right: 2.1em;

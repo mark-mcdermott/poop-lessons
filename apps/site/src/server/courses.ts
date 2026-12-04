@@ -3,6 +3,7 @@ import {
   accuracyPct,
   courseProgressPct,
   DEFAULT_DEPTH,
+  courseLimitFor,
   FREE_COURSE_LIMIT,
   subjectOf,
   mayStartCourse,
@@ -26,11 +27,12 @@ import {
 import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, ne, notExists, or, sql } from 'drizzle-orm';
 import { isAdmin } from './admin';
 import { getDb } from './db';
-import { attempt, course, learner, lesson, lessonFeedback, lessonProgress, question, segment, lessonPlace } from './db/schema';
+import { attempt, course, learner, lesson, lessonFeedback, lessonProgress, question, segment, lessonPlace, user } from './db/schema';
 import { consumeRateLimit } from './rate-limit';
 import type { SignedInUser } from './session';
 import { afterResponse, Refused } from './site';
 import { tierOf } from './billing';
+import { guestLimits, spendForGuest } from './guests';
 import { getWriter } from './writer';
 
 // Courses and the writing of their lessons. A course is planned when it is
@@ -140,15 +142,28 @@ export async function deleteCourse(account: SignedInUser, courseUuid: string): P
  * waited for, because without it there is no course to show; the lesson is
  * not, and the page asks after it.
  */
-export async function createCourse(account: SignedInUser, request: CreateCourseRequest, tier: Tier): Promise<CourseView> {
+export async function createCourse(
+  account: SignedInUser,
+  request: CreateCourseRequest,
+  tier: Tier,
+  /** A name for where the request came from, for counting a guest's courses by. */
+  address: string | null = null,
+): Promise<CourseView> {
   if (!getWriter()) throw new Refused('no_writer', 'Lessons cannot be written yet: the site has no model key.', 503);
-  if (!mayStartCourse(tier, await coursesUnderWay(account.id))) {
+  // A guest who has not bought Pro is held to the guests' limits, which are not the free plan's.
+  const asGuest = account.guest && tier === 'free';
+  const limit = courseLimitFor(tier, account.guest, await guestLimits());
+  if (!mayStartCourse(tier, await coursesUnderWay(account.id), limit)) {
     throw new Refused(
       'course_limit',
-      `A free account has ${FREE_COURSE_LIMIT} courses under way at a time. Finish or remove one, or go Pro for as many as you like.`,
+      asGuest
+        ? `Without an account you can have ${limit === 1 ? 'one course' : `${limit} courses`} under way at a time. Finish it, or make a free account for ${FREE_COURSE_LIMIT} at a time.`
+        : `A free account has ${FREE_COURSE_LIMIT} courses under way at a time. Finish or remove one, or go Pro for as many as you like.`,
       403,
     );
   }
+  // Counted against what a guest, their address and all guests together may have in a day, and refused past it.
+  if (asGuest) await spendForGuest('course', account, address);
   if (!(await consumeRateLimit(String(account.id), '/site/course/user'))) {
     throw new Refused('slow_down', 'That is a lot of new courses in one hour. Try again in a while.', 429);
   }
@@ -328,7 +343,13 @@ export async function ensureWritten(lessonId: number, options: WriteOptions = {}
     if (!parent) throw new Error('The lesson has no course.');
     const depth = parent.depth ?? (await depthOf(parent.userId));
     // The plan is read as each lesson is written, so going Pro tells from the very next lesson, and leaving it does too.
-    const made = getWriter(await tierOf(parent.userId), depth);
+    const tier = await tierOf(parent.userId);
+    // A guest's lessons are counted by the day, against limits of their own, unless they have bought Pro. It is
+    // counted here, where a writing begins, and nowhere else: whichever way a lesson comes to be written, by the
+    // page that wants it or ahead of the page, it comes through here once.
+    const [owner] = await db.select({ guest: user.isAnonymous }).from(user).where(eq(user.id, parent.userId)).limit(1);
+    if (owner?.guest && tier === 'free') await spendForGuest('lesson', { id: parent.userId }, null);
+    const made = getWriter(tier, depth);
     if (!made) throw new Error('The site has no model key.');
     const outline = await db.select().from(lesson).where(eq(lesson.courseId, parent.id)).orderBy(asc(lesson.position));
 
@@ -370,6 +391,12 @@ export async function ensureWritten(lessonId: number, options: WriteOptions = {}
       .where(eq(lesson.id, taken.id));
     return 'ready';
   } catch (error) {
+    // Refused, and not failed: the lesson is put back as it was, to be written another day or once there is an
+    // account, and whoever asked is told why.
+    if (error instanceof Refused) {
+      await db.update(lesson).set({ status: 'pending' }).where(eq(lesson.id, taken.id));
+      throw error;
+    }
     console.error(`Lesson ${taken.uuid} was not written.`, error);
     await db.delete(segment).where(eq(segment.lessonId, taken.id));
     const failure = (error instanceof Error ? error.message : String(error)).slice(0, 1000);

@@ -2,7 +2,7 @@ import { DEPTH_LABEL, DEPTH_MEANS, DEPTHS, FREE_COURSE_LIMIT, type Depth } from 
 import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { api, said } from '../client/api';
 import { auth } from '../client/auth';
-import { useKept } from '../client/kept';
+import { forgetKept, useKept } from '../client/kept';
 import { GuestLimitsForm } from './GuestLimitsForm';
 import { logOut } from '../client/logout';
 import { remembered } from '../client/remembered';
@@ -22,6 +22,23 @@ export function SettingsPage({ me, refresh }: Account) {
   const [deleting, setDeleting] = useState(false);
   const [password, setPassword] = useState('');
   const [rewritten, setRewritten] = useState(false);
+  const [forgetting, setForgetting] = useState(false);
+
+  /** A guest asks to be forgotten. The first press asks if they are sure; the second deletes them and everything they did. */
+  async function forgetGuest() {
+    if (!forgetting) return setForgetting(true);
+    setBusy(true);
+    setError(null);
+    try {
+      await api.remove('/api/guest');
+      remembered.forget();
+      forgetKept();
+      window.location.assign('/');
+    } catch (thrown) {
+      setError(said(thrown));
+      setBusy(false);
+    }
+  }
   // What Pro costs is asked of the server, which asks Stripe: it is not written into the page, so it cannot be wrong.
   const selling = Boolean(me && me.tier === 'free' && me.billingOpen && !IN_APP);
   const { data: cost } = useKept<{ price: { cents: number; currency: string; every: string; count: number } | null }>(selling ? '/api/billing/price' : null);
@@ -161,7 +178,28 @@ export function SettingsPage({ me, refresh }: Account) {
         </section>
       )}
 
-      <section className="sheet stack">
+      {me.guest && (
+        <section className="sheet stack">
+          <h2>You are learning as a guest</h2>
+          <p>What you do is kept in this browser only. Keep it under an email address and you can get back to it from anywhere.</p>
+          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <a className="button sunny" href="/login/?keep=1">
+              Keep my progress
+            </a>
+            {/* With nothing but this browser to know them by, there is no password to ask for: it is asked twice instead. */}
+            <button className="button danger" type="button" disabled={busy} onClick={() => void forgetGuest()}>
+              {forgetting ? 'Yes, delete everything I did here' : 'Forget me'}
+            </button>
+          </div>
+          {error && (
+            <p className="said" data-tone="bad" role="alert">
+              {error}
+            </p>
+          )}
+        </section>
+      )}
+
+      <section className="sheet stack" hidden={me.guest}>
         <h2>Log out</h2>
         <p>You stay logged in on this device until you log out.</p>
         <div>
@@ -170,7 +208,7 @@ export function SettingsPage({ me, refresh }: Account) {
           </button>
         </div>
       </section>
-      <section className="sheet stack">
+      <section className="sheet stack" hidden={me.guest}>
         <h2>Delete my account</h2>
         <p>This removes your account, your courses and everything you have learned. It cannot be undone.</p>
         {deleting ? (
