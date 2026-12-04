@@ -1,13 +1,13 @@
 ---
 import { COURSE_TARGET, FREE_COURSE_LIMIT } from '@pooplessons/lessons';
+import { Masthead, PageMasthead } from '../components/Masthead';
 import Base from '../layouts/Base.astro';
 ---
 
 <Base title="About Poop Lessons" description="What Poop Lessons is and how its lessons are made.">
-  <header class="wrap-wide masthead">
-    <a class="roll-logo" href="/" aria-label="Poop Lessons home"><img src="/brand/logo.svg" alt="Poop Lessons" width="200" height="54" /></a>
-    <nav aria-label="Main"><a href="/">Start learning</a></nav>
-  </header>
+  <PageMasthead page="about" client:only="react">
+    <Masthead slot="fallback" me={undefined} page="about" />
+  </PageMasthead>
   <main class="wrap">
     <article class="sheet stack">
       <h1 style="font-size: clamp(2rem, 7vw, 3.2rem)">About Poop Lessons</h1>

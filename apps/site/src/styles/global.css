@@ -180,7 +180,7 @@ body > main {
 }
 
 /* Not yet known who is here, so not yet known which size it is: its place is kept, and it is not shown. */
-.masthead.waiting .roll-logo {
+.masthead.checking .roll-logo {
   visibility: hidden;
 }
 

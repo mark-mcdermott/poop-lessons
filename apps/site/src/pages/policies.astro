@@ -1,12 +1,12 @@
 ---
+import { Masthead, PageMasthead } from '../components/Masthead';
 import Base from '../layouts/Base.astro';
 ---
 
 <Base title="Policies: Poop Lessons" description="What Poop Lessons keeps about you and what it does with it.">
-  <header class="wrap-wide masthead">
-    <a class="roll-logo" href="/" aria-label="Poop Lessons home"><img src="/brand/logo.svg" alt="Poop Lessons" width="200" height="54" /></a>
-    <nav aria-label="Main"><a href="/">Start learning</a></nav>
-  </header>
+  <PageMasthead page="policies" client:only="react">
+    <Masthead slot="fallback" me={undefined} page="policies" />
+  </PageMasthead>
   <main class="wrap">
     <article class="sheet stack">
       <h1 style="font-size: clamp(2rem, 7vw, 3.2rem)">Policies</h1>

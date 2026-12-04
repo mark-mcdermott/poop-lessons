@@ -3,12 +3,13 @@ import { useEffect, useRef, useState } from 'react';
 import { useCart } from '../client/cart';
 import { logOut } from '../client/logout';
 import { IN_APP, onWebsite } from '../client/server';
+import { useMe } from '../client/useMe';
 import { Avatar } from './Avatar';
 
-export type PageName = 'home' | 'dashboard' | 'courses' | 'course' | 'learn' | 'review' | 'progress' | 'profile' | 'settings' | 'login' | 'account' | 'shop' | 'product' | 'feedback';
+export type PageName = 'home' | 'dashboard' | 'courses' | 'course' | 'learn' | 'review' | 'progress' | 'profile' | 'settings' | 'login' | 'account' | 'shop' | 'product' | 'feedback' | 'about' | 'policies';
 
 /** The pages a visitor can see. Every other page is only for somebody logged in. */
-const OPEN: readonly PageName[] = ['home', 'login', 'account', 'shop', 'product'];
+const OPEN: readonly PageName[] = ['home', 'login', 'account', 'shop', 'product', 'about', 'policies'];
 
 /**
  * Somebody's picture in the corner, and under it the places that are theirs.
@@ -114,7 +115,7 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
   // somebody logged in, and it should arrive at the right one and not change size in front of them. A page that is
   // only for somebody logged in already takes that shape while it waits, so nothing moves when the answer comes.
   const waiting = me === undefined;
-  const shape = waiting ? (OPEN.includes(page) ? ' waiting' : ' in waiting') : '';
+  const shape = waiting ? (OPEN.includes(page) ? ' checking' : ' in checking') : '';
   return (
     <header className={`wrap-wide masthead${shape}`} data-page={page}>
       <a className="roll-logo" href="/" aria-label="Poop Lessons home">
@@ -122,7 +123,9 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
       </a>
       {me === null && (
         <nav aria-label="Main">
-          <a href={onWebsite('/about/')}>About</a>
+          <a href={onWebsite('/about/')} aria-current={here('about')}>
+            About
+          </a>
           {!IN_APP && (
             <a href="/shop/" aria-current={here('shop')}>
               Shop
@@ -152,4 +155,13 @@ export function Footer() {
       </div>
     </footer>
   );
+}
+
+/**
+ * The top of a page that is otherwise plain words, such as About and Policies: the same masthead as everywhere
+ * else, for whoever is here. It asks who that is for itself, since such a page has nothing else that would.
+ */
+export function PageMasthead({ page }: { page: PageName }) {
+  const { me } = useMe();
+  return <Masthead me={me} page={page} />;
 }

@@ -25,5 +25,16 @@ const base = import.meta.env.BASE_URL;
   </head>
   <body>
     <slot />
+    <!--
+      Before the page's own script has loaded, the masthead is drawn still checking who is here, at a visitor's height. If this browser
+      last saw somebody logged in (the note client/remembered.ts keeps, under the same name), it takes the logged-in
+      height now, so nothing moves when the real one arrives. This only chooses a shape: the server still decides who
+      is logged in and what they may see.
+    -->
+    <script is:inline>
+      try {
+        if (JSON.parse(localStorage.getItem('pooplessons.me'))) document.querySelector('.masthead.checking')?.classList.add('in');
+      } catch {}
+    </script>
   </body>
 </html>
