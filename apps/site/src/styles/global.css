@@ -2772,7 +2772,15 @@ a.outline-row:hover h3 {
   position: absolute;
   inset: auto 0 100% 0;
   height: 2.8rem;
-  background: radial-gradient(ellipse 50% 100% at 50% 100%, var(--cloud) 99%, transparent 100%) center 0 / 11rem 100% repeat-x;
+  background: var(--cloud);
+  /*
+    Broad, shallow bumps: each is an arc that meets the next a little over
+    half way down, so the notch between two is a soft V and not a cut to the
+    bottom. The shape is a mask, so the bumps take whatever colour the band is.
+  */
+  --bumps: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 28' preserveAspectRatio='none'%3E%3Cpath d='M0 28V16Q55 -16 110 16V28Z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--bumps) center 0 / 11rem 100% repeat-x;
+  mask: var(--bumps) center 0 / 11rem 100% repeat-x;
 }
 
 .footer-in {
