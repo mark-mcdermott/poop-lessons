@@ -169,8 +169,8 @@ body > main {
 .roll-logo {
   display: block;
   flex: none;
-  /* For a visitor it is a fifth bigger than it was: it is the first thing they meet. Logged in, below, it keeps its size. */
-  width: clamp(12rem, 55vw, 15rem);
+  /* For a visitor it is a quarter bigger than it was: it is the first thing they meet. Logged in, below, it keeps its size. */
+  width: clamp(12.5rem, 57.5vw, 15.625rem);
   margin-right: auto;
   margin-left: -0.3rem;
 }
