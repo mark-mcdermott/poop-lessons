@@ -3658,8 +3658,8 @@ label.option {
 
 /*
   A page that is there to be read, such as About and Policies: its name stands
-  above, in the middle, with the yellow drops either side and a line under it
-  saying what the page is; the words are on a sheet of cream with no line
+  above, in the middle, with a line under it saying what the page is (and, on
+  a page with some cheer to it, the yellow drops either side of the name); the words are on a sheet of cream with no line
   round it, set wide and loose enough to read at ease.
 */
 .editorial {
@@ -3690,6 +3690,13 @@ label.option {
 /* The drops fly outwards: the one after the words is the one before them, turned round. */
 .editorial-head h1 svg:last-child {
   scale: -1 1;
+}
+
+/* On a narrow screen the name takes two lines, and drops either side of two lines belong to neither: they are left off. */
+@media (max-width: 34rem) {
+  .editorial-head h1 svg {
+    display: none;
+  }
 }
 
 .editorial-head p {
