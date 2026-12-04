@@ -4203,3 +4203,36 @@ label.option {
     border-left: 0;
   }
 }
+
+/* The page for an address with nothing at it: the Professor looking, a few words, and the way back. */
+.missing {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  margin-block: clamp(1.5rem, 5vw, 3rem) 4rem;
+  text-align: center;
+}
+
+.missing > * {
+  margin-block: 0;
+}
+
+.missing img {
+  width: min(62vw, 17rem);
+  height: auto;
+}
+
+.missing h1 {
+  font-size: clamp(2.3rem, 7.5vw, 3.4rem);
+  line-height: 1.05;
+}
+
+.missing p {
+  max-width: 26rem;
+  margin: 0;
+  font-size: clamp(1.05rem, 2.6vw, 1.2rem);
+}
+
+.missing .button {
+  margin-top: 1.25rem;
+}

@@ -6,7 +6,7 @@ import { useMe } from '../client/useMe';
 import { Avatar } from './Avatar';
 import { CartButton, CartDrawer } from './CartDrawer';
 
-export type PageName = 'home' | 'dashboard' | 'courses' | 'course' | 'learn' | 'review' | 'progress' | 'profile' | 'settings' | 'login' | 'account' | 'shop' | 'product' | 'feedback' | 'about' | 'policies';
+export type PageName = 'home' | 'dashboard' | 'courses' | 'course' | 'learn' | 'review' | 'progress' | 'profile' | 'settings' | 'login' | 'account' | 'shop' | 'product' | 'feedback' | 'about' | 'policies' | 'missing';
 
 /**
  * A visitor's links. On a wide screen they stand in a row. On a phone there is no room for them beside the name
