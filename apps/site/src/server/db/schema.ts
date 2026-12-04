@@ -119,6 +119,8 @@ export const course = pgTable(
     depth: text('depth').$type<Depth>(),
     /** Which model wrote the outline. */
     model: text('model'),
+    /** What a model said to study after this course, the best first, asked for once when the course is finished. Null until then. */
+    followUps: jsonb('follow_ups').$type<string[]>(),
     createdAt: moment('created_at').notNull().defaultNow(),
     updatedAt: moment('updated_at').notNull().defaultNow(),
   },

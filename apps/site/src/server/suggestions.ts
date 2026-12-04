@@ -1,19 +1,22 @@
 import {
   basisOf,
+  buildFollowUpsPrompt,
   buildSuggestionsPrompt,
+  FOLLOW_UPS,
   dayOf,
   extractJson,
   mixSuggestions,
   parseSuggestions,
   SUGGESTER_SYSTEM_PROMPT,
   SUGGESTIONS_JSON_SCHEMA,
+  type Finished,
   type Studied,
   type Suggestion,
 } from '@pooplessons/lessons';
-import { eq } from 'drizzle-orm';
-import { listCourses } from './courses';
+import { and, eq } from 'drizzle-orm';
+import { getCourse, listCourses } from './courses';
 import { getDb } from './db';
-import { learner, suggestion } from './db/schema';
+import { course, learner, suggestion } from './db/schema';
 import { modelFor } from './llm';
 import type { SignedInUser } from './session';
 
@@ -85,4 +88,64 @@ export async function suggestionsFor(account: SignedInUser, now: Date = new Date
     .values({ userId: account.id, ...row })
     .onConflictDoUpdate({ target: suggestion.userId, set: row });
   return mixSuggestions(topics, courses, seed);
+}
+
+// ---- What follows a course ----------------------------------------------------------
+
+/** Asks what to study after a course just finished. Gives the topics, the best first, or null when there is nobody to ask. It throws when the asking fails. */
+export type Follower = (finished: Finished, studied: Studied[]) => Promise<string[] | null>;
+
+let follower: Follower = async (finished, studied) => {
+  const model = modelFor('suggest');
+  if (!model) return null;
+  const raw = await model.complete({
+    system: SUGGESTER_SYSTEM_PROMPT,
+    messages: [{ role: 'user', content: buildFollowUpsPrompt(finished, studied) }],
+    maxTokens: 300,
+    jsonSchema: SUGGESTIONS_JSON_SCHEMA,
+    effort: 'low',
+  });
+  return parseSuggestions(JSON.parse(extractJson(raw)), studied);
+};
+
+/** Puts another follower in, for tests. Gives back the one that was there. */
+export function useFollower(another: Follower): Follower {
+  const was = follower;
+  follower = another;
+  return was;
+}
+
+/**
+ * A few topics that carry on from a course its learner has finished, for the
+ * page that says it is finished: so that there is somewhere to go next
+ * without thinking of a topic and typing it.
+ *
+ * A model is asked once, the first time, and what it said is kept with the
+ * course. A course not finished has none. With no model, or one that fails,
+ * there are none either, and nothing is kept: the page then offers nothing,
+ * and the next time it is asked for is the next try.
+ */
+export async function followUpsFor(account: SignedInUser, courseUuid: string): Promise<string[]> {
+  // Somebody else's course, or none, is refused here as not found.
+  const finished = await getCourse(account, courseUuid);
+  if (finished.lessonsTotal === 0 || finished.lessonsCompleted < finished.lessonsTotal) return [];
+  const studied: Studied[] = (await listCourses(account)).map(({ topic, title, lessonsTotal, lessonsCompleted }) => ({ topic, title, lessonsTotal, lessonsCompleted }));
+  // Anything studied since they were suggested is left out, whenever they are read.
+  const stillNew = (topics: string[]) => parseSuggestions({ topics }, studied).slice(0, FOLLOW_UPS);
+
+  const db = await getDb();
+  const owned = and(eq(course.uuid, courseUuid), eq(course.userId, account.id));
+  const [row] = await db.select({ followUps: course.followUps }).from(course).where(owned);
+  if (row?.followUps) return stillNew(row.followUps);
+
+  let said: string[] | null = null;
+  try {
+    said = await follower({ topic: finished.topic, title: finished.title, lessons: finished.lessons.map((one) => one.title) }, studied);
+  } catch (error) {
+    console.error('What to study after a course was not suggested.', error);
+  }
+  if (!said || said.length === 0) return [];
+  // The course's own "last touched" is left as it was: this is not the learner touching it.
+  await db.update(course).set({ followUps: said }).where(owned);
+  return stillNew(said);
 }

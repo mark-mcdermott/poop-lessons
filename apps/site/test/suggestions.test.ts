@@ -1,10 +1,10 @@
-import type { Studied } from '@pooplessons/lessons';
+import { parseSuggestions, type Studied } from '@pooplessons/lessons';
 import { eq } from 'drizzle-orm';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { getDb } from '../src/server/db';
 import { course, lesson, lessonProgress, suggestion, user } from '../src/server/db/schema';
 import type { SignedInUser } from '../src/server/session';
-import { suggestionsFor, useSuggester } from '../src/server/suggestions';
+import { followUpsFor, suggestionsFor, useFollower, useSuggester } from '../src/server/suggestions';
 
 // What is offered beside the box a topic goes in, against a real Postgres in
 // memory. A stand-in is in the model's place and counts how often it is asked.
@@ -132,5 +132,71 @@ describe('topics offered beside the box', () => {
     const rows = await db.select().from(suggestion);
     expect(rows).toHaveLength(2);
     expect(rows.find((row) => row.userId === learner.id)?.topics).toEqual(['Roman emperors', 'Latin basics', 'Modal jazz', 'FM synthesis']);
+  });
+});
+
+describe('what to study after a course', () => {
+  let asks = 0;
+  let follows: string[] | Error | null = ['Jazz harmony', 'Jazz Theory', 'Bebop history', 'Knitting', 'Chord voicings', 'Modal jazz'];
+  let finisher: SignedInUser;
+  let jazz: string;
+  let bread: string;
+
+  const uuidOf = async (id: number) => {
+    const db = await getDb();
+    const [row] = await db.select({ uuid: course.uuid }).from(course).where(eq(course.id, id));
+    return row!.uuid;
+  };
+
+  beforeAll(async () => {
+    useFollower(async (finished, studied) => {
+      asks += 1;
+      if (follows instanceof Error) throw follows;
+      // As the real one does: what it says is read against what has been studied before it is given back.
+      return follows && parseSuggestions({ topics: follows }, studied).filter((topic) => topic !== finished.title);
+    });
+    finisher = await addUser('finisher@example.com');
+    jazz = await uuidOf(await addCourse(finisher, 'Jazz theory', 4));
+    bread = await uuidOf(await addCourse(finisher, 'Bread baking', 2));
+    await addCourse(finisher, 'Knitting', 1);
+  });
+
+  it('is three topics that follow from it, without the course itself or anything else studied', async () => {
+    expect(await followUpsFor(finisher, jazz)).toEqual(['Jazz harmony', 'Bebop history', 'Chord voicings']);
+    expect(asks).toBe(1);
+  });
+
+  it('is asked of a model once, and kept with the course', async () => {
+    expect(await followUpsFor(finisher, jazz)).toEqual(['Jazz harmony', 'Bebop history', 'Chord voicings']);
+    expect(asks).toBe(1);
+  });
+
+  it('leaves out what has been studied since, and brings up the next in its place', async () => {
+    await addCourse(finisher, 'Bebop history', 0);
+    expect(await followUpsFor(finisher, jazz)).toEqual(['Jazz harmony', 'Chord voicings', 'Modal jazz']);
+    expect(asks).toBe(1);
+  });
+
+  it('is nothing for a course still under way, and nobody is asked', async () => {
+    expect(await followUpsFor(finisher, bread)).toEqual([]);
+    expect(asks).toBe(1);
+  });
+
+  it("is refused for somebody else's course", async () => {
+    await expect(followUpsFor(learner, jazz)).rejects.toMatchObject({ code: 'not_found' });
+  });
+
+  it('is nothing when the model fails or there is none, and is tried again the next time', async () => {
+    const db = await getDb();
+    const [row] = await db.select().from(course).where(eq(course.uuid, bread));
+    const lessons = await db.select().from(lesson).where(eq(lesson.courseId, row!.id));
+    for (const left of lessons.filter((one) => one.position >= 2)) await db.insert(lessonProgress).values({ userId: finisher.id, lessonId: left.id, score: 100 });
+    follows = new Error('The model is down.');
+    expect(await followUpsFor(finisher, bread)).toEqual([]);
+    follows = null;
+    expect(await followUpsFor(finisher, bread)).toEqual([]);
+    follows = ['Sourdough starters', 'Pizza dough'];
+    expect(await followUpsFor(finisher, bread)).toEqual(['Sourdough starters', 'Pizza dough']);
+    expect(asks).toBe(4);
   });
 });

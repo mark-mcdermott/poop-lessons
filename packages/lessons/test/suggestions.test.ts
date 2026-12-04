@@ -110,3 +110,19 @@ describe('what says a model should be asked again', () => {
     expect(basisOf([course('Jazz theory', 6)])).not.toBe(before);
   });
 });
+
+describe('the prompt for what follows a course', () => {
+  it('names the course and its lessons, and what else has been studied, without the course among those', async () => {
+    const { buildFollowUpsPrompt } = await import('../src/suggestions');
+    const prompt = buildFollowUpsPrompt({ topic: 'jazz theory', title: 'Jazz theory', lessons: ['Scales', 'Chords', 'The ii-V-I'] }, [course('Jazz theory', 6), course('Sound design', 3)]);
+    expect(prompt).toContain('The course they just finished: Jazz theory (asked for as "jazz theory")');
+    expect(prompt).toContain('1. Scales\n2. Chords\n3. The ii-V-I');
+    expect(prompt).toContain('- Sound design');
+    expect(prompt).not.toContain('- Jazz theory');
+  });
+
+  it('says nothing of other courses when there are none', async () => {
+    const { buildFollowUpsPrompt } = await import('../src/suggestions');
+    expect(buildFollowUpsPrompt({ topic: 'jazz', title: 'Jazz theory', lessons: ['Scales'] }, [course('Jazz theory', 6)])).not.toContain('must not be suggested again');
+  });
+});

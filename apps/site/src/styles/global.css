@@ -1373,6 +1373,11 @@ body > main {
   gap: 0.75rem;
 }
 
+/* Left out where a page only offers topics to pick: the rule above would otherwise show it. */
+.topic-bar[hidden] {
+  display: none;
+}
+
 .topic-input {
   font-size: clamp(1.15rem, 2.7vw, 1.5rem);
   font-weight: 600;

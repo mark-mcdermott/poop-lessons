@@ -3,12 +3,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, said } from '../client/api';
 import { LESSON_DONE } from '../brand';
 import { confetti } from '../client/cheer';
-import { freshen, take } from '../client/kept';
+import { freshen, take, useKept } from '../client/kept';
 import { resumeAt } from '../client/place';
 import { useQuery, type Account } from '../client/useMe';
 import { Markdown } from './Markdown';
 import { LessonFeedbackBox } from './LessonFeedbackBox';
 import { Question, type Given } from './Question';
+import { StartCourse } from './StartCourse';
 import { TutorPanel } from './TutorPanel';
 
 /** How often the page asks after a lesson that is still being written. */
@@ -41,6 +42,10 @@ export function LessonPage({ me, refresh }: Account) {
   const [at, setAt] = useState(0);
   const [results, setResults] = useState<Record<string, AnswerResult>>({});
   const [done, setDone] = useState<LessonCompletion | null>(null);
+  // At the end of a course: a few topics that carry on from it, asked for once the course is finished and not before.
+  const [courseDone, setCourseDone] = useState<string | null>(null);
+  const { data: next } = useKept<{ topics: string[] }>(courseDone ? `/api/courses/${courseDone}/next` : null);
+  const [picked, setPicked] = useState<{ topic: string; turn: number }>();
   const [finishing, setFinishing] = useState(false);
   const [tutor, setTutor] = useState(false);
   const [waited, setWaited] = useState(0);
@@ -207,6 +212,25 @@ export function LessonPage({ me, refresh }: Account) {
             )}
           </div>
         </section>
+        {done.courseFinished && next && next.topics.length > 0 && (
+          // Somewhere to go from here without thinking of a topic and typing it. Picking one asks the two questions and starts it.
+          <section className="sheet stack unroll" style={{ '--gap': '0.9rem' } as React.CSSProperties}>
+            <h2 className="card-title">Where to next?</h2>
+            <p>These carry on from what you just finished.</p>
+            <div className="ideas">
+              <ul aria-label="Topics that follow this course">
+                {next.topics.map((topic) => (
+                  <li key={topic}>
+                    <button type="button" className="idea" onClick={() => setPicked((was) => ({ topic, turn: (was?.turn ?? 0) + 1 }))}>
+                      {topic}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <StartCourse me={me} refresh={refresh} picked={picked} bare />
+          </section>
+        )}
       </main>
     );
   }
@@ -297,9 +321,12 @@ export function LessonPage({ me, refresh }: Account) {
     try {
       const completion = await api.post<LessonCompletion>(`/api/lessons/${lesson!.id}/complete`);
       setDone(completion);
-      // The dashboard, the list of courses and the progress page all just changed: have them ready.
+      if (completion.courseFinished) setCourseDone(lesson!.courseId);
+      // The dashboard, the list of courses and the progress page all just changed: have them ready. So did what
+      // the dashboard offers to study next, when a course was finished.
       freshen('/api/courses');
       freshen('/api/progress');
+      if (completion.courseFinished) freshen('/api/suggestions');
       // The last lesson of a course, finished just now and not before.
       if (completion.courseFinished && !lesson!.completed) confetti();
       void refresh();

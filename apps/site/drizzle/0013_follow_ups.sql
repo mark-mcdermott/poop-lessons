@@ -1,0 +1,1 @@
+ALTER TABLE "courses" ADD COLUMN "follow_ups" jsonb;

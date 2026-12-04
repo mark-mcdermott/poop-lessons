@@ -154,6 +154,42 @@ export function buildSuggestionsPrompt(courses: readonly Studied[]): string {
   ].join('\n');
 }
 
+/** How many topics are offered at the end of a course, to carry on from it. */
+export const FOLLOW_UPS = 3;
+
+/** A course just finished, as the prompt for what follows it needs to know it. */
+export interface Finished {
+  topic: string;
+  title: string;
+  /** What each of its lessons was called, in order. */
+  lessons: readonly string[];
+}
+
+/**
+ * The prompt for what to study straight after a course: topics that carry on
+ * from that one course, and not from everything the learner has done. A few
+ * more are asked for than are shown, so that some can be thrown out.
+ */
+export function buildFollowUpsPrompt(finished: Finished, studied: readonly Studied[]): string {
+  const others = studied.filter((course) => plain(course.title) !== plain(finished.title)).slice(0, 15);
+  return [
+    'Suggest what this learner should study next, now that they have finished a course.',
+    '',
+    `The course they just finished: ${finished.title} (asked for as "${finished.topic}"). Its lessons were:`,
+    ...finished.lessons.map((title, at) => `${at + 1}. ${title}`),
+    '',
+    ...(others.length > 0 ? ['Other things they have studied, which must not be suggested again:', ...others.map((course) => `- ${course.title}`), ''] : []),
+    'Give 5 topics, the best first. Every one must follow from the course they just finished.',
+    'The first should be the natural next step: what a good teacher would teach straight after this course.',
+    'The next two should go deeper into something this course only touched on. The last two should be next door: a neighboring subject somebody who liked this course would likely enjoy.',
+    'Never suggest the course itself, one of its lessons, or anything they have already studied, in the same or other words.',
+    'Each topic is a short name, two to four words, written the way a person would type it into a search box, in American English, with only the first word and proper names capitalized. No colons, no questions, no "Introduction to", no "Advanced" on its own in front of the same name.',
+    'Each must be something that can be taught in a handful of five-minute sittings.',
+    'Respond with JSON only, shaped as:',
+    '{"topics": ["<topic>", "<topic>"]}',
+  ].join('\n');
+}
+
 /** The shape a provider can be held to. */
 export const SUGGESTIONS_JSON_SCHEMA = {
   type: 'object',

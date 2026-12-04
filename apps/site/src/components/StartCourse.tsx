@@ -73,7 +73,17 @@ function Pick<T extends string>({
  * so one press carries on), then (for a visitor) for an account to keep the
  * lessons in. The front page and the courses page both use it.
  */
-export function StartCourse({ me, refresh, picked }: Account & { /** A topic chosen elsewhere on the page, such as from the suggestions: it goes in the box and straight to the question. */ picked?: { topic: string; turn: number } }) {
+export function StartCourse({
+  me,
+  refresh,
+  picked,
+  bare,
+}: Account & {
+  /** A topic chosen elsewhere on the page, such as from the suggestions: it goes in the box and straight to the question. */
+  picked?: { topic: string; turn: number };
+  /** Leaves the box out: a page that only offers topics to pick, such as the end of a course, has the questions and nothing to type in. */
+  bare?: boolean;
+}) {
   const [topic, setTopic] = useState('');
   const [difficulty, setDifficulty] = useState<Difficulty>('beginner');
   // How the lessons are written: the account's choice, until it is changed here. Null while nothing has been changed.
@@ -194,7 +204,7 @@ export function StartCourse({ me, refresh, picked }: Account & { /** A topic cho
 
   return (
     <>
-      <form className="topic-bar" onSubmit={ask}>
+      <form className="topic-bar" onSubmit={ask} hidden={bare}>
         <input
           className="topic-input"
           ref={topicBox}

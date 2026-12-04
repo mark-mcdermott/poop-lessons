@@ -164,6 +164,10 @@ function suggestions(prompt) {
 function reply(body) {
   const prompt = body.messages?.at(-1)?.content ?? '';
   if (/^Suggest topics for this learner/.test(prompt)) return JSON.stringify(suggestions(prompt));
+  if (/^Suggest what this learner should study next/.test(prompt)) {
+    const title = /just finished: (.+?) \(asked for as/.exec(prompt)?.[1] ?? 'That';
+    return JSON.stringify({ topics: [`${title} in practice`, `More ${title.toLowerCase()}`, `Beyond ${title.toLowerCase()}`, `The history of ${title.toLowerCase()}`] });
+  }
   if (/^Plan a short course/.test(prompt)) return JSON.stringify(outline(prompt));
   if (/^You are writing lesson/.test(prompt)) return JSON.stringify(/SECTION OF A TEXTBOOK/.test(prompt) ? chapter(prompt) : lesson(prompt));
   if (/second marker/.test(body.system ?? '')) return JSON.stringify(secondLook(prompt));
