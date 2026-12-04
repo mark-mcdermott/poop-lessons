@@ -7,6 +7,9 @@ import { Avatar } from './Avatar';
 
 export type PageName = 'home' | 'dashboard' | 'courses' | 'course' | 'learn' | 'review' | 'progress' | 'profile' | 'settings' | 'login' | 'account' | 'shop' | 'product' | 'feedback';
 
+/** The pages a visitor can see. Every other page is only for somebody logged in. */
+const OPEN: readonly PageName[] = ['home', 'login', 'account', 'shop', 'product'];
+
 /**
  * Somebody's picture in the corner, and under it the places that are theirs.
  * It opens when pressed, and for a mouse when pointed at; it shuts on a press
@@ -107,8 +110,13 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
       </header>
     );
   }
+  // Until it is known who is here, the roll is kept out of sight: it is a different size for a visitor and for
+  // somebody logged in, and it should arrive at the right one and not change size in front of them. A page that is
+  // only for somebody logged in already takes that shape while it waits, so nothing moves when the answer comes.
+  const waiting = me === undefined;
+  const shape = waiting ? (OPEN.includes(page) ? ' waiting' : ' in waiting') : '';
   return (
-    <header className="wrap-wide masthead" data-page={page}>
+    <header className={`wrap-wide masthead${shape}`} data-page={page}>
       <a className="roll-logo" href="/" aria-label="Poop Lessons home">
         <img src="/brand/logo.svg" alt="Poop Lessons" width={200} height={54} />
       </a>

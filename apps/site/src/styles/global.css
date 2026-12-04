@@ -179,6 +179,11 @@ body > main {
   width: clamp(8.75rem, 40vw, 10.5rem);
 }
 
+/* Not yet known who is here, so not yet known which size it is: its place is kept, and it is not shown. */
+.masthead.waiting .roll-logo {
+  visibility: hidden;
+}
+
 .roll-logo img {
   display: block;
   width: 100%;
