@@ -170,6 +170,8 @@ function Detail({
     if (!choice?.variant) return setAsked(true);
     cart.add(choice.variant.id);
     setAsked(false);
+    // The cart comes out at the side with the new thing in it, and goes back with "Continue shopping".
+    cart.show();
   }
 
   return (
@@ -259,7 +261,10 @@ function Detail({
                 )
               ) : inCart > 0 ? (
                 <>
-                  Added. {inCart} in your cart. <a href="/shop/#cart">See your cart</a>
+                  Added. {inCart} in your cart.{' '}
+                  <button type="button" className="textlink" onClick={() => cart.show()}>
+                    See your cart
+                  </button>
                 </>
               ) : (
                 ''

@@ -9,7 +9,7 @@ import {
 } from '@pooplessons/shop';
 import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { api, said } from '../client/api';
-import { cart, useCart } from '../client/cart';
+import { cart, useCart, useCartGone } from '../client/cart';
 import { productUrl, useChoice, type Choice } from '../client/choice';
 import { useKept } from '../client/kept';
 import { useQuery } from '../client/useMe';
@@ -136,18 +136,10 @@ export function Perks() {
 export function ShopPage() {
   const order = useQuery('order');
   const lines = useCart();
-  const { data: shop, error: shut, fresh } = useKept<ShopAnswer>('/api/store/catalog');
+  const { data: shop, error: shut } = useKept<ShopAnswer>('/api/store/catalog');
   const error = shut && !shop ? said(shut) : null;
-  /** How many pieces were taken out of the cart on this visit because they are no longer for sale. */
-  const [gone, setGone] = useState(0);
-  // Once today's shelves are known, anything in the cart that is no longer on them is taken out. Only today's
-  // answer may do this: shelves kept from an earlier visit might be missing something added since.
-  useEffect(() => {
-    if (!shop || !fresh) return;
-    const forSale = new Set(shop.products.flatMap((product) => product.variants.map((variant) => variant.id)));
-    const went = cart.keepOnly(forSale);
-    if (went > 0) setGone((before) => before + went);
-  }, [shop, fresh]);
+  /** How many pieces were taken out of the cart on this visit because they are no longer for sale: the cart in the masthead does the taking out. */
+  const gone = useCartGone();
   const [address, setAddress] = useState<Address>(NO_ADDRESS);
   const [quotes, setQuotes] = useState<ShippingQuote[] | null>(null);
   const [shippingId, setShippingId] = useState<string | null>(null);
@@ -156,6 +148,15 @@ export function ShopPage() {
   const [problem, setProblem] = useState<string | null>(null);
   /** The cart only asks where to send things once "Check out" is pressed, so adding something never looks like being hurried to pay. */
   const [checkingOut, setCheckingOut] = useState(false);
+  // "Checkout" in the cart's drawer leads here, straight to the address, with the page brought down to it.
+  const going = useQuery('checkout');
+  const till = useRef<HTMLElement>(null);
+  const tillShown = Boolean(shop) && lines.length > 0;
+  useEffect(() => {
+    if (!going || !tillShown) return;
+    setCheckingOut(true);
+    till.current?.scrollIntoView({ block: 'start' });
+  }, [going, tillShown]);
   /** Which shelf is being looked at, or null for all of them. A product's page links here with one named. */
   const wanted = useQuery('shelf');
   const [shelf, setShelf] = useState<string | null>(null);
@@ -273,7 +274,7 @@ export function ShopPage() {
 
       {priced.length > 0 && (
         <p className="slip">
-          {pieces} in your cart, {formatPrice(subtotal)}. <a href="#cart">See your cart</a>
+          {pieces} in your cart, {formatPrice(subtotal)}. <a href="#cart">Check out</a>
         </p>
       )}
 
@@ -305,8 +306,8 @@ export function ShopPage() {
       )}
 
       {priced.length > 0 && (
-        <section className="sheet stack" style={{ maxWidth: '44rem', '--gap': '1.4rem' } as React.CSSProperties} id="cart">
-          <h2>Your cart</h2>
+        <section className="sheet stack" style={{ maxWidth: '44rem', '--gap': '1.4rem' } as React.CSSProperties} id="cart" ref={till}>
+          <h2>Checkout</h2>
           <ul className="cart-lines">
             {priced.map(({ product, variant, quantity }) => (
               <li key={variant.id}>
