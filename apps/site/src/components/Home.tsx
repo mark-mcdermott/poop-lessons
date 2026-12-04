@@ -12,7 +12,7 @@ const [mottoStart, mottoEnd] = [words.slice(0, -1).join(' '), words.at(-1)];
 const TRIES = [
   { topic: 'History of hip-hop', icon: 'headphones' },
   { topic: 'Jazz theory', icon: 'notes' },
-  { topic: 'Synthesis and sound design', icon: 'wave' },
+  { topic: 'Sound design', icon: 'wave' },
   { topic: 'The French Revolution', icon: 'crown' },
   { topic: 'Spanish conjugations', icon: 'globe' },
   { topic: 'AI side hustles', icon: 'chip' },
