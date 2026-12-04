@@ -7,6 +7,14 @@ const CART_KEY = 'pooplessons.cart.v1';
 const EMPTY: Cart = [];
 const listeners = new Set<() => void>();
 let lines: Cart | null = null;
+/** Whether the cart is showing, in its drawer at the side of the page. */
+let showing = false;
+/** How many pieces have been taken out on this page because they are no longer for sale. */
+let gone = 0;
+
+function tell(): void {
+  for (const listener of listeners) listener();
+}
 
 function storage(): Storage | null {
   try {
@@ -40,7 +48,7 @@ function write(next: Cart): void {
   } catch {
     // A browser that will not keep it still has it for this visit.
   }
-  for (const listener of listeners) listener();
+  tell();
 }
 
 function subscribe(listener: () => void): () => void {
@@ -77,11 +85,42 @@ export const cart = {
     const current = read();
     const kept = current.filter((line) => forSale.has(line.variantId));
     if (kept.length === current.length) return 0;
+    const went = current.reduce((sum, line) => sum + line.quantity, 0) - kept.reduce((sum, line) => sum + line.quantity, 0);
+    gone += went;
     write(kept);
-    return current.reduce((sum, line) => sum + line.quantity, 0) - kept.reduce((sum, line) => sum + line.quantity, 0);
+    return went;
+  },
+  /** Shows the cart in its drawer, from whatever page this is. */
+  show(): void {
+    if (showing) return;
+    showing = true;
+    tell();
+  },
+  hide(): void {
+    if (!showing) return;
+    showing = false;
+    tell();
   },
 };
 
 export function useCart(): Cart {
   return useSyncExternalStore(subscribe, read, () => EMPTY);
+}
+
+/** Whether the cart's drawer is open. */
+export function useCartShowing(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => showing,
+    () => false,
+  );
+}
+
+/** How many pieces have left the cart on this page because they are no longer for sale. */
+export function useCartGone(): number {
+  return useSyncExternalStore(
+    subscribe,
+    () => gone,
+    () => 0,
+  );
 }

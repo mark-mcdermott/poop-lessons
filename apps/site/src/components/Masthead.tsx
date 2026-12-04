@@ -1,10 +1,10 @@
 import type { Me } from '@pooplessons/lessons';
 import { useEffect, useRef, useState } from 'react';
-import { useCart } from '../client/cart';
 import { logOut } from '../client/logout';
 import { IN_APP, onWebsite } from '../client/server';
 import { useMe } from '../client/useMe';
 import { Avatar } from './Avatar';
+import { CartButton, CartDrawer } from './CartDrawer';
 
 export type PageName = 'home' | 'dashboard' | 'courses' | 'course' | 'learn' | 'review' | 'progress' | 'profile' | 'settings' | 'login' | 'account' | 'shop' | 'product' | 'feedback' | 'about' | 'policies';
 
@@ -74,12 +74,6 @@ function AccountMenu({ me, page }: { me: Me; page: PageName }) {
 /** The top of every page: the name, where to go, and the lock that shows whether today is done. */
 export function Masthead({ me, page }: { me: Me | null | undefined; page: PageName }) {
   const here = (name: PageName) => (page === name ? 'page' : undefined);
-  const inCart = useCart().reduce((sum, line) => sum + line.quantity, 0);
-  const cartCount = inCart > 0 && (
-    <span className="count" title={`${inCart} in your cart`}>
-      {inCart}
-    </span>
-  );
   // The top of the page is the same thing logged in or out: the name on its roll, and plain links. Logged in, the
   // roll is a little smaller, the links are the places to learn, and the picture stands where "Get started" did.
   if (me) {
@@ -103,11 +97,13 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
           {!IN_APP && (
             <a href="/shop/" aria-current={here('shop')}>
               Shop
-              {cartCount}
             </a>
           )}
         </nav>
+        {/* The cart is the shop's, and there is no shop inside the phone apps. */}
+        {!IN_APP && <CartButton />}
         <AccountMenu me={me} page={page} />
+        {!IN_APP && <CartDrawer />}
       </header>
     );
   }
@@ -129,7 +125,6 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
           {!IN_APP && (
             <a href="/shop/" aria-current={here('shop')}>
               Shop
-              {cartCount}
             </a>
           )}
           <a href="/login/" aria-current={here('login')}>
@@ -138,8 +133,10 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
           <a className="button sunny get-started" href="/login/?new=1">
             Get started
           </a>
+          {!IN_APP && <CartButton />}
         </nav>
       )}
+      {me === null && !IN_APP && <CartDrawer />}
     </header>
   );
 }
