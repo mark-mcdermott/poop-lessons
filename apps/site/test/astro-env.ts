@@ -2,7 +2,7 @@
 // database in memory, and no key for anything, so nothing leaves the machine.
 export const DATABASE_URL = 'pglite:memory';
 export const PUBLIC_SITE_URL: string | undefined = undefined;
-export const BETTER_AUTH_SECRET: string | undefined = undefined;
+export const BETTER_AUTH_SECRET: string | undefined = 'a-secret-only-for-the-tests-0123456789';
 export const RESEND_API_KEY: string | undefined = undefined;
 export const EMAIL_FROM: string | undefined = undefined;
 export const EMAIL_OUTBOX: string | undefined = undefined;
@@ -27,3 +27,6 @@ export const PRINTFUL_API_URL: string | undefined = undefined;
 export const SHOP_CATALOG: string | undefined = undefined;
 export const APP_ORIGINS: string | undefined = undefined;
 export const ADMIN_EMAILS: string | undefined = 'boss@example.com, chief@example.com';
+export const TURNSTILE_SITE_KEY: string | undefined = undefined;
+export const TURNSTILE_SECRET_KEY: string | undefined = undefined;
+export const CRON_SECRET: string | undefined = undefined;

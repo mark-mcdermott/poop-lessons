@@ -6,6 +6,8 @@ import { rateLimit } from './db/schema';
 /** On in production. Only tests switch it off, with `AUTH_RATE_LIMIT=off`. */
 export const RATE_LIMIT_ON = import.meta.env.PROD && AUTH_RATE_LIMIT !== 'off';
 
+const DAY = 60 * 60 * 24;
+
 /** As Better Auth has a rule: at most `max` requests, `window` seconds apart at most. */
 export interface RateRule {
   window: number;
@@ -26,6 +28,11 @@ export const SITE_RATE_RULES = {
   '/site/tutor/user': { window: 10 * 60, max: 30 },
   '/site/appeal/user': { window: 60 * 60, max: 30 },
   '/site/avatar/user': { window: 60 * 60, max: 20 },
+  // Guests are counted by the day, against limits that are kept in the database and can change. The limit here is
+  // not used: the rule is named so that Better Auth keeps a day's rows for a day.
+  '/site/guest/day': { window: DAY, max: Number.MAX_SAFE_INTEGER },
+  // Asking for a link by email, by whoever asks and by the address it would go to.
+  '/site/link/hour': { window: 60 * 60, max: 5 },
 } as const satisfies Record<string, RateRule>;
 
 export type SiteRateRule = keyof typeof SITE_RATE_RULES;
@@ -41,13 +48,29 @@ export type SiteRateRule = keyof typeof SITE_RATE_RULES;
 export async function consumeRateLimit(subject: string, route: SiteRateRule): Promise<boolean> {
   if (!RATE_LIMIT_ON) return true;
   const { window, max } = SITE_RATE_RULES[route];
-  const now = Date.now();
+  return countAgainst(`${subject}|${route}`, max, window);
+}
+
+/**
+ * Counts one more under a name against a limit given now, and not one fixed
+ * in the code: a guest's day, whose limits are kept in the database. It
+ * counts wherever it runs, tests included, since what it guards is money.
+ * Nothing is ever allowed against a limit of none.
+ */
+export async function consumeQuota(name: string, max: number, now: number = Date.now()): Promise<boolean> {
+  if (max <= 0) return false;
+  // The day is in the name, so a count is of one day by the calendar (in UTC) and starts again at the next,
+  // however the requests are spaced. Better Auth clears a day's rows away once they are a day old.
+  return countAgainst(`${name}|${new Date(now).toISOString().slice(0, 10)}|/site/guest/day`, max, DAY, now);
+}
+
+async function countAgainst(key: string, max: number, window: number, now: number = Date.now()): Promise<boolean> {
   const windowMs = window * 1000;
   const expired = sql`${now} - ${rateLimit.lastRequest} >= ${windowMs}`;
   const db = await getDb();
   const counted = await db
     .insert(rateLimit)
-    .values({ key: `${subject}|${route}`, count: 1, lastRequest: now })
+    .values({ key, count: 1, lastRequest: now })
     .onConflictDoUpdate({
       target: rateLimit.key,
       set: { count: sql`CASE WHEN ${expired} THEN 1 ELSE ${rateLimit.count} + 1 END`, lastRequest: now },

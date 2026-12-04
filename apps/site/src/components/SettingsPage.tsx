@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { api, said } from '../client/api';
 import { auth } from '../client/auth';
 import { useKept } from '../client/kept';
+import { GuestLimitsForm } from './GuestLimitsForm';
 import { logOut } from '../client/logout';
 import { remembered } from '../client/remembered';
 import { IN_APP } from '../client/server';
@@ -150,6 +151,15 @@ export function SettingsPage({ me, refresh }: Account) {
           </p>
         )}
       </section>
+
+      {me.admin && (
+        // Only whoever runs the site sees this, and the server refuses it to anybody else.
+        <section className="sheet stack">
+          <h2>Guests</h2>
+          <p>What somebody may do with no account. Only you see this.</p>
+          <GuestLimitsForm />
+        </section>
+      )}
 
       <section className="sheet stack">
         <h2>Log out</h2>

@@ -323,6 +323,32 @@ export const learner = pgTable('learners', {
 });
 
 /**
+ * Things about the site that whoever runs it can change without a deployment,
+ * each under a name. What a guest may do is one.
+ */
+export const setting = pgTable('settings', {
+  key: text('key').primaryKey(),
+  value: jsonb('value').notNull(),
+  updatedAt: moment('updated_at').notNull().defaultNow(),
+});
+
+/**
+ * What all guests together have had in a day: how many began, how many
+ * courses and lessons were written for them, and what that is reckoned to
+ * have cost. One row a day, counted up in one statement so that servers
+ * counting at once cannot go past a limit between them.
+ */
+export const guestUsage = pgTable('guest_usage', {
+  /** The day, as 2026-12-04, by the clock in UTC. */
+  day: text('day').primaryKey(),
+  identities: integer('identities').notNull().default(0),
+  courses: integer('courses').notNull().default(0),
+  lessons: integer('lessons').notNull().default(0),
+  /** In hundredths of a cent. */
+  spentCentiCents: integer('spent_centi_cents').notNull().default(0),
+});
+
+/**
  * What a model said a learner might study next, kept so that it is asked only
  * when what they have studied changes. One row each.
  */
