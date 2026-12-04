@@ -1,0 +1,17 @@
+---
+import { Masthead, PageMasthead } from '../components/Masthead';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found · Poop Lessons" description="There is no page at this address.">
+  <PageMasthead page="missing" client:only="react">
+    <Masthead slot="fallback" me={undefined} page="missing" />
+  </PageMasthead>
+  <main class="wrap missing">
+    {/* The Professor, looking for it: the same picture as the empty cart. */}
+    <img src="/professor/moment/hook-b.webp" alt="" width="440" height="440" />
+    <h1>Nothing here.</h1>
+    <p>The Professor has looked everywhere. That page has moved, or never was.</p>
+    <a class="button sunny" href="/">Back to the start &rarr;</a>
+  </main>
+</Base>
