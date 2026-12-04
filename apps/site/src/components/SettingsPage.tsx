@@ -110,7 +110,7 @@ export function SettingsPage({ me, refresh }: Account) {
         <h2>{me.tier === 'pro' ? 'You are on Pro' : 'You are on the free plan'}</h2>
         {me.tier === 'pro' ? (
           <>
-            <p>As many courses as you like, and the tutor in every lesson.</p>
+            <p>As many courses as you like, a stronger model writing your lessons, and the tutor in every lesson.</p>
             {!IN_APP && (
               <div>
                 <button className="button quiet" type="button" disabled={busy} onClick={() => go('/api/billing/portal')}>
@@ -123,7 +123,7 @@ export function SettingsPage({ me, refresh }: Account) {
           <>
             <p>
               Free has every lesson, quiz and review, with {FREE_COURSE_LIMIT} courses under way at a time. Pro takes the limit
-              off and adds a tutor you can ask about the part of a lesson you are on.
+              off, has a stronger model write your lessons, and adds a tutor you can ask about the part of a lesson you are on.
             </p>
             {IN_APP ? null : me.billingOpen ? (
               <>

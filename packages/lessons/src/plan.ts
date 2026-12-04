@@ -8,7 +8,7 @@ export type Tier = (typeof TIERS)[number];
 export const FREE_COURSE_LIMIT = 3;
 
 /** What Pro adds. Review is not here: it is how the learning sticks, so everybody has it. */
-export const PRO_FEATURES = ['unlimited_courses', 'tutor'] as const;
+export const PRO_FEATURES = ['unlimited_courses', 'tutor', 'stronger_writer'] as const;
 export type ProFeature = (typeof PRO_FEATURES)[number];
 
 export function can(tier: Tier, _feature: ProFeature): boolean {

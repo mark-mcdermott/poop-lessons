@@ -30,6 +30,7 @@ import { attempt, course, learner, lesson, lessonFeedback, lessonProgress, quest
 import { consumeRateLimit } from './rate-limit';
 import type { SignedInUser } from './session';
 import { afterResponse, Refused } from './site';
+import { tierOf } from './billing';
 import { getWriter } from './writer';
 
 // Courses and the writing of their lessons. A course is planned when it is
@@ -155,8 +156,8 @@ export async function createCourse(account: SignedInUser, request: CreateCourseR
   // How this course is to be written: what was picked as it was started, or the account's usual way. It goes with
   // the course and leaves the account's own choice as it was.
   const depth = request.depth ?? (await depthOf(account.id));
-  // A course written as a textbook is planned by the model that will write it.
-  const made = getWriter(depth)!;
+  // A course is planned by the model that will write it: a stronger one for Pro.
+  const made = getWriter(tier, depth)!;
 
   let outline;
   try {
@@ -326,7 +327,8 @@ export async function ensureWritten(lessonId: number, options: WriteOptions = {}
     const [parent] = await db.select().from(course).where(eq(course.id, taken.courseId)).limit(1);
     if (!parent) throw new Error('The lesson has no course.');
     const depth = parent.depth ?? (await depthOf(parent.userId));
-    const made = getWriter(depth);
+    // The plan is read as each lesson is written, so going Pro tells from the very next lesson, and leaving it does too.
+    const made = getWriter(await tierOf(parent.userId), depth);
     if (!made) throw new Error('The site has no model key.');
     const outline = await db.select().from(lesson).where(eq(lesson.courseId, parent.id)).orderBy(asc(lesson.position));
 

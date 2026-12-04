@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { writerOn } from '../src/server/writer';
+import { writerOn, writingJob } from '../src/server/writer';
 
 const lesson = JSON.stringify({
   title: 'One',
@@ -29,5 +29,21 @@ describe('asking a model for a lesson', () => {
   it('says how both tries went when neither gives a lesson', async () => {
     const writer = writerOn({ complete: async () => Promise.reject(new Error('Anthropic answered 529.')) });
     await expect(writer.lesson(request)).rejects.toThrow('Try 1: Anthropic answered 529. Try 2: Anthropic answered 529.');
+  });
+});
+
+describe('which model writes for an account', () => {
+  it('is the everyday one for the free plan, however the lessons are written', () => {
+    expect(writingJob('free')).toBe('lesson');
+    expect(writingJob('free', 'quick')).toBe('lesson');
+    expect(writingJob('free', 'fuller')).toBe('lesson');
+    expect(writingJob('free', 'deep')).toBe('lesson');
+  });
+
+  it('is a stronger one for Pro, and the strongest for a chapter of a textbook', () => {
+    expect(writingJob('pro')).toBe('pro');
+    expect(writingJob('pro', 'quick')).toBe('pro');
+    expect(writingJob('pro', 'fuller')).toBe('pro');
+    expect(writingJob('pro', 'deep')).toBe('textbook');
   });
 });

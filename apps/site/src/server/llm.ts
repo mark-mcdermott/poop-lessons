@@ -4,6 +4,7 @@ import {
   GRADER_MODEL,
   LESSON_MODEL,
   OPENAI_API_KEY,
+  PRO_MODEL,
   OPENAI_API_URL,
   TEXTBOOK_MODEL,
   TUTOR_MODEL,
@@ -45,7 +46,7 @@ const THINKING_ROOM = 16_000;
  * the second look, which has the stronger default and no setting, and for
  * suggesting topics, which has the cheap one and no setting.
  */
-export type Job = 'lesson' | 'textbook' | 'grader' | 'tutor' | 'appeal' | 'suggest';
+export type Job = 'lesson' | 'pro' | 'textbook' | 'grader' | 'tutor' | 'appeal' | 'suggest';
 
 export interface Model {
   provider: 'anthropic' | 'openai';
@@ -55,12 +56,15 @@ export interface Model {
 }
 
 // The defaults, by job: something strong writes the lessons, something quick
-// and cheap marks answers, and the tutor sits between. The strongest writes
-// the lessons that are chapters of a textbook: there are fewer of them, each
-// is long, and thin writing shows. LESSON_MODEL, TEXTBOOK_MODEL, GRADER_MODEL
-// and TUTOR_MODEL name another.
+// and cheap marks answers, and the tutor sits between. A Pro account's
+// lessons have a model of their own, so that the everyday one can be set to
+// something cheaper and Pro's left strong. The strongest writes a Pro
+// account's lessons that are chapters of a textbook: there are fewer of
+// them, each is long, and thin writing shows. LESSON_MODEL, PRO_MODEL,
+// TEXTBOOK_MODEL, GRADER_MODEL and TUTOR_MODEL name another.
 const ANTHROPIC_DEFAULT: Record<Job, string> = {
   lesson: 'claude-sonnet-5-5',
+  pro: 'claude-sonnet-5-5',
   textbook: 'claude-opus-5-5',
   grader: 'claude-haiku-5-5',
   tutor: 'claude-sonnet-5-5',
@@ -69,10 +73,10 @@ const ANTHROPIC_DEFAULT: Record<Job, string> = {
   // Naming a few topics is light work, and is done for everybody: the quick and cheap one.
   suggest: 'claude-haiku-5-5',
 };
-const OPENAI_DEFAULT: Record<Job, string> = { lesson: 'gpt-4o', textbook: 'gpt-4o', grader: 'gpt-4o-mini', tutor: 'gpt-4o-mini', appeal: 'gpt-4o', suggest: 'gpt-4o-mini' };
+const OPENAI_DEFAULT: Record<Job, string> = { lesson: 'gpt-4o', pro: 'gpt-4o', textbook: 'gpt-4o', grader: 'gpt-4o-mini', tutor: 'gpt-4o-mini', appeal: 'gpt-4o', suggest: 'gpt-4o-mini' };
 
 function named(job: Job): string | undefined {
-  return { lesson: LESSON_MODEL, textbook: TEXTBOOK_MODEL, grader: GRADER_MODEL, tutor: TUTOR_MODEL, appeal: undefined, suggest: undefined }[job] || undefined;
+  return { lesson: LESSON_MODEL, pro: PRO_MODEL, textbook: TEXTBOOK_MODEL, grader: GRADER_MODEL, tutor: TUTOR_MODEL, appeal: undefined, suggest: undefined }[job] || undefined;
 }
 
 async function refusedBy(provider: string, response: Response): Promise<Error> {

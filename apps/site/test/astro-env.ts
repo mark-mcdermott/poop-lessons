@@ -12,6 +12,7 @@ export const ANTHROPIC_API_URL: string | undefined = undefined;
 export const OPENAI_API_KEY: string | undefined = undefined;
 export const OPENAI_API_URL: string | undefined = undefined;
 export const LESSON_MODEL: string | undefined = undefined;
+export const PRO_MODEL: string | undefined = undefined;
 export const TEXTBOOK_MODEL: string | undefined = undefined;
 export const GRADER_MODEL: string | undefined = undefined;
 export const TUTOR_MODEL: string | undefined = undefined;

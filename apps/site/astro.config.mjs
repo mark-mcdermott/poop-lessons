@@ -37,6 +37,7 @@ export default defineConfig({
       OPENAI_API_KEY: atRunTime(),
       OPENAI_API_URL: atRunTime(),
       LESSON_MODEL: atRunTime(),
+      PRO_MODEL: atRunTime(),
       TEXTBOOK_MODEL: atRunTime(),
       GRADER_MODEL: atRunTime(),
       TUTOR_MODEL: atRunTime(),

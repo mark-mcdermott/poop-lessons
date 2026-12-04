@@ -1,6 +1,7 @@
 import {
   buildLessonPrompt,
   buildOutlinePrompt,
+  can,
   DEFAULT_DEPTH,
   extractJson,
   formatOf,
@@ -15,8 +16,9 @@ import {
   type Depth,
   type GeneratedLesson,
   type LessonWriter,
+  type Tier,
 } from '@pooplessons/lessons';
-import { modelFor, type Model } from './llm';
+import { modelFor, type Job, type Model } from './llm';
 
 /** How often a lesson is asked for again when what came back cannot be used. */
 const ATTEMPTS = 2;
@@ -80,10 +82,24 @@ export function useWriter(writer: NamedWriter | null): void {
   standIn = writer;
 }
 
-/** The writer and the name of the model behind it, or null while the site has no model key. */
-export function getWriter(depth?: Depth): NamedWriter | null {
+/**
+ * Which model writes for an account. The free plan's lessons are all written
+ * by the everyday model. Pro's are written by a stronger one, and by the
+ * strongest when the lesson is a chapter of a textbook: a chapter asks more
+ * of whoever writes it than a few short steps do, and thin writing shows.
+ */
+export function writingJob(tier: Tier, depth?: Depth): Job {
+  if (!can(tier, 'stronger_writer')) return 'lesson';
+  return depth && formatOf(depth) === 'chapter' ? 'textbook' : 'pro';
+}
+
+/**
+ * The writer for an account on this plan and the name of the model behind it,
+ * or null while the site has no model key. With no plan given it is the
+ * everyday one, which is enough for asking whether there is a writer at all.
+ */
+export function getWriter(tier: Tier = 'free', depth?: Depth): NamedWriter | null {
   if (standIn) return standIn;
-  // A chapter of a textbook asks more of whoever writes it than a few short steps do, and has a model of its own.
-  const model = modelFor(depth && formatOf(depth) === 'chapter' ? 'textbook' : 'lesson');
+  const model = modelFor(writingJob(tier, depth));
   return model ? { writer: writerOn(model), model: model.name } : null;
 }
