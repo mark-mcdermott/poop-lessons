@@ -101,9 +101,12 @@ export function CartDrawer() {
         </p>
       ) : priced.length === 0 ? (
         <div className="drawer-empty">
-          <p>Nothing in it yet.</p>
-          <a className="button" href="/shop/">
-            Visit the shop
+          {/* The Professor, looking for it. */}
+          <img src="/professor/moment/hook-b.webp" alt="" width={440} height={440} loading="lazy" />
+          <h3>Nothing in here yet.</h3>
+          <p className="note">Even professors need a little retail therapy.</p>
+          <a className="button sunny drawer-pay" href="/shop/">
+            Explore the shop &rarr;
           </a>
         </div>
       ) : (

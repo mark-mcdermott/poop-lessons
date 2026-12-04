@@ -8,6 +8,58 @@ import { CartButton, CartDrawer } from './CartDrawer';
 
 export type PageName = 'home' | 'dashboard' | 'courses' | 'course' | 'learn' | 'review' | 'progress' | 'profile' | 'settings' | 'login' | 'account' | 'shop' | 'product' | 'feedback' | 'about' | 'policies';
 
+/**
+ * A visitor's links. On a wide screen they stand in a row. On a phone there is no room for them beside the name
+ * and the bag, so they are folded behind a button of three lines and drop down from it as a short list.
+ */
+function VisitorLinks({ page }: { page: PageName }) {
+  const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+  const here = (name: PageName) => (page === name ? 'page' : undefined);
+
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: PointerEvent) => {
+      if (!menu.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open]);
+
+  return (
+    <div className="visitor-menu" ref={menu} data-open={open}>
+      <button type="button" className="burger" aria-expanded={open} aria-controls="visitor-links" aria-label="Menu" onClick={() => setOpen((was) => !was)}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+          {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M9 17h11" />}
+        </svg>
+      </button>
+      <nav aria-label="Main" id="visitor-links">
+        <a href={onWebsite('/about/')} aria-current={here('about')}>
+          About
+        </a>
+        {!IN_APP && (
+          <a href="/shop/" aria-current={here('shop')}>
+            Shop
+          </a>
+        )}
+        <a href="/login/" aria-current={here('login')}>
+          Log in
+        </a>
+        <a className="button sunny get-started" href="/login/?new=1">
+          Get started
+        </a>
+      </nav>
+    </div>
+  );
+}
+
 /** The pages a visitor can see. Every other page is only for somebody logged in. */
 const OPEN: readonly PageName[] = ['home', 'login', 'account', 'shop', 'product', 'about', 'policies'];
 
@@ -117,25 +169,8 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
       <a className="roll-logo" href="/" aria-label="Poop Lessons home">
         <img src="/brand/logo.svg" alt="Poop Lessons" width={200} height={54} />
       </a>
-      {me === null && (
-        <nav aria-label="Main">
-          <a href={onWebsite('/about/')} aria-current={here('about')}>
-            About
-          </a>
-          {!IN_APP && (
-            <a href="/shop/" aria-current={here('shop')}>
-              Shop
-            </a>
-          )}
-          <a href="/login/" aria-current={here('login')}>
-            Log in
-          </a>
-          <a className="button sunny get-started" href="/login/?new=1">
-            Get started
-          </a>
-          {!IN_APP && <CartButton />}
-        </nav>
-      )}
+      {me === null && <VisitorLinks page={page} />}
+      {me === null && !IN_APP && <CartButton />}
       {me === null && !IN_APP && <CartDrawer />}
     </header>
   );
