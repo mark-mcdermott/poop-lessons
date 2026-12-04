@@ -269,7 +269,7 @@ export function StartCourse({ me, refresh, picked }: Account & { /** A topic cho
             <Pick title="How should the lessons read?" choices={DEPTHS} label={DEPTH_LABEL} means={DEPTH_MEANS} value={depth} busy={busy} onPick={setDepthPick} />
             {error && (
               <p className="said" data-tone="bad" role="alert">
-                {error.message} {atLimit && !IN_APP && <a href="/settings/">See Pro</a>}
+                {error.message} {atLimit && !IN_APP && <a href="/settings/#plan">See Pro</a>}
               </p>
             )}
             {busy ? (

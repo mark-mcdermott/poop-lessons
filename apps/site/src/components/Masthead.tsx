@@ -109,6 +109,8 @@ function AccountMenu({ me, page }: { me: Me; page: PageName }) {
         <a href="/settings/" aria-current={here('settings')}>
           Settings
         </a>
+        {/* The way to Pro, for an account that is not on it, once it is on sale. Never in the phone apps, where nothing is sold. */}
+        {me.tier === 'free' && me.billingOpen && !IN_APP && <a href="/settings/#plan">Go Pro</a>}
         {me.admin && (
           <a href="/feedback/" aria-current={here('feedback')}>
             Lesson feedback

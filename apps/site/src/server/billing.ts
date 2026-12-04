@@ -35,6 +35,40 @@ export function billingOpen(): boolean {
 
 const CLOSED = new Refused('billing_closed', 'Pro is not on sale yet.', 503);
 
+/** What Pro costs, as Stripe has it: the amount in the currency's smallest unit, and how often. */
+export interface ProPrice {
+  cents: number;
+  currency: string;
+  /** "month", "year" and so on, with how many of them when it is not every one. */
+  every: string;
+  count: number;
+}
+
+let price: { found: ProPrice; at: number } | null = null;
+/** How long a price read from Stripe is believed before it is read again. */
+const PRICE_KEPT_MS = 10 * 60 * 1000;
+
+/**
+ * What Pro costs. It is read from Stripe and not written down here, so the
+ * page can never say one price while the checkout charges another. Null
+ * while Pro is not on sale, or when Stripe cannot say just now: the page
+ * then names no price, and the checkout still shows it.
+ */
+export async function proPrice(now: number = Date.now()): Promise<ProPrice | null> {
+  const client = getStripe();
+  if (!client || !STRIPE_PRICE_ID) return null;
+  if (price && now - price.at < PRICE_KEPT_MS) return price.found;
+  try {
+    const read = await client.prices.retrieve(STRIPE_PRICE_ID);
+    if (read.unit_amount === null || !read.recurring) return null;
+    price = { found: { cents: read.unit_amount, currency: read.currency, every: read.recurring.interval, count: read.recurring.interval_count }, at: now };
+    return price.found;
+  } catch (error) {
+    console.error('The price of Pro could not be read from Stripe.', error);
+    return null;
+  }
+}
+
 /** The plan an account is on, from its subscription's status. No subscription is the free plan. */
 export async function tierOf(userId: number): Promise<Tier> {
   const db = await getDb();

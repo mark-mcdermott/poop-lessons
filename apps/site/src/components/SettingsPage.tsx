@@ -1,11 +1,18 @@
 import { DEPTH_LABEL, DEPTH_MEANS, DEPTHS, FREE_COURSE_LIMIT, type Depth } from '@pooplessons/lessons';
-import { useState, type SubmitEvent } from 'react';
+import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { api, said } from '../client/api';
 import { auth } from '../client/auth';
+import { useKept } from '../client/kept';
 import { logOut } from '../client/logout';
 import { remembered } from '../client/remembered';
 import { IN_APP } from '../client/server';
 import type { Account } from '../client/useMe';
+
+/** A price as it is said: "$4.99 a month", "$49.00 a year", "$12.00 every 3 months". */
+function costOf(price: { cents: number; currency: string; every: string; count: number }): string {
+  const amount = new Intl.NumberFormat('en-US', { style: 'currency', currency: price.currency.toUpperCase() }).format(price.cents / 100);
+  return price.count === 1 ? `${amount} a ${price.every}` : `${amount} every ${price.count} ${price.every}s`;
+}
 
 /** The plan somebody is on, logging out, and deleting the account. */
 export function SettingsPage({ me, refresh }: Account) {
@@ -14,6 +21,15 @@ export function SettingsPage({ me, refresh }: Account) {
   const [deleting, setDeleting] = useState(false);
   const [password, setPassword] = useState('');
   const [rewritten, setRewritten] = useState(false);
+  // What Pro costs is asked of the server, which asks Stripe: it is not written into the page, so it cannot be wrong.
+  const selling = Boolean(me && me.tier === 'free' && me.billingOpen && !IN_APP);
+  const { data: cost } = useKept<{ price: { cents: number; currency: string; every: string; count: number } | null }>(selling ? '/api/billing/price' : null);
+  // A link to "#plan" arrives before there is a plan on the page to go to, so the page is brought to it once there is.
+  const plan = useRef<HTMLElement>(null);
+  const here = Boolean(me);
+  useEffect(() => {
+    if (here && window.location.hash === '#plan') plan.current?.scrollIntoView({ block: 'start' });
+  }, [here]);
 
   if (!me) return null;
 
@@ -90,7 +106,7 @@ export function SettingsPage({ me, refresh }: Account) {
         </p>
       </section>
 
-      <section className="sheet stack">
+      <section className="sheet stack" id="plan" ref={plan}>
         <h2>{me.tier === 'pro' ? 'You are on Pro' : 'You are on the free plan'}</h2>
         {me.tier === 'pro' ? (
           <>
@@ -110,11 +126,19 @@ export function SettingsPage({ me, refresh }: Account) {
               off and adds a tutor you can ask about the part of a lesson you are on.
             </p>
             {IN_APP ? null : me.billingOpen ? (
-              <div>
-                <button className="button" type="button" disabled={busy} onClick={() => go('/api/billing/checkout')}>
-                  Go Pro
-                </button>
-              </div>
+              <>
+                {cost?.price && (
+                  <p>
+                    <strong>Pro is {costOf(cost.price)}.</strong> You can cancel whenever you like.
+                  </p>
+                )}
+                <div>
+                  <button className="button" type="button" disabled={busy} onClick={() => go('/api/billing/checkout')}>
+                    Go Pro
+                  </button>
+                </div>
+                <p className="note">Pro is new and still in beta. What it includes may change as it settles.</p>
+              </>
             ) : (
               <p className="note">Pro is not on sale yet.</p>
             )}

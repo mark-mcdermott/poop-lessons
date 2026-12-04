@@ -103,6 +103,13 @@ export function Home(account: Account) {
               </svg>
               3-minute lessons
             </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M8 12.5l2.8 2.8L16.2 9.5" />
+              </svg>
+              Free to start
+            </li>
             {/* Not true yet: a course still asks for an account. It is in place, and hidden in the stylesheet, for the day it is. */}
             <li className="not-yet">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
