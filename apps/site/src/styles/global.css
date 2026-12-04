@@ -1107,9 +1107,11 @@ body > main {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: auto -0.05em -0.2em -0.05em;
-  height: 0.22em;
-  background: var(--stroke-art) center / 100% 100% no-repeat;
+  /* Under the letters and stopping short of the full stop, as a pen would. */
+  inset: auto 0.2em -0.15em 0.02em;
+  height: 0.3em;
+  /* An arch, not the nearly flat line the headings have: up quickly from the left, over, and down again at the right. */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'%3E%3Cpath d='M3 10 C 22 3, 70 0.5, 97 8.5' fill='none' stroke='%23f6c44f' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 
 .hero-line {
@@ -1128,6 +1130,17 @@ body > main {
   .hero-line {
     margin-top: 3.3rem;
     white-space: nowrap;
+  }
+
+  /* The words run as wide as the motto does, a little past their column, so the box a topic goes in lines up with its end. */
+  .hero-words {
+    margin-right: -4.5%;
+  }
+
+  /* Sized against the motto, so that at its width the copy sits on two lines. */
+  .hero .hero-copy {
+    max-width: none;
+    font-size: clamp(1.05rem, 1.8vw, 1.35rem);
   }
 }
 
