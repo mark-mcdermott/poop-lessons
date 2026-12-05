@@ -169,15 +169,16 @@ async function movePurchases(guestId: number, accountId: number, accountUuid: st
   await db.execute(sql`
     WITH
       o AS (UPDATE orders SET user_id = ${a} WHERE user_id = ${g}),
-      was AS (DELETE FROM subscriptions WHERE user_id = ${g} RETURNING stripe_customer_id, stripe_subscription_id, status, current_period_end),
+      was AS (DELETE FROM subscriptions WHERE user_id = ${g} RETURNING stripe_customer_id, stripe_subscription_id, status, current_period_end, ends_at),
       plan AS (
-        INSERT INTO subscriptions (user_id, stripe_customer_id, stripe_subscription_id, status, current_period_end)
-        SELECT ${a}, stripe_customer_id, stripe_subscription_id, status, current_period_end FROM was WHERE ${move}
+        INSERT INTO subscriptions (user_id, stripe_customer_id, stripe_subscription_id, status, current_period_end, ends_at)
+        SELECT ${a}, stripe_customer_id, stripe_subscription_id, status, current_period_end, ends_at FROM was WHERE ${move}
         ON CONFLICT (user_id) DO UPDATE SET
           stripe_customer_id = excluded.stripe_customer_id,
           stripe_subscription_id = excluded.stripe_subscription_id,
           status = excluded.status,
           current_period_end = excluded.current_period_end,
+          ends_at = excluded.ends_at,
           purchase_email = NULL,
           updated_at = now()
       )

@@ -474,6 +474,8 @@ export const subscription = pgTable('subscriptions', {
    */
   purchaseEmail: text('purchase_email'),
   currentPeriodEnd: moment('current_period_end'),
+  /** Set when the plan has been cancelled and is running out its time: the moment it ends. Null while it is set to renew. */
+  endsAt: moment('ends_at'),
   updatedAt: moment('updated_at').notNull().defaultNow(),
 });
 

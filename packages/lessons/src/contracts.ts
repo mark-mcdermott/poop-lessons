@@ -263,6 +263,8 @@ export interface Me {
   courseLimit: number | null;
   /** Whether a paid plan can be bought here yet. */
   billingOpen: boolean;
+  /** For somebody on Pro: when the plan next renews, or, once they have cancelled, when it ends. One or the other, or neither. */
+  plan: { renewsAt: string | null; endsAt: string | null };
   /** Whether the account has a password. One made by a link alone has none, and is asked to confirm things another way. */
   hasPassword: boolean;
   /** True for whoever runs the site. */

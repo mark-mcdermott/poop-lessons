@@ -18,7 +18,7 @@ import {
   type Progress,
 } from '@pooplessons/lessons';
 import { and, asc, eq, gte, inArray, isNotNull, min } from 'drizzle-orm';
-import { billingOpen, tierOf, purchaseEmailOf } from './billing';
+import { billingOpen, planDatesOf, tierOf, purchaseEmailOf } from './billing';
 import { offerFor } from './merge';
 import { appealOf, depthOf, ensureWritten, listCourses, ownedLesson, shownAttempt, touchCourse } from './courses';
 import { avatarOf } from './avatars';
@@ -201,6 +201,7 @@ export async function getMe(account: SignedInUser, now: Date = new Date()): Prom
     courseLimit: courseLimitFor(tier, account.guest, await guestLimits()),
     // For a guest, buying has a switch of its own.
     billingOpen: billingOpen() && (!account.guest || (await guestLimits()).proOpen),
+    plan: await planDatesOf(account.id),
     hasPassword: await hasPassword(account.id),
     admin: isAdmin(account),
     depth,

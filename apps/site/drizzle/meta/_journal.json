@@ -127,6 +127,13 @@
       "when": 1796395868975,
       "tag": "0017_guest_offers",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796494031381,
+      "tag": "0018_plan_ends",
+      "breakpoints": true
     }
   ]
 }

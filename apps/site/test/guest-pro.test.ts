@@ -251,6 +251,23 @@ describe('the way in by email', () => {
   });
 });
 
+describe('a plan that has been cancelled', () => {
+  it('is still Pro until what was paid for runs out, and says when that is', async () => {
+    const { guest } = await begin();
+    await buy(guest, 'buyer@example.com');
+    expect((await getMe(guest)).plan).toEqual({ renewsAt: '2027-01-15T08:00:00.000Z', endsAt: null });
+    // Cancelled in Stripe's portal: it runs to the end of the month that was paid for.
+    await handleStripeEvent(event('customer.subscription.updated', { ...sub('sub_guest', 'cus_sub_guest', 'active', guest.uuid), cancel_at_period_end: true, cancel_at: 1_800_000_000 }), stripe, tell);
+    expect(await getMe(guest)).toMatchObject({ tier: 'pro', plan: { renewsAt: null, endsAt: '2027-01-15T08:00:00.000Z' } });
+    // They change their mind, and it renews again.
+    await handleStripeEvent(event('customer.subscription.updated', sub('sub_guest', 'cus_sub_guest', 'active', guest.uuid)), stripe, tell);
+    expect((await getMe(guest)).plan).toEqual({ renewsAt: '2027-01-15T08:00:00.000Z', endsAt: null });
+    // And when it does end, there are no dates to give.
+    await handleStripeEvent(event('customer.subscription.deleted', sub('sub_guest', 'cus_sub_guest', 'canceled', guest.uuid)), stripe, tell);
+    expect(await getMe(guest)).toMatchObject({ tier: 'free', plan: { renewsAt: null, endsAt: null } });
+  });
+});
+
 describe('buying with no account, as a switch of its own', () => {
   it('is refused while it is off, though guests may learn, and nobody who has paid is touched by switching it off', async () => {
     const { guest: paid } = await begin();

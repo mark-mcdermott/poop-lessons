@@ -11,6 +11,9 @@ import type { Account } from '../client/useMe';
 import { costOf, type Price } from './price';
 
 
+/** A moment as a day, said the long way: December 31, 2026. */
+const day = (moment: string) => new Date(moment).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
 /** The plan somebody is on, logging out, and deleting the account. */
 export function SettingsPage({ me, refresh }: Account) {
   const [busy, setBusy] = useState(false);
@@ -187,6 +190,16 @@ export function SettingsPage({ me, refresh }: Account) {
         {me.tier === 'pro' ? (
           <>
             <p>As many courses as you like, a stronger model writing your lessons, and the tutor in every lesson.</p>
+            {(me.plan.endsAt || me.plan.renewsAt) &&
+              // Said plainly, so that nobody who cancelled is left wondering whether it took.
+              (me.plan.endsAt ? (
+                <p className="said" role="status">
+                  Your plan is cancelled. You keep Pro until <strong>{day(me.plan.endsAt)}</strong> and are not charged again. Changed your mind? You
+                  can renew it from the button below.
+                </p>
+              ) : (
+                <p className="note">Your plan renews on {day(me.plan.renewsAt ?? '')}.</p>
+              ))}
             {me.guest && (
               // Bought with no account. Pro is on here already, and can be changed or cancelled from this browser as it is.
               <p className="said" data-tone="good">

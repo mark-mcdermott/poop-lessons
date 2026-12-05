@@ -94,6 +94,14 @@ async function customerFor(account: SignedInUser, client: Stripe): Promise<strin
   return customer.id;
 }
 
+/** When somebody's Pro next renews, or, if they have cancelled, when it ends. Both null for somebody not on Pro. */
+export async function planDatesOf(userId: number): Promise<{ renewsAt: string | null; endsAt: string | null }> {
+  const db = await getDb();
+  const [row] = await db.select().from(subscription).where(eq(subscription.userId, userId)).limit(1);
+  if (!row || tierForStripeStatus(row.status) !== 'pro') return { renewsAt: null, endsAt: null };
+  return { renewsAt: row.endsAt ? null : (row.currentPeriodEnd?.toISOString() ?? null), endsAt: row.endsAt?.toISOString() ?? null };
+}
+
 /** The address a guest gave at the checkout, if they bought Pro and have not yet made it an account. */
 export async function purchaseEmailOf(userId: number): Promise<string | null> {
   const db = await getDb();
@@ -241,6 +249,9 @@ async function applySubscription(sub: Stripe.Subscription, client: Stripe): Prom
     stripeSubscriptionId: sub.id,
     status: sub.status,
     currentPeriodEnd: periodEnd ? new Date(periodEnd * 1000) : null,
+    // Cancelled, and running until what was paid for is used up: when that is. Stripe gives the moment, or says only
+    // "at the period's end", depending on its version.
+    endsAt: sub.cancel_at ? new Date(sub.cancel_at * 1000) : sub.cancel_at_period_end && periodEnd ? new Date(periodEnd * 1000) : null,
     updatedAt: new Date(),
   };
   const active = tierForStripeStatus(sub.status) === 'pro';
