@@ -4233,3 +4233,58 @@ label.option {
 .offer-answers .button {
   width: 100%;
 }
+
+/* A switch with its words beside it: a box drawn like the fields, big enough for a thumb, one to a line. */
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.check input {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin: 0;
+  border: 2.5px solid var(--color-ink);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+/* The tick: two sides of a small square, turned. */
+.check input::after {
+  content: '';
+  width: 0.4rem;
+  height: 0.75rem;
+  margin-top: -0.15rem;
+  border: solid var(--color-ink);
+  border-width: 0 3px 3px 0;
+  rotate: 45deg;
+  scale: 0;
+  transition: scale 0.12s ease;
+}
+
+.check input:checked {
+  background: var(--color-yellow);
+}
+
+.check input:checked::after {
+  scale: 1;
+}
+
+.check input:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .check input::after {
+    transition: none;
+  }
+}
