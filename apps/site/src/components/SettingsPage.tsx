@@ -200,8 +200,7 @@ export function SettingsPage({ me, refresh }: Account) {
                       <button type="button" className="textlink" disabled={busy} onClick={() => void sendAgain(me.claimEmail ?? '')}>
                         Send it again
                       </button>
-                    )}{' '}
-                    Wrong address? <a href="/login/?keep=1">Use another</a>.
+                    )}
                   </>
                 ) : (
                   <>
@@ -209,6 +208,11 @@ export function SettingsPage({ me, refresh }: Account) {
                     anywhere.
                   </>
                 )}
+              </p>
+            )}
+            {me.guest && me.claimEmail && (
+              <p className="note">
+                Not your address? <a href="/login/?keep=1">Use another one</a>.
               </p>
             )}
             {!IN_APP && (
