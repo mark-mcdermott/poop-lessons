@@ -311,7 +311,9 @@ export async function claimGuest(claim: Claim, now: Date = new Date()): Promise<
   try {
     const made = await db
       .update(user)
-      .set({ email, emailVerified: true, isAnonymous: false, updatedAt: now })
+      // They stop being called Guest: until they say what to call them, the name is the front of their address, as it is
+      // for anybody who joins by a link.
+      .set({ email, name: email.split('@')[0] || 'Learner', emailVerified: true, isAnonymous: false, updatedAt: now })
       // Only the guest the link names, only while they are still a guest with the address they had then.
       .where(and(eq(user.uuid, claim.user), eq(user.isAnonymous, true), eq(user.email, claim.was)))
       .returning({ uuid: user.uuid });

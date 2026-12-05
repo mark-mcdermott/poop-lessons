@@ -175,7 +175,7 @@ describe('a guest who has paid', () => {
     const opened = await open(linkIn(sent[0]!), cookie);
     expect(opened.headers.get('location')).toBe(`${O}/dashboard/?kept=1`);
     const account = (await who(cookie))!;
-    expect(account).toMatchObject({ id: guest.id, uuid: guest.uuid, email: 'buyer@example.com', guest: false });
+    expect(account).toMatchObject({ id: guest.id, uuid: guest.uuid, email: 'buyer@example.com', name: 'buyer', guest: false });
     expect(await tierOf(account.id)).toBe('pro');
     expect(await createPortalUrl(account, O, stripe)).toBe('https://billing.stripe.test/portal');
     expect(await guestConversion()).toMatchObject({ registered: 1, pro: 1 });
