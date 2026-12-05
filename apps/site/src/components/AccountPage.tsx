@@ -122,6 +122,29 @@ export function AccountPage({ me, refresh }: Account) {
   }
 
   // Logged in already. The old address was also where the plan lived, so it leads to settings, with anything in the address (a payment just made) passed along. The log in page itself leads home.
+  // Logged in to an account, and here because a link could not do what it was for: that is said, and not passed over
+  // on the way to their courses. Somebody who opens a buyer's link in the wrong browser must be told why nothing happened.
+  if (linkSaid) {
+    return (
+      <main className="wrap narrow">
+        <section className="sheet stack">
+          <p className="said" data-tone="bad" role="alert">
+            {linkSaid.replace(/ (Ask for a new one|Log in to it) below.*$/, '')}
+            {query.get('link') === 'browser' && <Support />}
+          </p>
+          <p>
+            You are logged in as <strong>{me.email}</strong>, and nothing about your account has changed.
+          </p>
+          <div>
+            <a className="button" href="/dashboard/">
+              Back to my courses
+            </a>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
   window.location.replace(old ? `/settings/${window.location.search}` : '/dashboard/');
   return <main className="wrap" aria-busy="true" />;
 }
