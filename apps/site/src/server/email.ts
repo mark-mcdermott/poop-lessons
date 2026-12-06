@@ -242,7 +242,7 @@ export async function sendActivateProEmail(to: string, url: string): Promise<voi
       lead: 'Thank you for going Pro. It is on already, in the browser you bought it in. Open this link in that same browser to put Pro, and everything you have done, under this address, so you can get back to it from anywhere. It only works there: that is how we know the purchase is yours.',
       action: 'Secure my account',
       url,
-      otherwise: `You can change or cancel the plan from Settings in that browser at any time. If you can no longer get to it, ${SUPPORT_EMAIL ? `write to ${SUPPORT_EMAIL}` : 'reply to this email'} and we will help. If you did not buy Pro, ignore this.`,
+      otherwise: `You can change or cancel the plan from Account in that browser at any time. If you can no longer get to it, ${SUPPORT_EMAIL ? `write to ${SUPPORT_EMAIL}` : 'reply to this email'} and we will help. If you did not buy Pro, ignore this.`,
     }),
   );
 }

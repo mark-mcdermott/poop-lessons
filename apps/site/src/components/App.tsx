@@ -15,16 +15,18 @@ import { ProfilePage } from './ProfilePage';
 import { ProgressPage } from './ProgressPage';
 import { ReviewPage } from './ReviewPage';
 import { SettingsPage } from './SettingsPage';
+import { AdminPage } from './AdminPage';
+import { MyAccountPage } from './MyAccountPage';
 import { ShopPage } from './ShopPage';
 
 /** Pages that are only for somebody logged in. Anybody else is sent to log in. */
-const PRIVATE: readonly PageName[] = ['dashboard', 'courses', 'course', 'learn', 'review', 'progress', 'profile', 'settings', 'feedback'];
+const PRIVATE: readonly PageName[] = ['dashboard', 'courses', 'course', 'learn', 'review', 'progress', 'profile', 'settings', 'admin', 'feedback'];
 
 /**
  * A page of the app. Each address is its own prerendered page that mounts
  * this with its name; who is logged in is asked once, here, and handed down.
  */
-const PAGES: readonly PageName[] = ['dashboard', 'courses', 'course', 'learn', 'review', 'progress', 'profile', 'settings', 'login', 'account', 'shop', 'feedback', 'pricing'];
+const PAGES: readonly PageName[] = ['dashboard', 'courses', 'course', 'learn', 'review', 'progress', 'profile', 'settings', 'admin', 'login', 'account', 'shop', 'feedback', 'pricing'];
 
 /**
  * The page an address names. A phone app may be handed the front page's file
@@ -63,6 +65,12 @@ export function App({ page: built, extras }: { page: PageName; /** More pictures
         <ProfilePage {...account} />
       ) : page === 'settings' ? (
         <SettingsPage {...account} />
+      ) : page === 'admin' ? (
+        <AdminPage {...account} />
+      ) : page === 'account' && account.me && !new URLSearchParams(window.location.search).has('token') ? (
+        // Somebody logged in has an account to look at. Anybody else at this address is shown the way in, which is
+        // where old emails' links to it lead; so is a link for setting a new password, whoever opens it.
+        <MyAccountPage {...account} />
       ) : page === 'course' ? (
         <CoursePage {...account} />
       ) : page === 'learn' ? (

@@ -52,7 +52,7 @@ export function GuestOfferCard({ me, refresh }: Account) {
       <p>Would you like to add this progress to your account?</p>
       {(me.guestOffer?.pro || (me.guestOffer?.orders ?? 0) > 0) && (
         <p className="note">
-          Something was bought on this device too. That is kept apart from this, and is not moved either way: see <a href="/settings/#plan">Settings</a>.
+          Something was bought on this device too. That is kept apart from this, and is not moved either way: see <a href="/account/#plan">Account</a>.
         </p>
       )}
       {error && (

@@ -7,7 +7,7 @@ import { useMe } from '../client/useMe';
 import { Avatar } from './Avatar';
 import { CartButton, CartDrawer } from './CartDrawer';
 
-export type PageName = 'home' | 'dashboard' | 'courses' | 'course' | 'learn' | 'review' | 'progress' | 'profile' | 'settings' | 'login' | 'account' | 'shop' | 'product' | 'feedback' | 'about' | 'policies' | 'missing' | 'pricing';
+export type PageName = 'home' | 'dashboard' | 'courses' | 'course' | 'learn' | 'review' | 'progress' | 'profile' | 'settings' | 'admin' | 'login' | 'account' | 'shop' | 'product' | 'feedback' | 'about' | 'policies' | 'missing' | 'pricing';
 
 /**
  * A visitor's links. On a wide screen they stand in a row. On a phone there is no room for them beside the name
@@ -132,15 +132,24 @@ function AccountMenu({ me, page }: { me: Me; page: PageName }) {
         <a href="/profile/" aria-current={here('profile')} hidden={me.guest}>
           Profile
         </a>
+        {/* Account is theirs as a person: the plan, logging out, deleting it. Settings is how the lessons are written. */}
+        <a href="/account/" aria-current={here('account')}>
+          Account
+        </a>
         <a href="/settings/" aria-current={here('settings')}>
           Settings
         </a>
         {/* The way to Pro, for an account that is not on it, once it is on sale. Never in the phone apps, where nothing is sold. */}
         {me.tier === 'free' && me.billingOpen && !IN_APP && <a href="/pricing/">Go Pro</a>}
         {me.admin && (
-          <a href="/feedback/" aria-current={here('feedback')}>
-            Lesson feedback
-          </a>
+          <>
+            <a href="/admin/" aria-current={here('admin')}>
+              Admin
+            </a>
+            <a href="/feedback/" aria-current={here('feedback')}>
+              Lesson feedback
+            </a>
+          </>
         )}
         <button type="button" onClick={() => void logOut()} hidden={me.guest}>
           Log out

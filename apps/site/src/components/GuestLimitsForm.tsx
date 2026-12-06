@@ -61,7 +61,7 @@ export function GuestLimitsForm() {
       const found = await api.put<Kept>('/api/admin/guests', draft);
       setKept(found);
       setDraft(found.limits);
-      setNote({ tone: 'good', text: 'Kept. It takes effect within half a minute.' });
+      setNote({ tone: 'good', text: 'Saved. It takes effect within half a minute.' });
     } catch (error) {
       setNote({ tone: 'bad', text: said(error) });
     } finally {
@@ -71,6 +71,8 @@ export function GuestLimitsForm() {
 
   if (!kept || !draft) return note ? <p className="said" data-tone="bad">{note.text}</p> : null;
   const { today, conversion } = kept;
+  // Whether anything here differs from what is kept. Until something does, there is nothing to save.
+  const changed = (Object.keys(draft) as (keyof GuestLimits)[]).some((name) => draft[name] !== kept.limits[name]);
 
   return (
     <form className="stack" onSubmit={save}>
@@ -100,7 +102,10 @@ export function GuestLimitsForm() {
             min={0}
             step={step ?? '1'}
             value={draft[name]}
-            onChange={(event) => setDraft({ ...draft, [name]: event.target.value === '' ? 0 : Number(event.target.value) })}
+            onChange={(event) => {
+              setNote(null);
+              setDraft({ ...draft, [name]: event.target.value === '' ? 0 : Number(event.target.value) });
+            }}
           />
         </label>
       ))}
@@ -110,8 +115,8 @@ export function GuestLimitsForm() {
         </p>
       )}
       <div>
-        <button className="button" type="submit" disabled={busy}>
-          Keep these limits
+        <button className="button" type="submit" disabled={busy || !changed}>
+          Save changes
         </button>
       </div>
     </form>

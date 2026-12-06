@@ -25,7 +25,7 @@ export function GetPro({ me, refresh }: Account) {
         lead="Make an account first: give your email address and we will send a link. Once you are in, Go Pro is in the menu."
         onSignedIn={() => {
           void refresh();
-          window.location.assign('/settings/#plan');
+          window.location.assign('/account/#plan');
         }}
       />
     );

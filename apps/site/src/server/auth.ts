@@ -139,7 +139,7 @@ async function build() {
         beforeDelete: async (leaving) => {
           await endPlanOf(Number(leaving.id)).catch((error: unknown) => {
             console.error(`Account ${leaving.id} asked to be deleted and its Pro plan could not be cancelled, so it was not deleted.`, error);
-            throw new APIError('BAD_REQUEST', { code: 'PLAN_NOT_CANCELLED', message: 'We could not cancel your Pro plan, so nothing was deleted. Cancel it from Settings first, then try again.' });
+            throw new APIError('BAD_REQUEST', { code: 'PLAN_NOT_CANCELLED', message: 'We could not cancel your Pro plan, so nothing was deleted. Cancel it from Account first, then try again.' });
           });
         },
       },

@@ -25,7 +25,7 @@ export function PricingPage({ me }: Account) {
   const { buy, busy, error, needsAccount } = useBuyPro(me);
   const price = cost?.price ?? null;
   const onPro = me?.tier === 'pro';
-  // Said only while it is true: whether somebody may learn, or buy, with no account is switched on and off in Settings.
+  // Said only while it is true: whether somebody may learn, or buy, with no account is switched on and off on the Admin page.
   const [guests, setGuests] = useState({ open: false, proOpen: false });
   useEffect(() => void guestInfo().then(setGuests), []);
 
@@ -103,7 +103,7 @@ export function PricingPage({ me }: Account) {
             </li>
           </ul>
           {onPro ? (
-            <a className="button" href="/settings/#plan">
+            <a className="button" href="/account/#plan">
               You are on Pro
             </a>
           ) : IN_APP ? (

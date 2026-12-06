@@ -105,7 +105,7 @@ export function AccountPage({ me, refresh }: Account) {
   const LINK_SAID: Record<string, string> = {
     old: 'That link has run out or was already used. Ask for a new one below.',
     taken: 'That address has an account of its own now. Log in to it below, in the browser you were learning in, and you will be asked whether to bring what you did as a guest.',
-    browser: 'That link only works in the browser Pro was bought in: that is how we know the purchase is yours. Open it there. You can change or cancel the plan from Settings in that browser too.',
+    browser: 'That link only works in the browser Pro was bought in: that is how we know the purchase is yours. Open it there. You can change or cancel the plan from Account in that browser too.',
     failed: 'Something went wrong opening that link. Ask for a new one below.',
   };
   const linkSaid = LINK_SAID[query.get('link') ?? ''];
@@ -168,6 +168,6 @@ export function AccountPage({ me, refresh }: Account) {
     );
   }
 
-  window.location.replace(old ? `/settings/${window.location.search}` : '/dashboard/');
+  window.location.replace(old ? `/account/${window.location.search}` : '/dashboard/');
   return <main className="wrap" aria-busy="true" />;
 }

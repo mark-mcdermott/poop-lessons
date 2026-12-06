@@ -140,8 +140,8 @@ export async function createCheckoutUrl(
     client_reference_id: account.uuid,
     subscription_data: { metadata: { user: account.uuid } },
     allow_promotion_codes: true,
-    success_url: `${origin}/settings/?checkout=done`,
-    cancel_url: `${origin}/settings/?checkout=cancelled`,
+    success_url: `${origin}/account/?checkout=done`,
+    cancel_url: `${origin}/account/?checkout=cancelled`,
   });
   if (!checkout.url) throw new Error('Stripe made a checkout with no address to send the buyer to.');
   return checkout.url;
@@ -164,7 +164,7 @@ export async function createPortalUrl(account: SignedInUser, origin: string, cli
     .where(eq(subscription.userId, account.id))
     .limit(1);
   if (!row?.stripeCustomerId) throw new Refused('no_subscription', 'This account has no plan to manage.', 404);
-  const portal = await client.billingPortal.sessions.create({ customer: row.stripeCustomerId, return_url: `${origin}/settings/` });
+  const portal = await client.billingPortal.sessions.create({ customer: row.stripeCustomerId, return_url: `${origin}/account/` });
   return portal.url;
 }
 
