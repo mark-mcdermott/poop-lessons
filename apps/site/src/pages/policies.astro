@@ -21,7 +21,11 @@ import Base from '../layouts/Base.astro';
         <h2>What is kept</h2>
         <p>
           Your name, your email address and, if you set a password, a hash of it. The topics you ask for, the lessons
-          written for you, your answers to their questions and when you gave them. Nothing else.
+          written for you, your answers to their questions and when you gave them. What comes of those: your XP, your
+          streak, the questions set aside for review, and anything you say about a lesson. Your time zone, so that a
+          day starts and ends when yours does. While you are logged in, the network address and kind of browser you
+          logged in from, kept with that log-in until it ends. If you are on Pro, which plan, how it stands, and the
+          reference Stripe has for you.
         </p>
         <h2>Learning without an account</h2>
         <p>
@@ -32,15 +36,16 @@ import Base from '../layouts/Base.astro';
           me in Settings.
         </p>
         <p>
-          To stop guests being made by scripts, your network address is counted for a day. It is kept only as a
-          scrambled value that cannot be turned back into the address. When you begin as a guest, Cloudflare Turnstile
+          To stop guests being made by scripts, your network address is counted for a day. For that count it is kept
+          only as a scrambled value that cannot be turned back into the address. When you begin as a guest, Cloudflare Turnstile
           checks that a person is there: Cloudflare sees your network address and some facts about your browser, and
           tells us only yes or no.
         </p>
         <h2>Where it goes</h2>
         <p>
-          The topic you type, and any written answer or question to the tutor, is sent to the AI provider that writes
-          and marks the lessons. Your name and email are not sent with it. Email is sent through Resend. If you buy Pro,
+          The site runs on Vercel and its database is kept by Neon. The topic you type, and any written answer or
+          question to the tutor, is sent to the AI provider that writes and marks the lessons. Your name and email are
+          not sent with it. Email is sent through Resend. If you buy Pro,
           the payment is taken by Stripe on Stripe's own page, and Poop Lessons never sees your card. If you buy Pro
           with no account, the email address you give Stripe is kept with the purchase, and a link is sent to it.
           Opened in the browser you bought in, it puts the purchase under that address. The address alone is never
@@ -48,18 +53,31 @@ import Base from '../layouts/Base.astro';
         </p>
         <h2>The shop</h2>
         <p>
-          An order from the shop keeps what you bought, where it is going and your email address. The address goes to
-          Printful, who print the order and send it, and the payment is taken by Stripe. You do not need an account to
-          buy something. Each piece is made when it is ordered, so an order cannot be canceled once it is at the
-          printer; if something arrives wrong or damaged, write and it will be put right.
+          An order from the shop keeps what you bought, who it is for, where it is going and your email address. The
+          name and address go to Printful, who print the order and send it, and the payment is taken by Stripe. You do
+          not need an account to buy something.
+        </p>
+        <p>
+          Each piece is made when it is ordered, so an order cannot be canceled once it is at the printer, or returned
+          for a different size or a change of mind. If something arrives damaged or misprinted, or does not arrive,
+          write within 30 days of delivery, or of the day it was due, with your order number and a photo where there
+          is something to photograph. We will replace it or refund it, as we judge right. Where tracking shows it was
+          delivered, or the address given was wrong, we will help where we can but cannot promise a replacement.
         </p>
         <h2>Cookies</h2>
-        <p>One, to keep you logged in, or to know you as a guest. No advertising and no tracking.</p>
+        <p>
+          One, to keep you logged in, or to know you as a guest. Your browser also keeps a few things for the site
+          itself: what is in your cart, and whether you were logged in last time, so the page can be drawn right
+          before it has asked. No advertising and no tracking.
+        </p>
         <h2>Leaving</h2>
         <p>
           Delete your account from Settings. Your courses, answers and progress are deleted with it, at once. If you
-          are on Pro, the plan is cancelled as the account is deleted.
+          are on Pro, the plan is canceled as the account is deleted. Orders you made from the shop are kept, no
+          longer tied to an account, and Stripe keeps its own record of payments.
         </p>
+        <h2>Writing to us</h2>
+        <p data-support>Reply to any email we have sent you, and a person will read it.</p>
         <h2>The lessons</h2>
         <p>
           Lessons are written by an AI model and can be wrong. They are for learning your way around a subject and are
@@ -70,3 +88,19 @@ import Base from '../layouts/Base.astro';
   </main>
   <footer class="footer"><div class="wrap-wide footer-in"><a href="/about/">About</a><a href="/shop/">Shop</a><a href="/policies/">Policies</a><span class="small-print">AI-generated lessons. Stay curious and verify important facts.</span></div></footer>
 </Base>
+
+<script>
+  // Where to write, if the site has been given an address for it. Until it answers, the line says to reply to our email.
+  const line = document.querySelector('[data-support]');
+  fetch('/api/guest')
+    .then((answer) => answer.json())
+    .then(({ support }: { support: string | null }) => {
+      if (!line || !support) return;
+      line.textContent = 'Write to ';
+      const link = document.createElement('a');
+      link.href = `mailto:${support}`;
+      link.textContent = support;
+      line.append(link, ', and a person will read it.');
+    })
+    .catch(() => undefined);
+</script>
