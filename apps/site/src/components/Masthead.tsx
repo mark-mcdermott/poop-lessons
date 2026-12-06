@@ -161,7 +161,7 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
       <header className="wrap-wide masthead in" data-page={page}>
         {/* The name leads home, and home for somebody logged in is their dashboard. */}
         <a className="roll-logo" href="/dashboard/" aria-label="Poop Lessons: your dashboard">
-          <img src="/brand/logo.svg?v=2" alt="Poop Lessons" width={200} height={64} />
+          <img src="/brand/logo.svg?v=3" alt="Poop Lessons" width={200} height={64} />
         </a>
         <nav aria-label="Main">
           <a href="/courses/" aria-current={here('courses')}>
@@ -195,7 +195,7 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
   return (
     <header className={`wrap-wide masthead${shape}`} data-page={page}>
       <a className="roll-logo" href="/" aria-label="Poop Lessons home">
-        <img src="/brand/logo.svg?v=2" alt="Poop Lessons" width={200} height={64} />
+        <img src="/brand/logo.svg?v=3" alt="Poop Lessons" width={200} height={64} />
       </a>
       {me === null && <VisitorLinks page={page} />}
       {me === null && !IN_APP && <CartButton />}

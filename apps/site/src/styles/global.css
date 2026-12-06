@@ -3214,8 +3214,8 @@ body:has(.shop-floor) .footer .small-print {
 .products {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  /* A card is as tall as what is in it, and no taller for being beside a taller one. */
-  align-items: start;
+  /* Cards in a row are one height: a name that runs to two lines makes its neighbour as tall, not shorter. */
+  align-items: stretch;
   gap: 1.75rem;
   list-style: none;
   padding: 0;
@@ -3307,7 +3307,16 @@ body:has(.shop-floor) .footer .small-print {
   padding: 1.1rem 1rem 0.3rem;
 }
 
+/* The words take whatever height the card has left under its picture, with the price at the foot of them: prices in
+   a row then stand on one line, whether a name beside them took one line or two. */
+.product-words {
+  flex: 1;
+}
+
 .product-words > div:first-child {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
   flex: 1 1 12.2rem;
 }
 
@@ -3333,7 +3342,9 @@ body:has(.shop-floor) .footer .small-print {
 }
 
 .product .price {
-  margin-top: 0.3rem;
+  /* At the foot of the words, and never closer to the name than this. */
+  margin-top: auto;
+  padding-top: 0.3rem;
   font-size: 1.3rem;
 }
 
