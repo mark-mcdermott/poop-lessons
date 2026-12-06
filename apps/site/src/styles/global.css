@@ -23,6 +23,8 @@
   --color-yellow: #f6c44f;
   --color-terracotta: #d76b4a;
   --color-engaged: #d2452f;
+  /* A green a step deeper than the page's, for a small thing that should stand out from it. */
+  --color-fresh: #8fd9b9;
   --color-vacant: #1c7f55;
   --color-vacant-wash: #dff3e8;
   --color-engaged-wash: #fbe4dc;
@@ -4449,4 +4451,55 @@ label.option {
 /* How a course was written, said quietly under its first lesson's name, with the way to change it. */
 .written-line {
   margin: 0.2rem 0 0;
+}
+
+/* The page for getting in: the Professor and a few words on one side, the form on the other, together in the middle. */
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 29rem);
+  align-items: center;
+  align-content: center;
+  gap: clamp(2rem, 6vw, 5rem);
+  max-width: 62rem;
+  margin-block: clamp(1.5rem, 4vw, 3rem) 4rem;
+}
+
+.entry-art {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+
+.entry-art img {
+  width: min(100%, 17rem);
+  height: auto;
+}
+
+.entry-line {
+  max-width: 20rem;
+  margin: 0.4rem 0 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.entry-art .perks {
+  justify-content: center;
+  margin-top: 0.6rem;
+}
+
+/* On a phone the form is the page: it fills the screen by itself, as it always has. */
+@media (max-width: 859px) {
+  .entry {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100% - 2rem, 31rem);
+    margin-top: 2rem;
+  }
+
+  .entry-art {
+    display: none;
+  }
 }

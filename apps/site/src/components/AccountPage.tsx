@@ -1,4 +1,4 @@
-import { useEffect, useState, type SubmitEvent } from 'react';
+import { useEffect, useState, type SubmitEvent, type ReactNode } from 'react';
 import { auth } from '../client/auth';
 import { guestInfo } from '../client/guest';
 import type { Account } from '../client/useMe';
@@ -43,6 +43,37 @@ function ResetForm({ token }: { token: string }) {
   );
 }
 
+/**
+ * The page a form for getting in stands on. On a wide screen the Professor and a few words stand beside the form,
+ * so the page is a composed thing and not a small card alone; on a phone the form fills the screen and stands alone.
+ */
+function Entry({ children }: { children: ReactNode }) {
+  return (
+    <main className="wrap-wide entry">
+      <div className="entry-art" aria-hidden="true">
+        <img src="/brand/professor-poo.webp?v=2" width={725} height={900} alt="" />
+        <p className="entry-line">Learn anything, one sitting at a time.</p>
+        <ul className="perks">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round">
+              <path d="M13 2 5 14h6l-1 8 9-12h-6z" />
+            </svg>
+            3-minute lessons
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M8 12.5l2.8 2.8L16.2 9.5" />
+            </svg>
+            Free to start
+          </li>
+        </ul>
+      </div>
+      <section className="sheet stack entry-card">{children}</section>
+    </main>
+  );
+}
+
 /** Who to write to, for somebody who cannot get back to a purchase by themselves. */
 function Support() {
   const [address, setAddress] = useState<string | null>(null);
@@ -61,11 +92,9 @@ export function AccountPage({ me, refresh }: Account) {
   const token = query.get('token');
   if (token) {
     return (
-      <main className="wrap narrow">
-        <section className="sheet">
+      <Entry>
           <ResetForm token={token} />
-        </section>
-      </main>
+      </Entry>
     );
   }
 
@@ -84,11 +113,9 @@ export function AccountPage({ me, refresh }: Account) {
   // Buying Pro from outside, with or without an account. Somebody already on Pro has nothing to buy.
   if (query.has('pro') && me?.tier !== 'pro') {
     return (
-      <main className="wrap narrow">
-        <section className="sheet stack">
+      <Entry>
           <GetPro me={me} refresh={refresh} />
-        </section>
-      </main>
+      </Entry>
     );
   }
 
@@ -100,8 +127,7 @@ export function AccountPage({ me, refresh }: Account) {
       return <main className="wrap" aria-busy="true" />;
     }
     return (
-      <main className="wrap narrow">
-        <section className="sheet stack">
+      <Entry>
           {linkSaid && (
             <p className="said" data-tone="bad" role="alert">
               {linkSaid}
@@ -116,8 +142,7 @@ export function AccountPage({ me, refresh }: Account) {
               window.location.assign('/dashboard/');
             }}
           />
-        </section>
-      </main>
+      </Entry>
     );
   }
 
@@ -126,8 +151,7 @@ export function AccountPage({ me, refresh }: Account) {
   // on the way to their courses. Somebody who opens a buyer's link in the wrong browser must be told why nothing happened.
   if (linkSaid) {
     return (
-      <main className="wrap narrow">
-        <section className="sheet stack">
+      <Entry>
           <p className="said" data-tone="bad" role="alert">
             {linkSaid.replace(/ (Ask for a new one|Log in to it) below.*$/, '')}
             {query.get('link') === 'browser' && <Support />}
@@ -140,8 +164,7 @@ export function AccountPage({ me, refresh }: Account) {
               Back to my courses
             </a>
           </div>
-        </section>
-      </main>
+      </Entry>
     );
   }
 

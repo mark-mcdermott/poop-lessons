@@ -196,7 +196,8 @@ export function DashboardPage(account: Account) {
 
       <section className="keep-fresh">
         <svg viewBox="0 0 32 32" aria-hidden="true">
-          <circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" strokeWidth="2" />
+          {/* A disc of a deeper green than the page, so the tick stands on something and is not a bare outline on the mint. */}
+          <circle cx="16" cy="16" r="12" fill="var(--color-fresh)" stroke="currentColor" strokeWidth="2" />
           <path d="M10.5 16.5l4 4 7-8.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         <p>
