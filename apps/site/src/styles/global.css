@@ -4302,6 +4302,9 @@ label.option {
 .missing {
   display: grid;
   justify-items: center;
+  /* The page's middle fills whatever height the window has. The few things here sit together in the middle of it, at
+     their own sizes, and are not pulled apart to fill it. */
+  align-content: center;
   gap: 0.75rem;
   margin-block: clamp(1.5rem, 5vw, 3rem) 4rem;
   text-align: center;
