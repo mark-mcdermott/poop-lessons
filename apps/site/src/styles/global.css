@@ -2302,7 +2302,8 @@ a.outline-row:hover h3 {
 .d-timeline li::before {
   content: '';
   position: absolute;
-  left: calc(-1.3rem - 9px);
+  /* Centred on the line: back past the gap and half the line, then half the dot. */
+  left: calc(-1.3rem - 1.5px - 5.5px);
   top: 0.2rem;
   width: 11px;
   height: 11px;
