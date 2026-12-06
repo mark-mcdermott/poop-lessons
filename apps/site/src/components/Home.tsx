@@ -33,8 +33,9 @@ function drawTries(): Starter[] {
 
 /**
  * The front page: who this is, and the box a topic goes in. It is for
- * visitors. Somebody logged in belongs on their dashboard and is sent there,
- * unless they are part way through starting a course from here.
+ * visitors, and for guests, who are visitors that have begun. Somebody logged
+ * in to an account belongs on their dashboard and is sent there, unless they
+ * are part way through starting a course from here.
  */
 export function Home(account: Account) {
   const { me } = account;
@@ -44,8 +45,10 @@ export function Home(account: Account) {
   // Whether somebody may begin with no account, for saying so under the box.
   const { data: guests } = useKept<{ open: boolean }>('/api/guest');
 
+  // A guest is not sent on: they have no way to log out, so being bounced off the front page every time left them
+  // shut in. They can come back here as any visitor can, and their dashboard is one press away in the header.
   useEffect(() => {
-    if (me && !window.localStorage.getItem(PENDING)) window.location.replace('/dashboard/');
+    if (me && !me.guest && !window.localStorage.getItem(PENDING)) window.location.replace('/dashboard/');
   }, [me]);
 
   return (
