@@ -18,12 +18,14 @@ export interface BadgeDefinition {
   slug: string;
   name: string;
   description: string;
-  /** Which number of the stats it counts. */
-  counts: keyof LearnerStats;
+  /** Which number of the stats it counts. "joined" counts nothing: whoever is here has it. */
+  counts: keyof LearnerStats | 'joined';
   target: number;
 }
 
 export const BADGES: readonly BadgeDefinition[] = [
+  // Everybody starts with one, so nobody's first look at their badges is a wall of grey.
+  { slug: 'took-a-seat', name: 'Took a seat', description: 'Join Poop Lessons.', counts: 'joined', target: 1 },
   { slug: 'first-flush', name: 'First flush', description: 'Finish your first lesson.', counts: 'lessonsCompleted', target: 1 },
   { slug: 'frequent-sitter', name: 'Frequent sitter', description: 'Finish 10 lessons.', counts: 'lessonsCompleted', target: 10 },
   { slug: 'throne-room', name: 'Throne room', description: 'Finish 50 lessons.', counts: 'lessonsCompleted', target: 50 },
@@ -51,7 +53,7 @@ export interface Badge {
 
 export function evaluateBadges(stats: LearnerStats, definitions: readonly BadgeDefinition[] = BADGES): Badge[] {
   return definitions.map(({ slug, name, description, counts, target }) => {
-    const current = Math.max(0, Math.min(stats[counts], target));
+    const current = Math.max(0, Math.min(counts === 'joined' ? 1 : stats[counts], target));
     const status: BadgeStatus = current >= target ? 'earned' : current > 0 ? 'in_progress' : 'locked';
     return { slug, name, description, status, current, target };
   });

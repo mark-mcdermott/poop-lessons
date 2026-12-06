@@ -254,6 +254,11 @@ export interface ReviewResult extends AnswerResult {
 export interface Me {
   id: string;
   name: string;
+  /**
+   * True for somebody's first few days. The pages then leave out what is still nothing: a streak of none, a chart
+   * with no bricks, badges not begun. After that a nought is said as a nought.
+   */
+  settling: boolean;
   /** Empty for a guest, who has given none. */
   email: string;
   /** True for somebody learning with no account yet: what they do is kept, in this browser only, until they make it an account. */

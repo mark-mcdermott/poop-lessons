@@ -176,6 +176,12 @@ describe('badges and plans', () => {
     expect(badges.find((badge) => badge.slug === 'full-roll')?.status).toBe('locked');
   });
 
+  it('gives everybody one for joining, and never announces it after a lesson', () => {
+    expect(evaluateBadges(nothing).find((badge) => badge.slug === 'took-a-seat')).toMatchObject({ status: 'earned', current: 1, target: 1 });
+    expect(evaluateBadges(nothing).filter((badge) => badge.status === 'earned')).toHaveLength(1);
+    expect(newlyEarned(nothing, nothing)).toEqual([]);
+  });
+
   it('names what a lesson just earned', () => {
     const earned = newlyEarned(nothing, { ...nothing, lessonsCompleted: 1, perfectLessons: 1 });
     expect(earned.map((badge) => badge.slug)).toEqual(['first-flush', 'clean-sweep']);

@@ -8,7 +8,7 @@ import { getDb } from '../src/server/db';
 import { feedbackReport, saveFeedback } from '../src/server/feedback';
 import { learner as learnerTable, lesson, lessonProgress, question, reviewCard, subscription, user, xpEvent } from '../src/server/db/schema';
 import { useSecondMarker } from '../src/server/grader';
-import { completeLesson, getMe, getProgress, submitAnswer } from '../src/server/learning';
+import { completeLesson, getMe, getProgress, SETTLING_MS, submitAnswer } from '../src/server/learning';
 import { getReviewQueue, gradeReview } from '../src/server/review';
 import { chooseTimeZone, touchStreak } from '../src/server/rewards';
 import type { SignedInUser } from '../src/server/session';
@@ -217,6 +217,10 @@ describe('a course, from topic to review', () => {
     expect(progress.days).toHaveLength(14);
     expect(progress.days.at(-1)?.lessons).toBe(1);
     expect(progress.badges.find((badge) => badge.slug === 'first-flush')?.status).toBe('earned');
+    expect(progress.badges.find((badge) => badge.slug === 'took-a-seat')?.status).toBe('earned');
+    // New for three days from joining, and not after: the pages hold back what is still nothing only that long.
+    expect(progress.me.settling).toBe(true);
+    expect((await getMe(account, new Date(Date.now() + SETTLING_MS + 60_000))).settling).toBe(false);
     // With the stand-in gone there is no model key at all.
     useWriter(null);
     expect(await refusal(createCourse(other, { topic: 'Anything', difficulty: 'beginner' }, 'free'))).toBe('no_writer');

@@ -39,6 +39,12 @@ export function DashboardPage(account: Account) {
   const current = courses?.find((course) => course.nextLessonId) ?? null;
   const others = courses?.filter((course) => course !== current && course.nextLessonId) ?? [];
   const fresh = courses !== null && courses.length === 0;
+  // The numbers at a glance. In somebody's first days one that is still nought is left out, not shown as a nought.
+  const stats = [
+    { value: courses?.length, one: 'Course', many: 'Courses' },
+    { value: progress?.lessonsCompleted, one: 'Lesson', many: 'Lessons' },
+    { value: me.streak, one: 'Day regular', many: 'Days regular' },
+  ].filter(({ value }) => !(me.settling && value === 0));
 
   return (
     <main className="wrap-wide stack" style={{ '--gap': '1.75rem' } as React.CSSProperties}>
@@ -60,9 +66,12 @@ export function DashboardPage(account: Account) {
           <h1>{fresh ? 'Welcome.' : 'Welcome back.'}</h1>
           <p>{fresh ? 'Ready for a first productive sitting?' : 'Ready for another productive sitting?'}</p>
         </div>
-        <a className="lock" data-done={me.doneToday} href="/progress/" title={me.doneToday ? 'Done for today' : 'Nothing finished yet today'}>
-          {regular(me.streak)}
-        </a>
+        {/* Somebody in their first days with no streak is not told they have none. */}
+        {(me.streak > 0 || !me.settling) && (
+          <a className="lock" data-done={me.doneToday} href="/progress/" title={me.doneToday ? 'Done for today' : 'Nothing finished yet today'}>
+            {regular(me.streak)}
+          </a>
+        )}
       </header>
 
       {current ? (
@@ -99,7 +108,10 @@ export function DashboardPage(account: Account) {
         </section>
       )}
 
-      <div className="two-up">
+      {/* A tile with nothing to say is left out: other courses on the go when there are none, and numbers that are
+          all still nought for somebody in their first days. */}
+      <div className="two-up" data-alone={others.length === 0 || stats.length === 0} hidden={others.length === 0 && stats.length === 0}>
+        {others.length > 0 && (
         <section className="sheet stack" style={{ '--gap': '0.9rem' } as React.CSSProperties}>
           <h2 className="card-title">
             <svg viewBox="0 0 32 32" aria-hidden="true">
@@ -108,7 +120,6 @@ export function DashboardPage(account: Account) {
             </svg>
             Your courses
           </h2>
-          {others.length > 0 ? (
             <ul className="course-rows">
               {others.slice(0, 3).map((course) => (
                 <li key={course.id}>
@@ -128,14 +139,13 @@ export function DashboardPage(account: Account) {
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="note">{courses === null ? '' : current ? 'Just the one on the go.' : 'Nothing on the go yet.'}</p>
-          )}
           <p className="note">
             <a href="/courses/">All your courses</a>
           </p>
         </section>
+        )}
 
+        {stats.length > 0 && (
         <section className="sheet stack" style={{ '--gap': '0.9rem' } as React.CSSProperties}>
           <h2 className="card-title">
             <svg viewBox="0 0 32 32" aria-hidden="true">
@@ -145,20 +155,15 @@ export function DashboardPage(account: Account) {
             Quick stats
           </h2>
           <a className="stats" href="/progress/">
-            <span>
-              <b>{courses?.length ?? '\u2013'}</b>
-              {courses?.length === 1 ? 'Course' : 'Courses'}
-            </span>
-            <span>
-              <b>{progress?.lessonsCompleted ?? '\u2013'}</b>
-              {progress?.lessonsCompleted === 1 ? 'Lesson' : 'Lessons'}
-            </span>
-            <span>
-              <b>{me.streak}</b>
-              {me.streak === 1 ? 'Day regular' : 'Days regular'}
-            </span>
+            {stats.map(({ value, one, many }) => (
+              <span key={many}>
+                <b>{value ?? '\u2013'}</b>
+                {value === 1 ? one : many}
+              </span>
+            ))}
           </a>
         </section>
+        )}
       </div>
 
       <section className="sheet stack" style={{ '--gap': '1rem' } as React.CSSProperties}>

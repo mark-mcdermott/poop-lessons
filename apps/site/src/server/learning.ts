@@ -25,7 +25,7 @@ import { avatarOf } from './avatars';
 import { getDb } from './db';
 import { isAdmin } from './feedback';
 import { guestLimits } from './guests';
-import { account as credential, attempt, course, learner, lesson, lessonProgress, question, segment } from './db/schema';
+import { account as credential, attempt, course, learner, lesson, lessonProgress, question, segment, user } from './db/schema';
 import { mark } from './grader';
 import { dueCount, seedReviewCard } from './review';
 import { grantXp, touchStreak } from './rewards';
@@ -173,6 +173,9 @@ export async function completeLesson(account: SignedInUser, lessonUuid: string, 
   };
 }
 
+/** How long somebody is new for: three days from when they began, as a guest or with an account. */
+export const SETTLING_MS = 3 * 24 * 60 * 60 * 1000;
+
 /** The account asking, with what its pages show in their header. */
 export async function getMe(account: SignedInUser, now: Date = new Date()): Promise<Me> {
   const [stats, tier, reviewsDue, courses, depth, knows] = await Promise.all([
@@ -183,9 +186,12 @@ export async function getMe(account: SignedInUser, now: Date = new Date()): Prom
     depthOf(account.id),
     levelOf(account.id),
   ]);
+  const db = await getDb();
+  const [joined] = await db.select({ at: user.createdAt }).from(user).where(eq(user.id, account.id));
   return {
     id: account.uuid,
     name: account.name,
+    settling: joined ? now.getTime() - new Date(joined.at).getTime() < SETTLING_MS : false,
     // A guest's address is made up and reaches nobody: it is not shown as theirs.
     email: account.guest ? '' : account.email,
     guest: account.guest,

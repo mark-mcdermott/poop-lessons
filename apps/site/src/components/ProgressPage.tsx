@@ -19,7 +19,7 @@ function DayName({ slot }: { slot: Slot }) {
 }
 
 /** The lessons of the last days as a chart: a column a day, a brick a lesson. */
-function Days({ progress }: { progress: Progress }) {
+function Days({ progress, settling }: { progress: Progress; settling: boolean }) {
   const slots = slotsOf(progress.days, progress.firstDay);
   const shown = slots.filter((slot) => !slot.ahead);
   const most = Math.max(1, ...shown.map((slot) => slot.lessons));
@@ -31,6 +31,9 @@ function Days({ progress }: { progress: Progress }) {
     lessons === 0
       ? 'Nothing here yet. Finish a lesson and today gets its first brick.'
       : `${lessons} ${lessons === 1 ? 'lesson' : 'lessons'} on ${active} ${active === 1 ? 'day' : 'days'}. ${bricks ? 'A brick is a lesson.' : 'A taller bar is a day with more lessons.'}`;
+
+  // In somebody's first days a chart with nothing on it is not shown: it arrives with their first brick.
+  if (lessons === 0 && settling) return null;
 
   return (
     <section className="sheet stack">
@@ -74,6 +77,16 @@ export function ProgressPage({ me }: Account) {
 
   const { level } = progress.me;
   const earned = progress.badges.filter((badge) => badge.status === 'earned').length;
+  // In somebody's first days only what they have is shown: no noughts, and no badges they have yet to earn.
+  const { settling } = progress.me;
+  const facts = [
+    { name: 'Streak', value: progress.me.streak, said: `${progress.me.streak} ${progress.me.streak === 1 ? 'day' : 'days'}` },
+    { name: 'Longest streak', value: progress.me.bestStreak, said: `${progress.me.bestStreak} ${progress.me.bestStreak === 1 ? 'day' : 'days'}` },
+    { name: 'Lessons finished', value: progress.lessonsCompleted, said: String(progress.lessonsCompleted) },
+    { name: 'Courses finished', value: progress.coursesCompleted, said: String(progress.coursesCompleted) },
+    { name: 'Answers right', value: progress.accuracyPct ?? 0, said: progress.accuracyPct === null ? 'None yet' : `${progress.accuracyPct}%` },
+  ].filter(({ name, value }) => !(settling && (value === 0 || (name === 'Answers right' && progress.accuracyPct === null))));
+  const badges = settling ? progress.badges.filter((badge) => badge.status === 'earned') : progress.badges;
 
   return (
     <main className="wrap-wide stack" style={{ '--gap': '1.75rem' } as React.CSSProperties}>
@@ -91,42 +104,24 @@ export function ProgressPage({ me }: Account) {
             {progress.me.xp} XP. {level.xpToNext} more for level {level.level + 1}.
           </p>
         </div>
-        <dl className="facts">
-          <div>
-            <dt>Streak</dt>
-            <dd>
-              {progress.me.streak} {progress.me.streak === 1 ? 'day' : 'days'}
-            </dd>
-          </div>
-          <div>
-            <dt>Longest streak</dt>
-            <dd>
-              {progress.me.bestStreak} {progress.me.bestStreak === 1 ? 'day' : 'days'}
-            </dd>
-          </div>
-          <div>
-            <dt>Lessons finished</dt>
-            <dd>{progress.lessonsCompleted}</dd>
-          </div>
-          <div>
-            <dt>Courses finished</dt>
-            <dd>{progress.coursesCompleted}</dd>
-          </div>
-          <div>
-            <dt>Answers right</dt>
-            <dd>{progress.accuracyPct === null ? 'None yet' : `${progress.accuracyPct}%`}</dd>
-          </div>
-        </dl>
+        {facts.length > 0 && (
+          <dl className="facts">
+            {facts.map(({ name, said: value }) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </section>
 
-      <Days progress={progress} />
+      <Days progress={progress} settling={settling} />
 
       <section className="sheet stack">
-        <h2>
-          Badges, {earned} of {progress.badges.length}
-        </h2>
+        <h2>{settling ? 'Badges' : `Badges, ${earned} of ${progress.badges.length}`}</h2>
         <ul className="badge-list">
-          {progress.badges.map((badge) => (
+          {badges.map((badge) => (
             <li key={badge.slug} className="badge" data-status={badge.status}>
               <img src={`/badges/${badge.slug}.webp`} width={256} height={256} alt="" loading="lazy" />
               <div>
@@ -143,6 +138,7 @@ export function ProgressPage({ me }: Account) {
             </li>
           ))}
         </ul>
+        {settling && badges.length < progress.badges.length && <p className="note">There are {progress.badges.length - badges.length} more to earn as you go.</p>}
       </section>
     </main>
   );
