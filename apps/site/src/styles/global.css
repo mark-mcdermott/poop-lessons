@@ -4288,3 +4288,12 @@ label.option {
     transition: none;
   }
 }
+
+/* What to do about a message, on a line of its own beneath it, so it reads as a way on and not as more of the sentence. */
+.said-next {
+  display: block;
+  width: fit-content;
+  margin-top: 0.5rem;
+  font-weight: 700;
+  text-decoration: underline;
+}

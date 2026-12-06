@@ -292,8 +292,17 @@ export function StartCourse({
             <Pick title="How should the lessons read?" choices={DEPTHS} label={DEPTH_LABEL} means={DEPTH_MEANS} value={depth} busy={busy} onPick={setDepthPick} />
             {error && (
               <p className="said" data-tone="bad" role="alert">
-                {error.message} {atLimit && !IN_APP && !me?.guest && <a href="/settings/#plan">See Pro</a>}
-                {(guestFull || (atLimit && me?.guest)) && <a href="/login/?keep=1">Make a free account</a>}
+                {error.message}
+                {atLimit && !IN_APP && !me?.guest && (
+                  <a className="said-next" href="/settings/#plan">
+                    See Pro →
+                  </a>
+                )}
+                {(guestFull || (atLimit && me?.guest)) && (
+                  <a className="said-next" href="/login/?keep=1">
+                    Make a free account →
+                  </a>
+                )}
               </p>
             )}
             {busy ? (
