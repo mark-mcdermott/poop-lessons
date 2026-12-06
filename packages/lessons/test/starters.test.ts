@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { pickStarters, STARTER_ICONS, STARTERS } from '../src/starters';
+import { pickStarters, STARTERS } from '../src/starters';
 
-const all = STARTERS.flatMap((kind) => kind.topics);
+const all = STARTERS.flatMap((kind) => kind.topics.map(([topic]) => topic));
+const kindOf = (topic: string) => STARTERS.find((kind) => kind.topics.some(([its]) => its === topic))!;
 
 describe('topics to try', () => {
   it('are three hundred, each once, each short enough for one line of a pill', () => {
@@ -10,17 +11,16 @@ describe('topics to try', () => {
     for (const topic of all) expect(topic.length, topic).toBeLessThanOrEqual(25);
   });
 
-  it('have a picture for every kind, and a kind for every picture', () => {
-    expect(STARTERS.map((kind) => kind.icon).sort()).toEqual([...STARTER_ICONS].sort());
+  it('each have a picture of their own, the same wherever a topic is drawn', () => {
+    for (const kind of STARTERS) for (const [topic, icon] of kind.topics) expect(icon, topic).toMatch(/^[a-zA-Z0-9]+$/);
+    for (const { topic, icon } of pickStarters(6)) expect(kindOf(topic).topics.find(([its]) => its === topic)![1]).toBe(icon);
   });
 
   it('are shown six at a time, of six different subjects', () => {
     for (let turn = 0; turn < 200; turn++) {
       const six = pickStarters();
       expect(six).toHaveLength(6);
-      const families = six.map(({ icon }) => STARTERS.find((kind) => kind.icon === icon)!.family);
-      expect(new Set(families).size).toBe(6);
-      for (const { topic, icon } of six) expect(STARTERS.find((kind) => kind.icon === icon)!.topics).toContain(topic);
+      expect(new Set(six.map(({ topic }) => kindOf(topic).family)).size).toBe(6);
     }
   });
 
