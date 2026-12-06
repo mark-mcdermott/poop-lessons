@@ -119,6 +119,8 @@ export const course = pgTable(
     scope: text('scope'),
     /** How this course's lessons are written, chosen when it was started. Null follows the account's own choice. */
     depth: text('depth').$type<Depth>(),
+    /** True for a course that was started again another way. The first such change costs its reader nothing; a second is a new course like any other. */
+    restarted: boolean('restarted').notNull().default(false),
     /** Which model wrote the outline. */
     model: text('model'),
     /** What a model said to study after this course, the best first, asked for once when the course is finished. Null until then. */
@@ -321,6 +323,8 @@ export const learner = pgTable('learners', {
   reviewsDone: integer('reviews_done').notNull().default(0),
   /** How this learner likes lessons written. Null until they say: then it is the quick and plain kind. */
   depth: text('depth').$type<Depth>(),
+  /** How much of a new topic they usually know already, if they have said. Null starts a course from the beginning. */
+  level: text('level').$type<Difficulty>(),
   updatedAt: moment('updated_at').notNull().defaultNow(),
 });
 

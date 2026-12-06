@@ -123,8 +123,8 @@ async function moveLearning(guestId: number, accountId: number): Promise<void> {
       rc AS (${moved('review_cards')}),
       xp AS (${moved('xp_events')}),
       totals AS (
-        INSERT INTO learners (user_id, xp, streak, best_streak, last_active_day, time_zone, reviews_done, depth)
-        SELECT ${a}, xp, streak, best_streak, last_active_day, time_zone, reviews_done, depth FROM learners WHERE user_id = ${g}
+        INSERT INTO learners (user_id, xp, streak, best_streak, last_active_day, time_zone, reviews_done, depth, level)
+        SELECT ${a}, xp, streak, best_streak, last_active_day, time_zone, reviews_done, depth, level FROM learners WHERE user_id = ${g}
         ON CONFLICT (user_id) DO UPDATE SET
           xp = learners.xp + excluded.xp,
           reviews_done = learners.reviews_done + excluded.reviews_done,
@@ -133,6 +133,7 @@ async function moveLearning(guestId: number, accountId: number): Promise<void> {
           last_active_day = nullif(greatest(coalesce(learners.last_active_day, ''), coalesce(excluded.last_active_day, '')), ''),
           time_zone = coalesce(learners.time_zone, excluded.time_zone),
           depth = coalesce(learners.depth, excluded.depth),
+          level = coalesce(learners.level, excluded.level),
           updated_at = now()
       ),
       spent AS (DELETE FROM learners WHERE user_id = ${g})

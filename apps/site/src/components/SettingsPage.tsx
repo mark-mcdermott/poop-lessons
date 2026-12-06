@@ -1,9 +1,10 @@
-import { DEPTH_LABEL, DEPTH_MEANS, DEPTHS, FREE_COURSE_LIMIT, type Depth } from '@pooplessons/lessons';
+import { DEPTH_LABEL, DEPTH_MEANS, DEPTHS, DIFFICULTIES, DIFFICULTY_LABEL, FREE_COURSE_LIMIT, type Depth, type Difficulty } from '@pooplessons/lessons';
 import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { api, said } from '../client/api';
 import { auth } from '../client/auth';
 import { forgetKept, useKept } from '../client/kept';
 import { GuestLimitsForm, MovePurchaseForm } from './GuestLimitsForm';
+import { LEVEL_MEANS, Pick } from './StartCourse';
 import { logOut } from '../client/logout';
 import { remembered } from '../client/remembered';
 import { IN_APP } from '../client/server';
@@ -106,6 +107,21 @@ export function SettingsPage({ me, refresh }: Account) {
     }
   }
 
+  /** Keeps how much of a new topic they usually know already: what a new course starts out pitched at. */
+  async function pitch(knows: Difficulty) {
+    if (knows === me?.knows) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api.post('/api/preferences', { knows });
+      await refresh();
+    } catch (thrown) {
+      setError(said(thrown));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function deleteAccount(event: SubmitEvent) {
     event.preventDefault();
     setBusy(true);
@@ -155,8 +171,19 @@ export function SettingsPage({ me, refresh }: Account) {
           ))}
         </div>
         <p className="note">
-          {rewritten ? 'Done. Your next lesson in each course will be written this way.' : 'It applies to every lesson written from now on, in every course, and it is what a new course starts out set to. You can pick differently each time you start one. Lessons you have already started stay as they are.'}
+          {rewritten ? 'Done. Your next lesson in each course will be written this way.' : 'It applies to every lesson written from now on, in every course, and it is what a new course starts out set to. Lessons you have already started stay as they are.'}
         </p>
+        {/* The other thing a course is started with. Nothing is asked when one is started: it takes what is said here. */}
+        <Pick
+          title="How much of a new topic do you usually know already?"
+          choices={DIFFICULTIES}
+          label={DIFFICULTY_LABEL}
+          means={LEVEL_MEANS}
+          value={me.knows}
+          busy={busy}
+          onPick={(knows) => void pitch(knows)}
+        />
+        <p className="note">A new course starts out pitched here. You can change either for one course on its first lesson.</p>
       </section>
 
       {me.guestOffer && (me.guestOffer.pro || me.guestOffer.orders > 0) && (

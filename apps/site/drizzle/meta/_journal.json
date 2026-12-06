@@ -134,6 +134,13 @@
       "when": 1796494031381,
       "tag": "0018_plan_ends",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796579509635,
+      "tag": "0019_start_without_asking",
+      "breakpoints": true
     }
   ]
 }

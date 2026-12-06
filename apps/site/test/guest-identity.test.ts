@@ -6,9 +6,9 @@ import { GET as openLink } from '../src/pages/api/guest/claim';
 import { DELETE as forget, GET as guestInfo } from '../src/pages/api/guest/index';
 import { POST as keep } from '../src/pages/api/guest/save';
 import { getAuth } from '../src/server/auth';
-import { createCourse, getLessonView, listCourses } from '../src/server/courses';
+import { chooseLevel, createCourse, getLessonView, listCourses, restartCourse } from '../src/server/courses';
 import { getDb } from '../src/server/db';
-import { course, guestJourney, guestUsage, lesson, rateLimit, session, subscription, user } from '../src/server/db/schema';
+import { course, guestJourney, guestUsage, lesson, lessonProgress, rateLimit, session, subscription, user } from '../src/server/db/schema';
 import { useEmailSender, type EmailMessage } from '../src/server/email';
 import { claimToken, clearIdleGuests, guestConversion, guestDay, setGuestLimits } from '../src/server/guests';
 import { getMe } from '../src/server/learning';
@@ -176,6 +176,66 @@ describe('what a guest may learn', () => {
     for (const topic of ['bread', 'jam']) await written(who, (await createCourse(who, { topic, difficulty: 'beginner' }, 'pro', 'here')).lessons[0]!.id);
     expect(await listCourses(who)).toHaveLength(2);
     expect((await guestDay()).courses).toBe(0);
+  });
+});
+
+describe('a course started with nothing asked', () => {
+  it('says on its first lesson how it was written, until something in it is finished', async () => {
+    const { who } = await begin();
+    expect(await getMe(who)).toMatchObject({ knows: 'beginner', depth: 'quick' });
+    const made = await createCourse(who, { topic: 'bread', difficulty: 'beginner' }, 'free', 'here');
+    const first = await written(who, made.lessons[0]!.id);
+    expect(first.written).toEqual({ difficulty: 'beginner', depth: 'quick' });
+    const db = await getDb();
+    const [row] = await db.select().from(lesson).where(eq(lesson.uuid, first.id));
+    await db.insert(lessonProgress).values({ userId: who.id, lessonId: row!.id, score: 100 });
+    expect((await getLessonView(who, first.id)).written).toBeNull();
+    // What they usually know is kept, for the next course to start from.
+    await chooseLevel(who.id, 'advanced');
+    expect(await getMe(who)).toMatchObject({ knows: 'advanced' });
+  });
+
+  it('can be started again another way, once, without that being a second course', async () => {
+    // One course a day, so a second would be refused.
+    await setGuestLimits({ ...OPEN, coursesPerDay: 1, coursesPerIpPerDay: 1 });
+    const { who } = await begin();
+    const made = await createCourse(who, { topic: 'bread', difficulty: 'beginner' }, 'free', 'here');
+    await written(who, made.lessons[0]!.id);
+    const again = await restartCourse(who, made.id, { difficulty: 'advanced', depth: 'fuller' }, 'free', 'here');
+    const first = await written(who, again.lessons[0]!.id);
+    expect(first.written).toEqual({ difficulty: 'advanced', depth: 'fuller' });
+    // One course, the new one: the old went with its lesson.
+    const kept = await listCourses(who);
+    expect(kept.map((one) => [one.id, one.topic, one.difficulty])).toEqual([[again.id, 'bread', 'advanced']]);
+    // Changing their mind a second time is a new course like any other, and today's is used.
+    await expect(restartCourse(who, again.id, { difficulty: 'beginner', depth: 'quick' }, 'free', 'here')).rejects.toMatchObject({ code: 'guest_limit' });
+    expect(await listCourses(who)).toHaveLength(1);
+  });
+
+  it('cannot be started again once a lesson is finished, or by anybody but its reader', async () => {
+    const { who } = await begin();
+    const { who: other } = await begin('203.0.113.9');
+    const made = await createCourse(who, { topic: 'bread', difficulty: 'beginner' }, 'free', 'here');
+    const first = await written(who, made.lessons[0]!.id);
+    await expect(restartCourse(other, made.id, { difficulty: 'advanced', depth: 'quick' }, 'free', 'there')).rejects.toMatchObject({ code: 'not_found' });
+    const db = await getDb();
+    const [row] = await db.select().from(lesson).where(eq(lesson.uuid, first.id));
+    await db.insert(lessonProgress).values({ userId: who.id, lessonId: row!.id, score: 100 });
+    await expect(restartCourse(who, made.id, { difficulty: 'advanced', depth: 'quick' }, 'free', 'here')).rejects.toMatchObject({ code: 'too_late' });
+    expect((await listCourses(who))[0]).toMatchObject({ id: made.id, difficulty: 'beginner' });
+  });
+
+  it('takes the place of the course it was, so an account with as many as it may have can still change one', async () => {
+    const db = await getDb();
+    const [row] = await db.insert(user).values({ name: 'Full', email: 'full@example.com', emailVerified: true }).returning();
+    const full: SignedInUser = { id: row!.id, uuid: row!.uuid, name: 'Full', email: 'full@example.com', guest: false };
+    const made = [];
+    for (const topic of ['bread', 'jam', 'tea']) made.push(await createCourse(full, { topic, difficulty: 'beginner' }, 'free'));
+    for (const one of made) await written(full, one.lessons[0]!.id);
+    await expect(createCourse(full, { topic: 'rye', difficulty: 'beginner' }, 'free')).rejects.toMatchObject({ code: 'course_limit' });
+    const again = await restartCourse(full, made[2]!.id, { difficulty: 'intermediate', depth: 'deep' }, 'free');
+    await written(full, again.lessons[0]!.id);
+    expect((await listCourses(full)).map((one) => one.topic).sort()).toEqual(['bread', 'jam', 'tea']);
   });
 });
 

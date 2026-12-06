@@ -11,6 +11,7 @@ import { LessonFeedbackBox } from './LessonFeedbackBox';
 import { Question, type Given } from './Question';
 import { StartCourse } from './StartCourse';
 import { TutorPanel } from './TutorPanel';
+import { WrittenLine } from './WrittenLine';
 
 /** How often the page asks after a lesson that is still being written. */
 const POLL_MS = 2500;
@@ -114,6 +115,8 @@ export function LessonPage({ me, refresh }: Account) {
         <a href={`/course/?id=${lesson.courseId}`}>{lesson.courseTitle}</a>, lesson {lesson.position + 1} of {lesson.lessonsTotal}
       </p>
       <h1 style={{ fontSize: 'clamp(1.5rem, 5vw, 2rem)' }}>{lesson.title}</h1>
+      {/* A course starts with nothing asked. How it was written is said here, on its first lesson, with a way to change it. */}
+      {!lesson.completed && <WrittenLine lesson={lesson} />}
       {lesson.scope && lesson.status === 'ready' && !lesson.completed && <p className="scope-note">{lesson.scope}</p>}
     </header>
   );

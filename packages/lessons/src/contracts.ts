@@ -16,11 +16,20 @@ export const createCourseRequestSchema = z.object({
   depth: z.enum(DEPTHS).optional(),
 });
 
+/** Starting a course again, written another way: for how much its reader knows, and how they like to read. */
+export const restartCourseRequestSchema = z.object({ difficulty: z.enum(DIFFICULTIES), depth: z.enum(DEPTHS) });
+export type RestartCourseRequest = z.infer<typeof restartCourseRequestSchema>;
+
 /** What an account can choose about its lessons. */
 /** Either or both: how lessons are written, and the time zone the reader's days are counted in. */
 export const preferencesRequestSchema = z
-  .object({ depth: z.enum(DEPTHS).optional(), timeZone: z.string().max(64).refine(isTimeZone, 'That is not a time zone.').optional() })
-  .refine((asked) => asked.depth !== undefined || asked.timeZone !== undefined, 'Nothing to keep.');
+  .object({
+    depth: z.enum(DEPTHS).optional(),
+    /** How much of a new topic the reader usually knows already: what a new course starts out pitched at. */
+    knows: z.enum(DIFFICULTIES).optional(),
+    timeZone: z.string().max(64).refine(isTimeZone, 'That is not a time zone.').optional(),
+  })
+  .refine((asked) => asked.depth !== undefined || asked.knows !== undefined || asked.timeZone !== undefined, 'Nothing to keep.');
 export type PreferencesRequest = z.infer<typeof preferencesRequestSchema>;
 export type CreateCourseRequest = z.infer<typeof createCourseRequestSchema>;
 
@@ -170,6 +179,11 @@ export interface LessonView {
   completed: boolean;
   /** The course's word on what it leaves for a desk, given with its first lesson only, where it is read before anything else. */
   scope: string | null;
+  /**
+   * How the course is written, given with its first lesson while nothing in the course is finished: the one moment
+   * it can still be started again another way. Null from then on.
+   */
+  written: { difficulty: Difficulty; depth: Depth } | null;
   /** Said to the learner when this lesson was pitched up or down from the last answers. */
   pacingReason: string | null;
   /** Why the lesson was not written, when it was not and the reader runs the site. Null to anybody else. */
@@ -271,6 +285,8 @@ export interface Me {
   admin: boolean;
   /** How this reader likes lessons written. */
   depth: Depth;
+  /** How much of a new topic they usually know already: what a new course starts out pitched at, with nothing asked. */
+  knows: Difficulty;
   /** The time zone this reader's days are counted in, or null while it is not known and they are counted in UTC. */
   timeZone: string | null;
   /** Where their own picture is to be had, or null while they have none and are shown as their initial. */

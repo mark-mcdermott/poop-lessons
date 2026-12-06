@@ -115,14 +115,21 @@ const FULL = {
  * everybody's last, so somebody past their own limit takes nothing from what
  * the rest may have.
  */
-export async function spendForGuest(kind: GuestSpend, guest: { id: number }, address: string | null, now: Date = new Date()): Promise<void> {
+export async function spendForGuest(
+  kind: GuestSpend,
+  guest: { id: number },
+  address: string | null,
+  now: Date = new Date(),
+  /** The same course, started again another way in its first minutes: it is not one more of the guest's courses for the day. It is still paid for, so it still comes out of what all guests together may have. */
+  again = false,
+): Promise<void> {
   const the = await guestLimits(now.getTime());
   const refuse = (why: keyof typeof FULL) => new Refused('guest_limit', FULL[why], 429);
   if (!the.open) throw refuse('closed');
   const at = now.getTime();
-  if (!(await consumeQuota(`guest:${guest.id}:${kind}`, kind === 'course' ? the.coursesPerDay : the.lessonsPerDay, at))) throw refuse('guest');
+  if (!again && !(await consumeQuota(`guest:${guest.id}:${kind}`, kind === 'course' ? the.coursesPerDay : the.lessonsPerDay, at))) throw refuse('guest');
   // A lesson is written when its reader reaches it, by a page that has been open a while: only starting a course is counted by where it was asked from.
-  if (kind === 'course' && address && !(await consumeQuota(`ip:${address}:course`, the.coursesPerIpPerDay, at))) throw refuse('place');
+  if (!again && kind === 'course' && address && !(await consumeQuota(`ip:${address}:course`, the.coursesPerIpPerDay, at))) throw refuse('place');
   if (!(await takeFromSite(kind, the, now))) {
     console.warn(`Guests have had the day's ${roomFor(kind, await guestDay(now), the) === 'budget' ? 'budget' : `${kind}s`}: a guest was turned away.`);
     throw refuse('site');

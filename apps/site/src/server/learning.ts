@@ -20,7 +20,7 @@ import {
 import { and, asc, eq, gte, inArray, isNotNull, min } from 'drizzle-orm';
 import { billingOpen, planDatesOf, tierOf, purchaseEmailOf } from './billing';
 import { offerFor } from './merge';
-import { appealOf, depthOf, ensureWritten, listCourses, ownedLesson, shownAttempt, touchCourse } from './courses';
+import { appealOf, depthOf, ensureWritten, levelOf, listCourses, ownedLesson, shownAttempt, touchCourse } from './courses';
 import { avatarOf } from './avatars';
 import { getDb } from './db';
 import { isAdmin } from './feedback';
@@ -175,12 +175,13 @@ export async function completeLesson(account: SignedInUser, lessonUuid: string, 
 
 /** The account asking, with what its pages show in their header. */
 export async function getMe(account: SignedInUser, now: Date = new Date()): Promise<Me> {
-  const [stats, tier, reviewsDue, courses, depth] = await Promise.all([
+  const [stats, tier, reviewsDue, courses, depth, knows] = await Promise.all([
     learnerStats(account.id),
     tierOf(account.id),
     dueCount(account.id, now),
     listCourses(account),
     depthOf(account.id),
+    levelOf(account.id),
   ]);
   return {
     id: account.uuid,
@@ -205,6 +206,7 @@ export async function getMe(account: SignedInUser, now: Date = new Date()): Prom
     hasPassword: await hasPassword(account.id),
     admin: isAdmin(account),
     depth,
+    knows,
     timeZone: stats.timeZone,
     avatar: await avatarOf(account.id),
   };

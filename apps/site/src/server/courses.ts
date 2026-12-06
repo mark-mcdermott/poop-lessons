@@ -17,6 +17,7 @@ import {
   type CourseSummary,
   type CourseView,
   type CreateCourseRequest,
+  type RestartCourseRequest,
   type Depth,
   type Difficulty,
   type GeneratedLesson,
@@ -148,12 +149,15 @@ export async function createCourse(
   tier: Tier,
   /** A name for where the request came from, for counting a guest's courses by. */
   address: string | null = null,
+  /** The course this one takes the place of, when a course is being started again another way. It is removed once the new one is planned. */
+  replacing: typeof course.$inferSelect | null = null,
 ): Promise<CourseView> {
   if (!getWriter()) throw new Refused('no_writer', 'Lessons cannot be written yet: the site has no model key.', 503);
   // A guest who has not bought Pro is held to the guests' limits, which are not the free plan's.
   const asGuest = account.guest && tier === 'free';
   const limit = courseLimitFor(tier, account.guest, await guestLimits());
-  if (!mayStartCourse(tier, await coursesUnderWay(account.id), limit)) {
+  // A course being started again is one course, not two: the one it replaces is not counted against the limit.
+  if (!mayStartCourse(tier, (await coursesUnderWay(account.id)) - (replacing ? 1 : 0), limit)) {
     throw new Refused(
       'course_limit',
       asGuest
@@ -163,7 +167,9 @@ export async function createCourse(
     );
   }
   // Counted against what a guest, their address and all guests together may have in a day, and refused past it.
-  if (asGuest) await spendForGuest('course', account, address);
+  // Changing how a course is written in its first minutes, once, is not a second course for the day.
+  const free = replacing !== null && !replacing.restarted && Date.now() - replacing.createdAt.getTime() < RESTART_WINDOW_MS;
+  if (asGuest) await spendForGuest('course', account, address, new Date(), free);
   if (!(await consumeRateLimit(String(account.id), '/site/course/user'))) {
     throw new Refused('slow_down', 'That is a lot of new courses in one hour. Try again in a while.', 429);
   }
@@ -196,6 +202,7 @@ export async function createCourse(
       depth,
       difficulty: request.difficulty,
       model: made.model,
+      restarted: replacing !== null,
     })
     .returning();
   if (!saved) throw new Error('The course was not saved.');
@@ -203,6 +210,9 @@ export async function createCourse(
     .insert(lesson)
     .values(outline.lessons.map((entry, position) => ({ courseId: saved.id, position, title: entry.title, aim: entry.aim })))
     .returning();
+
+  // The new one is planned: the one it replaces goes, with the lesson that was written for it.
+  if (replacing) await db.delete(course).where(eq(course.id, replacing.id));
 
   // Two requests at the same moment can both pass the check above, each before the other's course exists. So it is
   // asked again now that this one does: if that put them over, the later of the two is taken back and refused.
@@ -283,6 +293,42 @@ async function saveLesson(lessonId: number, written: GeneratedLesson): Promise<v
     }));
   });
   if (questions.length > 0) await db.insert(question).values(questions);
+}
+
+/** How long after a course is started it can be started again another way without counting as one more course. */
+const RESTART_WINDOW_MS = 10 * 60 * 1000;
+
+/**
+ * Starts a course again from its plan, pitched and written another way: for
+ * somebody who took what was offered and then thought better of it. Only
+ * while nothing in it is finished, since after that there is something to
+ * lose. The topic is the one they typed.
+ */
+export async function restartCourse(account: SignedInUser, courseUuid: string, asked: RestartCourseRequest, tier: Tier, address: string | null = null): Promise<CourseView> {
+  const db = await getDb();
+  const [old] = await db.select().from(course).where(and(eq(course.uuid, courseUuid), eq(course.userId, account.id))).limit(1);
+  if (!old) throw new Refused('not_found', 'There is no such course.', 404);
+  const [done] = await db
+    .select({ id: lessonProgress.id })
+    .from(lessonProgress)
+    .innerJoin(lesson, eq(lesson.id, lessonProgress.lessonId))
+    .where(and(eq(lesson.courseId, old.id), eq(lessonProgress.userId, account.id)))
+    .limit(1);
+  if (done) throw new Refused('too_late', 'You have finished a lesson in this course, so it stays as it is. Start a new course to have it written another way.', 409);
+  return createCourse(account, { topic: old.topic, difficulty: asked.difficulty, depth: asked.depth }, tier, address, old);
+}
+
+/** How much of a new topic an account usually knows already: what a new course starts out pitched at. */
+export async function levelOf(userId: number): Promise<Difficulty> {
+  const db = await getDb();
+  const [row] = await db.select({ level: learner.level }).from(learner).where(eq(learner.userId, userId)).limit(1);
+  return row?.level ?? 'beginner';
+}
+
+/** Keeps how much of a new topic an account usually knows already. It is for courses started from here on: none that exists is changed. */
+export async function chooseLevel(userId: number, level: Difficulty): Promise<void> {
+  const db = await getDb();
+  await db.insert(learner).values({ userId, level }).onConflictDoUpdate({ target: learner.userId, set: { level, updatedAt: new Date() } });
 }
 
 /** How an account likes its lessons written. */
@@ -513,6 +559,8 @@ export async function getLessonView(account: SignedInUser, lessonUuid: string, r
     courseId: parent.uuid,
     courseTitle: parent.title,
     scope: row.position === 0 ? parent.scope : null,
+    // Said with the first lesson while nothing is finished: the one moment the course can still be started again another way.
+    written: row.position === 0 && completed.size === 0 ? { difficulty: parent.difficulty, depth: parent.depth ?? (await depthOf(account.id)) } : null,
     position: row.position,
     lessonsTotal: siblings.length,
     title: row.title,
