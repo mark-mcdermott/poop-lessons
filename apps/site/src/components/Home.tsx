@@ -11,7 +11,7 @@ const words = MOTTO.split(' ');
 const [mottoStart, mottoEnd] = [words.slice(0, -1).join(' '), words.at(-1)];
 
 /** The little picture each of the starter topics has, in their order. The topics are also what a dashboard offers somebody who has studied nothing yet, so they are kept with the rest of what is suggested. */
-const ICONS = ['headphones', 'notes', 'wave', 'crown', 'globe', 'chip'] as const;
+const ICONS = ['headphones', 'hole', 'wave', 'crown', 'globe', 'chip'] as const;
 
 type IconName = (typeof ICONS)[number];
 
@@ -31,12 +31,12 @@ function TopicIcon({ name }: { name: IconName }) {
           <rect {...gold} x="22" y="18" width="6" height="9" rx="2.5" />
         </>
       )}
-      {name === 'notes' && (
+      {name === 'hole' && (
+        // A black hole: the dark middle, and the ring of light pulled round it.
         <>
-          <path {...line} d="M12 23V8l14-3v15" />
-          <path {...line} d="M12 13l14-3" />
-          <ellipse {...gold} cx="8.5" cy="23.5" rx="3.8" ry="3.2" />
-          <ellipse {...gold} cx="22.5" cy="20.5" rx="3.8" ry="3.2" />
+          <ellipse {...gold} cx="16" cy="16" rx="13" ry="5.2" transform="rotate(-18 16 16)" />
+          <circle cx="16" cy="16" r="5.6" fill="currentColor" stroke="currentColor" strokeWidth={2} />
+          <path {...line} d="M4.2 19.4c3 2.6 9 3.4 15 1.5" />
         </>
       )}
       {name === 'wave' && (

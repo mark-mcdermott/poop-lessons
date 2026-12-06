@@ -2,6 +2,7 @@ import type { Me } from '@pooplessons/lessons';
 import { useEffect, useRef, useState } from 'react';
 import { logOut } from '../client/logout';
 import { IN_APP, onWebsite } from '../client/server';
+import { focusTopic, START } from '../client/start';
 import { useMe } from '../client/useMe';
 import { Avatar } from './Avatar';
 import { CartButton, CartDrawer } from './CartDrawer';
@@ -15,7 +16,9 @@ export type PageName = 'home' | 'dashboard' | 'courses' | 'course' | 'learn' | '
 function VisitorLinks({ page }: { page: PageName }) {
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
-  const here = (name: PageName) => (page === name ? 'page' : undefined);
+  // The same page makes an account and logs in. "Log in" is underlined only when logging in is what it is showing.
+  const makingAccount = page === 'login' && new URLSearchParams(window.location.search).has('new');
+  const here = (name: PageName) => (page === name && !(name === 'login' && makingAccount) ? 'page' : undefined);
 
   useEffect(() => {
     if (!open) return;
@@ -58,7 +61,17 @@ function VisitorLinks({ page }: { page: PageName }) {
         <a href="/login/" aria-current={here('login')}>
           Log in
         </a>
-        <a className="button sunny get-started" href="/login/?new=1">
+        {/* Getting started is choosing a topic, not making an account: it leads to the box where one is typed. On the
+            front page that box is right there, so it is gone to without leaving the page or losing what is typed. */}
+        <a
+          className="button sunny get-started"
+          href={`/${START}`}
+          onClick={(event) => {
+            if (!focusTopic()) return;
+            event.preventDefault();
+            setOpen(false);
+          }}
+        >
           Get started
         </a>
       </nav>

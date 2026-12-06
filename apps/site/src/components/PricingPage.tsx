@@ -4,6 +4,7 @@ import { useBuyPro } from '../client/buyPro';
 import { guestInfo } from '../client/guest';
 import { useKept } from '../client/kept';
 import { IN_APP } from '../client/server';
+import { START } from '../client/start';
 import type { Account } from '../client/useMe';
 import { costOf, type Price } from './price';
 
@@ -66,7 +67,8 @@ export function PricingPage({ me }: Account) {
               </li>
             )}
           </ul>
-          <a className="button" href={me ? '/dashboard/' : '/'}>
+          {/* For a visitor, starting is choosing a topic: the same place the header's "Get started" leads. */}
+          <a className="button" href={me ? '/dashboard/' : `/${START}`}>
             {me ? 'Back to my courses' : 'Start learning'}
           </a>
         </section>
@@ -93,11 +95,11 @@ export function PricingPage({ me }: Account) {
             </li>
             <li>
               <Tick />
-              A stronger model writes your lessons
+              A tutor to ask, in every lesson
             </li>
             <li>
               <Tick />
-              A tutor to ask, in every lesson
+              A stronger model writes your lessons
             </li>
           </ul>
           {onPro ? (

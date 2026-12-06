@@ -117,7 +117,7 @@ export function ProductPage({ extras = [] }: { extras?: string[] }) {
   const wanted = useQuery('color');
   // The address says which: /shop/<its name>/.
   const named = typeof window === 'undefined' ? '' : (window.location.pathname.split('/').filter(Boolean)[1] ?? '');
-  const product = shop?.products.find((candidate) => candidate.slug === named || candidate.id === named);
+  const product = shop?.products.find((candidate) => candidate.slug === named || candidate.id === named || candidate.alsoAt?.includes(named));
 
   if (shut && !shop) {
     return (

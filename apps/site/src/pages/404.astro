@@ -11,8 +11,10 @@ import Base from '../layouts/Base.astro';
     {/* The Professor, looking for it: the same picture as the empty cart. */}
     <img src="/professor/moment/hook-b.webp" alt="" width="440" height="440" />
     <h1>Nothing here.</h1>
-    <p>The Professor has looked everywhere. That page has moved, or never was.</p>
-    <a class="button sunny" href="/">Back to the start &rarr;</a>
+    {/* The first sentence is the joke, the second says what happened. */}
+    <p>The Professor has looked everywhere. We couldn’t find this page.</p>
+    {/* Someone who followed a broken link may never have seen the front page, so the button names it. */}
+    <a class="button sunny" href="/">Go to homepage &rarr;</a>
   </main>
   <footer class="footer"><div class="wrap-wide footer-in"><a href="/about/">About</a><a href="/shop/">Shop</a><a href="/pricing/">Pricing</a><a href="/policies/">Policies</a><span class="small-print">AI-generated lessons. Stay curious and verify important facts.</span></div></footer>
 </Base>

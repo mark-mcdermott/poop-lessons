@@ -5,6 +5,7 @@ import { beginAsGuest } from '../client/guest';
 import { forgetKept } from '../client/kept';
 import type { Account } from '../client/useMe';
 import { IN_APP } from '../client/server';
+import { focusTopic, START } from '../client/start';
 import { writtenFor } from '../client/written';
 import { AuthForm } from './AuthForm';
 
@@ -114,6 +115,11 @@ export function StartCourse({
     setTopic(waiting);
     // Only the link in the confirmation email carries straight on; any other visit just leaves the topic in the box.
     resume.current = new URLSearchParams(window.location.search).has('verified');
+  }, []);
+
+  // Arrived by "Get started" from another page: the box is where they asked to be.
+  useEffect(() => {
+    if (window.location.hash === START) focusTopic();
   }, []);
 
   useEffect(() => {

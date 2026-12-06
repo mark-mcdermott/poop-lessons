@@ -55,6 +55,8 @@ export const ShopProductSchema = z.object({
   description: z.string().min(1).optional(),
   /** Its measurements by size, as Printful gives them for the blank. Left out when Printful has none. */
   sizeGuide: z.array(SizeTableSchema).optional(),
+  /** Other names its page answers to: those of products that were folded into it, so an old link still arrives. */
+  alsoAt: z.array(z.string()).optional(),
   variants: z.array(ShopVariantSchema).min(1),
 });
 export type ShopProduct = z.infer<typeof ShopProductSchema>;
@@ -76,6 +78,51 @@ export const ShopCatalogSchema = z.object({
   products: z.array(ShopProductSchema),
 });
 export type ShopCatalog = z.infer<typeof ShopCatalogSchema>;
+
+/** A product named as another is, with a size in brackets after it: "… Stickers (Small)". */
+const SIZE_IN_BRACKETS = / \((?:mini|small|medium|large|big|extra large|xl)\)$/i;
+
+/** The number a size starts with, for putting sizes in order: 2 for 2″×2″. Null for a size that is a word. */
+const measure = (size: string | undefined): number | null => {
+  const found = /^\d+(?:\.\d+)?/.exec(size ?? '');
+  return found ? Number(found[0]) : null;
+};
+
+/**
+ * Puts on one card what is one thing in more than one size. Printful has some
+ * products twice, because a design in other sizes is another product there:
+ * "Stickers" and "Stickers (Small)". On the shelf those read as two things
+ * that look the same. Where the second differs from the first in size and in
+ * nothing else, its sizes are added to the first's and it is not shown apart.
+ *
+ * Nothing about a size changes: each keeps its own id, its own price and the
+ * item Printful makes for it, so the cart, the charge and the order are what
+ * they were. Two products that differ in what they are made of or how they
+ * are described are left as two.
+ */
+export function foldSizes(catalog: ShopCatalog): ShopCatalog {
+  const folded = new Map<string, ShopProduct>();
+  const gone = new Set<string>();
+  for (const small of catalog.products) {
+    const bracket = SIZE_IN_BRACKETS.exec(small.name);
+    if (!bracket) continue;
+    const base = catalog.products.find((other) => other.id !== small.id && other.name === small.name.slice(0, bracket.index));
+    if (!base || gone.has(base.id)) continue;
+    const into = folded.get(base.id) ?? base;
+    const sizes = (product: ShopProduct) => product.variants.map((variant) => variant.size);
+    const colours = (product: ShopProduct) => [...new Set(product.variants.map((variant) => variant.color ?? ''))].sort().join('|');
+    const sameThing = base.category === small.category && base.description === small.description && colours(base) === colours(small);
+    const sizesApart = sizes(small).every((size) => size !== undefined && !sizes(into).includes(size)) && sizes(into).every((size) => size !== undefined);
+    if (!sameThing || !sizesApart) continue;
+    const variants = [...into.variants, ...small.variants];
+    // Smallest first, when every size starts with a number. Otherwise in the order they came.
+    if (variants.every((variant) => measure(variant.size) !== null)) variants.sort((one, other) => measure(one.size)! - measure(other.size)!);
+    folded.set(base.id, { ...into, variants, alsoAt: [...(into.alsoAt ?? []), small.slug ?? small.id] });
+    gone.add(small.id);
+  }
+  if (gone.size === 0) return catalog;
+  return { ...catalog, products: catalog.products.filter((product) => !gone.has(product.id)).map((product) => folded.get(product.id) ?? product) };
+}
 
 /** What the site answers when the page asks what is for sale. */
 export const ShopAnswerSchema = ShopCatalogSchema.extend({

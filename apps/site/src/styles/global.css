@@ -1698,8 +1698,9 @@ body > main {
   justify-content: center;
   gap: 0.65rem;
   width: 100%;
-  /* Less at the sides than there was: the picture and the words are bigger, and the longest topic still has to fit on one line. */
-  padding: 0.8rem 0.9rem;
+  /* Less at the sides than there was: the picture and the words are bigger, and the longest topic still has to fit on one line.
+     And a little less above and below, so the six of them do not outweigh the box where a topic is typed. */
+  padding: 0.5rem 0.9rem;
   background: var(--color-paper);
   color: var(--color-ink);
   border: 2px solid var(--color-ink);
@@ -4310,14 +4311,26 @@ label.option {
 
 /* The page for an address with nothing at it: the Professor looking, a few words, and the way back. */
 .missing {
-  display: grid;
-  justify-items: center;
-  /* The page's middle fills whatever height the window has. The few things here sit together in the middle of it, at
-     their own sizes, and are not pulled apart to fill it. */
-  align-content: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* The page's middle fills whatever height the window has. The few things here sit together at their own sizes, and
+     are not pulled apart to fill it. */
   gap: 0.75rem;
   margin-block: clamp(1.5rem, 5vw, 3rem) 4rem;
   text-align: center;
+}
+
+/* Spare height is shared out two parts above to three below, so on a tall window they sit a little above the middle,
+   nearer the header. On a window with none to spare, as on most laptops, this changes nothing. */
+.missing::before {
+  content: '';
+  flex: 2;
+}
+
+.missing::after {
+  content: '';
+  flex: 3;
 }
 
 .missing > * {
@@ -4461,7 +4474,9 @@ label.option {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 29rem);
   align-items: center;
-  align-content: center;
+  /* A set distance under the header, as About and Pricing have: on a tall window the spare height gathers below the
+     pair, not above it, so the first thing to do is never far down the page. */
+  align-content: start;
   gap: clamp(2rem, 6vw, 5rem);
   max-width: 62rem;
   margin-block: clamp(1.5rem, 4vw, 3rem) 4rem;
@@ -4505,4 +4520,10 @@ label.option {
   .entry-art {
     display: none;
   }
+}
+
+/* A link in the middle of a page of reading is underlined as it stands, so it is seen without being pointed at. */
+.editorial .sheet a {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
 }

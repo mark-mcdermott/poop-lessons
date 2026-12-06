@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { SHOP_CATALOG } from 'astro:env/server';
-import { ShopCatalogSchema, type ShopCatalog } from '@pooplessons/shop';
+import { foldSizes, ShopCatalogSchema, type ShopCatalog } from '@pooplessons/shop';
 import { SHOP } from '@pooplessons/shop/catalog';
 
 let catalog: ShopCatalog | null = null;
@@ -11,6 +11,6 @@ let catalog: ShopCatalog | null = null;
  * so the prices shown are the prices charged.
  */
 export async function getCatalog(): Promise<ShopCatalog> {
-  catalog ??= SHOP_CATALOG ? ShopCatalogSchema.parse(JSON.parse(await readFile(SHOP_CATALOG, 'utf8'))) : SHOP;
+  catalog ??= SHOP_CATALOG ? foldSizes(ShopCatalogSchema.parse(JSON.parse(await readFile(SHOP_CATALOG, 'utf8')))) : SHOP;
   return catalog;
 }

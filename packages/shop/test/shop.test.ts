@@ -5,6 +5,8 @@ import {
   ShopCatalogSchema,
   ShopProductSchema,
   addressProblem,
+  findVariant,
+  foldSizes,
   formatPrice,
   priceCart,
   shopIsOpen,
@@ -184,5 +186,55 @@ describe('reading a product from Printful', () => {
     expect(() => toCents('free')).toThrow();
     const euros = { ...detail, sync_variants: [{ ...detail.sync_variants[0], currency: 'EUR' }] };
     expect(() => toCatalogProduct(euros, null)).toThrow(/EUR/);
+  });
+});
+
+describe('one card for one thing in several sizes', () => {
+  const sticker = (id: string, name: string, sizes: [string, string, number][], more: object = {}) => ({
+    id,
+    slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+    name,
+    image: null,
+    category: 'Stickers',
+    description: 'Vinyl, matte.',
+    variants: sizes.map(([variant, size, priceCents], at) => ({ id: variant, catalogVariantId: 900 + Number(variant) + at, label: size, size, color: 'Satin', priceCents })),
+    ...more,
+  });
+  const shelves = (products: ShopCatalog['products']): ShopCatalog => ({ syncedAt: null, countries: catalog.countries, products });
+  const big = sticker('1', 'Poo Stickers', [['11', '4″×4″', 600], ['12', '5″×5″', 650]]);
+  const small = sticker('2', 'Poo Stickers (Small)', [['21', '2″×2″', 550], ['22', '3″×3″', 600]]);
+
+  it('folds the smaller sizes into the first, smallest first, each with its own id, price and item', () => {
+    const folded = foldSizes(shelves([big, small]));
+    expect(folded.products).toHaveLength(1);
+    const [one] = folded.products;
+    expect(one!.name).toBe('Poo Stickers');
+    expect(one!.alsoAt).toEqual(['poo-stickers-small']);
+    expect(one!.variants.map((variant) => [variant.id, variant.size, variant.priceCents])).toEqual([
+      ['21', '2″×2″', 550],
+      ['22', '3″×3″', 600],
+      ['11', '4″×4″', 600],
+      ['12', '5″×5″', 650],
+    ]);
+    for (const variant of [...big.variants, ...small.variants]) expect(findVariant(folded, variant.id)?.variant).toEqual(variant);
+    expect(subtotalCents(priceCart(folded, [{ variantId: '21', quantity: 2 }, { variantId: '12', quantity: 1 }]))).toBe(1750);
+  });
+
+  it('leaves two products that differ in more than size as two', () => {
+    expect(foldSizes(shelves([big, { ...small, description: 'Clear vinyl, gloss.' }])).products).toHaveLength(2);
+    expect(foldSizes(shelves([big, { ...small, category: 'Magnets' }])).products).toHaveLength(2);
+    expect(foldSizes(shelves([big, sticker('2', 'Poo Stickers (Small)', [['21', '4″×4″', 550]])])).products).toHaveLength(2);
+    expect(foldSizes(shelves([big, sticker('3', 'Other Stickers (Small)', [['31', '2″×2″', 550]])])).products).toHaveLength(2);
+  });
+
+  it('shows the committed catalog with the "Know your shit" stickers once, in four sizes', () => {
+    const stickers = SHOP.products.filter((product) => product.name.includes('Know your shit') && product.category === 'Stickers');
+    expect(stickers).toHaveLength(1);
+    expect(stickers[0]!.variants.map((variant) => [variant.size, variant.priceCents])).toEqual([
+      ['2″×2″', 550],
+      ['3″×3″', 600],
+      ['4″×4″', 600],
+      ['5″×5″', 650],
+    ]);
   });
 });

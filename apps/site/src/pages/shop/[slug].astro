@@ -13,7 +13,10 @@ import Base from '../../layouts/Base.astro';
 // The edition for the app stores has no shop, and a product may be named with a word that edition does not use.
 export function getStaticPaths() {
   if (CLEAN) return [];
-  return SHOP.products.map((product) => ({ params: { slug: product.slug ?? product.id }, props: { name: product.name, slug: product.slug ?? product.id } }));
+  // A product that others were folded into also has a page at each of their names, so a link to one of them still arrives.
+  return SHOP.products.flatMap((product) =>
+    [product.slug ?? product.id, ...(product.alsoAt ?? [])].map((slug) => ({ params: { slug }, props: { name: product.name, slug: product.slug ?? product.id } })),
+  );
 }
 
 const { name, slug } = Astro.props;

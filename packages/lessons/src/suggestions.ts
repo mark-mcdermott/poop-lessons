@@ -30,7 +30,7 @@ export interface Studied {
  * The topics shown to somebody who has studied nothing yet. They are the six
  * on the front page, which shows them with a little picture each.
  */
-export const STARTER_TOPICS = ['History of hip-hop', 'Jazz theory', 'Sound design', 'The French Revolution', 'Spanish conjugations', 'AI side hustles'] as const;
+export const STARTER_TOPICS = ['History of hip-hop', 'How black holes work', 'Sound design', 'The French Revolution', 'Spanish conjugations', 'AI side hustles'] as const;
 
 /**
  * Topics from all over, for the few that are offered from nowhere near what
