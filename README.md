@@ -142,5 +142,6 @@ around the site's own pages, and logging in from it works in a browser
 standing in for a phone. It has never run on one. Its README says what is
 left.
 
-Not built: a desktop app, guest mode, browser tests, and any admin page. `apps/site/src/pages/policies.astro` is a first draft and says
-so.
+Not built: a desktop app and browser tests. Learning and buying Pro with no account are built and are off until
+switched on in Settings: see [`docs/guest-release.md`](docs/guest-release.md). `apps/site/src/pages/policies.astro`
+has been checked against what the site does, and has not been read by a lawyer.
