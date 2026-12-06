@@ -92,16 +92,18 @@ async function personToken(siteKey: string): Promise<string | null> {
 
 /**
  * Begins as a guest, if that is open and the server takes whoever asks for a
- * person. True when there is now a session; false when there is not, for any
- * reason, and an account should be offered as it always was.
+ * person. "begun" when there is now a session. Otherwise there is not, and an
+ * account should be offered as it always was: "busy" when the reason is that
+ * this network has begun as many guests as one may in a day, which is worth
+ * saying, and "no" for any other.
  */
-export async function beginAsGuest(to: 'learn' | 'buy' = 'learn'): Promise<boolean> {
+export async function beginAsGuest(to: 'learn' | 'buy' = 'learn'): Promise<'begun' | 'busy' | 'no'> {
   const { open, proOpen, siteKey } = await guestInfo();
-  if (!(to === 'buy' ? proOpen : open)) return false;
+  if (!(to === 'buy' ? proOpen : open)) return 'no';
   const token = siteKey ? await personToken(siteKey) : null;
-  if (siteKey && !token) return false;
+  if (siteKey && !token) return 'no';
   const { error } = await auth.signIn.anonymous({ fetchOptions: { headers: token ? { 'x-turnstile-token': token } : {} } });
-  if (error) return false;
+  if (error) return error.code === 'GUESTS_BUSY' ? 'busy' : 'no';
   remembered.forget();
-  return true;
+  return 'begun';
 }

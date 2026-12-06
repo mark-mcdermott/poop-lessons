@@ -130,7 +130,10 @@ describe('beginning as a guest', () => {
     await setGuestLimits({ ...OPEN, identitiesPerIpPerDay: 2 });
     await begin('203.0.113.7');
     await begin('203.0.113.7');
-    expect((await authCall('/sign-in/anonymous', { body: {}, headers: { 'x-real-ip': '203.0.113.7' } })).status).toBe(403);
+    const third = await authCall('/sign-in/anonymous', { body: {}, headers: { 'x-real-ip': '203.0.113.7' } });
+    expect(third.status).toBe(403);
+    // It says why, apart from guests being closed, so the page can tell whoever it turned away.
+    expect(await third.json()).toMatchObject({ code: 'GUESTS_BUSY' });
     await begin('203.0.113.8');
     expect(await (await getDb()).select().from(user)).toHaveLength(3);
   });

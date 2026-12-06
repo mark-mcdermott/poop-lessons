@@ -94,6 +94,8 @@ export function StartCourse({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | Error | null>(null);
   const [wantsAccount, setWantsAccount] = useState(false);
+  // Whether the account is wanted because this network has begun as many guests as one may today.
+  const [busyNetwork, setBusyNetwork] = useState(false);
   /** Whether the box in front of the page is showing: it is while a course is being planned, or something is wanted. */
   const [showing, setShowing] = useState(false);
   const topicBox = useRef<HTMLInputElement>(null);
@@ -165,7 +167,9 @@ export function StartCourse({
     // come later, or never. If it is not open, or the server would not have it, an account is asked for.
     // The page is not told there is somebody here now: it would go off to their dashboard, and the course is still
     // to be planned. It finds out at the lesson, where this ends.
-    if (!me && !(await beginAsGuest())) {
+    const began = me ? 'begun' : await beginAsGuest();
+    if (began !== 'begun') {
+      setBusyNetwork(began === 'busy');
       window.localStorage.setItem(PENDING, asked);
       resume.current = true;
       setBusy(false);
@@ -242,7 +246,12 @@ export function StartCourse({
         {wantsAccount && !me ? (
           <div className="stack">
             <AuthForm
-              lead={`Your lessons on "${topic.trim()}" need somewhere to be kept. It is free.`}
+              // The page said no account was needed. When one is after all, because of how many have begun here today, it says so.
+              lead={
+                busyNetwork
+                  ? `A lot of people have started from your network today, so this one needs a free account. Your lessons on "${topic.trim()}" will be kept in it.`
+                  : `Your lessons on "${topic.trim()}" need somewhere to be kept. It is free.`
+              }
               onSignedIn={() => void refresh().then(() => setWantsAccount(false))}
             />
             <p className="note level-ways">

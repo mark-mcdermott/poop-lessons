@@ -8,7 +8,7 @@ import { endPlanOf } from './billing';
 import { getDb } from './db';
 import * as schema from './db/schema';
 import { LINK_LIFETIME_SECONDS, sendExistingAccountEmail, sendJoinAccountEmail, sendPasswordResetEmail, sendSignInLinkEmail, sendVerificationEmail } from './email';
-import { addressOf, GUEST_EMAIL_DOMAIN, isPerson, mayBeginAsGuest, noteGuestBegan } from './guests';
+import { addressOf, GUEST_EMAIL_DOMAIN, guestDoor, isPerson, noteGuestBegan } from './guests';
 import { noteGuestLoggedIn } from './merge';
 import { isRecord, withPublicIds } from './public-ids';
 import { RATE_LIMIT_ON, SITE_RATE_RULES } from './rate-limit';
@@ -82,7 +82,10 @@ const guardGuests = createAuthMiddleware(async (ctx) => {
   const headers = ctx.headers ?? new Headers();
   const refuse = (message: string) => new APIError('FORBIDDEN', { code: 'GUESTS_CLOSED', message });
   if (!(await isPerson(headers.get(PERSON_HEADER)))) throw refuse('We could not tell that you are a person. Make a free account to carry on.');
-  if (!(await mayBeginAsGuest(addressOf(headers)))) throw refuse('Learning without an account is not open just now. Make a free account to carry on.');
+  const door = await guestDoor(addressOf(headers));
+  // Its own code, so the page can say why: guests are let in, and this address has had its share for today.
+  if (door === 'full') throw new APIError('FORBIDDEN', { code: 'GUESTS_BUSY', message: 'A lot of people have started from your network today. Make a free account to carry on.' });
+  if (door === 'closed') throw refuse('Learning without an account is not open just now. Make a free account to carry on.');
 });
 
 /**

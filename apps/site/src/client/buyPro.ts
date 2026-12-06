@@ -18,7 +18,7 @@ export function useBuyPro(me: Me | null | undefined) {
     setBusy(true);
     setError(null);
     try {
-      if (!me && !(await beginAsGuest('buy'))) {
+      if (!me && (await beginAsGuest('buy')) !== 'begun') {
         setNeedsAccount(true);
         return;
       }

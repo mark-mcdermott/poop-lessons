@@ -136,13 +136,23 @@ export async function spendForGuest(
   }
 }
 
-/** Whether one more guest may begin from this address today, counting it if so. */
-export async function mayBeginAsGuest(address: string | null, now: Date = new Date()): Promise<boolean> {
+/**
+ * Whether one more guest may begin from this address today, counting it if
+ * so. "closed" is nobody may; "full" is that guests may, and this address has
+ * begun as many as one address may in a day. The two are told apart so the
+ * page can say which, to somebody it has just told no account is needed.
+ */
+export async function guestDoor(address: string | null, now: Date = new Date()): Promise<'open' | 'closed' | 'full'> {
   const the = await guestLimits(now.getTime());
   // A guest is begun to learn, or to buy: either being open is enough to begin. What they may then do is checked where they do it.
-  if (!the.open && !the.proOpen) return false;
-  if (address && !(await consumeQuota(`ip:${address}:begin`, the.identitiesPerIpPerDay, now.getTime()))) return false;
-  return true;
+  if (!the.open && !the.proOpen) return 'closed';
+  if (address && !(await consumeQuota(`ip:${address}:begin`, the.identitiesPerIpPerDay, now.getTime()))) return 'full';
+  return 'open';
+}
+
+/** The same, as yes or no. */
+export async function mayBeginAsGuest(address: string | null, now: Date = new Date()): Promise<boolean> {
+  return (await guestDoor(address, now)) === 'open';
 }
 
 // ---- Where a request came from ---------------------------------------------------------
