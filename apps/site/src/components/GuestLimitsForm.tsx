@@ -9,6 +9,9 @@ interface Kept {
   conversion: { guests: number; registered: number; pro: number; registeredRate: number | null; proRate: number | null };
 }
 
+/** A number with what it counts: 1 course, 2 courses, 1,200 courses. */
+const count = (n: number, thing: string) => `${n.toLocaleString('en-US')} ${thing}${n === 1 ? '' : 's'}`;
+
 const percent = (rate: number | null) => (rate === null ? 'none yet' : `${(rate * 100).toFixed(1)}%`);
 
 /** Each number that can be set, in the order it is shown, with what it means. */
@@ -72,12 +75,12 @@ export function GuestLimitsForm() {
   return (
     <form className="stack" onSubmit={save}>
       <p className="note">
-        Today so far, for all guests: {today.identities.toLocaleString('en-US')} began, {today.courses.toLocaleString('en-US')} courses and{' '}
-        {today.lessons.toLocaleString('en-US')} lessons written, reckoned at {dollars(today.spentCentiCents / 100)} of a {dollars(kept.limits.siteDailyBudgetCents)} budget.
+        Today so far, for all guests: {today.identities.toLocaleString('en-US')} began, {count(today.courses, 'course')} and{' '}
+        {count(today.lessons, 'lesson')} written, reckoned at {dollars(today.spentCentiCents / 100)} of a {dollars(kept.limits.siteDailyBudgetCents)} budget.
         The cost is an estimate from the two figures below: the model's own bill is the truth.
       </p>
       <p className="note">
-        Of {conversion.guests.toLocaleString('en-US')} guests so far, {conversion.registered.toLocaleString('en-US')} made an account ({percent(conversion.registeredRate)}) and{' '}
+        Of {count(conversion.guests, 'guest')} so far, {conversion.registered.toLocaleString('en-US')} made an account ({percent(conversion.registeredRate)}) and{' '}
         {conversion.pro.toLocaleString('en-US')} went Pro ({percent(conversion.proRate)}).
       </p>
       <label className="check">
