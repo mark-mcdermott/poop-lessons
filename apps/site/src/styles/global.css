@@ -3041,6 +3041,8 @@ a.outline-row:hover h3 {
 .product-page {
   display: flex;
   flex-direction: column;
+  /* How tall the wave at the top of the cream stands. The heading above it keeps clear by the same measure. */
+  --shop-wave: clamp(5rem, 13vw, 10rem);
 }
 
 .shop-floor {
@@ -3070,8 +3072,10 @@ body:has(.shop-floor) .footer .small-print {
   margin-top: 2rem;
 }
 
+/* On a wide window the wave rises behind the words, so from there they stand higher, clear of it: they stay on the
+   green and never straddle the wave's edge. The climb starts where the wave first reaches them. */
 .shop-head > div {
-  padding-bottom: 3.2rem;
+  padding-bottom: clamp(3.8rem, 43vw - 22rem, 7.6rem);
 }
 
 .shop-head h1 {
@@ -3113,7 +3117,7 @@ body:has(.shop-floor) .footer .small-print {
   position: absolute;
   inset: auto 0 calc(100% - 2px) 0;
   width: 100%;
-  height: clamp(5rem, 13vw, 10rem);
+  height: var(--shop-wave);
   fill: var(--color-paper);
 }
 
@@ -4333,4 +4337,111 @@ label.option {
 
 .missing .button {
   margin-top: 1.25rem;
+}
+
+/* What it costs: two plans side by side on a wide screen, one above the other on a narrow one. */
+.pricing {
+  margin-bottom: 3.6rem;
+}
+
+.plans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  max-width: 52rem;
+  margin-inline: auto;
+}
+
+.plan {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: clamp(1.4rem, 4vw, 2.2rem);
+}
+
+/* The one being offered: a heavier line round it, and a little lift. */
+.plan.pro {
+  border-width: 3px;
+  box-shadow: 0 6px 0 var(--color-ink);
+}
+
+.plan h2 {
+  font-size: 1.6rem;
+}
+
+.plan-price {
+  min-height: 3.2rem;
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.plan-price strong {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.plan ul {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0 0 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.plan li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.plan li svg {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-top: 0.22rem;
+  color: #1c8a3e;
+}
+
+.plan .button {
+  justify-self: start;
+}
+
+.plan .note {
+  margin: 0;
+}
+
+.pricing-asked {
+  max-width: 52rem;
+  margin: 3rem auto 0;
+}
+
+.pricing-asked h2 {
+  font-size: 1.5rem;
+}
+
+.pricing-asked dl {
+  display: grid;
+  gap: 1.1rem;
+  margin: 1rem 0 0;
+}
+
+.pricing-asked dt {
+  font-weight: 700;
+}
+
+.pricing-asked dd {
+  margin: 0.15rem 0 0;
+}
+
+@media (max-width: 44rem) {
+  .plans {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* "Free to start" leads to what it costs, and still reads as one of the three things said under the box. */
+.perks a {
+  text-decoration-thickness: 1.5px;
 }

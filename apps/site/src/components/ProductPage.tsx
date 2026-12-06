@@ -5,7 +5,7 @@ import { cart, useCart } from '../client/cart';
 import { countInCart, sizeOf, useChoice } from '../client/choice';
 import { useKept } from '../client/kept';
 import { useQuery } from '../client/useMe';
-import { CartIcon, Perks, SHELVES_FROM, Swatches } from './ShopPage';
+import { CartIcon, Perks, hasShelves, Swatches } from './ShopPage';
 
 /** What Printful says about a blank: a paragraph or two, then its points, then now and then a warning about the fit. */
 function readDescription(text: string): { lead: string[]; points: string[]; notes: string[] } {
@@ -136,7 +136,7 @@ export function ProductPage({ extras = [] }: { extras?: string[] }) {
       </main>
     );
   }
-  return <Detail key={product.id} product={product} extras={extras} wanted={wanted} shelved={shop.products.length > SHELVES_FROM} />;
+  return <Detail key={product.id} product={product} extras={extras} wanted={wanted} shelved={hasShelves(shop.products)} />;
 }
 
 function Detail({

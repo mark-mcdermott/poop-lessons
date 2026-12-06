@@ -53,8 +53,10 @@ export function CartIcon() {
   );
 }
 
-/** With this many products or fewer, every shelf is shown at once and there is nothing to choose between. */
-export const SHELVES_FROM = 6;
+/** Whether there is a choice of shelf to offer: there is as soon as the shop sells more than one kind of thing. */
+export function hasShelves(products: { category?: string | null }[]): boolean {
+  return new Set(products.flatMap((product) => (product.category ? [product.category] : []))).size > 1;
+}
 
 /**
  * One thing for sale, as a card: one picture, its name, its price, and the
@@ -160,10 +162,20 @@ export function ShopPage() {
   /** Which shelf is being looked at, or null for all of them. A product's page links here with one named. */
   const wanted = useQuery('shelf');
   const [shelf, setShelf] = useState<string | null>(null);
-  const choosing = (shop?.products.length ?? 0) > SHELVES_FROM;
+  const choosing = hasShelves(shop?.products ?? []);
   useEffect(() => {
-    if (wanted && choosing) setShelf(wanted);
-  }, [wanted, choosing]);
+    // Only a shelf the shop has: an address naming any other shows everything.
+    if (wanted && choosing && shop?.products.some((product) => product.category === wanted)) setShelf(wanted);
+  }, [wanted, choosing, shop]);
+
+  /** Shows one shelf, or all of them, and puts that in the address so it can be shared and comes back on a reload. */
+  function show(name: string | null) {
+    setShelf(name);
+    const address = new URL(window.location.href);
+    if (name) address.searchParams.set('shelf', name);
+    else address.searchParams.delete('shelf');
+    window.history.replaceState(null, '', address);
+  }
 
   // The order went through: the cart has done its job.
   useEffect(() => {
@@ -285,11 +297,11 @@ export function ShopPage() {
         </section>
       ) : (
         <>
-          {/* A way to see one shelf at a time, once there is enough on them to want it: a handful fits on one page. */}
+          {/* A way to see one shelf at a time, as soon as there is more than one kind of thing. */}
           {shelves.length > 1 && choosing && (
             <div className="shelves" role="group" aria-label="Show">
               {['All', ...shelves].map((name) => (
-                <button key={name} type="button" aria-pressed={(shelf ?? 'All') === name} onClick={() => setShelf(name === 'All' ? null : name)}>
+                <button key={name} type="button" aria-pressed={(shelf ?? 'All') === name} onClick={() => show(name === 'All' ? null : name)}>
                   {name}
                 </button>
               ))}

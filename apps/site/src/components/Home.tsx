@@ -111,7 +111,7 @@ export function Home(account: Account) {
                 <circle cx="12" cy="12" r="9" />
                 <path d="M8 12.5l2.8 2.8L16.2 9.5" />
               </svg>
-              Free to start
+              <a href="/pricing/">Free to start</a>
             </li>
             {/* Shown only while it is true: when somebody may begin as a guest. Otherwise it is in place and hidden in the stylesheet. */}
             <li className={guests?.open ? undefined : 'not-yet'}>

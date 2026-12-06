@@ -1,0 +1,11 @@
+---
+import { App } from '../components/App';
+import { Masthead } from '../components/Masthead';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Pricing: Poop Lessons" description="Free to learn. Pro for as many courses as you like, a stronger model and a tutor.">
+  <App page="pricing" client:only="react">
+    <Masthead slot="fallback" me={undefined} page="pricing" />
+  </App>
+</Base>

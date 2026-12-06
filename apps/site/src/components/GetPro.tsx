@@ -1,7 +1,5 @@
 import { FREE_COURSE_LIMIT } from '@pooplessons/lessons';
-import { useState } from 'react';
-import { api, said } from '../client/api';
-import { beginAsGuest } from '../client/guest';
+import { useBuyPro } from '../client/buyPro';
 import { useKept } from '../client/kept';
 import type { Account } from '../client/useMe';
 import { AuthForm } from './AuthForm';
@@ -15,29 +13,10 @@ import { costOf, type Price } from './price';
  */
 export function GetPro({ me, refresh }: Account) {
   const { data: cost, fresh } = useKept<{ price: Price | null }>('/api/billing/price');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  /** Set when no guest could be begun: an account is the way then. */
-  const [needsAccount, setNeedsAccount] = useState(false);
-
-  async function buy() {
-    setBusy(true);
-    setError(null);
-    try {
-      if (!me && !(await beginAsGuest('buy'))) {
-        setNeedsAccount(true);
-        return;
-      }
-      const { url } = await api.post<{ url: string }>('/api/billing/checkout');
-      window.location.assign(url);
-    } catch (thrown) {
-      // A guest, where buying with no account is switched off: an account is the way.
-      if ((thrown as { code?: string }).code === 'guest_pro_closed') setNeedsAccount(true);
-      else setError(said(thrown));
-    } finally {
-      setBusy(false);
-    }
-  }
+  const bought = useBuyPro(me);
+  const { buy, busy, error } = bought;
+  /** Set when no guest could be begun, here or on the pricing page that sent them: an account is the way then. */
+  const needsAccount = bought.needsAccount || new URLSearchParams(window.location.search).has('account');
 
   if (needsAccount) {
     return (

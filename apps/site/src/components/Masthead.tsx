@@ -6,7 +6,7 @@ import { useMe } from '../client/useMe';
 import { Avatar } from './Avatar';
 import { CartButton, CartDrawer } from './CartDrawer';
 
-export type PageName = 'home' | 'dashboard' | 'courses' | 'course' | 'learn' | 'review' | 'progress' | 'profile' | 'settings' | 'login' | 'account' | 'shop' | 'product' | 'feedback' | 'about' | 'policies' | 'missing';
+export type PageName = 'home' | 'dashboard' | 'courses' | 'course' | 'learn' | 'review' | 'progress' | 'profile' | 'settings' | 'login' | 'account' | 'shop' | 'product' | 'feedback' | 'about' | 'policies' | 'missing' | 'pricing';
 
 /**
  * A visitor's links. On a wide screen they stand in a row. On a phone there is no room for them beside the name
@@ -49,6 +49,12 @@ function VisitorLinks({ page }: { page: PageName }) {
             Shop
           </a>
         )}
+        {/* What it costs, and the way to pay, in plain sight. Not in the phone apps, where nothing is sold. */}
+        {!IN_APP && (
+          <a href="/pricing/" aria-current={here('pricing')}>
+            Pricing
+          </a>
+        )}
         <a href="/login/" aria-current={here('login')}>
           Log in
         </a>
@@ -61,7 +67,7 @@ function VisitorLinks({ page }: { page: PageName }) {
 }
 
 /** The pages a visitor can see. Every other page is only for somebody logged in. */
-const OPEN: readonly PageName[] = ['home', 'login', 'account', 'shop', 'product', 'about', 'policies'];
+const OPEN: readonly PageName[] = ['home', 'login', 'account', 'shop', 'product', 'about', 'policies', 'pricing', 'missing'];
 
 /**
  * Somebody's picture in the corner, and under it the places that are theirs.
@@ -117,7 +123,7 @@ function AccountMenu({ me, page }: { me: Me; page: PageName }) {
           Settings
         </a>
         {/* The way to Pro, for an account that is not on it, once it is on sale. Never in the phone apps, where nothing is sold. */}
-        {me.tier === 'free' && me.billingOpen && !IN_APP && <a href="/settings/#plan">Go Pro</a>}
+        {me.tier === 'free' && me.billingOpen && !IN_APP && <a href="/pricing/">Go Pro</a>}
         {me.admin && (
           <a href="/feedback/" aria-current={here('feedback')}>
             Lesson feedback
@@ -191,6 +197,7 @@ export function Footer() {
       <div className="wrap-wide footer-in">
         <a href={onWebsite('/about/')}>About</a>
         {!IN_APP && <a href="/shop/">Shop</a>}
+        {!IN_APP && <a href="/pricing/">Pricing</a>}
         <a href={onWebsite('/policies/')}>Policies</a>
         <span className="small-print">AI-generated lessons. Stay curious and verify important facts.</span>
       </div>

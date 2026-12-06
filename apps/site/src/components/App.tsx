@@ -9,6 +9,7 @@ import { Home } from './Home';
 import { LessonPage } from './LessonPage';
 import { FeedbackPage } from './FeedbackPage';
 import { Footer, Masthead, type PageName } from './Masthead';
+import { PricingPage } from './PricingPage';
 import { ProductPage } from './ProductPage';
 import { ProfilePage } from './ProfilePage';
 import { ProgressPage } from './ProgressPage';
@@ -23,7 +24,7 @@ const PRIVATE: readonly PageName[] = ['dashboard', 'courses', 'course', 'learn',
  * A page of the app. Each address is its own prerendered page that mounts
  * this with its name; who is logged in is asked once, here, and handed down.
  */
-const PAGES: readonly PageName[] = ['dashboard', 'courses', 'course', 'learn', 'review', 'progress', 'profile', 'settings', 'login', 'account', 'shop', 'feedback'];
+const PAGES: readonly PageName[] = ['dashboard', 'courses', 'course', 'learn', 'review', 'progress', 'profile', 'settings', 'login', 'account', 'shop', 'feedback', 'pricing'];
 
 /**
  * The page an address names. A phone app may be handed the front page's file
@@ -70,6 +71,8 @@ export function App({ page: built, extras }: { page: PageName; /** More pictures
         <ReviewPage {...account} />
       ) : page === 'progress' ? (
         <ProgressPage {...account} />
+      ) : page === 'pricing' ? (
+        <PricingPage {...account} />
       ) : page === 'feedback' ? (
         <FeedbackPage {...account} />
       ) : (
