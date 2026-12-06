@@ -457,7 +457,8 @@ body > main {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 1.1rem 0.5rem 0.8rem;
+  /* A pixel more above than below: these letters sit high in their line, and this puts them level with the dot. */
+  padding: calc(0.5rem + 1px) 1.1rem calc(0.5rem - 1px) 0.8rem;
   border: 2px solid var(--color-ink);
   border-radius: 999px;
   background: var(--color-paper);
@@ -468,10 +469,14 @@ body > main {
 
 .lock::before {
   content: '';
+  position: relative;
+  /* The dot stays in the middle of the pill while the words go down by that pixel. */
+  top: -1px;
   width: 0.95rem;
   height: 0.95rem;
   border-radius: 50%;
-  background: var(--color-engaged);
+  /* Nothing finished yet today: the site's yellow, which says "not yet". Red said something had gone wrong. */
+  background: var(--color-yellow);
 }
 
 .lock[data-done='true']::before {
@@ -4537,4 +4542,28 @@ label.option {
 .editorial .sheet a {
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
+}
+
+/* The box where a topic is typed, just after "Pick a topic" has led to it: the button's yellow, paling to white.
+   Only its ground changes. The box and the arrow stay where they are, and the ring that shows it is in use stays on. */
+.topic-input.shown {
+  animation: shown 600ms ease-out;
+}
+
+@keyframes shown {
+  from {
+    background-color: #fff0bd;
+  }
+}
+
+/* For someone who has asked for less movement the box is simply in use, at once. */
+@media (prefers-reduced-motion: reduce) {
+  .topic-input.shown {
+    animation: none;
+  }
+}
+
+/* A little room between the turning ring and the words it stands before. */
+.level-ask .waiting {
+  margin-right: 0.3em;
 }

@@ -61,7 +61,7 @@ function VisitorLinks({ page }: { page: PageName }) {
         <a href="/login/" aria-current={here('login')}>
           Log in
         </a>
-        {/* Getting started is choosing a topic, not making an account: it leads to the box where one is typed. On the
+        {/* It says what pressing it does, and promises no new screen: it leads to the box where a topic is typed. On the
             front page that box is right there, so it is gone to without leaving the page or losing what is typed. */}
         <a
           className="button sunny get-started"
@@ -72,7 +72,7 @@ function VisitorLinks({ page }: { page: PageName }) {
             setOpen(false);
           }}
         >
-          Get started
+          Pick a topic
         </a>
       </nav>
     </div>
@@ -155,7 +155,7 @@ function AccountMenu({ me, page }: { me: Me; page: PageName }) {
 export function Masthead({ me, page }: { me: Me | null | undefined; page: PageName }) {
   const here = (name: PageName) => (page === name ? 'page' : undefined);
   // The top of the page is the same thing logged in or out: the name on its roll, and plain links. Logged in, the
-  // roll is a little smaller, the links are the places to learn, and the picture stands where "Get started" did.
+  // roll is a little smaller, the links are the places to learn, and the picture stands where "Pick a topic" did.
   if (me) {
     return (
       <header className="wrap-wide masthead in" data-page={page}>

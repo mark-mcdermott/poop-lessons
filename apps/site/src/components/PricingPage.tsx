@@ -67,7 +67,7 @@ export function PricingPage({ me }: Account) {
               </li>
             )}
           </ul>
-          {/* For a visitor, starting is choosing a topic: the same place the header's "Get started" leads. */}
+          {/* For a visitor, starting is choosing a topic: the same place the header's "Pick a topic" leads. */}
           <a className="button" href={me ? '/dashboard/' : `/${START}`}>
             {me ? 'Back to my courses' : 'Start learning'}
           </a>

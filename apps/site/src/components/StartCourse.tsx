@@ -117,7 +117,7 @@ export function StartCourse({
     resume.current = new URLSearchParams(window.location.search).has('verified');
   }, []);
 
-  // Arrived by "Get started" from another page: the box is where they asked to be.
+  // Arrived by "Pick a topic" from another page: the box is where they asked to be.
   useEffect(() => {
     if (window.location.hash === START) focusTopic();
   }, []);
