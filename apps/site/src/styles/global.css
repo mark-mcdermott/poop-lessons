@@ -192,7 +192,7 @@ body > main {
   height: auto;
   /* The roll's banner waves, which makes the picture a little taller than the room the header keeps for it. It is
      let out above and below by that much, so the header is the height it always was and nothing under it moves. */
-  margin-block: -2.4%;
+  margin-block: -3.07%;
 }
 
 .masthead nav {
