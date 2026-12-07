@@ -2215,14 +2215,15 @@ a.outline-row:hover h3 {
 
 .diagram {
   margin: 1.5em 0;
-  padding: 1.1rem 1rem 0.9rem;
+  /* Room above and below what is drawn, so it sits in its card and is not pressed against the edge of it. */
+  padding: 1.75rem 1.25rem 1.3rem;
   background: #fffdf9;
   border: 2px solid var(--color-ink);
   border-radius: 16px;
 }
 
 .diagram figcaption {
-  margin-top: 0.8rem;
+  margin-top: 1.1rem;
   color: var(--color-soft);
   font-size: 0.9rem;
   font-weight: 600;
@@ -2295,8 +2296,11 @@ a.outline-row:hover h3 {
 .d-flow li + li::before {
   content: '';
   position: absolute;
-  left: 1.55rem;
-  bottom: 100%;
+  /* Under the middle of the number: in by the box's padding and half the number, less half the line. */
+  left: calc(0.9rem + 0.8rem - 1px);
+  /* From this box's edge up to the edge of the one above. It is measured from inside this box's border, so it
+     starts that border's width higher, or it would stop short of the box above by as much. */
+  bottom: calc(100% + 2px);
   height: 1.1rem;
   border-left: 2px solid var(--color-ink);
 }
@@ -2348,18 +2352,21 @@ a.outline-row:hover h3 {
   font-weight: 900;
 }
 
-/* Two or three things side by side. */
-.d-compare {
+/* Two or three things side by side: each cell a rounded box of its own, a little apart from the next. Said with the
+   lesson's own name before it, since a table in a lesson is otherwise ruled like a ledger, cells touching, and that
+   rule was winning: the corners came out square around rounded fills. */
+.prose .d-compare {
   width: 100%;
   border-collapse: separate;
-  border-spacing: 4px;
+  border-spacing: 5px;
   table-layout: fixed;
 }
 
 .prose .d-compare th,
 .prose .d-compare td {
   padding: 0.5rem 0.6rem;
-  border: 0;
+  /* A faint edge, so a cell reads as a cell against the card and not as a patch of slightly different white. */
+  border: 1.5px solid var(--color-crease);
   border-radius: 8px;
   background: var(--color-paper);
   text-align: center;
@@ -2375,10 +2382,12 @@ a.outline-row:hover h3 {
 }
 
 .prose .d-compare thead td {
+  border: 0;
   background: none;
 }
 
 .prose .d-compare tbody th {
+  border: 0;
   background: none;
   text-align: right;
   font-weight: 700;
