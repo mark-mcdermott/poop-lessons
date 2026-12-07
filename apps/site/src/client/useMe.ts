@@ -15,7 +15,7 @@ export interface Account {
 /** The zone this page has already told the site about, so a refusal is not asked again on every refresh. */
 let toldZone: string | null = null;
 
-function timeZoneHere(): string | null {
+export function timeZoneHere(): string | null {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
   } catch {

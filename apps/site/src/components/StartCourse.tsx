@@ -6,6 +6,7 @@ import { forgetKept } from '../client/kept';
 import type { Account } from '../client/useMe';
 import { IN_APP } from '../client/server';
 import { focusTopic, START } from '../client/start';
+import { timeZoneHere } from '../client/useMe';
 import { writtenFor } from '../client/written';
 import { AuthForm } from './AuthForm';
 
@@ -177,7 +178,7 @@ export function StartCourse({
       return;
     }
     try {
-      const { course } = await api.post<{ course: CourseView }>('/api/courses', { topic: asked, difficulty, depth });
+      const { course } = await api.post<{ course: CourseView }>('/api/courses', { topic: asked, difficulty, depth, timeZone: timeZoneHere() ?? undefined });
       window.localStorage.removeItem(PENDING);
       window.localStorage.removeItem(PENDING_DEPTH);
       // The list of courses kept in this browser does not have the new one in it.

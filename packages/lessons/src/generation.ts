@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { DIAGRAM_GUIDANCE } from './diagrams';
+import { UNITS_GUIDANCE, type Units } from './units';
 
 // What the model is asked to write, and what is accepted from it.
 //
@@ -358,6 +359,8 @@ export interface OutlineRequest {
   difficulty: Difficulty;
   /** How the course will be written, which decides how much a lesson of it holds. Left out, it is the quick and plain kind. */
   depth?: Depth;
+  /** Which units its reader uses. Left out, nothing is said and the model chooses. */
+  units?: Units;
 }
 
 export interface LessonRequest {
@@ -374,6 +377,8 @@ export interface LessonRequest {
   pacing?: string;
   /** How the reader likes it written. Left out, it is the quick and plain kind. */
   depth?: Depth;
+  /** Which units the reader uses. Left out, nothing is said and the model chooses. */
+  units?: Units;
 }
 
 /** The seam the server fills with a real model, and a test with a fake. */
@@ -437,6 +442,7 @@ export function buildOutlinePrompt(request: OutlineRequest): string {
     'Also give the course a "title" (the topic, tidied into a few words) and a "blurb" (one plain sentence on what the course covers).',
     `And a "subject": the one of these it best comes under, exactly as written: ${SUBJECTS.join(', ')}. Use "general" only when none of the others fits.`,
     ...ONE_SITTING_GUIDANCE,
+    ...(request.units ? [UNITS_GUIDANCE[request.units]] : []),
     'If the topic cannot responsibly be taught, because it is a request for help harming someone or is not a subject at all, answer only {"refused": "<one kind sentence saying why, to the reader>"}.',
     'Respond with JSON only, shaped as:',
     '{ "title", "blurb", "subject", "scope" (only when needed), "lessons": [{ "title", "aim" }] }',
@@ -578,6 +584,7 @@ export function buildLessonPrompt(request: LessonRequest): string {
     ...ASIDE_GUIDANCE(sitting.format === 'chapter' ? 'Never more than two of each.' : 'Never more than one of each.'),
     ...FORMAT_GUIDANCE,
     ...DIAGRAM_GUIDANCE,
+    ...(request.units ? [`- ${UNITS_GUIDANCE[request.units]}`] : []),
     ...(sitting.format === 'chapter' ? CHAPTER_QUESTION_GUIDANCE : QUESTION_GUIDANCE),
     ...LESSON_JSON_SHAPE,
   );

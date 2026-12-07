@@ -395,6 +395,18 @@ describe('how a reader likes lessons written', () => {
     secondId = course.lessons[1]!.id;
   });
 
+  it('writes in the units of where the reader is, told with the course when it is asked for', async () => {
+    const abroad = await addUser('paris@example.com');
+    const there = await createCourse(abroad, { topic: 'Bridges', difficulty: 'beginner', timeZone: 'Europe/Paris' }, 'free');
+    expect((await getMe(abroad)).timeZone).toBe('Europe/Paris');
+    await ready(abroad, there.lessons[0]!.id);
+    expect(asked.at(-1)?.units).toBe('metric');
+    const home = await addUser('austin@example.com');
+    const here = await createCourse(home, { topic: 'Bridges', difficulty: 'beginner', timeZone: 'America/Chicago' }, 'free');
+    await ready(home, here.lessons[0]!.id);
+    expect(asked.at(-1)?.units).toBe('us');
+  });
+
   it('is the encyclopedia kind until they say otherwise', async () => {
     expect((await getMe(learner)).depth).toBe('fuller');
     await ready(learner, firstId);

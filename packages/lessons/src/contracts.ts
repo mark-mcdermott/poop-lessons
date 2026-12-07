@@ -14,6 +14,11 @@ export const createCourseRequestSchema = z.object({
   difficulty: z.enum(DIFFICULTIES).default('beginner'),
   /** How the reader likes it written. Given, it becomes the account's choice from here on. */
   depth: z.enum(DEPTHS).optional(),
+  /**
+   * The time zone of whoever is asking, as their browser has it. A guest's first course is asked for the moment
+   * they begin, before the page has had a chance to say where they are, and the units of its lessons go by it.
+   */
+  timeZone: z.string().max(64).refine(isTimeZone, 'That is not a time zone.').optional(),
 });
 
 /** Starting a course again, written another way: for how much its reader knows, and how they like to read. */

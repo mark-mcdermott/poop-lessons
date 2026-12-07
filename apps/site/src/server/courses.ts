@@ -24,10 +24,13 @@ import {
   type LessonSummary,
   type LessonView,
   type Tier,
+  unitsFor,
+  type Units,
 } from '@pooplessons/lessons';
 import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, ne, notExists, or, sql } from 'drizzle-orm';
 import { isAdmin } from './admin';
 import { getDb } from './db';
+import { chooseTimeZone } from './rewards';
 import { attempt, course, learner, lesson, lessonFeedback, lessonProgress, question, segment, lessonPlace, user } from './db/schema';
 import { consumeRateLimit } from './rate-limit';
 import type { SignedInUser } from './session';
@@ -177,12 +180,16 @@ export async function createCourse(
   // How this course is to be written: what was picked as it was started, or the account's usual way. It goes with
   // the course and leaves the account's own choice as it was.
   const depth = request.depth ?? (await depthOf(account.id));
+  // Where the reader is, when the page said so with the request: kept first, since the units of the plan and of
+  // every lesson go by it, and a guest's first course is asked for before anything else has told us.
+  if (request.timeZone) await chooseTimeZone(account.id, request.timeZone);
+  const units = await unitsOf(account.id);
   // A course is planned by the model that will write it: a stronger one for Pro.
   const made = getWriter(tier, depth)!;
 
   let outline;
   try {
-    outline = await made.writer.outline({ topic: request.topic, difficulty: request.difficulty, depth });
+    outline = await made.writer.outline({ topic: request.topic, difficulty: request.difficulty, depth, units });
   } catch (error) {
     if (error instanceof TopicRefused) throw new Refused('topic_refused', error.message, 422);
     console.error('An outline did not come back.', error);
@@ -331,6 +338,13 @@ export async function chooseLevel(userId: number, level: Difficulty): Promise<vo
   await db.insert(learner).values({ userId, level }).onConflictDoUpdate({ target: learner.userId, set: { level, updatedAt: new Date() } });
 }
 
+/** Which units an account's lessons are written in: by the time zone its days are counted in. */
+export async function unitsOf(userId: number): Promise<Units> {
+  const db = await getDb();
+  const [row] = await db.select({ timeZone: learner.timeZone }).from(learner).where(eq(learner.userId, userId)).limit(1);
+  return unitsFor(row?.timeZone);
+}
+
 /** How an account likes its lessons written. */
 export async function depthOf(userId: number): Promise<Depth> {
   const db = await getDb();
@@ -432,6 +446,7 @@ export async function ensureWritten(lessonId: number, options: WriteOptions = {}
       taught: outline.filter((entry) => entry.position < taken.position && entry.takeaway).map((entry) => entry.takeaway),
       pacing,
       depth,
+      units: await unitsOf(parent.userId),
     });
     await saveLesson(taken.id, written);
     await db
