@@ -38,6 +38,32 @@ export const preferencesRequestSchema = z
 export type PreferencesRequest = z.infer<typeof preferencesRequestSchema>;
 export type CreateCourseRequest = z.infer<typeof createCourseRequestSchema>;
 
+/** How long a line on what a kept topic is may be. */
+export const LIST_NOTE_MAX_LENGTH = 300;
+/** How many things one account may have put by at a time. A list longer than this is not being read. */
+export const LIST_LIMIT = 60;
+
+/**
+ * Putting something by for later: a topic to make a course of some day, with
+ * a line on what it is if a lesson gave one, or a lesson to go through again.
+ */
+export const keepForLaterRequestSchema = z.union([
+  z.object({ topic: z.string().trim().min(2).max(TOPIC_MAX_LENGTH), note: z.string().trim().max(LIST_NOTE_MAX_LENGTH).optional() }),
+  z.object({ lessonId: z.uuid() }),
+]);
+export type KeepForLaterRequest = z.infer<typeof keepForLaterRequestSchema>;
+
+/** One thing a learner has put by. */
+export interface ListEntry {
+  id: string;
+  /** A topic to start a course on, or null when this is a lesson to come back to. */
+  topic: string | null;
+  note: string | null;
+  /** The lesson to come back to, or null when this is a topic. */
+  lesson: { id: string; title: string; courseTitle: string } | null;
+  keptAt: string;
+}
+
 const answer = {
   /** For a multiple-choice question. */
   selectedIndex: z.number().int().nonnegative().optional(),
@@ -195,6 +221,10 @@ export interface LessonView {
   failure: string | null;
   /** What this learner has already said about this lesson, if anything. */
   feedback: LessonFeedback | null;
+  /** True when its reader has put it on their list to come back to. */
+  listed: boolean;
+  /** True when it has been written a second time, another way, which is done once. */
+  retold: boolean;
   segments: SegmentView[];
 }
 

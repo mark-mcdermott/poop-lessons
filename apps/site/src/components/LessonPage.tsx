@@ -1,6 +1,6 @@
 import type { AnswerResult, LessonCompletion, LessonView, SegmentKind } from '@pooplessons/lessons';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { api, said } from '../client/api';
+import { api, ApiError, said } from '../client/api';
 import { LESSON_DONE } from '../brand';
 import { confetti } from '../client/cheer';
 import { freshen, take, useKept } from '../client/kept';
@@ -42,8 +42,12 @@ function sameWords(one: string, other: string): boolean {
 /** A lesson, one part to a sheet. Each part's questions are answered before the next part is torn off. */
 export function LessonPage({ me, refresh }: Account) {
   const id = useQuery('lesson');
+  // Come to from the list of things to go through again: it opens at its first sheet, not its last.
+  const fromTheTop = useQuery('again') !== null;
   const [lesson, setLesson] = useState<LessonView | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** True when the lesson was refused because a guest has had a guest's lessons for the day: the way on is an account. */
+  const [guestFull, setGuestFull] = useState(false);
   const [at, setAt] = useState(0);
   const [results, setResults] = useState<Record<string, AnswerResult>>({});
   const [done, setDone] = useState<LessonCompletion | null>(null);
@@ -54,6 +58,8 @@ export function LessonPage({ me, refresh }: Account) {
   const [finishing, setFinishing] = useState(false);
   const [tutor, setTutor] = useState(false);
   const [waited, setWaited] = useState(0);
+  /** Something to say about a second telling that could not be had. */
+  const [notice, setNotice] = useState<string | null>(null);
   const sheet = useRef<HTMLElement>(null);
   /** The lesson whose next one has been asked for ahead, so it is asked for once. */
   const askedAhead = useRef<string | null>(null);
@@ -67,14 +73,15 @@ export function LessonPage({ me, refresh }: Account) {
         const { lesson: loaded } = ahead?.lesson.status === 'ready' ? ahead : await api.get<{ lesson: LessonView }>(`/api/lessons/${id}${retry ? '?retry=1' : ''}`);
         setLesson(loaded);
         if (loaded.status === 'ready') {
-          setAt(resumeAt(loaded));
+          setAt(fromTheTop && loaded.completed ? 0 : resumeAt(loaded));
           setResults(Object.fromEntries(loaded.segments.flatMap((segment) => segment.questions.flatMap((question) => (question.answered ? [[question.id, question.answered]] : [])))));
         }
       } catch (thrown) {
+        setGuestFull(thrown instanceof ApiError && thrown.code === 'guest_limit');
         setError(said(thrown));
       }
     },
-    [id],
+    [id, fromTheTop],
   );
 
   useEffect(() => {
@@ -122,12 +129,82 @@ export function LessonPage({ me, refresh }: Account) {
     return () => window.clearTimeout(timer);
   }, [at, ready, id, format]);
 
+  /** Back to the first sheet of a lesson that is finished, to go through it once more. */
+  function readAgain() {
+    setDone(null);
+    setAt(0);
+    window.scrollTo({ top: 0 });
+  }
+
+  /** Puts this lesson on the list of things to come back to. */
+  async function comeBack() {
+    if (!lesson || lesson.listed) return;
+    setLesson({ ...lesson, listed: true });
+    try {
+      await api.post('/api/list', { lessonId: lesson.id });
+      freshen('/api/list');
+    } catch (thrown) {
+      setLesson({ ...lesson, listed: false });
+      setNotice(said(thrown));
+    }
+  }
+
+  /** Has the lesson written a second time, another way. The first telling's answers go with it, so it is asked first. */
+  async function anotherWay() {
+    if (!lesson || !id) return;
+    if (!window.confirm('Write this lesson again, explained a different way? It takes about half a minute. The new version has new questions; your score, XP and streak stay as they are. This can be done once per lesson.')) return;
+    setNotice(null);
+    setDone(null);
+    setResults({});
+    setLesson({ ...lesson, status: 'writing' });
+    try {
+      await api.post(`/api/lessons/${id}/again`);
+    } catch (thrown) {
+      setNotice(said(thrown));
+    }
+    await load();
+    freshen('/api/list');
+  }
+
+  /** Ways to have another go at a lesson that is finished. */
+  const again = lesson?.completed ? (
+    <div className="again">
+      <button type="button" className="textlink" onClick={comeBack} disabled={lesson.listed}>
+        {lesson.listed ? 'On your list to come back to ✓' : 'Come back to this one later'}
+      </button>
+      {!lesson.retold && (
+        <button type="button" className="textlink" onClick={anotherWay}>
+          Try a different explanation
+        </button>
+      )}
+    </div>
+  ) : null;
+
   if (id === null || error) {
     return (
       <main className="wrap">
-        <p className="sheet">
-          {error ?? 'No lesson was named.'} <a href="/courses/">Back to your courses</a>
-        </p>
+        {guestFull ? (
+          // A guest out of lessons for the day. What they have done is kept by making the account, so that is the button.
+          <section className="sheet stack" style={{ '--gap': '1rem' } as React.CSSProperties}>
+            <h2>That is today&rsquo;s lessons for a guest</h2>
+            <p>A free account takes an email address and nothing else. Everything you have done so far goes with you, and you can carry straight on.</p>
+            <div style={{ display: 'flex', gap: '0.75rem 1.25rem', flexWrap: 'wrap', alignItems: 'center' }}>
+              <a className="button" href="/login/?keep=1">
+                Make a free account
+              </a>
+              <a className="textlink" href="/courses/">
+                Back to your courses
+              </a>
+            </div>
+          </section>
+        ) : (
+          <p className="sheet">
+            {error ?? 'No lesson was named.'}{' '}
+            <a className="textlink" href="/courses/">
+              Back to your courses
+            </a>
+          </p>
+        )}
       </main>
     );
   }
@@ -142,6 +219,14 @@ export function LessonPage({ me, refresh }: Account) {
       {/* A course starts with nothing asked. How it was written is said here, on its first lesson, with a way to change it. */}
       {!lesson.completed && <WrittenLine lesson={lesson} />}
       {lesson.scope && lesson.status === 'ready' && !lesson.completed && <p className="scope-note">{lesson.scope}</p>}
+      {/* A lesson being read again: said so, with the ways to have another go at it. */}
+      {lesson.completed && lesson.status === 'ready' && !done && (
+        <div className="again-line">
+          <span>You have finished this one.</span>
+          {again}
+        </div>
+      )}
+      {notice && !done && <p className="said">{notice}</p>}
     </header>
   );
 
@@ -220,6 +305,24 @@ export function LessonPage({ me, refresh }: Account) {
             </p>
           ))}
           <p className="note">The questions you answered will come back in Review, spaced out so they stick.</p>
+          {/* For a lesson that did not all go in: read it once more now, put it by for another day, or have it told another way. */}
+          <div className="again-box">
+            <b>Want another go at this one?</b>
+            <div className="again">
+              <button type="button" className="textlink" onClick={readAgain}>
+                Read it again
+              </button>
+              <button type="button" className="textlink" onClick={comeBack} disabled={lesson.listed}>
+                {lesson.listed ? 'On your list \u2713' : 'Come back to it later'}
+              </button>
+              {!lesson.retold && (
+                <button type="button" className="textlink" onClick={anotherWay}>
+                  Try a different explanation
+                </button>
+              )}
+            </div>
+            {notice && <p className="note">{notice}</p>}
+          </div>
           <LessonFeedbackBox lessonId={lesson.id} before={lesson.feedback} admin={me?.admin === true} />
           {/* Carrying on is on the right, where "Next" has been all lesson. Where the two do not fit on a line it goes on top. */}
           <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap-reverse' }}>
@@ -355,6 +458,8 @@ export function LessonPage({ me, refresh }: Account) {
       if (completion.courseFinished) freshen('/api/suggestions');
       // The last lesson of a course, finished just now and not before.
       if (completion.courseFinished && !lesson!.completed) confetti();
+      // It is finished now, so going through it again is a second reading and says so.
+      setLesson((was) => (was ? { ...was, completed: true } : was));
       void refresh();
     } catch (thrown) {
       setError(said(thrown));

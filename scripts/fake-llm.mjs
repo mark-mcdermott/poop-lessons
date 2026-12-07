@@ -108,7 +108,7 @@ function lesson(prompt) {
     estMinutes: 3,
     takeaway: `In ${course}, "${title.toLowerCase()}" comes down to one cause producing one effect.`,
     segments: [
-      { title: `What ${title.toLowerCase()} comes down to`, type: 'hook', body: `In **${course}**, this comes down to one cause producing one effect. The rest of the lesson shows why.${paced}`, questions: [] },
+      { title: `What ${title.toLowerCase()} comes down to`, type: 'hook', body: `In **${course}**, this comes down to one cause producing one effect. The rest of the lesson shows why, in the way the [scientific method](term "A way of finding things out by guessing, testing the guess and keeping only what survives.") would have it.${paced}\n\n> **Try it:** Say the name of this lesson under your breath. If you heard it, it worked. This is filler from the fake model.`, questions: [] },
       {
         title: 'One example, start to finish',
         type: 'mechanism',

@@ -4,6 +4,7 @@ import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Diagram } from './Diagram';
 import { SayWord } from './SayWord';
+import { Term } from './Term';
 
 /** The words in a piece of what was rendered, with the markup taken off. */
 function wordsOf(node: ReactNode): string {
@@ -21,6 +22,8 @@ const CALLOUTS: [RegExp, string][] = [
   // The two asides: what a newcomer would ask at that point, and the true thing worth repeating.
   [/^\s*the obvious question\b/i, 'question'],
   [/^\s*weird but true\b/i, 'weird'],
+  // Something for the reader to do then and there, with nothing but themselves.
+  [/^\s*try (it|this)\b/i, 'try'],
   // Something to go and see or hear: its words are what to look for, and the box has a way to look.
   [/^\s*(watch|listen)\b/i, 'watch'],
 ];
@@ -45,8 +48,9 @@ const SAY = /^say:([A-Za-z0-9-]+)$/;
  * `diagram` says what a drawing holds, and the drawing is made here. And a
  * quotation that opens "Key idea:", "Example:", "Note:", "The obvious question:"
  * or "Weird but true:" is a coloured box. One that opens "Watch:" or "Listen:" is a
- * box with a way to go and find what it names. And a link to "say:fr" is a word
- * of French with a button to hear it.
+ * box with a way to go and find what it names, and "Try it:" one with something
+ * to do. A link to "say:fr" is a word of French with a button to hear it, and
+ * one to "term" is a name that can be touched to see what it is.
  */
 export function Markdown({ children }: { children: string }) {
   return (
@@ -56,9 +60,11 @@ export function Markdown({ children }: { children: string }) {
         // "say:" is this site's own, for a word to be heard. Every other address is cleaned as it always was.
         urlTransform={(url) => (SAY.test(url) ? url : defaultUrlTransform(url))}
         components={{
-          a({ href, children: inside }) {
+          a({ href, title, children: inside }) {
             const said = SAY.exec(href ?? '');
             if (said) return <SayWord language={said[1]!} words={wordsOf(inside)}>{inside}</SayWord>;
+            // A term to be touched carries what it is as the link's title. Without one there is nothing to show, and it is only words.
+            if (href === 'term') return title?.trim() ? <Term name={wordsOf(inside).trim()} means={title.trim()}>{inside}</Term> : <>{inside}</>;
             return <a href={href}>{inside}</a>;
           },
           pre({ children: inside }) {

@@ -419,3 +419,37 @@ it('tells the writer how to mark a word to be heard and a thing to go and find, 
   expect(prompt).toContain('"> **Listen:** ..." or "> **Watch:** ..."');
   expect(prompt).toContain('NEVER write a web address');
 });
+
+const french = { course: 'French pronunciation', difficulty: 'beginner' as const, outline: [{ title: 'One', aim: 'Explain one.' }], position: 0, taught: [] };
+
+it('asks for the voice of somebody who has taught the subject, and only for what is true', () => {
+  const prompt = buildLessonPrompt(french);
+  expect(prompt).toContain('a good tour guide');
+  expect(prompt).toContain('Where people go wrong');
+  expect(prompt).toContain('NEVER invent a custom, a habit or a figure');
+  // The earthy example is allowed where the subject has one, and bathroom jokes still are not.
+  expect(prompt).toContain('*merde*');
+  expect(prompt).toContain('never a slur');
+  expect(prompt).toContain('no jokes about bathrooms');
+});
+
+it('has a skill coached, with something to try, and leaves that out of what is only known', () => {
+  const prompt = buildLessonPrompt(french);
+  expect(prompt).toContain('the lesson COACHES');
+  expect(prompt).toContain('"> **Try it:** ..."');
+  expect(prompt).toContain('Leave it out entirely for a subject that is known and not done');
+  // A chapter sets no tasks, but this one it may.
+  expect(buildLessonPrompt({ ...french, depth: 'deep' })).toContain('The one exception is a "Try it"');
+});
+
+it('tells the writer how to mark a term to be touched, and how few', () => {
+  const prompt = buildLessonPrompt(french);
+  expect(prompt).toContain('[International Phonetic Alphabet](term "');
+  expect(prompt).toContain('At most three in a lesson');
+  expect(prompt).toContain('no quotation marks inside it');
+});
+
+it('says so when a lesson is being told a second time, and not otherwise', () => {
+  expect(buildLessonPrompt({ ...french, again: true })).toContain('ALREADY READ a version of this lesson');
+  expect(buildLessonPrompt(french)).not.toContain('ALREADY READ');
+});

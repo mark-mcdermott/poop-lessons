@@ -103,8 +103,8 @@ export async function offerFor(accountId: number): Promise<Offer | null> {
 }
 
 /**
- * Makes what a guest learned the account's: courses, answers, reviews, XP
- * and streaks. Nothing that was bought is touched. It is one statement, so
+ * Makes what a guest learned the account's: courses, answers, reviews, XP,
+ * streaks and what they had put by for later. Nothing that was bought is touched. It is one statement, so
  * it happens whole or not at all.
  */
 async function moveLearning(guestId: number, accountId: number): Promise<void> {
@@ -122,6 +122,7 @@ async function moveLearning(guestId: number, accountId: number): Promise<void> {
       lf AS (${moved('lesson_feedback')}),
       rc AS (${moved('review_cards')}),
       xp AS (${moved('xp_events')}),
+      li AS (${moved('list_items')}),
       totals AS (
         INSERT INTO learners (user_id, xp, streak, best_streak, last_active_day, time_zone, reviews_done, depth, level)
         SELECT ${a}, xp, streak, best_streak, last_active_day, time_zone, reviews_done, depth, level FROM learners WHERE user_id = ${g}

@@ -141,6 +141,13 @@
       "when": 1796579509635,
       "tag": "0019_start_without_asking",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796624147569,
+      "tag": "0020_on_your_list",
+      "breakpoints": true
     }
   ]
 }

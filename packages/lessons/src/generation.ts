@@ -338,7 +338,7 @@ export const SITTING: Record<Depth, Sitting> = {
     minSegments: 4,
     maxSegments: 7,
     use: 'Use the room to go further into the one idea, with the specifics that make it real, not to add more ideas.',
-    voice: `Write the way a very good encyclopedia article reads: dense, specific and even-handed. Give the real names, dates, figures and terms, each explained once in passing. Get to the point in the first sentence of every body. Do not talk down to the reader, do not say a thing twice, and do not pad with encouragement. ${NO_FURNITURE}`,
+    voice: `Write as a very good encyclopedia article would read if somebody who has taught the subject for years had written it: specific and even-handed, in sentences a person would say aloud. Give the real names, dates, figures and terms. Get to the point in the first sentence of every body. Do not talk down to the reader, do not say a thing twice, and do not pad with encouragement. ${NO_FURNITURE}`,
     maxTokens: 5500,
     format: 'steps',
   },
@@ -379,6 +379,8 @@ export interface LessonRequest {
   depth?: Depth;
   /** Which units the reader uses. Left out, nothing is said and the model chooses. */
   units?: Units;
+  /** True when the reader has read this lesson once already and asked for it another way. */
+  again?: boolean;
 }
 
 /** The seam the server fills with a real model, and a test with a fake. */
@@ -422,6 +424,7 @@ function quoted(topic: string): string {
 const ONE_SITTING_GUIDANCE = [
   'What a course here can and cannot be: every lesson is done in ONE short sitting, on a phone, by reading and answering a few questions, with no pen, paper, computer or instrument to hand. Plan only what can be learned that way: understanding how and why something works, knowing its parts and its terms, following a worked example, recognising which method fits which case, remembering it afterward.',
   'Some topics ask for more than that: long problems that take sustained work (hard calculus or physics problem sets, proofs), writing and running whole programs, long-form writing, or skills that only practice with the real thing builds (an instrument, a sport, a spoken language\'s fluency). Do NOT refuse these, and do not plan lessons that pretend to do them. Plan the course of UNDERSTANDING that short sittings can give: the ideas, why the methods work, worked examples shown step by step. Then add a "scope": one or two friendly sentences to the reader, in the second person, saying what this course will give them and what it leaves for time at a desk, and that Poop Lessons is built for learning in short sittings. For example: "This course is about making calculus finally make sense: what the ideas mean and why the methods work. Working long problems takes pen, paper and an hour, which is more than a sitting here is for."',
+  'A skill is not all out of reach, though. Whatever of it can be tried on the spot with nothing but the reader\'s own mouth, voice, hands or breath (how a sound is made, a rhythm, a way of remembering) is planned as something the lessons have the reader try, and the scope says only what is truly left for practice elsewhere.',
   'Leave "scope" out entirely when the topic fits short sittings as it is. Most topics do: history, how something works, concepts, vocabulary, facts.',
 ];
 
@@ -496,7 +499,7 @@ const FORMAT_GUIDANCE = [
   '- A word or phrase in another language is set in *italics* every time it appears (or as a word to be heard, below, which the page italicizes), with its meaning after it in parentheses, not in italics, the first time: *ils parlent* (they speak). So is a letter, a spelling or a sound being talked about as such: the ending *-ent*, the spellings *au* and *eau*. Do not put these in quotation marks. English words are never italicized for emphasis.',
   '- A calculation, a formula or a line of worked figures goes on lines of its own in a fenced block marked math, in plain characters (×, ÷, →, ≈, ², superscripts), never LaTeX. It is set large and apart. Say in the sentence before it what it is, and in the sentence after what it shows. Numbers the reader only reads in passing stay in the sentence.',
   '  ```math\n  0.5 × 2 + 1.0 × 3 = 4\n  ```',
-  '- A callout is a quotation block that opens with its kind in bold: "> **Key idea:** ...", "> **Example:** ..." or "> **Note:** ...". It is set in a colored box at the side of the argument. Use one for the sentence a reader should leave with, for a short concrete case, or for a caution; at most two of these in a lesson, and never to repeat what the paragraph beside it says. The two asides, "> **The obvious question:** ..." and "> **Weird but true:** ...", are callouts too and are counted apart, as is a "> **Watch:** ..." or "> **Listen:** ...".',
+  '- A callout is a quotation block that opens with its kind in bold: "> **Key idea:** ...", "> **Example:** ..." or "> **Note:** ...". It is set in a colored box at the side of the argument. Use one for the sentence a reader should leave with, for a short concrete case, or for a caution; at most two of these in a lesson, and never to repeat what the paragraph beside it says. The two asides, "> **The obvious question:** ..." and "> **Weird but true:** ...", are callouts too and are counted apart, as are a "> **Try it:** ..." and a "> **Watch:** ..." or "> **Listen:** ...".',
 ];
 
 // What makes a lesson worth repeating to somebody. A clear explanation is
@@ -510,6 +513,45 @@ const ASIDE_GUIDANCE = (most: string) => [
   '- "> **Weird but true:** ..." One real, specific, well-documented thing about this subject that a reader would repeat to a friend that evening: an event, a person, a figure, with its name, place and date. Say how it is known ("eyewitnesses reported", "according to her own diary", "NASA estimated"), and say so when the record is disputed. Prefer what the usual short account of the subject leaves out. Tell it dry: the fact is the joke, and at most one wry clause may follow it.',
   `- Every lesson has at least one of the two, and one with the room has both. ${most}`,
   '- NEVER invent one. If you are not certain a story is true and on the record, do not tell it: use an obvious question instead, which needs no anecdote. A made-up marvel is the worst thing a lesson here can contain.',
+];
+
+// What a reader gets from a person and not from a reference book. Somebody who
+// has taught a subject knows where people go wrong in it, what it is like from
+// the inside, and how those who are good at it really go about it; said in
+// passing, that is most of what makes a lesson sound like a person. It is also
+// exactly where a model makes things up, so the rule about truth is as hard
+// here as it is for the asides.
+const INSIDER_GUIDANCE = [
+  'Write as somebody who knows this subject from the inside and has watched people learn it: a good tour guide, or the teaching assistant whose office hours are always full. That shows as a few remarks only such a person would make, in the run of the prose and not in a box:',
+  '- Where people go wrong: the mistake nearly every newcomer makes, and what it looks or sounds like ("English speakers reach for their own r here, and it is the first thing a French listener notices").',
+  '- What those who do this really do where it differs from the textbook, what is hard even for them, and how it is usually taught or picked up.',
+  '- What it is like: how it feels, sounds or looks when it is right, put in terms of something the reader already knows.',
+  '- Two or three such remarks in a lesson, each where it helps the idea land. They are plain statements, never chat or encouragement ("Don\'t worry!", "Fun fact:", "Believe it or not").',
+  '- The examples people remember are often the rude ones, and the readers here are adults with a sense of humor. Where the subject really offers an earthy or funny example, prefer it to the polite one: the swear word that happens to have the sound being taught ("this is the r of *merde*"), the slip that turns an innocent word into a rude one, the insult somebody in the story really used. Say it matter-of-factly, as a good teacher of adults would, and say plainly what it means. One or two in a lesson at most. It must be real, it is never a slur or aimed at a kind of person, and it is never forced where the subject has none. The humor is in the subject: still no jokes about bathrooms.',
+  '- They must be TRUE, and said only as firmly as they are known. "Learners often..." and "many native speakers..." are honest. A number of years, a percentage, what schools in some country do, what "most experts" think: those are claims, and are made only when you are certain of them. NEVER invent a custom, a habit or a figure to make a lesson warmer; a plain lesson is better than a friendly one that is wrong.',
+];
+
+// Some subjects are known and some are done. A lesson on how a sound is made
+// that only says where the tongue goes has described it, and the reader still
+// cannot make it; a teacher would have them try. A sitting here has no pen and
+// no instrument, but it does have the reader, so what can be tried with a
+// mouth, a hand or a breath is tried.
+const COACHING_GUIDANCE = [
+  'When the subject is something a person DOES with their own mouth, voice, hands, eyes or breath (a pronunciation, a way of counting or remembering, a posture, a rhythm tapped out), and it can be tried right there with nothing but themselves, the lesson COACHES as well as explains:',
+  '- Say how to do it in plain physical terms, starting from something the reader can already do ("Say \'ga\' and hold the g. Now let a little air leak past it: that rasp is the sound."), and not only where the parts go.',
+  '- Put the thing to try in a callout: "> **Try it:** ..." Two to four short sentences: what to do, and how to tell that it worked. It takes a few seconds. At most two in a lesson, each straight after the paragraph that explains what is being tried.',
+  '- This is the one task a body may set. Leave it out entirely for a subject that is known and not done (a history, how something works), and for anything that needs equipment, room to move or another person.',
+];
+
+// A term a reader may not know used to be explained in parentheses in the
+// middle of the sentence that needed it, and the sentence was lost. Now the
+// explanation is carried with the term and shown when it is touched, where it
+// can also be kept as something to study another day.
+const TERM_GUIDANCE = [
+  'A term the reader can touch. When a sentence needs a name or a term that is NOT what this lesson teaches, and that a newcomer may not know (the International Phonetic Alphabet in a lesson on one French sound, the Treaty of Versailles in a lesson on inflation), write it as a link to "term" with what it is in quotation marks after: [International Phonetic Alphabet](term "A set of symbols with one sign for each speech sound, used to write down how any language is pronounced."). The page underlines it and shows that line when it is touched, with a way to keep it as a topic for later.',
+  '- The line is one plain sentence of at most 30 words, with no quotation marks inside it. It stands in for the explanation in parentheses, so do not also explain the term in the sentence.',
+  '- Only for something that could be a course of its own: a field, a method, an event, a person, a thing with a name. Never for an ordinary word, never for what this lesson is itself explaining (that is taught in full and set in bold), and never for a word to be heard.',
+  '- At most three in a lesson, each the first time the term appears.',
 ];
 
 // Two things a page of words cannot do: say a word aloud, and show a thing
@@ -538,6 +580,7 @@ const CHAPTER_GUIDANCE = [
   'Rules that decide whether this reads as a textbook or as a quiz with paragraphs between:',
   '- NEVER use "hook", "predict" or "reveal". NEVER ask the reader to guess, to pause and think, to work something out, or to do arithmetic. Nothing in a body is addressed to the reader as a task.',
   '- An aside (below) is not a task: "The obvious question" is asked and answered on the page, in the same breath.',
+  '- The one exception is a "Try it" (below), for something the reader does with nothing but themselves, when the subject is one that is done and not only known.',
   '- Explain; do not drill. Where a small numeric example makes a mechanism clear, show ONE, worked, and move on. Do not teach by having figures added and multiplied unless the subject is itself mathematics.',
   '- Pitch it as the first chapter of a good textbook on the subject would be pitched for this reader: the real concepts in their real names, how they fit together, and what follows from them.',
   '- NEVER name a concept you do not then explain, and NO forward references ("more on this later", "as we will see").',
@@ -561,6 +604,14 @@ const CHAPTER_QUESTION_GUIDANCE = [
 const FIRST_LESSON_GUIDANCE = [
   '- This is the FIRST lesson, so it is the overview: it answers the course\'s topic as the reader asked it. Its opening is the answer in short. Its one idea is the whole subject in brief: what it is, how it comes about, how big or common it gets, why it matters. Here alone a part that a later lesson explains may be named in a clause ahead of its explanation; that is not a forward reference, it is the map.',
 ];
+
+/**
+ * Said when a lesson is written a second time for somebody who has read it.
+ * They asked because the first did not go in, so more of the same is no use
+ * to them: the aim holds and everything about the telling changes.
+ */
+const AGAIN_GUIDANCE =
+  'The reader has ALREADY READ a version of this lesson, found it hard going, and asked for it explained another way. Teach the same aim by a different road: open from another side, use other examples and another comparison, shorter sentences, and one step at a time. Slow down where a newcomer would be lost. Ask different questions. Do not mention the earlier version.';
 
 const LESSON_JSON_SHAPE = [
   'Respond with JSON only, shaped as:',
@@ -587,6 +638,7 @@ export function buildLessonPrompt(request: LessonRequest): string {
     );
   }
   if (request.pacing) lines.push(request.pacing);
+  if (request.again) lines.push(AGAIN_GUIDANCE);
   lines.push(
     'Everything in it can be done in the sitting, on a phone, with nothing to write on: nothing is set that needs pen and paper, a computer, or more than a minute of working out.',
     `It is read in one sitting of about ${sitting.minutes} minutes: ${sitting.minSegments}-${sitting.maxSegments} segments and no more than ${sitting.maxWords} words of reading in all. ${sitting.use}`,
@@ -594,7 +646,10 @@ export function buildLessonPrompt(request: LessonRequest): string {
     ...(request.position === 0 ? FIRST_LESSON_GUIDANCE : []),
     `- ${sitting.voice}`,
     ...ASIDE_GUIDANCE(sitting.format === 'chapter' ? 'Never more than two of each.' : 'Never more than one of each.'),
+    ...INSIDER_GUIDANCE,
+    ...COACHING_GUIDANCE,
     ...HEAR_AND_WATCH_GUIDANCE,
+    ...TERM_GUIDANCE,
     ...FORMAT_GUIDANCE,
     ...DIAGRAM_GUIDANCE,
     ...(request.units ? [`- ${UNITS_GUIDANCE[request.units]}`] : []),

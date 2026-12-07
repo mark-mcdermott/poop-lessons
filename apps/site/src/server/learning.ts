@@ -27,6 +27,7 @@ import { isAdmin } from './feedback';
 import { guestLimits } from './guests';
 import { account as credential, attempt, course, learner, lesson, lessonProgress, question, segment, user } from './db/schema';
 import { mark } from './grader';
+import { lessonReadAgain } from './list';
 import { dueCount, seedReviewCard } from './review';
 import { grantXp, touchStreak } from './rewards';
 import type { SignedInUser } from './session';
@@ -154,6 +155,8 @@ export async function completeLesson(account: SignedInUser, lessonUuid: string, 
   const completion = { score, correct, total: ids.length, nextLessonId: next?.uuid ?? null, courseFinished: !next };
 
   if (!first) {
+    // Read through again: if it was on the list to come back to, it has been.
+    await lessonReadAgain(account.id, row.id);
     return { ...completion, xp: 0, streak: liveStreak(statsBefore.lastActiveDay, dayOf(now, statsBefore.timeZone), statsBefore.streak), streakGrew: false, badges: [] };
   }
 

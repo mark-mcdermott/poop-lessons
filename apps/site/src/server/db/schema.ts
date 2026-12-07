@@ -163,6 +163,8 @@ export const lesson = pgTable(
     /** Why it was pitched there, in words for the learner. Null when the pace held. */
     pacingReason: text('pacing_reason'),
     model: text('model'),
+    /** True once its reader has had it written a second time, another way. It is done once: a third telling would be a way to have lessons written without end. */
+    retold: boolean('retold').notNull().default(false),
     createdAt: moment('created_at').notNull().defaultNow(),
   },
   (table) => [uniqueIndex('lessons_course_position_uq').on(table.courseId, table.position)],
@@ -286,6 +288,30 @@ export const lessonPlace = pgTable(
     updatedAt: moment('updated_at').notNull().defaultNow(),
   },
   (table) => [uniqueIndex('lesson_place_user_lesson_uq').on(table.userId, table.lessonId)],
+);
+
+/**
+ * What a learner has put by for another day. A row is one of two things: a
+ * topic to make a course of some time (a term met in a lesson, or an idea
+ * that came while busy with another), or a lesson already read that they
+ * want to go through again. One has a topic and the other a lesson, never
+ * both.
+ */
+export const listItem = pgTable(
+  'list_items',
+  {
+    id: rowId(),
+    uuid: publicId(),
+    userId: owner(),
+    /** The topic, as it would be typed into the box. Null for a lesson to come back to. */
+    topic: text('topic'),
+    /** A line on what the topic is, when it was kept from a lesson that said. */
+    note: text('note'),
+    /** The lesson to come back to. Null for a topic. */
+    lessonId: integer('lesson_id').references(() => lesson.id, { onDelete: 'cascade' }),
+    createdAt: moment('created_at').notNull().defaultNow(),
+  },
+  (table) => [index('list_items_user_id_idx').on(table.userId), uniqueIndex('list_items_user_lesson_uq').on(table.userId, table.lessonId)],
 );
 
 /** What a learner thought of a lesson: a thumb up or down, a word on it, and from whoever runs the site a mark out of ten. One each. */

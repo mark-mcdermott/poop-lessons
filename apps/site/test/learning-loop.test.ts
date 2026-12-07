@@ -2,7 +2,8 @@ import type { GeneratedLesson, LessonRequest, LessonWriter } from '@pooplessons/
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { AVATAR_MAX_BYTES, keepAvatar, pictureKind, readAvatar, removeAvatar } from '../src/server/avatars';
-import { chooseDepth, createCourse, deleteCourse, getCourse, getLessonView, keepPlace, listCourses, writeNextAhead } from '../src/server/courses';
+import { chooseDepth, createCourse, deleteCourse, getCourse, getLessonView, keepPlace, listCourses, tellAgain, writeNextAhead } from '../src/server/courses';
+import { dropFromList, keepForLater, listFor } from '../src/server/list';
 import { appealAnswer } from '../src/server/appeals';
 import { getDb } from '../src/server/db';
 import { feedbackReport, saveFeedback } from '../src/server/feedback';
@@ -495,6 +496,93 @@ describe('the next lesson, written while this one is read', () => {
     expect(await statusOf(last)).toBe('pending');
     const stranger = await addUser('ahead-stranger@example.com');
     await expect(writeNextAhead(stranger, made.lessons[0]!.id)).rejects.toBeInstanceOf(Refused);
+  });
+});
+
+describe('what is put by for later', () => {
+  /** Answers every question of a lesson and finishes it. */
+  async function finish(who: SignedInUser, lessonId: string) {
+    const view = await ready(who, lessonId);
+    for (const part of view.segments) for (const each of part.questions) await submitAnswer(who, each.kind === 'mcq' ? { questionId: each.id, selectedIndex: 1 } : { questionId: each.id, answerText: 'Yeast makes gas that gluten traps.' });
+    return completeLesson(who, lessonId);
+  }
+
+  it('keeps a topic once, however it is spelled, and takes it off when a course is started on it', async () => {
+    const reader = await addUser('list@example.com');
+    await keepForLater(reader, { topic: 'International Phonetic Alphabet', note: 'A set of symbols with one sign for each sound.' });
+    await keepForLater(reader, { topic: '  international phonetic alphabet ' });
+    const list = await listFor(reader);
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ topic: 'International Phonetic Alphabet', note: 'A set of symbols with one sign for each sound.', lesson: null });
+    // Nobody else sees it, or can take it off.
+    expect(await listFor(other)).toEqual([]);
+    await dropFromList(other, list[0]!.id);
+    expect(await listFor(reader)).toHaveLength(1);
+
+    await createCourse(reader, { topic: 'international phonetic alphabet', difficulty: 'beginner' }, 'free');
+    expect(await listFor(reader)).toEqual([]);
+  });
+
+  it('keeps a finished lesson to come back to, until it has been read through again', async () => {
+    const reader = await addUser('list-lesson@example.com');
+    const made = await createCourse(reader, { topic: 'Knots', difficulty: 'beginner' }, 'free');
+    const first = made.lessons[0]!.id;
+    // Not before it is finished: until then it is simply the next lesson.
+    await ready(reader, first);
+    expect(await refusal(keepForLater(reader, { lessonId: first }))).toBe('not_finished');
+    // Nor somebody else's.
+    expect(await refusal(keepForLater(other, { lessonId: first }))).toBe('not_found');
+
+    await finish(reader, first);
+    await keepForLater(reader, { lessonId: first });
+    await keepForLater(reader, { lessonId: first });
+    const list = await listFor(reader);
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ topic: null, lesson: { id: first, title: 'One', courseTitle: 'Knots' } });
+    expect((await getLessonView(reader, first)).listed).toBe(true);
+
+    // Finished a second time, it has been come back to.
+    await completeLesson(reader, first);
+    expect(await listFor(reader)).toEqual([]);
+    expect((await getLessonView(reader, first)).listed).toBe(false);
+  });
+
+  it('takes one thing off and leaves the rest', async () => {
+    const reader = await addUser('list-drop@example.com');
+    await keepForLater(reader, { topic: 'Tea' });
+    await keepForLater(reader, { topic: 'Coffee' });
+    const [latest] = await listFor(reader);
+    expect(latest?.topic).toBe('Coffee');
+    await dropFromList(reader, latest!.id);
+    expect((await listFor(reader)).map((entry) => entry.topic)).toEqual(['Tea']);
+  });
+
+  it('tells a finished lesson again another way, once, and keeps what the first telling earned', async () => {
+    const reader = await addUser('again@example.com');
+    const made = await createCourse(reader, { topic: 'Sourdough', difficulty: 'beginner' }, 'free');
+    const first = made.lessons[0]!.id;
+    await ready(reader, first);
+    // Only once it has been read to its end.
+    expect(await refusal(tellAgain(reader, first))).toBe('not_finished');
+    const done = await finish(reader, first);
+    const xp = (await getMe(reader)).xp;
+    const before = await getLessonView(reader, first);
+
+    expect(await tellAgain(reader, first)).toEqual({ status: 'ready' });
+    // The writer was told this is a second telling.
+    expect(asked.at(-1)).toMatchObject({ position: 0, again: true });
+    const after = await getLessonView(reader, first);
+    expect(after).toMatchObject({ status: 'ready', completed: true, retold: true, place: null });
+    // New questions, none of them answered; the old score and XP stand.
+    const ids = (view: typeof after) => view.segments.flatMap((part) => part.questions.map((each) => each.id));
+    expect(ids(after).some((id) => ids(before).includes(id))).toBe(false);
+    expect(after.segments.flatMap((part) => part.questions).every((each) => each.answered === null)).toBe(true);
+    expect((await getMe(reader)).xp).toBe(xp);
+    expect((await getCourse(reader, made.id)).lessons[0]).toMatchObject({ completed: true, score: done.score });
+
+    // Once is all: a third telling is refused, and so is anybody else's asking.
+    expect(await refusal(tellAgain(reader, first))).toBe('told_twice');
+    expect(await refusal(tellAgain(other, first))).toBe('not_found');
   });
 });
 

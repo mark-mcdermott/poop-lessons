@@ -804,6 +804,107 @@ body > main {
   font-size: 0.92rem;
 }
 
+/* What was put by for later: a row each, the thing itself to press and a small cross to take it off. */
+.list-rows {
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.list-rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  border: 2px solid var(--color-crease);
+  border-radius: 14px;
+}
+
+.list-rows li:hover {
+  border-color: var(--color-ink);
+}
+
+.list-go {
+  display: block;
+  padding: 0.7rem 0.5rem 0.7rem 1rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.list-go b {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+
+.list-go small {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.92rem;
+  color: var(--color-soft);
+}
+
+.list-drop {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--color-soft);
+  cursor: pointer;
+}
+
+.list-drop:hover {
+  color: var(--color-ink);
+}
+
+.list-drop svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.note.later {
+  margin-top: 0.6rem;
+}
+
+/* Another go at a lesson that is finished: a few quiet ways, side by side. */
+.again {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+}
+
+.again .textlink:disabled {
+  text-decoration: none;
+  cursor: default;
+  color: var(--color-vacant);
+}
+
+.again-box {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.85rem 1.1rem;
+  border: 2px solid var(--color-crease);
+  border-radius: 14px;
+}
+
+.again-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  align-items: baseline;
+  font-size: 0.95rem;
+  color: var(--color-soft);
+}
+
 .chevron {
   font-size: 1.8rem;
   line-height: 1;
@@ -2220,6 +2321,87 @@ a.outline-row:hover h3 {
   background: var(--color-yellow);
   font-weight: 700;
   text-decoration: none;
+}
+
+/* Something to do then and there: the one box that asks anything of its reader, so it is the green of going. */
+.prose .callout[data-kind='try'] {
+  background: var(--color-fresh);
+}
+
+/* A name that can be touched to see what it is. It is dotted under, where a link is lined, since it goes nowhere. */
+.prose {
+  position: relative;
+}
+
+.term-word {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted var(--color-brown);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+
+.term-word:hover,
+.term-word[aria-expanded='true'] {
+  background: #fbeab8;
+  border-radius: 4px;
+}
+
+.term-card {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.85rem 1rem 0.9rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 14px;
+  background: #fffdf9;
+  box-shadow: 0 4px 0 var(--color-ink);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  font-style: normal;
+  font-weight: 400;
+  text-align: left;
+}
+
+.term-card b {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.05rem;
+}
+
+.term-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 0.2rem;
+}
+
+.term-keep {
+  padding: 0.3rem 0.85rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-yellow);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.term-keep:disabled {
+  background: var(--color-vacant-wash);
+  cursor: default;
+}
+
+.term-said {
+  color: var(--color-soft);
+  font-size: 0.9rem;
 }
 
 /* A word of another language that can be heard: the word, and a small button after it. */

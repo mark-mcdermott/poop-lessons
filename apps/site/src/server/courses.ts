@@ -32,6 +32,7 @@ import { isAdmin } from './admin';
 import { getDb } from './db';
 import { chooseTimeZone } from './rewards';
 import { attempt, course, learner, lesson, lessonFeedback, lessonProgress, question, segment, lessonPlace, user } from './db/schema';
+import { isListed, topicStarted } from './list';
 import { consumeRateLimit } from './rate-limit';
 import type { SignedInUser } from './session';
 import { afterResponse, Refused } from './site';
@@ -233,6 +234,8 @@ export async function createCourse(
       throw new Refused('course_limit', 'Another course was being started at the same moment, and that is as many as you can have under way. Finish one first.', 403);
     }
   }
+  // A topic that had been put by for later is under way now, and comes off the list.
+  await topicStarted(account.id, request.topic);
   const first = lessons.find((entry) => entry.position === 0);
   if (first) afterResponse(ensureWritten(first.id), 'Writing a first lesson');
   return summarise(saved, lessons, new Map());
@@ -447,6 +450,7 @@ export async function ensureWritten(lessonId: number, options: WriteOptions = {}
       pacing,
       depth,
       units: await unitsOf(parent.userId),
+      again: taken.retold,
     });
     await saveLesson(taken.id, written);
     await db
@@ -587,6 +591,8 @@ export async function getLessonView(account: SignedInUser, lessonUuid: string, r
     // Why it was not written is for whoever runs the site: to anybody else it would be noise.
     failure: row.status === 'failed' && isAdmin(account) ? row.failure : null,
     feedback: null,
+    listed: await isListed(account.id, row.id),
+    retold: row.retold,
     place: null,
     format: 'steps',
     segments: [],
@@ -680,6 +686,44 @@ export async function writeNextAhead(account: SignedInUser, lessonUuid: string):
   if (!next || next.status !== 'pending') return { started: false };
   afterResponse(ensureWritten(next.id), 'Writing the next lesson ahead');
   return { started: true };
+}
+
+/**
+ * Writes a lesson a second time, another way, for a reader who has finished
+ * it and did not find that it went in. The aim is the same and the telling is
+ * new, with new questions.
+ *
+ * It is done once to a lesson, since each telling costs a lesson's writing.
+ * The answers given to the first telling go with it, as do the questions they
+ * were to; the score, the XP and the streak they earned stay. A guest's is
+ * counted as one of their lessons for the day, and one refused for that is
+ * left exactly as it was.
+ */
+export async function tellAgain(account: SignedInUser, lessonUuid: string): Promise<{ status: LessonRow['status'] }> {
+  const { lesson: row } = await ownedLesson(account, lessonUuid);
+  const db = await getDb();
+  const [done] = await db.select({ id: lessonProgress.id }).from(lessonProgress).where(and(eq(lessonProgress.userId, account.id), eq(lessonProgress.lessonId, row.id))).limit(1);
+  if (!done) throw new Refused('not_finished', 'Finish the lesson first. Then it can be explained another way.', 409);
+  if (row.retold) throw new Refused('told_twice', 'This lesson has been explained a second way already. The tutor, or a new course on just this, can take it further.', 409);
+  if (!(await consumeRateLimit(String(account.id), '/site/lesson/written'))) {
+    throw new Refused('slow_down', 'That is a lot of lessons in one hour. Come back in a while.', 429);
+  }
+  // One statement takes it, so two askings cannot both: the second finds it told already.
+  const [taken] = await db
+    .update(lesson)
+    .set({ status: 'pending', retold: true })
+    .where(and(eq(lesson.id, row.id), eq(lesson.status, 'ready'), eq(lesson.retold, false)))
+    .returning({ id: lesson.id });
+  if (!taken) throw new Refused('told_twice', 'This lesson is being written again already.', 409);
+  // The new telling opens at its first sheet, not where the first was left.
+  await db.delete(lessonPlace).where(and(eq(lessonPlace.userId, account.id), eq(lessonPlace.lessonId, row.id)));
+  try {
+    return { status: await ensureWritten(row.id) };
+  } catch (error) {
+    // Refused before anything was written (a guest out of lessons for the day): the first telling is still there, whole.
+    if (error instanceof Refused) await db.update(lesson).set({ status: 'ready', retold: false }).where(eq(lesson.id, row.id));
+    throw error;
+  }
 }
 
 /** Keeps the part of a lesson a reader has got to, so the lesson opens there next time, on whatever machine. */

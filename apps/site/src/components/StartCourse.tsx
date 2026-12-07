@@ -82,7 +82,10 @@ export function StartCourse({
   refresh,
   picked,
   bare,
+  onLater,
 }: Account & {
+  /** Given, a topic that has been typed can be put by for another day instead of started: this is told which. */
+  onLater?: (topic: string) => Promise<void>;
   /** A topic chosen elsewhere on the page, such as from the suggestions: it is started straight away. */
   picked?: { topic: string; turn: number };
   /** Leaves the box out: a page that only offers topics to pick, such as the end of a course, has nothing to type in. */
@@ -221,6 +224,22 @@ export function StartCourse({
           </svg>
         </button>
       </form>
+      {/* An idea that came while busy with something else: kept, not started. Only once there is something typed. */}
+      {onLater && !bare && topic.trim().length >= 2 && (
+        <p className="note later">
+          Not now?{' '}
+          <button
+            type="button"
+            className="textlink"
+            onClick={() => {
+              const kept = topic.trim();
+              void onLater(kept).then(() => setTopic(''));
+            }}
+          >
+            Save &ldquo;{topic.trim()}&rdquo; for later
+          </button>
+        </p>
+      )}
 
       {/* While the course is planned, and if an account is needed or something went wrong, a box stands in front of the page so the page itself stays as it was. */}
       <dialog

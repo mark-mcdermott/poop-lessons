@@ -30,7 +30,7 @@ export function CoursePage({ me }: Account) {
   if (error || id === null) {
     return (
       <main className="wrap">
-        <p className="sheet">{error ?? 'No course was named.'} <a href="/courses/">Back to your courses</a></p>
+        <p className="sheet">{error ?? 'No course was named.'} <a className="textlink" href="/courses/">Back to your courses</a></p>
       </main>
     );
   }
