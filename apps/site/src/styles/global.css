@@ -2851,6 +2851,13 @@ a.outline-row:hover h3 {
   border-radius: 50%;
   animation: spin 0.9s linear infinite;
   vertical-align: -0.15em;
+  /* A little room between the turning ring and the words it stands before, wherever that is. */
+  margin-right: 0.3em;
+}
+
+/* On a button the ring is spaced by the button itself. */
+.button .waiting {
+  margin-right: 0;
 }
 
 @keyframes spin {
@@ -4572,9 +4579,4 @@ label.option {
   .topic-input.shown {
     animation: none;
   }
-}
-
-/* A little room between the turning ring and the words it stands before. */
-.level-ask .waiting {
-  margin-right: 0.3em;
 }
