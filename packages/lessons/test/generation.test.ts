@@ -412,3 +412,10 @@ it('asks for short paragraphs, never one long block', () => {
   expect(prompt).toContain('Paragraphs of two to four sentences');
   expect(prompt).toContain('NEVER one long block');
 });
+
+it('tells the writer how to mark a word to be heard and a thing to go and find, and never to give an address', () => {
+  const prompt = buildLessonPrompt({ course: 'French pronunciation', difficulty: 'beginner', outline: [{ title: 'One', aim: 'Explain one.' }], position: 0, taught: [] });
+  expect(prompt).toContain('[beau](say:fr)');
+  expect(prompt).toContain('"> **Listen:** ..." or "> **Watch:** ..."');
+  expect(prompt).toContain('NEVER write a web address');
+});

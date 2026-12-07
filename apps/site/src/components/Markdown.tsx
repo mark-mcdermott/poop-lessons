@@ -1,8 +1,9 @@
 import { parseDiagram } from '@pooplessons/lessons';
 import { Children, isValidElement, type ReactNode } from 'react';
-import ReactMarkdown from 'react-markdown';
+import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Diagram } from './Diagram';
+import { SayWord } from './SayWord';
 
 /** The words in a piece of what was rendered, with the markup taken off. */
 function wordsOf(node: ReactNode): string {
@@ -20,7 +21,21 @@ const CALLOUTS: [RegExp, string][] = [
   // The two asides: what a newcomer would ask at that point, and the true thing worth repeating.
   [/^\s*the obvious question\b/i, 'question'],
   [/^\s*weird but true\b/i, 'weird'],
+  // Something to go and see or hear: its words are what to look for, and the box has a way to look.
+  [/^\s*(watch|listen)\b/i, 'watch'],
 ];
+
+/** What a "Watch:" or "Listen:" box says to look for, with its label taken off. */
+function lookedFor(opening: string): string {
+  return opening
+    .replace(/^\s*(watch|listen)\s*:?\s*/i, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 120);
+}
+
+/** A link that is not a place to go but a word to be heard: "say:fr". */
+const SAY = /^say:([A-Za-z0-9-]+)$/;
 
 /**
  * A lesson's text. It is the model's markdown, and no HTML in it is ever run.
@@ -29,14 +44,23 @@ const CALLOUTS: [RegExp, string][] = [
  * marked `math` is a line of figures, set large on its own. One marked
  * `diagram` says what a drawing holds, and the drawing is made here. And a
  * quotation that opens "Key idea:", "Example:", "Note:", "The obvious question:"
- * or "Weird but true:" is a coloured box.
+ * or "Weird but true:" is a coloured box. One that opens "Watch:" or "Listen:" is a
+ * box with a way to go and find what it names. And a link to "say:fr" is a word
+ * of French with a button to hear it.
  */
 export function Markdown({ children }: { children: string }) {
   return (
     <div className="prose">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
+        // "say:" is this site's own, for a word to be heard. Every other address is cleaned as it always was.
+        urlTransform={(url) => (SAY.test(url) ? url : defaultUrlTransform(url))}
         components={{
+          a({ href, children: inside }) {
+            const said = SAY.exec(href ?? '');
+            if (said) return <SayWord language={said[1]!} words={wordsOf(inside)}>{inside}</SayWord>;
+            return <a href={href}>{inside}</a>;
+          },
           pre({ children: inside }) {
             const code = Children.toArray(inside).find((child) => isValidElement<{ className?: string; children?: ReactNode }>(child));
             const kind = isValidElement<{ className?: string }>(code) ? (code.props.className ?? '') : '';
@@ -60,6 +84,24 @@ export function Markdown({ children }: { children: string }) {
           blockquote({ children: inside }) {
             const opening = wordsOf(inside);
             const kind = CALLOUTS.find(([pattern]) => pattern.test(opening))?.[1];
+            if (kind === 'watch') {
+              // What to look for is a search, never an address: a lesson's writer cannot know that a video is there,
+              // and a search for a named piece or player always finds something.
+              const query = lookedFor(opening);
+              return (
+                <aside className="callout" data-kind="watch">
+                  {inside}
+                  {query && (
+                    <p>
+                      <a className="watch-link" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`} target="_blank" rel="noopener noreferrer">
+                        Find it on YouTube
+                        <span aria-hidden="true"> ↗</span>
+                      </a>
+                    </p>
+                  )}
+                </aside>
+              );
+            }
             return kind ? (
               <aside className="callout" data-kind={kind}>
                 {inside}

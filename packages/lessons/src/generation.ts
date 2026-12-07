@@ -493,10 +493,10 @@ const QUESTION_GUIDANCE = [
 const FORMAT_GUIDANCE = [
   'How a body is set out:',
   '- Paragraphs of two to four sentences, with a blank line between them: start a new one whenever the subject shifts. A body is NEVER one long block; on a phone that is a wall. **Bold** a term the first time it is defined, and nothing else.',
-  '- A word or phrase in another language is set in *italics* every time it appears, with its meaning after it in parentheses, not in italics, the first time: *ils parlent* (they speak). So is a letter, a spelling or a sound being talked about as such: the ending *-ent*, the spellings *au* and *eau*. Do not put these in quotation marks. English words are never italicized for emphasis.',
+  '- A word or phrase in another language is set in *italics* every time it appears (or as a word to be heard, below, which the page italicizes), with its meaning after it in parentheses, not in italics, the first time: *ils parlent* (they speak). So is a letter, a spelling or a sound being talked about as such: the ending *-ent*, the spellings *au* and *eau*. Do not put these in quotation marks. English words are never italicized for emphasis.',
   '- A calculation, a formula or a line of worked figures goes on lines of its own in a fenced block marked math, in plain characters (×, ÷, →, ≈, ², superscripts), never LaTeX. It is set large and apart. Say in the sentence before it what it is, and in the sentence after what it shows. Numbers the reader only reads in passing stay in the sentence.',
   '  ```math\n  0.5 × 2 + 1.0 × 3 = 4\n  ```',
-  '- A callout is a quotation block that opens with its kind in bold: "> **Key idea:** ...", "> **Example:** ..." or "> **Note:** ...". It is set in a colored box at the side of the argument. Use one for the sentence a reader should leave with, for a short concrete case, or for a caution; at most two of these in a lesson, and never to repeat what the paragraph beside it says. The two asides, "> **The obvious question:** ..." and "> **Weird but true:** ...", are callouts too and are counted apart.',
+  '- A callout is a quotation block that opens with its kind in bold: "> **Key idea:** ...", "> **Example:** ..." or "> **Note:** ...". It is set in a colored box at the side of the argument. Use one for the sentence a reader should leave with, for a short concrete case, or for a caution; at most two of these in a lesson, and never to repeat what the paragraph beside it says. The two asides, "> **The obvious question:** ..." and "> **Weird but true:** ...", are callouts too and are counted apart, as is a "> **Watch:** ..." or "> **Listen:** ...".',
 ];
 
 // What makes a lesson worth repeating to somebody. A clear explanation is
@@ -510,6 +510,17 @@ const ASIDE_GUIDANCE = (most: string) => [
   '- "> **Weird but true:** ..." One real, specific, well-documented thing about this subject that a reader would repeat to a friend that evening: an event, a person, a figure, with its name, place and date. Say how it is known ("eyewitnesses reported", "according to her own diary", "NASA estimated"), and say so when the record is disputed. Prefer what the usual short account of the subject leaves out. Tell it dry: the fact is the joke, and at most one wry clause may follow it.',
   `- Every lesson has at least one of the two, and one with the room has both. ${most}`,
   '- NEVER invent one. If you are not certain a story is true and on the record, do not tell it: use an obvious question instead, which needs no anecdote. A made-up marvel is the worst thing a lesson here can contain.',
+];
+
+// Two things a page of words cannot do: say a word aloud, and show a thing
+// moving or sounding. The page can do the first with the reader's own device,
+// and can send them to find the second. Neither is an address a model could
+// get wrong: a word to be said is only the word and its language, and what to
+// watch is only what to search for.
+const HEAR_AND_WATCH_GUIDANCE = [
+  'Two things the page can do that words cannot:',
+  '- A word to be HEARD. When how a word of another language SOUNDS is what is being taught (a language, a pronunciation, a name commonly said wrong), write it as a link to "say:" and the language\'s code, and the page puts a button after it that speaks it: [beau](say:fr), [gracias](say:es), [こんにちは](say:ja). The codes are the usual two-letter ones (fr, es, de, it, pt, ja, zh, ko, ru, ar, hi, nl, sv, pl, tr, el, he). The page sets it in italics itself, so do not add asterisks. Use it for the handful of words the lesson is about, a dozen at most, each the first time it appears; never for an English word, and never for a word whose sound does not matter here.',
+  '- Something to WATCH or LISTEN to. When seeing or hearing the thing itself teaches what a description cannot (a piece of music, a film technique, an athlete\'s movement, an animal\'s call, a machine working), end the last body of the lesson with one callout: "> **Listen:** ..." or "> **Watch:** ...". After the label write ONLY what to search for, as a few words a person would type: a real, well-known, named piece, performer, recording or event ("Miles Davis So What", "Fosbury flop 1968 Olympics high jump"). The page turns it into a search. NEVER write a web address, never name something you are not sure exists, and leave the callout out when nothing specific comes to mind. At most one in a lesson.',
 ];
 
 /**
@@ -583,6 +594,7 @@ export function buildLessonPrompt(request: LessonRequest): string {
     ...(request.position === 0 ? FIRST_LESSON_GUIDANCE : []),
     `- ${sitting.voice}`,
     ...ASIDE_GUIDANCE(sitting.format === 'chapter' ? 'Never more than two of each.' : 'Never more than one of each.'),
+    ...HEAR_AND_WATCH_GUIDANCE,
     ...FORMAT_GUIDANCE,
     ...DIAGRAM_GUIDANCE,
     ...(request.units ? [`- ${UNITS_GUIDANCE[request.units]}`] : []),
