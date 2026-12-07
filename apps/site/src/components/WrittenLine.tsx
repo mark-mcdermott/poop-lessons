@@ -1,4 +1,4 @@
-import { DEPTH_LABEL, DEPTH_MEANS, DEPTHS, DIFFICULTIES, DIFFICULTY_LABEL, type CourseView, type Depth, type Difficulty, type LessonView } from '@pooplessons/lessons';
+import { DEFAULT_DEPTH, DEPTH_LABEL, DEPTH_MEANS, DEPTHS, DIFFICULTIES, DIFFICULTY_LABEL, type CourseView, type Depth, type Difficulty, type LessonView } from '@pooplessons/lessons';
 import { useEffect, useRef, useState } from 'react';
 import { api, said } from '../client/api';
 import { forgetKept } from '../client/kept';
@@ -16,7 +16,7 @@ export function WrittenLine({ lesson }: { lesson: LessonView }) {
   const was = lesson.written;
   const [open, setOpen] = useState(false);
   const [difficulty, setDifficulty] = useState<Difficulty>(was?.difficulty ?? 'beginner');
-  const [depth, setDepth] = useState<Depth>(was?.depth ?? 'quick');
+  const [depth, setDepth] = useState<Depth>(was?.depth ?? DEFAULT_DEPTH);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);

@@ -266,8 +266,12 @@ export const COURSE_TARGET = {
 export const DEPTHS = ['quick', 'fuller', 'deep'] as const;
 export type Depth = (typeof DEPTHS)[number];
 
-/** What a lesson was before there was a choice, and what it is for anybody who has not made one. */
-export const DEFAULT_DEPTH: Depth = 'quick';
+/**
+ * What a lesson is for anybody who has not chosen: the encyclopedia kind. It was the quick and plain kind, which
+ * read as written for somebody younger than whoever comes here. It costs about twice as much to write, and is
+ * what a first lesson has to be for anybody to tell a friend about it.
+ */
+export const DEFAULT_DEPTH: Depth = 'fuller';
 
 /** What each is called to the reader. */
 export const DEPTH_LABEL: Record<Depth, string> = {

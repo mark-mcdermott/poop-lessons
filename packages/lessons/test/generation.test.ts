@@ -162,10 +162,14 @@ describe('a lesson is written at the depth its reader chose', () => {
   const ask = (depth?: 'quick' | 'fuller' | 'deep') =>
     buildLessonPrompt({ course: 'Anything', difficulty: 'beginner', outline: [{ title: 'One', aim: 'Explain one.' }], position: 0, taught: [], depth });
 
-  it('is the quick and plain kind when nothing was chosen', () => {
-    expect(ask()).toBe(ask('quick'));
-    expect(ask()).toContain('about 3 minutes');
-    expect(ask()).toContain('a sharp adult who happens to be new to this');
+  it('is the encyclopedia kind when nothing was chosen', () => {
+    expect(ask()).toBe(ask('fuller'));
+    expect(ask()).toContain('about 6 minutes');
+  });
+
+  it('keeps a quick one short, and still for an adult', () => {
+    expect(ask('quick')).toContain('about 3 minutes');
+    expect(ask('quick')).toContain('a sharp adult who happens to be new to this');
   });
 
   it('gives a fuller one more room and an encyclopedia\'s voice', () => {
@@ -225,8 +229,9 @@ describe('a lesson written like a textbook is a chapter', () => {
     expect(plan('deep')).toContain('each lesson is one section of it');
     expect(plan('deep')).toContain('contents page of a well-made textbook');
     expect(plan('deep')).not.toContain('exactly ONE idea');
-    expect(plan()).toContain('exactly ONE idea');
-    expect(plan()).toBe(plan('quick'));
+    expect(plan('quick')).toContain('exactly ONE idea');
+    expect(plan('quick')).toContain('about 3 minutes');
+    expect(plan()).toContain('about 6 minutes');
   });
 
   it('does not miss a hook in a chapter, which has none', () => {

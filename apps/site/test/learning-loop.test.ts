@@ -395,10 +395,10 @@ describe('how a reader likes lessons written', () => {
     secondId = course.lessons[1]!.id;
   });
 
-  it('is quick and plain until they say otherwise', async () => {
-    expect((await getMe(learner)).depth).toBe('quick');
+  it('is the encyclopedia kind until they say otherwise', async () => {
+    expect((await getMe(learner)).depth).toBe('fuller');
     await ready(learner, firstId);
-    expect(asked.at(-1)?.depth).toBe('quick');
+    expect(asked.at(-1)?.depth).toBe('fuller');
   });
 
   it('rewrites a lesson not yet answered, and leaves one that has been', async () => {

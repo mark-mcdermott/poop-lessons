@@ -185,10 +185,10 @@ describe('what a guest may learn', () => {
 describe('a course started with nothing asked', () => {
   it('says on its first lesson how it was written, until something in it is finished', async () => {
     const { who } = await begin();
-    expect(await getMe(who)).toMatchObject({ knows: 'beginner', depth: 'quick' });
+    expect(await getMe(who)).toMatchObject({ knows: 'beginner', depth: 'fuller' });
     const made = await createCourse(who, { topic: 'bread', difficulty: 'beginner' }, 'free', 'here');
     const first = await written(who, made.lessons[0]!.id);
-    expect(first.written).toEqual({ difficulty: 'beginner', depth: 'quick' });
+    expect(first.written).toEqual({ difficulty: 'beginner', depth: 'fuller' });
     const db = await getDb();
     const [row] = await db.select().from(lesson).where(eq(lesson.uuid, first.id));
     await db.insert(lessonProgress).values({ userId: who.id, lessonId: row!.id, score: 100 });
