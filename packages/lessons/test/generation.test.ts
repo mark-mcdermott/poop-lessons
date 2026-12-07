@@ -400,3 +400,9 @@ describe('a lesson answers what was asked, for an adult, and leaves something wo
     expect(lesson(1, 'deep')).toContain('Never more than two of each.');
   });
 });
+
+it('asks for words of another language in italics, with their meaning after', () => {
+  const prompt = buildLessonPrompt({ course: 'French pronunciation', difficulty: 'beginner', outline: [{ title: 'One', aim: 'Explain one.' }], position: 0, taught: [] });
+  expect(prompt).toContain('A word or phrase in another language is set in *italics*');
+  expect(prompt).toContain('*ils parlent* (they speak)');
+});
