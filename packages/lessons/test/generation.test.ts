@@ -406,3 +406,9 @@ it('asks for words of another language in italics, with their meaning after', ()
   expect(prompt).toContain('A word or phrase in another language is set in *italics*');
   expect(prompt).toContain('*ils parlent* (they speak)');
 });
+
+it('asks for short paragraphs, never one long block', () => {
+  const prompt = buildLessonPrompt({ course: 'Anything', difficulty: 'beginner', outline: [{ title: 'One', aim: 'Explain one.' }], position: 0, taught: [] });
+  expect(prompt).toContain('Paragraphs of two to four sentences');
+  expect(prompt).toContain('NEVER one long block');
+});
