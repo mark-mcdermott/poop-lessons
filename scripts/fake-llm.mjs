@@ -108,11 +108,11 @@ function lesson(prompt) {
     estMinutes: 3,
     takeaway: `In ${course}, "${title.toLowerCase()}" comes down to one cause producing one effect.`,
     segments: [
-      { title: 'A small puzzle', type: 'hook', body: `Here is something odd about **${course}**: the obvious explanation is not the real one. Why would that be?${paced}`, questions: [] },
+      { title: `What ${title.toLowerCase()} comes down to`, type: 'hook', body: `In **${course}**, this comes down to one cause producing one effect. The rest of the lesson shows why.${paced}`, questions: [] },
       {
         title: 'One example, start to finish',
         type: 'mechanism',
-        body: `Take a single, ordinary case of ${course}.\n\nFirst there is a starting state. Then one thing changes. That change causes the next thing, and only then does the effect you can see turn up.\n\n> This is filler from the fake model. A real model writes a real explanation here.\n\nThe order matters: *cause, then effect*. Swap them and the story stops making sense.`,
+        body: `Take a single, ordinary case of ${course}.\n\nFirst there is a starting state. Then one thing changes. That change causes the next thing, and only then does the effect you can see turn up.\n\n> This is filler from the fake model. A real model writes a real explanation here.\n\nThe order matters: *cause, then effect*. Swap them and the story stops making sense.\n\n> **The obvious question:** So what happens if nothing changes? Nothing does. This is filler from the fake model: a real one asks what a newcomer would ask, and answers it straight.\n\n> **Weird but true:** The fake model has no true stories to tell. A real one tells one that is on the record, and says how it is known.`,
         questions: [],
       },
       { title: 'Your guess', type: 'predict', body: 'Now change the starting state and leave everything else alone.', questions: [mcq('What happens to the effect?', 'It changes, because its cause changed')] },

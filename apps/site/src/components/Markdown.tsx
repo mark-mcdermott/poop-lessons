@@ -17,6 +17,9 @@ const CALLOUTS: [RegExp, string][] = [
   [/^\s*key (idea|point)\b/i, 'key'],
   [/^\s*(worked )?example\b/i, 'example'],
   [/^\s*(note|caution|careful|warning)\b/i, 'note'],
+  // The two asides: what a newcomer would ask at that point, and the true thing worth repeating.
+  [/^\s*the obvious question\b/i, 'question'],
+  [/^\s*weird but true\b/i, 'weird'],
 ];
 
 /**
@@ -25,7 +28,8 @@ const CALLOUTS: [RegExp, string][] = [
  * Three things in it are set apart from the run of the words. A fenced block
  * marked `math` is a line of figures, set large on its own. One marked
  * `diagram` says what a drawing holds, and the drawing is made here. And a
- * quotation that opens "Key idea:", "Example:" or "Note:" is a coloured box.
+ * quotation that opens "Key idea:", "Example:", "Note:", "The obvious question:"
+ * or "Weird but true:" is a coloured box.
  */
 export function Markdown({ children }: { children: string }) {
   return (

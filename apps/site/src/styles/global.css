@@ -2188,6 +2188,15 @@ a.outline-row:hover h3 {
   background: #fbe4dc;
 }
 
+/* The two asides. What a newcomer would ask is cool and plain; the thing worth repeating is the brightest box on the page. */
+.prose .callout[data-kind='question'] {
+  background: #e4eefb;
+}
+
+.prose .callout[data-kind='weird'] {
+  background: #f8d98a;
+}
+
 .prose .callout > * {
   margin: 0;
 }

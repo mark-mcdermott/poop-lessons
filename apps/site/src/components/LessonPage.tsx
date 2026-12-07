@@ -26,7 +26,9 @@ const WAITING = ['Writing your lesson', 'Unrolling a fresh sheet', 'Checking the
  */
 function artFor(moment: SegmentKind | 'done', position: number): string {
   const [first, second] = position % 2 === 0 ? ['a', 'b'] : ['b', 'a'];
-  return moment === 'apply' ? `/professor/moment/mechanism-${second}.webp` : `/professor/moment/${moment}-${first}.webp`;
+  // A lesson opens by saying what it is about, so its first sheet has the professor with his book, as a sheet of
+  // explaining does, and not scratching his head at a riddle.
+  return moment === 'apply' || moment === 'hook' ? `/professor/moment/mechanism-${second}.webp` : `/professor/moment/${moment}-${first}.webp`;
 }
 
 /** Whether two pieces of text say the same thing word for word, whatever their marks and spacing. */
@@ -305,7 +307,6 @@ export function LessonPage({ me, refresh }: Account) {
   const last = at === lesson.segments.length - 1;
   const answered = segment.questions.every((question) => results[question.id]);
   // The puzzle a lesson opens with: something to turn over, with nothing to answer.
-  const wondering = segment.kind === 'hook' && segment.questions.length === 0;
   // A part whose text is only its question over again: the question is shown once.
   const repeated = segment.questions.some((question) => sameWords(question.prompt, segment.body));
 
@@ -350,12 +351,8 @@ export function LessonPage({ me, refresh }: Account) {
       </div>
       {at === 0 && lesson.pacingReason && <p className="said">{lesson.pacingReason}</p>}
       <section key={segment.id} className="sheet stack unroll" ref={sheet} tabIndex={-1} style={{ '--gap': '1.4rem', outline: 'none' } as React.CSSProperties}>
-        {/* The opening puzzle asks nothing yet. Said so, since a question with no box to answer in looks like something is missing. */}
         <img className="segment-art" src={artFor(segment.kind, lesson.position)} width={440} height={440} alt="" />
-        {wondering && <p className="wonder">Something to wonder about</p>}
-        <h2 className="segment-title" style={wondering ? { marginTop: '0.3rem' } : undefined}>
-          {segment.title}
-        </h2>
+        <h2 className="segment-title">{segment.title}</h2>
         {segment.body && !repeated && <Markdown>{segment.body}</Markdown>}
         {segment.questions.map((question) => (
           <Question
@@ -380,7 +377,7 @@ export function LessonPage({ me, refresh }: Account) {
             </button>
           ) : (
             <button className="button" type="button" disabled={!answered} onClick={() => setAt(at + 1)}>
-              {wondering ? 'Find out why' : 'Next'}
+              Next
             </button>
           )}
           {!answered && <span className="note">Answer to carry on.</span>}

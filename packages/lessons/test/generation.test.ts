@@ -165,14 +165,14 @@ describe('a lesson is written at the depth its reader chose', () => {
   it('is the quick and plain kind when nothing was chosen', () => {
     expect(ask()).toBe(ask('quick'));
     expect(ask()).toContain('about 3 minutes');
-    expect(ask()).toContain('a good friend who knows the subject');
+    expect(ask()).toContain('a sharp adult who happens to be new to this');
   });
 
   it('gives a fuller one more room and an encyclopedia\'s voice', () => {
     expect(ask('fuller')).toContain('about 6 minutes');
     expect(ask('fuller')).toContain('no more than 900 words');
     expect(ask('fuller')).toContain('encyclopedia article');
-    expect(ask('fuller')).not.toContain('a good friend who knows the subject');
+    expect(ask('fuller')).not.toContain('a sharp adult who happens to be new to this');
   });
 
   it('gives a deep one a textbook\'s voice, and never spoon-feeds', () => {
@@ -355,5 +355,43 @@ describe('what a course comes under', () => {
     expect(subjectOf('How to read binary')).toBe('technology');
     expect(subjectOf('Sourdough', 'Baking bread at home')).toBe('food');
     expect(subjectOf('Knots')).toBe('general');
+  });
+});
+
+// What a reader said of the first lesson of "How earthquakes happen": it opened on a riddle about drilling holes,
+// under a pun for a title, and read like a magazine for schoolchildren. They had asked a question and wanted it answered.
+describe('a lesson answers what was asked, for an adult, and leaves something worth repeating', () => {
+  const outline = [
+    { title: 'What an earthquake is', aim: 'Say what one is.' },
+    { title: 'Plates', aim: 'Explain plates.' },
+  ];
+  const lesson = (position: number, depth?: 'quick' | 'deep') => buildLessonPrompt({ course: 'How earthquakes happen', difficulty: 'beginner', outline, position, taught: [], depth });
+
+  it('plans the first lesson as the answer to the topic, with the background after it', () => {
+    const plan = buildOutlinePrompt({ topic: 'How earthquakes happen', difficulty: 'beginner' });
+    expect(plan).toContain('Lesson 1 ANSWERS THE TOPIC AS IT WAS ASKED');
+    expect(plan).toContain('Background that the subject rests on does NOT come first');
+    expect(plan).toContain('never a pun or a teaser');
+  });
+
+  it('opens a lesson with the answer in short, not a teaser', () => {
+    expect(lesson(1)).toContain('It is NOT a teaser');
+    expect(lesson(1)).not.toContain('It must NOT contain the answer');
+  });
+
+  it('tells only the first lesson that it is the overview', () => {
+    expect(lesson(0)).toContain('This is the FIRST lesson, so it is the overview');
+    expect(lesson(1)).not.toContain('This is the FIRST lesson');
+  });
+
+  it('asks for the obvious question and the true thing worth repeating, and forbids inventing one', () => {
+    for (const prompt of [lesson(0), lesson(1), lesson(1, 'deep')]) {
+      expect(prompt).toContain('**The obvious question:**');
+      expect(prompt).toContain('**Weird but true:**');
+      expect(prompt).toContain('NEVER invent one');
+      expect(prompt).toContain('no puns, no wordplay, no teasers');
+    }
+    expect(lesson(1)).toContain('Never more than one of each.');
+    expect(lesson(1, 'deep')).toContain('Never more than two of each.');
   });
 });

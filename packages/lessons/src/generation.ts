@@ -306,7 +306,10 @@ interface Sitting {
  */
 export type LessonFormat = 'steps' | 'chapter';
 
-const NO_FURNITURE = 'No headings inside a body, no bullet lists of facts, no emoji, no jokes about bathrooms.';
+/** What a title is, everywhere: the name of what is under it. A pun or a teaser hides what a part is about, and reads as written for children. */
+const PLAIN_TITLES = 'Every title, of the lesson and of each part, says plainly what is under it: no puns, no wordplay, no teasers, no exclamation marks.';
+
+const NO_FURNITURE = `No headings inside a body, no bullet lists of facts, no emoji, no jokes about bathrooms. ${PLAIN_TITLES}`;
 
 /** How a lesson written at a depth is laid out. */
 export function formatOf(depth: Depth | null | undefined): LessonFormat {
@@ -320,7 +323,7 @@ export const SITTING: Record<Depth, Sitting> = {
     minSegments: COURSE_TARGET.minSegments,
     maxSegments: COURSE_TARGET.maxSegments,
     use: 'Short is the point. If it does not fit, teach less, not faster.',
-    voice: `Write the way a good friend who knows the subject talks: plain, warm, concrete. ${NO_FURNITURE}`,
+    voice: `Write for a sharp adult who happens to be new to this, never for a child: plain words, but the real names, numbers and terms, and no talking down. Say a thing once and move on. Dry beats cute: any humor comes from the facts being strange, not from the phrasing. ${NO_FURNITURE}`,
     maxTokens: 4000,
     format: 'steps',
   },
@@ -423,9 +426,10 @@ export function buildOutlinePrompt(request: OutlineRequest): string {
       ? `The course is written like a good textbook, and each lesson is one section of it: about ${sitting.minutes} minutes of continuous reading that covers one subject properly, which may take two or three closely tied ideas. Plan it the way the contents page of a well-made textbook on this would run.`
       : `They read one lesson at a sitting, about ${sitting.minutes} minutes, so each lesson teaches exactly ONE idea and no more.`,
     `Plan ${target.minLessons}-${target.maxLessons} lessons that build on each other: each one should need the ones before it and set up the one after.`,
-    'Open with whatever makes the rest make sense, not with history or definitions for their own sake. End somewhere the reader can use.',
+    'Lesson 1 ANSWERS THE TOPIC AS IT WAS ASKED, in overview: what the thing is, how it comes about in brief, how big or how common it gets, and why it matters. Somebody who reads only lesson 1 must come away able to answer the question they typed. Its title is the topic itself put plainly ("What an earthquake is"), and it is the one lesson that may take in the whole subject instead of a single idea.',
+    'Background that the subject rests on does NOT come first. It goes in the later lesson that needs it, when the reader knows why they would care: for "how earthquakes happen", the layers of the Earth belong in the lesson on plates, not in lesson 1. End somewhere the reader can use.',
     'Teach what somebody who typed this topic most likely wants to come away with. For a practical topic (a skill, how to make or do something, ways to earn or save) that means things they can actually do, shown with real examples. Do NOT spend a lesson on what the topic\'s name means, or on drawing a line around what does and does not "count" as it.',
-    'For each lesson give a "title" (short and specific, never "Introduction") and an "aim": one sentence saying what the reader will be able to explain or do afterward.',
+    'For each lesson give a "title" (short, specific and plain: what the lesson is about, never a pun or a teaser, never "Introduction") and an "aim": one sentence saying what the reader will be able to explain or do afterward.',
     'Also give the course a "title" (the topic, tidied into a few words) and a "blurb" (one plain sentence on what the course covers).',
     `And a "subject": the one of these it best comes under, exactly as written: ${SUBJECTS.join(', ')}. Use "general" only when none of the others fits.`,
     ...ONE_SITTING_GUIDANCE,
@@ -442,7 +446,7 @@ export function buildOutlinePrompt(request: OutlineRequest): string {
 const ROLE_GUIDANCE = [
   'A lesson is a sequence of SMALL segments in this order. Repeat the mechanism/predict/reveal group only if the lesson truly needs a second step:',
   '',
-  '- "hook": a question the reader cannot yet answer, or a small fact that is surprising. It sets the debt the lesson pays off. It must NOT contain the answer. Two or three sentences.',
+  '- "hook": the opening. It says straight out what this lesson is about and gives the short answer to it: what a well-informed person would say if asked, in two to four sentences, with the one most striking true figure or fact about it. It is NOT a teaser: no riddle, no question left hanging, nothing held back for later. The rest of the lesson shows why it is so.',
   '- "mechanism": the ONE idea, shown and not asserted. Walk through a concrete case step by step: what is there, what happens to it, what that causes. "X affects Y" is an assertion; following one example through from start to finish is the mechanism. Done when the reader could work out the next case without you.',
   '- "predict": a question the reader commits to BEFORE seeing the answer. Its body poses the situation; the answer lives only in its question. Never reveal the outcome in a predict body. The body sets the scene and the question asks about it: never write the same sentence in both. If the question says everything, keep the body to the setup alone. Include a predict ONLY when the reader can reason the answer out from what this lesson has already shown. If answering would take a fact not yet given (what happened next in a history, a name, a date, a figure), it is a guess and not a prediction: leave the predict and its reveal out, and let the mechanism tell it.',
   '- "reveal": what actually happens, and specifically why the intuitive answer fails. Name the wrong answer: a reader who chose it needs to know which belief to drop.',
@@ -481,7 +485,20 @@ const FORMAT_GUIDANCE = [
   '- Paragraphs, short enough to see the end of. **Bold** a term the first time it is defined, and nothing else.',
   '- A calculation, a formula or a line of worked figures goes on lines of its own in a fenced block marked math, in plain characters (×, ÷, →, ≈, ², superscripts), never LaTeX. It is set large and apart. Say in the sentence before it what it is, and in the sentence after what it shows. Numbers the reader only reads in passing stay in the sentence.',
   '  ```math\n  0.5 × 2 + 1.0 × 3 = 4\n  ```',
-  '- A callout is a quotation block that opens with its kind in bold: "> **Key idea:** ...", "> **Example:** ..." or "> **Note:** ...". It is set in a colored box at the side of the argument. Use one for the sentence a reader should leave with, for a short concrete case, or for a caution; at most two in a lesson, and never to repeat what the paragraph beside it says.',
+  '- A callout is a quotation block that opens with its kind in bold: "> **Key idea:** ...", "> **Example:** ..." or "> **Note:** ...". It is set in a colored box at the side of the argument. Use one for the sentence a reader should leave with, for a short concrete case, or for a caution; at most two of these in a lesson, and never to repeat what the paragraph beside it says. The two asides, "> **The obvious question:** ..." and "> **Weird but true:** ...", are callouts too and are counted apart.',
+];
+
+// What makes a lesson worth repeating to somebody. A clear explanation is
+// forgotten by the evening; the river that ran backward is told at dinner. So
+// every lesson carries at least one aside of these two kinds, set in a box of
+// its own. Both have to be TRUE, which is the whole risk of asking a model for
+// marvels: hence the rule that one it is not sure of is left out.
+const ASIDE_GUIDANCE = (most: string) => [
+  'Two kinds of aside make a lesson worth repeating. Each is a callout (see how a body is set out), placed straight after the paragraph that earns it:',
+  '- "> **The obvious question:** ..." The question somebody new to this would really ask at that point, in the words they would use ("So what is it expanding into?", "Can anyone predict one?"). Then the straight answer in two to four sentences. When the true answer is that nobody knows, or that the question does not quite make sense, say exactly that and say why: it is often the most interesting thing in the lesson.',
+  '- "> **Weird but true:** ..." One real, specific, well-documented thing about this subject that a reader would repeat to a friend that evening: an event, a person, a figure, with its name, place and date. Say how it is known ("eyewitnesses reported", "according to her own diary", "NASA estimated"), and say so when the record is disputed. Prefer what the usual short account of the subject leaves out. Tell it dry: the fact is the joke, and at most one wry clause may follow it.',
+  `- Every lesson has at least one of the two, and one with the room has both. ${most}`,
+  '- NEVER invent one. If you are not certain a story is true and on the record, do not tell it: use an obvious question instead, which needs no anecdote. A made-up marvel is the worst thing a lesson here can contain.',
 ];
 
 /**
@@ -498,6 +515,7 @@ const CHAPTER_GUIDANCE = [
   '',
   'Rules that decide whether this reads as a textbook or as a quiz with paragraphs between:',
   '- NEVER use "hook", "predict" or "reveal". NEVER ask the reader to guess, to pause and think, to work something out, or to do arithmetic. Nothing in a body is addressed to the reader as a task.',
+  '- An aside (below) is not a task: "The obvious question" is asked and answered on the page, in the same breath.',
   '- Explain; do not drill. Where a small numeric example makes a mechanism clear, show ONE, worked, and move on. Do not teach by having figures added and multiplied unless the subject is itself mathematics.',
   '- Pitch it as the first chapter of a good textbook on the subject would be pitched for this reader: the real concepts in their real names, how they fit together, and what follows from them.',
   '- NEVER name a concept you do not then explain, and NO forward references ("more on this later", "as we will see").',
@@ -513,6 +531,13 @@ const CHAPTER_QUESTION_GUIDANCE = [
   '- At most one "short_answer", answered in a sentence, asking ONE thing, with an "expectedAnswer" naming only the ideas an answer MUST have.',
   '- Every question has an "explanation": one or two sentences on why the right answer is right.',
   '- Exactly one option is right, and it is right on substance. No wrong option may be partly right, and no two options may differ only by a word or a technicality.',
+];
+
+// The first lesson of a course is where somebody finds out whether they were
+// heard. They typed a question; this is the answer to it, whole and in brief,
+// and the lessons after it are the going-deeper.
+const FIRST_LESSON_GUIDANCE = [
+  '- This is the FIRST lesson, so it is the overview: it answers the course\'s topic as the reader asked it. Its opening is the answer in short. Its one idea is the whole subject in brief: what it is, how it comes about, how big or common it gets, why it matters. Here alone a part that a later lesson explains may be named in a clause ahead of its explanation; that is not a forward reference, it is the map.',
 ];
 
 const LESSON_JSON_SHAPE = [
@@ -544,7 +569,9 @@ export function buildLessonPrompt(request: LessonRequest): string {
     'Everything in it can be done in the sitting, on a phone, with nothing to write on: nothing is set that needs pen and paper, a computer, or more than a minute of working out.',
     `It is read in one sitting of about ${sitting.minutes} minutes: ${sitting.minSegments}-${sitting.maxSegments} segments and no more than ${sitting.maxWords} words of reading in all. ${sitting.use}`,
     ...(sitting.format === 'chapter' ? CHAPTER_GUIDANCE : ROLE_GUIDANCE),
+    ...(request.position === 0 ? FIRST_LESSON_GUIDANCE : []),
     `- ${sitting.voice}`,
+    ...ASIDE_GUIDANCE(sitting.format === 'chapter' ? 'Never more than two of each.' : 'Never more than one of each.'),
     ...FORMAT_GUIDANCE,
     ...DIAGRAM_GUIDANCE,
     ...(sitting.format === 'chapter' ? CHAPTER_QUESTION_GUIDANCE : QUESTION_GUIDANCE),
