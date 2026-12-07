@@ -2081,6 +2081,16 @@ main > .squares i:not([data-state]) {
   background: rgb(255 255 255 / 0.75);
 }
 
+/* The bar says how far through the lesson's card its reader is, so it sits with the card: well clear of the heading
+   and whatever note is under it, and close above the card it belongs to. */
+main.stack > .squares {
+  margin-top: 1.75rem;
+}
+
+main.stack > .squares + .sheet {
+  margin-top: 0.875rem;
+}
+
 .outline-row {
   display: grid;
   grid-template-columns: 2.2rem 1fr auto;

@@ -652,6 +652,36 @@ export async function touchCourse(courseId: number): Promise<void> {
   await db.update(course).set({ updatedAt: sql`now()` }).where(eq(course.id, courseId));
 }
 
+/**
+ * Starts the lesson after this one being written, while this one is being
+ * read. A lesson takes minutes to read and under one to write, so the next is
+ * there when it is asked for, where it used to be begun only as this one was
+ * finished and its reader watched all of the writing.
+ *
+ * What that costs: how hard the next lesson is goes by the answers up to the
+ * lesson before this one, not by this one's, so it follows the reader a
+ * lesson late. And a lesson is now and then written for somebody who reads
+ * no further, which is why the page asks only once its reader is past the
+ * first sheet.
+ *
+ * It answers at once and the writing goes on after. A lesson already written,
+ * being written, or refused for the day is left as it is.
+ */
+export async function writeNextAhead(account: SignedInUser, lessonUuid: string): Promise<{ started: boolean }> {
+  const { lesson: row } = await ownedLesson(account, lessonUuid);
+  // The next is written from what this one left its reader knowing, so this one has to be there first.
+  if (row.status !== 'ready') return { started: false };
+  const db = await getDb();
+  const [next] = await db
+    .select({ id: lesson.id, status: lesson.status })
+    .from(lesson)
+    .where(and(eq(lesson.courseId, row.courseId), eq(lesson.position, row.position + 1)))
+    .limit(1);
+  if (!next || next.status !== 'pending') return { started: false };
+  afterResponse(ensureWritten(next.id), 'Writing the next lesson ahead');
+  return { started: true };
+}
+
 /** Keeps the part of a lesson a reader has got to, so the lesson opens there next time, on whatever machine. */
 export async function keepPlace(account: SignedInUser, lessonUuid: string, at: number): Promise<{ at: number }> {
   const { lesson: row } = await ownedLesson(account, lessonUuid);

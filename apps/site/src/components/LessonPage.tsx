@@ -15,6 +15,8 @@ import { WrittenLine } from './WrittenLine';
 
 /** How often the page asks after a lesson that is still being written. */
 const POLL_MS = 2500;
+/** How long somebody is on a chapter before they count as reading it. */
+const CHAPTER_READING_MS = 40_000;
 
 const WAITING = ['Writing your lesson', 'Unrolling a fresh sheet', 'Checking the facts twice', 'Nearly there'];
 
@@ -53,6 +55,8 @@ export function LessonPage({ me, refresh }: Account) {
   const [tutor, setTutor] = useState(false);
   const [waited, setWaited] = useState(0);
   const sheet = useRef<HTMLElement>(null);
+  /** The lesson whose next one has been asked for ahead, so it is asked for once. */
+  const askedAhead = useRef<string | null>(null);
 
   const load = useCallback(
     async (retry = false) => {
@@ -99,6 +103,24 @@ export function LessonPage({ me, refresh }: Account) {
     if (!ready || !id || lesson?.format !== 'steps' || lesson.place === at) return;
     void api.post(`/api/lessons/${id}/place`, { at }).catch(() => undefined);
   }, [at, ready, id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Once this lesson is being read, the next can be written, so that it is there when it is asked for and its
+  // reader does not sit through the writing. "Being read" is past the first sheet, or for a chapter, which has no
+  // sheets, most of a minute on the page: somebody who opens a lesson and leaves has nothing written for them.
+  const format = lesson?.format;
+  useEffect(() => {
+    if (!ready || !id || askedAhead.current === id) return;
+    const ask = () => {
+      askedAhead.current = id;
+      void api.post(`/api/lessons/${id}/ahead`).catch(() => undefined);
+    };
+    if (format === 'steps') {
+      if (at >= 1) ask();
+      return;
+    }
+    const timer = window.setTimeout(ask, CHAPTER_READING_MS);
+    return () => window.clearTimeout(timer);
+  }, [at, ready, id, format]);
 
   if (id === null || error) {
     return (

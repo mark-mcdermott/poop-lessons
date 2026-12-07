@@ -2,7 +2,7 @@ import type { GeneratedLesson, LessonRequest, LessonWriter } from '@pooplessons/
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { AVATAR_MAX_BYTES, keepAvatar, pictureKind, readAvatar, removeAvatar } from '../src/server/avatars';
-import { chooseDepth, createCourse, deleteCourse, getCourse, getLessonView, keepPlace, listCourses } from '../src/server/courses';
+import { chooseDepth, createCourse, deleteCourse, getCourse, getLessonView, keepPlace, listCourses, writeNextAhead } from '../src/server/courses';
 import { appealAnswer } from '../src/server/appeals';
 import { getDb } from '../src/server/db';
 import { feedbackReport, saveFeedback } from '../src/server/feedback';
@@ -458,6 +458,46 @@ describe('how a reader likes lessons written', () => {
 });
 
 // A lesson written like a textbook is one page, with its questions at the end.
+// The wait between lessons was all of the next one's writing, since it was begun only as this one was finished.
+describe('the next lesson, written while this one is read', () => {
+  const statusOf = async (uuid: string) => {
+    const db = await getDb();
+    const [row] = await db.select({ status: lesson.status }).from(lesson).where(eq(lesson.uuid, uuid)).limit(1);
+    return row?.status;
+  };
+
+  it('is begun once this one is there to read, and is ready before this one is finished', async () => {
+    const reader = await addUser('ahead@example.com');
+    const made = await createCourse(reader, { topic: 'Tides', difficulty: 'beginner' }, 'free');
+    const [first, second] = made.lessons.map((entry) => entry.id);
+    await ready(reader, first!);
+    expect(await statusOf(second!)).toBe('pending');
+
+    expect(await writeNextAhead(reader, first!)).toEqual({ started: true });
+    for (let tries = 0; tries < 50 && (await statusOf(second!)) !== 'ready'; tries += 1) await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(await statusOf(second!)).toBe('ready');
+    // It was told what the first lesson left its reader knowing, as it would have been written after it.
+    expect(asked.at(-1)).toMatchObject({ position: 1 });
+    expect(asked.at(-1)?.taught.length).toBe(1);
+
+    // Asked again, nothing more is written.
+    const before = asked.length;
+    expect(await writeNextAhead(reader, first!)).toEqual({ started: false });
+    expect(asked.length).toBe(before);
+  });
+
+  it('does nothing for a lesson not yet written, for the last lesson, or for somebody else\'s', async () => {
+    const reader = await addUser('ahead-two@example.com');
+    const made = await createCourse(reader, { topic: 'Tides again', difficulty: 'beginner' }, 'free');
+    const last = made.lessons.at(-1)!.id;
+    // Not written itself yet, so there is nothing for the one after it to build on; and there is none after it.
+    expect(await writeNextAhead(reader, last)).toEqual({ started: false });
+    expect(await statusOf(last)).toBe('pending');
+    const stranger = await addUser('ahead-stranger@example.com');
+    await expect(writeNextAhead(stranger, made.lessons[0]!.id)).rejects.toBeInstanceOf(Refused);
+  });
+});
+
 describe('a chapter', () => {
   let learner: SignedInUser;
   const reading = (title: string) => ({ title, type: 'mechanism' as const, body: 'A good many words about it.', questions: [] });

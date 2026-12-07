@@ -161,7 +161,8 @@ export async function completeLesson(account: SignedInUser, lessonUuid: string, 
   await grantXp(account.id, 'lesson', lessonXp);
   const streak = await touchStreak(account.id, now);
   await touchCourse(parent.id);
-  // So that it is there, or nearly, when the learner comes back for it.
+  // So that it is there, or nearly, when the learner comes back for it. Most often it is there already: the page
+  // asks for it while this lesson is being read. This is for when it did not, or the asking came to nothing.
   if (next) afterResponse(ensureWritten(next.id), 'Writing the next lesson');
 
   return {
