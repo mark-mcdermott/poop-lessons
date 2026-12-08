@@ -3564,6 +3564,13 @@ body:has(.shop-floor) .footer .small-print {
 }
 
 /* A card: white, lifted a little off the cream by a soft shadow. The picture is the loud part. */
+/* The cart at the foot of the shop is on the same paper as the products above it, and stands 32px clear of the tops of
+   the footer's scallops, which already keep 9px off whatever ends a page. */
+.sheet.till {
+  background: #fffdf9;
+  margin-bottom: 23px;
+}
+
 .product {
   display: flex;
   flex-direction: column;

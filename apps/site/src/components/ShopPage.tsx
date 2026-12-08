@@ -318,7 +318,7 @@ export function ShopPage() {
       )}
 
       {priced.length > 0 && (
-        <section className="sheet stack" style={{ maxWidth: '44rem', '--gap': '1.4rem' } as React.CSSProperties} id="cart" ref={till}>
+        <section className="sheet stack till" style={{ maxWidth: '44rem', '--gap': '1.4rem' } as React.CSSProperties} id="cart" ref={till}>
           <h2>Checkout</h2>
           <ul className="cart-lines">
             {priced.map(({ product, variant, quantity }) => (
