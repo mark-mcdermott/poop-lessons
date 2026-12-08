@@ -31,6 +31,17 @@ export function courseLimitFor(tier: Tier, guest: boolean, guests: { activeCours
 }
 
 /**
+ * How many questions somebody may put to the tutor in a day, or null for as
+ * many as they like. The tutor is Pro's. Everybody else is given a few a day
+ * to try it with, a guest fewer than an account, and none at all when whoever
+ * runs the site has set none.
+ */
+export function tutorPerDayFor(tier: Tier, guest: boolean, limits: { freeTutorPerDay: number; guestTutorPerDay: number }): number | null {
+  if (tier === 'pro') return null;
+  return guest ? limits.guestTutorPerDay : limits.freeTutorPerDay;
+}
+
+/**
  * Stripe's statuses that keep Pro. `past_due` keeps it while Stripe retries
  * the card; Pro is lost only once the subscription has truly lapsed.
  */

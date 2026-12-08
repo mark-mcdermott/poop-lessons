@@ -58,17 +58,28 @@ export async function consumeRateLimit(subject: string, route: SiteRateRule): Pr
  * Nothing is ever allowed against a limit of none.
  */
 export async function consumeQuota(name: string, max: number, now: number = Date.now()): Promise<boolean> {
-  if (max <= 0) return false;
+  return (await takeFromQuota(name, max, now)) !== null;
+}
+
+/** The same, saying how many are left of the day's once this one is taken, or null when there was none to take. */
+export async function takeFromQuota(name: string, max: number, now: number = Date.now()): Promise<number | null> {
+  if (max <= 0) return null;
   // The day is in the name, so a count is of one day by the calendar (in UTC) and starts again at the next,
   // however the requests are spaced. Better Auth clears a day's rows away once they are a day old.
-  return countAgainst(`${name}|${new Date(now).toISOString().slice(0, 10)}|/site/guest/day`, max, DAY, now);
+  const count = await counted(`${name}|${new Date(now).toISOString().slice(0, 10)}|/site/guest/day`, max, DAY, now);
+  return count === null ? null : Math.max(0, max - count);
 }
 
 async function countAgainst(key: string, max: number, window: number, now: number = Date.now()): Promise<boolean> {
+  return (await counted(key, max, window, now)) !== null;
+}
+
+/** Counts one more under a key, and says what the count now is, or null when it was already at the most. */
+async function counted(key: string, max: number, window: number, now: number = Date.now()): Promise<number | null> {
   const windowMs = window * 1000;
   const expired = sql`${now} - ${rateLimit.lastRequest} >= ${windowMs}`;
   const db = await getDb();
-  const counted = await db
+  const rows = await db
     .insert(rateLimit)
     .values({ key, count: 1, lastRequest: now })
     .onConflictDoUpdate({
@@ -77,5 +88,14 @@ async function countAgainst(key: string, max: number, window: number, now: numbe
       setWhere: sql`${expired} OR ${rateLimit.count} < ${max}`,
     })
     .returning({ count: rateLimit.count });
-  return counted.length > 0;
+  return rows[0]?.count ?? null;
+}
+
+/** Puts one back that was taken with `takeFromQuota` on the same day, when what it was taken for never happened. */
+export async function returnToQuota(name: string, now: number = Date.now()): Promise<void> {
+  const db = await getDb();
+  await db
+    .update(rateLimit)
+    .set({ count: sql`GREATEST(${rateLimit.count} - 1, 0)` })
+    .where(sql`${rateLimit.key} = ${`${name}|${new Date(now).toISOString().slice(0, 10)}|/site/guest/day`}`);
 }

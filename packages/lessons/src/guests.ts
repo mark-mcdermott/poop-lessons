@@ -40,6 +40,14 @@ export const guestLimitsSchema = z.object({
   lessonCostCents: z.number().min(0).max(1000),
   /** Days a guest who has bought nothing may stay away before what they did is cleared out. */
   idleDays: z.number().int().min(1).max(3650),
+  /**
+   * Questions a free account may put to the tutor in a day, as a taste of what Pro has without limit. It is kept
+   * with the guests' numbers because it is the same kind of thing: a number about the model's bill that whoever
+   * runs the site should be able to change without a deployment. None switches the taste off.
+   */
+  freeTutorPerDay: z.number().int().min(0).max(100),
+  /** The same for a guest, who has given no address and so is given less. */
+  guestTutorPerDay: z.number().int().min(0).max(100),
 });
 
 export type GuestLimits = z.infer<typeof guestLimitsSchema>;
@@ -59,6 +67,8 @@ export const DEFAULT_GUEST_LIMITS: GuestLimits = {
   courseCostCents: 1,
   lessonCostCents: 1,
   idleDays: 30,
+  freeTutorPerDay: 3,
+  guestTutorPerDay: 1,
 };
 
 /** What was kept, made whole: anything missing or not a sensible number is the default, so a bad edit cannot open the doors. */

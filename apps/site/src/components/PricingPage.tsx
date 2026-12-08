@@ -95,7 +95,7 @@ export function PricingPage({ me }: Account) {
             </li>
             <li>
               <Tick />
-              A tutor to ask, in every lesson
+              A tutor to ask as much as you like, in every lesson
             </li>
             <li>
               <Tick />

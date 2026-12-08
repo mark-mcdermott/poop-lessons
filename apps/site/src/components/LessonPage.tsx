@@ -10,7 +10,7 @@ import { Markdown } from './Markdown';
 import { LessonFeedbackBox } from './LessonFeedbackBox';
 import { Question, type Given } from './Question';
 import { StartCourse } from './StartCourse';
-import { TutorPanel } from './TutorPanel';
+import { TutorPanel, type FreeTutor } from './TutorPanel';
 import { WaitBar } from './WaitBar';
 import { WrittenLine } from './WrittenLine';
 
@@ -58,6 +58,11 @@ export function LessonPage({ me, refresh }: Account) {
   const [picked, setPicked] = useState<{ topic: string; turn: number }>();
   const [finishing, setFinishing] = useState(false);
   const [tutor, setTutor] = useState(false);
+  // The tutor is Pro's, and everybody else may have a few questions a day to try it with. A note about who is here
+  // kept from before this was so has no number in it, and counts as none until the server answers.
+  const tutorPerDay = me?.tier === 'pro' ? null : (me?.tutorPerDay ?? 0);
+  const mayAsk = Boolean(me) && tutorPerDay !== 0;
+  const freeTutor: FreeTutor | null = me && tutorPerDay !== null && tutorPerDay > 0 ? { perDay: tutorPerDay, guest: me.guest, canBuy: me.billingOpen } : null;
   const [waited, setWaited] = useState(0);
   /** What to show while the lesson is being written: asked for apart from the lesson, which may not answer until it is. */
   const [wait, setWait] = useState<LessonWait | null>(null);
@@ -466,10 +471,10 @@ export function LessonPage({ me, refresh }: Account) {
           </section>
         </article>
         {first &&
-          me?.tier === 'pro' &&
+          mayAsk &&
           (tutor ? (
             <section className="sheet unroll">
-              <TutorPanel key={first.id} segmentId={first.id} />
+              <TutorPanel key={first.id} segmentId={first.id} free={freeTutor} />
             </section>
           ) : (
             <button type="button" className="tutor-ask slip" aria-label="Stuck? Ask the tutor about this lesson" title="Stuck? Ask the tutor" onClick={() => setTutor(true)}>
@@ -569,10 +574,10 @@ export function LessonPage({ me, refresh }: Account) {
         </div>
       </section>
       {segment.body &&
-        (me?.tier === 'pro' ? (
+        (mayAsk ? (
           tutor ? (
             <section className="sheet unroll">
-              <TutorPanel key={segment.id} segmentId={segment.id} />
+              <TutorPanel key={segment.id} segmentId={segment.id} free={freeTutor} />
             </section>
           ) : (
             // Said in words on the first part of a lesson. After that the lifebelt alone is enough, and stays out of the way.
@@ -585,7 +590,7 @@ export function LessonPage({ me, refresh }: Account) {
               {at === 0 && <span>Stuck? Ask the tutor about this part</span>}
             </button>
           )
-        ) : // Nothing for an account without the tutor: a line about it under every part read as an advert, and for a plan not yet on sale.
+        ) : // Nothing where the tutor is kept for Pro alone (no free questions are set): a line about it under every part read as an advert.
         null)}
     </main>
   );
