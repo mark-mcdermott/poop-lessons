@@ -109,7 +109,7 @@ describe('reading a product from Printful', () => {
     expect(product.variants[1]).not.toHaveProperty('colorCode');
   });
 
-  it('gives a variant its own picture where it has one, over its colour's', () => {
+  it('gives a variant its own picture where it has one, over the picture of its colour', () => {
     const pictures = new Map([
       ['Bone', '/shop/494200338-bone.png'],
       ['2', '/shop/494200338-bone-m.png'],
