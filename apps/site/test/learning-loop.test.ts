@@ -1,8 +1,8 @@
 import type { GeneratedLesson, LessonRequest, LessonWriter } from '@pooplessons/lessons';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { AVATAR_MAX_BYTES, keepAvatar, pictureKind, readAvatar, removeAvatar } from '../src/server/avatars';
-import { chooseDepth, createCourse, deleteCourse, getCourse, getLessonView, keepPlace, listCourses, tellAgain, writeNextAhead } from '../src/server/courses';
+import { chooseDepth, createCourse, deleteCourse, getCourse, getLessonView, keepPlace, listCourses, tellAgain, waitFor, writeNextAhead } from '../src/server/courses';
 import { dropFromList, keepForLater, listFor } from '../src/server/list';
 import { appealAnswer } from '../src/server/appeals';
 import { getDb } from '../src/server/db';
@@ -496,6 +496,38 @@ describe('the next lesson, written while this one is read', () => {
     expect(await statusOf(last)).toBe('pending');
     const stranger = await addUser('ahead-stranger@example.com');
     await expect(writeNextAhead(stranger, made.lessons[0]!.id)).rejects.toBeInstanceOf(Refused);
+  });
+});
+
+describe('waiting for a lesson', () => {
+  it('says what is being written, where it sits in the course, and how long that usually takes', async () => {
+    const reader = await addUser('wait@example.com');
+    const made = await createCourse(reader, { topic: 'Tides', difficulty: 'beginner' }, 'free');
+    const first = made.lessons[0]!.id;
+    const before = await waitFor(reader, first);
+    expect(before).toMatchObject({ courseTitle: 'Tides', position: 0, title: 'One', aim: 'Know one.' });
+    expect(before.plan.map((entry) => entry.title)).toEqual(made.lessons.map((entry) => entry.title));
+    expect(before.usualMs).toBeGreaterThan(0);
+    // Asking what to show starts nothing and counts for nothing: nobody else's lesson is told of, either.
+    expect(await refusal(waitFor(other, first))).toBe('not_found');
+
+    // Written, the time it took is kept, and a lesson that is there is not being waited for.
+    await ready(reader, first);
+    const db = await getDb();
+    const [row] = await db.select({ took: lesson.wroteMs }).from(lesson).where(eq(lesson.uuid, first));
+    expect(row?.took).toBeGreaterThanOrEqual(0);
+    expect(await waitFor(reader, first)).toMatchObject({ status: 'ready', elapsedMs: 0 });
+  });
+
+  it('goes by the middle of the latest timings once there are enough of them', async () => {
+    const reader = await addUser('wait-timed@example.com');
+    const made = await createCourse(reader, { topic: 'Clocks', difficulty: 'beginner' }, 'free');
+    const db = await getDb();
+    await ready(reader, made.lessons[0]!.id);
+    const [{ depth }] = await db.select({ depth: lesson.depth }).from(lesson).where(eq(lesson.uuid, made.lessons[0]!.id));
+    // Every timed lesson at this depth is given a known time, the newest three included.
+    await db.update(lesson).set({ wroteMs: 50_000 }).where(and(eq(lesson.status, 'ready'), eq(lesson.depth, depth!)));
+    expect((await waitFor(reader, made.lessons[1]!.id)).usualMs).toBe(50_000);
   });
 });
 

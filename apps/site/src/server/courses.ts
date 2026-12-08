@@ -23,6 +23,7 @@ import {
   type GeneratedLesson,
   type LessonSummary,
   type LessonView,
+  type LessonWait,
   type Tier,
   unitsFor,
   type Units,
@@ -464,6 +465,8 @@ export async function ensureWritten(lessonId: number, options: WriteOptions = {}
         depth,
         failure: null,
         model: made.model,
+        // Kept so the next reader to wait can be told about how long it will be.
+        wroteMs: taken.writingStartedAt ? Date.now() - taken.writingStartedAt.getTime() : null,
       })
       .where(eq(lesson.id, taken.id));
     return 'ready';
@@ -686,6 +689,48 @@ export async function writeNextAhead(account: SignedInUser, lessonUuid: string):
   if (!next || next.status !== 'pending') return { started: false };
   afterResponse(ensureWritten(next.id), 'Writing the next lesson ahead');
   return { started: true };
+}
+
+/** How long a lesson's writing is taken to last before any has been timed: a guess by how much there is to write. */
+const USUAL_WRITING_MS: Record<Depth, number> = { quick: 20_000, fuller: 40_000, deep: 60_000 };
+/** How many of the latest lessons the usual time is taken from. */
+const TIMED_LESSONS = 15;
+
+/**
+ * What to show somebody waiting for a lesson: what it is, the course's plan,
+ * how long the writing has been going and how long it usually takes. The
+ * usual time is the middle one of the latest lessons written at this depth,
+ * whoever they were for, so it follows the model and the instructions as
+ * they change without anybody having to measure.
+ *
+ * It starts nothing and waits for nothing: the page asks for the lesson
+ * itself as well, and that is what sets a writing going.
+ */
+export async function waitFor(account: SignedInUser, lessonUuid: string): Promise<LessonWait> {
+  const { lesson: row, course: parent } = await ownedLesson(account, lessonUuid);
+  const db = await getDb();
+  const depth = parent.depth ?? (await depthOf(parent.userId));
+  const [plan, timed] = await Promise.all([
+    db.select({ title: lesson.title, aim: lesson.aim }).from(lesson).where(eq(lesson.courseId, parent.id)).orderBy(asc(lesson.position)),
+    db
+      .select({ took: lesson.wroteMs })
+      .from(lesson)
+      .where(and(eq(lesson.status, 'ready'), eq(lesson.depth, depth), isNotNull(lesson.wroteMs)))
+      .orderBy(desc(lesson.id))
+      .limit(TIMED_LESSONS),
+  ]);
+  const times = timed.map((entry) => entry.took ?? 0).sort((one, other) => one - other);
+  return {
+    courseTitle: parent.title,
+    position: row.position,
+    title: row.title,
+    aim: row.aim,
+    status: row.status,
+    elapsedMs: row.status === 'writing' && row.writingStartedAt ? Math.max(0, Date.now() - row.writingStartedAt.getTime()) : 0,
+    // Three or more, and the middle one is trusted over the guess.
+    usualMs: times.length >= 3 ? times[Math.floor(times.length / 2)]! : USUAL_WRITING_MS[depth],
+    plan,
+  };
 }
 
 /**

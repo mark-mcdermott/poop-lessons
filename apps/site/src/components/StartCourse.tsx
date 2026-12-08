@@ -9,6 +9,7 @@ import { focusTopic, START } from '../client/start';
 import { timeZoneHere } from '../client/useMe';
 import { writtenFor } from '../client/written';
 import { AuthForm } from './AuthForm';
+import { WaitBar } from './WaitBar';
 
 /** The topic the box suggests, and takes if nothing is typed. */
 const IN_THE_BOX = 'How to read binary';
@@ -77,6 +78,9 @@ export function Pick<T extends string>({
  * A visitor who cannot begin as a guest is asked for an account to keep the
  * lessons in. The front page and the courses page both use it.
  */
+/** About how long a course's plan takes to come back, for the bar shown while it does. */
+const PLANNING_MS = 12_000;
+
 export function StartCourse({
   me,
   refresh,
@@ -285,12 +289,10 @@ export function StartCourse({
             <h2 className="form-title">{busy ? 'Planning your course' : 'That did not work'}</h2>
             <p className="level-ask">
               <strong>{topic.trim()}</strong>
-              {busy && (
-                <>
-                  <i className="waiting" /> The plan comes first, then your first lesson.
-                </>
-              )}
+              {busy && <> The plan comes first, then your first lesson.</>}
             </p>
+            {/* The plan is the short wait of the two. How long it takes is not measured, so the bar goes by a guess and says no number. */}
+            {busy && <WaitBar usualMs={PLANNING_MS} says={false} />}
             {busy && (
               <p className="note" style={{ textAlign: 'center', margin: 0 }}>
                 {writtenFor(difficulty, depth)} You can change that when it opens.

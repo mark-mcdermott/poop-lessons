@@ -1,4 +1,4 @@
-import type { AnswerResult, LessonCompletion, LessonView, SegmentKind } from '@pooplessons/lessons';
+import type { AnswerResult, LessonCompletion, LessonView, LessonWait, SegmentKind } from '@pooplessons/lessons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError, said } from '../client/api';
 import { LESSON_DONE } from '../brand';
@@ -11,6 +11,7 @@ import { LessonFeedbackBox } from './LessonFeedbackBox';
 import { Question, type Given } from './Question';
 import { StartCourse } from './StartCourse';
 import { TutorPanel } from './TutorPanel';
+import { WaitBar } from './WaitBar';
 import { WrittenLine } from './WrittenLine';
 
 /** How often the page asks after a lesson that is still being written. */
@@ -58,6 +59,8 @@ export function LessonPage({ me, refresh }: Account) {
   const [finishing, setFinishing] = useState(false);
   const [tutor, setTutor] = useState(false);
   const [waited, setWaited] = useState(0);
+  /** What to show while the lesson is being written: asked for apart from the lesson, which may not answer until it is. */
+  const [wait, setWait] = useState<LessonWait | null>(null);
   /** Something to say about a second telling that could not be had. */
   const [notice, setNotice] = useState<string | null>(null);
   const sheet = useRef<HTMLElement>(null);
@@ -87,6 +90,26 @@ export function LessonPage({ me, refresh }: Account) {
   useEffect(() => {
     if (me && id) void load();
   }, [me, id, load]);
+
+  // Still no lesson after a moment, or one that is not written: find out what to show for the wait. A lesson
+  // that was ready never asks.
+  const unwritten = lesson ? lesson.status === 'writing' || lesson.status === 'pending' : true;
+  useEffect(() => {
+    if (!me || !id || !unwritten || error) return;
+    let gone = false;
+    const timer = window.setTimeout(() => {
+      api
+        .get<{ wait: LessonWait }>(`/api/lessons/${id}/wait`)
+        .then(({ wait: found }) => {
+          if (!gone) setWait(found);
+        })
+        .catch(() => undefined);
+    }, 700);
+    return () => {
+      gone = true;
+      window.clearTimeout(timer);
+    };
+  }, [me, id, unwritten, error]);
 
   // A lesson somebody else is writing: ask again shortly, and change what the wait says.
   useEffect(() => {
@@ -208,7 +231,51 @@ export function LessonPage({ me, refresh }: Account) {
       </main>
     );
   }
-  if (!lesson) return <main className="wrap" aria-busy="true" />;
+  /** The card shown while a lesson is being written: how far along, what it will be, and the course it is part of. */
+  const waitingCard = (
+    <section className="sheet stack" aria-live="polite">
+      <h2>{WAITING[Math.min(waited, WAITING.length - 1)]}</h2>
+      {/* Keyed by the lesson, so a second writing of it starts a bar of its own. */}
+      {wait ? <WaitBar key={id} usualMs={wait.usualMs} startedMs={wait.elapsedMs} /> : <div className="wait-bar" aria-hidden="true"><div className="wait-track" /></div>}
+      {wait && (
+        <>
+          <p>
+            <strong>In this lesson:</strong> {wait.aim}
+          </p>
+          {wait.plan.length > 1 && (
+            <div className="wait-plan">
+              <b>Where it sits in {wait.courseTitle}</b>
+              <ol>
+                {wait.plan.map((entry, index) => (
+                  <li key={index} data-state={index < wait.position ? 'done' : index === wait.position ? 'here' : undefined}>
+                    {entry.title}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </>
+      )}
+      <p className="note">Each lesson is written fresh, just before you read it, so it can build on how the last one went.</p>
+    </section>
+  );
+
+  // No lesson yet. One that has to be written does not answer until it is, so after a moment the wait is shown from
+  // what is known of it; one already written is there before the moment is up, and nothing flashes.
+  if (!lesson) {
+    if (!wait) return <main className="wrap" aria-busy="true" />;
+    return (
+      <main className="wrap stack">
+        <header className="page-head">
+          <p className="eyebrow">
+            {wait.courseTitle}, lesson {wait.position + 1} of {wait.plan.length}
+          </p>
+          <h1>{wait.title}</h1>
+        </header>
+        {waitingCard}
+      </main>
+    );
+  }
 
   const heading = (
     <header className="stack page-head" style={{ '--gap': '0.4rem' } as React.CSSProperties}>
@@ -256,16 +323,7 @@ export function LessonPage({ me, refresh }: Account) {
     return (
       <main className="wrap stack">
         {heading}
-        <section className="sheet stack" aria-live="polite">
-          <h2>
-            <i className="waiting" /> {WAITING[Math.min(waited, WAITING.length - 1)]}
-          </h2>
-          <p>
-            Each lesson is written fresh, just before you read it, so it can build on how the last one went. It usually takes
-            under half a minute.
-          </p>
-          <p className="note">This lesson: {lesson.aim}</p>
-        </section>
+        {waitingCard}
       </main>
     );
   }

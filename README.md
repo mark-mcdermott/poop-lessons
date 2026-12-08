@@ -13,8 +13,10 @@ Vercel, Neon and Resend, with Claude writing the lessons (see
 ## The brand
 
 Professor Poo, the mint tile, the paper roll and "Know your shit." are the
-owner's. `apps/site/public/brand/professor-poo.webp` is his artwork with its
-white background cut away. To change the picture, replace that file.
+owner's. `apps/site/public/brand/professor-poo.svg` is his artwork, as he
+drew it. To change the picture, replace that file, and make
+`professor-poo-email.png` from it again for the emails, which cannot show an
+SVG.
 
 There are two editions. The website says "Know your shit." A build with
 `PUBLIC_EDITION=clean` is the one for the app stores and says "Know your

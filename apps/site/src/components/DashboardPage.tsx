@@ -136,7 +136,7 @@ export function DashboardPage(account: Account) {
         </section>
       ) : (
         <section className="sheet next-up" aria-busy={courses === null}>
-          <img src="/brand/professor-poo.webp?v=2" width={725} height={900} alt="" />
+          <img src="/brand/professor-poo.svg" width={934} height={1267} alt="" />
           {courses !== null && (
             <div className="stack" style={{ '--gap': '0.6rem' } as React.CSSProperties}>
               <p className="eyebrow">{fresh ? 'Start here' : 'All caught up'}</p>

@@ -38,6 +38,24 @@ export const preferencesRequestSchema = z
 export type PreferencesRequest = z.infer<typeof preferencesRequestSchema>;
 export type CreateCourseRequest = z.infer<typeof createCourseRequestSchema>;
 
+/**
+ * What a reader is shown while a lesson is being written: what it will be
+ * about, where it sits in the course, and how far along the wait probably is.
+ */
+export interface LessonWait {
+  courseTitle: string;
+  position: number;
+  title: string;
+  aim: string;
+  status: LessonStatus;
+  /** How long the writing has been going, in milliseconds. 0 when it has not begun. */
+  elapsedMs: number;
+  /** How long lessons written this way have lately taken, in milliseconds. A guide, not a promise. */
+  usualMs: number;
+  /** The course's lessons in order, so the wait can show what is being built. */
+  plan: { title: string; aim: string }[];
+}
+
 /** How long a line on what a kept topic is may be. */
 export const LIST_NOTE_MAX_LENGTH = 300;
 /** How many things one account may have put by at a time. A list longer than this is not being read. */

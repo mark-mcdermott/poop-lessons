@@ -39,7 +39,7 @@ export interface Choice {
   setVariant: (id: string) => void;
   /** What it costs: the chosen one's price, or the colour's first while none is chosen. */
   priceCents: number;
-  /** The picture to show: the colour's own, or the product's. */
+  /** The picture to show: the chosen size's own, the colour's, or the product's. */
   image: string | null;
 }
 
@@ -76,7 +76,8 @@ export function useChoice(product: ShopProduct, wanted?: string | null): Choice 
       if (chosen && !chosen.unavailable) setSize(sizeOf(chosen));
     },
     priceCents: (variant ?? sizes[0]!).priceCents,
-    image: colour?.image ?? sizes[0]!.image ?? product.image,
+    // A size may have artwork of its own (a small sticker's lettering is set larger, to be read at that size), so the chosen one's picture comes first.
+    image: variant?.image ?? colour?.image ?? sizes[0]!.image ?? product.image,
   };
 }
 

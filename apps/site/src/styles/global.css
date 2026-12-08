@@ -804,6 +804,64 @@ body > main {
   font-size: 0.92rem;
 }
 
+/* A wait, drawn: a track that fills by the clock. It slows as it goes, so the easing between ticks is linear. */
+.wait-bar {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.wait-track {
+  height: 0.85rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.wait-track i {
+  display: block;
+  height: 100%;
+  background: var(--color-yellow);
+  transition: width 0.25s linear;
+}
+
+.wait-bar .note {
+  margin: 0;
+}
+
+/* The course a lesson being written belongs to: what is done, what is coming, and this one marked. */
+.wait-plan {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.85rem 1.1rem;
+  border: 2px solid var(--color-crease);
+  border-radius: 14px;
+}
+
+.wait-plan ol {
+  margin: 0;
+  padding-left: 1.4rem;
+  display: grid;
+  gap: 0.15rem;
+  color: var(--color-soft);
+}
+
+.wait-plan li[data-state='done'] {
+  text-decoration: line-through;
+  text-decoration-color: var(--color-vacant);
+}
+
+.wait-plan li[data-state='here'] {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wait-track i {
+    transition: none;
+  }
+}
+
 /* What was put by for later: a row each, the thing itself to press and a small cross to take it off. */
 .list-rows {
   display: grid;
@@ -3826,7 +3884,8 @@ body:has(.shop-floor) .footer .small-print {
   cursor: pointer;
 }
 
-.sizes button:hover:not(:disabled) {
+/* Not the chosen one: it would go white under the pointer that had just chosen it, and only turn yellow when the pointer left. */
+.sizes button:hover:not(:disabled, [aria-checked='true']) {
   background: #fff;
 }
 

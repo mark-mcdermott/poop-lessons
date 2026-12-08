@@ -151,6 +151,8 @@ export const lesson = pgTable(
     status: text('status').$type<LessonStatus>().notNull().default('pending'),
     /** When writing began, so a writer that died can be told from one still at work. */
     writingStartedAt: moment('writing_started_at'),
+    /** How long its writing took, in milliseconds, from being taken to being ready. What a reader waiting for another is told to expect comes from these. */
+    wroteMs: integer('wrote_ms'),
     /** One sentence on what it taught, which the lessons after it are told. */
     takeaway: text('takeaway').notNull().default(''),
     /** Why the last writing of it failed, in the model's or the parser's own words. Null once it is written. For whoever runs the site. */

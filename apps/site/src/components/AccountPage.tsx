@@ -51,7 +51,7 @@ function Entry({ children }: { children: ReactNode }) {
   return (
     <main className="wrap-wide entry">
       <div className="entry-art" aria-hidden="true">
-        <img src="/brand/professor-poo.webp?v=2" width={725} height={900} alt="" />
+        <img src="/brand/professor-poo.svg" width={934} height={1267} alt="" />
         <p className="entry-line">Learn anything, one sitting at a time.</p>
         <ul className="perks">
           <li>

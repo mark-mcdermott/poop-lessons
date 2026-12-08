@@ -1,0 +1,1 @@
+ALTER TABLE "lessons" ADD COLUMN "wrote_ms" integer;
