@@ -5264,3 +5264,12 @@ html[data-theme='dark'] :is(
 main.stack > .lesson-hops[data-where='top'] + .page-head {
   margin-top: calc(0.7rem - var(--gap, 1rem));
 }
+
+/* Words in a row with arrows between them. It is drawn at its own size and only ever made smaller, to fit. */
+.d-links {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  font-family: var(--font-sans);
+}

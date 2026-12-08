@@ -603,6 +603,8 @@ const CHAPTER_QUESTION_GUIDANCE = [
 // and the lessons after it are the going-deeper.
 const FIRST_LESSON_GUIDANCE = [
   '- This is the FIRST lesson, so it is the overview: it answers the course\'s topic as the reader asked it. Its opening is the answer in short. Its one idea is the whole subject in brief: what it is, how it comes about, how big or common it gets, why it matters. Here alone a part that a later lesson explains may be named in a clause ahead of its explanation; that is not a forward reference, it is the map.',
+  '- Its opening also says what KIND of thing the subject is, in words a newcomer already has, and where it came from when that is part of knowing it: who made it or found it, and when. "A transformer is a design for neural networks, published by researchers at Google in 2017" tells somebody what they are learning about; "a transformer weighs every word against every other" alone does not. Say only what is true and well established.',
+  '- If the subject as a whole has a shape that one of the diagrams fits (its parts, its steps, what points to what), this lesson shows it with that diagram.',
 ];
 
 /**

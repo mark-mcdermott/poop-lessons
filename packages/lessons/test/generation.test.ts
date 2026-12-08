@@ -281,6 +281,15 @@ describe('a diagram is what a model says is in it', () => {
     expect(parseDiagram('{"kind":"bars","bars":[{"label":"a","value":-1},{"label":"b","value":2}]}')).toBeNull();
   });
 
+  it('draws arrows between things in a row, and refuses an arrow to nothing', () => {
+    const sentence = { kind: 'links', title: 'What "it" looks to', items: ['The', 'cat', 'sat', 'because', 'it', 'was', 'tired'], links: [{ from: 4, to: 1, strong: true }, { from: 4, to: 6 }] };
+    const drawn = parseDiagram(JSON.stringify(sentence));
+    expect(drawn).toMatchObject({ kind: 'links', items: sentence.items });
+    expect(describeDiagram(drawn!)).toContain('"it" points strongly to "cat"');
+    expect(parseDiagram(JSON.stringify({ ...sentence, links: [{ from: 4, to: 9 }] }))).toBeNull();
+    expect(parseDiagram(JSON.stringify({ ...sentence, links: [{ from: 2, to: 2 }] }))).toBeNull();
+  });
+
   it('cuts a label that runs on, and keeps the diagram', () => {
     const long = 'word '.repeat(60);
     const stack = parseDiagram(JSON.stringify({ kind: 'stack', items: [long, 'short'] }));
