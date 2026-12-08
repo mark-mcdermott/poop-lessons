@@ -217,6 +217,10 @@ export interface LessonView {
   courseTitle: string;
   position: number;
   lessonsTotal: number;
+  /** The lesson before this one in its course, to step back to. Null for the first. */
+  previousLessonId: string | null;
+  /** The lesson after this one, once this one is finished and so the next is open. Null until then, and for the last. */
+  nextLessonId: string | null;
   title: string;
   aim: string;
   status: LessonStatus;

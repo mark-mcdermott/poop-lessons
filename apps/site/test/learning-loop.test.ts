@@ -147,6 +147,8 @@ describe('a course, from topic to review', () => {
   });
 
   it('finishes a lesson once, and the next is written from what went before', async () => {
+    // Until it is finished a lesson leads nowhere: there is none before the first, and the next is still shut.
+    expect(await ready(account, firstId)).toMatchObject({ previousLessonId: null, nextLessonId: null });
     const done = await completeLesson(account, firstId);
     expect(done).toMatchObject({ score: 100, correct: 2, total: 2, xp: 75 + 5, streak: 1, streakGrew: true, nextLessonId: secondId, courseFinished: false });
     expect(done.badges.map((badge) => badge.slug)).toEqual(['first-flush', 'clean-sweep']);
@@ -156,6 +158,9 @@ describe('a course, from topic to review', () => {
 
     const second = await ready(account, secondId);
     expect(second.position).toBe(1);
+    // Finished, the first leads on to the second, and the second back to the first. The second is the last, and not finished, so it leads on to nothing.
+    expect(await ready(account, firstId)).toMatchObject({ previousLessonId: null, nextLessonId: secondId });
+    expect(second).toMatchObject({ previousLessonId: firstId, nextLessonId: null });
     expect(asked[1]).toMatchObject({ position: 1, taught: ['What "One" taught.'], difficulty: 'beginner' });
 
     const me = await getMe(account);

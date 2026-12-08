@@ -543,11 +543,12 @@ export async function getLessonView(account: SignedInUser, lessonUuid: string, r
   const db = await getDb();
   let { lesson: row, course: parent } = await ownedLesson(account, lessonUuid);
   const siblings = await db
-    .select({ id: lesson.id, position: lesson.position })
+    .select({ id: lesson.id, uuid: lesson.uuid, position: lesson.position })
     .from(lesson)
     .where(eq(lesson.courseId, parent.id))
     .orderBy(asc(lesson.position));
   const before = siblings.find((entry) => entry.position === row.position - 1);
+  const after = siblings.find((entry) => entry.position === row.position + 1);
   const done = await db
     .select({ lessonId: lessonProgress.lessonId })
     .from(lessonProgress)
@@ -585,6 +586,9 @@ export async function getLessonView(account: SignedInUser, lessonUuid: string, r
     written: row.position === 0 && completed.size === 0 ? { difficulty: parent.difficulty, depth: parent.depth ?? (await depthOf(account.id)) } : null,
     position: row.position,
     lessonsTotal: siblings.length,
+    previousLessonId: before?.uuid ?? null,
+    // The next lesson is open only once this one is finished, so that is the only time the way to it is given.
+    nextLessonId: after && completed.has(row.id) ? after.uuid : null,
     title: row.title,
     aim: row.aim,
     status: row.status,

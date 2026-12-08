@@ -283,7 +283,29 @@ export function LessonPage({ me, refresh }: Account) {
     );
   }
 
+  // The lessons either side of this one. A phone's lesson is a long way from top to bottom, so the same two links
+  // stand at both ends of it. Going back to a lesson that is finished changes nothing about this one.
+  const hops = (where: 'top' | 'foot') =>
+    lesson.previousLessonId || lesson.nextLessonId ? (
+      <nav className="lesson-hops" data-where={where} aria-label={where === 'top' ? 'Other lessons in this course' : 'Other lessons in this course, again'}>
+        {lesson.previousLessonId ? (
+          <a href={`/learn/?lesson=${lesson.previousLessonId}`} aria-label={`Back to lesson ${lesson.position}`}>
+            <span aria-hidden="true">&larr;</span> Lesson {lesson.position}
+          </a>
+        ) : (
+          <span />
+        )}
+        {lesson.nextLessonId && (
+          <a href={`/learn/?lesson=${lesson.nextLessonId}`} aria-label={`On to lesson ${lesson.position + 2}`}>
+            Lesson {lesson.position + 2} <span aria-hidden="true">&rarr;</span>
+          </a>
+        )}
+      </nav>
+    ) : null;
+
   const heading = (
+    <>
+      {hops('top')}
     <header className="stack page-head" style={{ '--gap': '0.4rem' } as React.CSSProperties}>
       <p className="note">
         <a href={`/course/?id=${lesson.courseId}`}>{lesson.courseTitle}</a>, <span className="together">lesson {lesson.position + 1} of {lesson.lessonsTotal}</span>
@@ -301,6 +323,7 @@ export function LessonPage({ me, refresh }: Account) {
       )}
       {notice && !done && <p className="said">{notice}</p>}
     </header>
+    </>
   );
 
   if (lesson.status === 'failed') {
@@ -487,6 +510,7 @@ export function LessonPage({ me, refresh }: Account) {
               <span>{CHAPTER_TUTOR_INVITE}</span>
             </button>
           ))}
+        {hops('foot')}
       </main>
     );
   }
@@ -593,6 +617,7 @@ export function LessonPage({ me, refresh }: Account) {
           )
         ) : // Nothing where the tutor is kept for Pro alone (no free questions are set): a line about it under every part read as an advert.
         null)}
+      {hops('foot')}
     </main>
   );
 }

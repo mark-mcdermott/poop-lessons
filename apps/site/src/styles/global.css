@@ -5238,3 +5238,29 @@ html[data-theme='dark'] :is(
     width: min(clamp(8.75rem, 40vw, 10.5rem), 100vw - 11.5rem);
   }
 }
+
+/* The lessons either side of the one being read: back at the left, on at the right, at the top of a lesson and again at its foot. */
+.lesson-hops {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.lesson-hops a {
+  text-decoration: underline;
+  white-space: nowrap;
+  /* Room for a thumb without the words growing. */
+  padding-block: 0.35rem;
+  margin-block: -0.35rem;
+}
+
+/* At the top they belong to the heading under them, so they stand close to it and not a whole gap away. */
+.lesson-hops[data-where='top'] + .page-head {
+  margin-top: 0.7rem;
+}
+
+main.stack > .lesson-hops[data-where='top'] + .page-head {
+  margin-top: calc(0.7rem - var(--gap, 1rem));
+}
