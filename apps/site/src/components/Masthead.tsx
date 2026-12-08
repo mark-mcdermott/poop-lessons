@@ -6,6 +6,7 @@ import { focusTopic, START } from '../client/start';
 import { useMe } from '../client/useMe';
 import { Avatar } from './Avatar';
 import { CartButton, CartDrawer } from './CartDrawer';
+import { LookButton } from './LookButton';
 
 export type PageName = 'home' | 'dashboard' | 'courses' | 'course' | 'learn' | 'review' | 'progress' | 'profile' | 'settings' | 'admin' | 'login' | 'account' | 'shop' | 'product' | 'feedback' | 'about' | 'policies' | 'missing' | 'pricing';
 
@@ -190,6 +191,8 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
             </a>
           )}
         </nav>
+        {/* How the page looks is for everybody, in the apps as well. */}
+        <LookButton />
         {/* The cart is the shop's, and there is no shop inside the phone apps. */}
         {!IN_APP && <CartButton />}
         <AccountMenu me={me} page={page} />
@@ -208,6 +211,7 @@ export function Masthead({ me, page }: { me: Me | null | undefined; page: PageNa
         <img src="/brand/logo.svg?v=4" alt="Poop Lessons" width={200} height={67} />
       </a>
       {me === null && <VisitorLinks page={page} />}
+      {me === null && <LookButton />}
       {me === null && !IN_APP && <CartButton />}
       {me === null && !IN_APP && <CartDrawer />}
     </header>

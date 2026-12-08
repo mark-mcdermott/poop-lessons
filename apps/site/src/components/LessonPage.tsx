@@ -280,7 +280,7 @@ export function LessonPage({ me, refresh }: Account) {
   const heading = (
     <header className="stack page-head" style={{ '--gap': '0.4rem' } as React.CSSProperties}>
       <p className="note">
-        <a href={`/course/?id=${lesson.courseId}`}>{lesson.courseTitle}</a>, lesson {lesson.position + 1} of {lesson.lessonsTotal}
+        <a href={`/course/?id=${lesson.courseId}`}>{lesson.courseTitle}</a>, <span className="together">lesson {lesson.position + 1} of {lesson.lessonsTotal}</span>
       </p>
       <h1 style={{ fontSize: 'clamp(1.5rem, 5vw, 2rem)' }}>{lesson.title}</h1>
       {/* A course starts with nothing asked. How it was written is said here, on its first lesson, with a way to change it. */}

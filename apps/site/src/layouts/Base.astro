@@ -22,6 +22,22 @@ const base = import.meta.env.BASE_URL;
     <link rel="icon" type="image/png" sizes="192x192" href={`${base}favicon-192.png`} />
     <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
     <title>{title}</title>
+    <!--
+      How big the words are and whether the page is dark, as this browser last chose (client/look.ts keeps it, under
+      the same name and with the same sizes). It is set here, before anything is drawn, so a dark page is never light
+      for a moment first and the words never jump from one size to another.
+    -->
+    <script is:inline>
+      try {
+        var look = JSON.parse(localStorage.getItem('pooplessons.look'));
+        var size = [90, 100, 112.5, 125, 145][look.size];
+        if (size && size !== 100) document.documentElement.style.fontSize = size + '%';
+        if (look.dark === true) {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#10241f');
+        }
+      } catch {}
+    </script>
   </head>
   <body>
     <slot />

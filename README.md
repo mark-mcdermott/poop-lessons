@@ -120,6 +120,14 @@ it, from a repository secret called `DATABASE_URL`.
 to. [`docs/borrowed.md`](docs/borrowed.md) says what came from Fullstack
 Wolfpack and what was changed on the way.
 
+Text size and dark mode are behind the "Aa" button at the top of every page
+(`components/LookButton.tsx`, `client/look.ts`). The choice is kept in the
+browser, not on the account. Dark mode is the last block of
+`styles/global.css`: it changes the named colours and nothing else, so a new
+colour should be given a name in `@theme` and not written where it is used.
+It has been looked at in a browser with the stand-in model, and not yet on a
+real phone.
+
 ## What has and has not been checked
 
 Checked: the typecheck, 65 unit tests (nine of them run the whole loop
