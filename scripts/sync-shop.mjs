@@ -13,7 +13,7 @@
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cutOut } from './cut-out.mjs';
+import { cutOut, withEdge } from './cut-out.mjs';
 import { loadSiteEnv, printfulClient } from './printful-api.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -165,7 +165,7 @@ export function toCatalogCountries(countries) {
 const saved = new Set();
 
 /** Fetches a picture, saves it beside the site's other files under `name`, and returns its path there. Null when there is none to be had. */
-async function savePicture(url, name, what) {
+async function savePicture(url, name, what, sticker = false) {
   if (!url) return null;
   // A picture that will not come is done without: the shop has the product's own to fall back on.
   const response = await fetch(url, { signal: AbortSignal.timeout(30_000) }).catch((error) => {
@@ -184,10 +184,13 @@ async function savePicture(url, name, what) {
     return null;
   }
   // Every picture is kept the same way: its ground taken off, as a WebP. One that will not be read is done without.
-  const cut = await cutOut(bytes).catch((error) => {
-    console.warn(`sync-shop: the picture for ${what} could not be read: ${error.message}`);
-    return null;
-  });
+  // A sticker's is also given the white edge the real one is cut with, when its artwork has none of its own.
+  const cut = await cutOut(bytes)
+    .then((picture) => (sticker ? withEdge(picture) : picture))
+    .catch((error) => {
+      console.warn(`sync-shop: the picture for ${what} could not be read: ${error.message}`);
+      return null;
+    });
   if (!cut) return null;
   mkdirSync(imageDir, { recursive: true });
   writeFileSync(join(imageDir, `${name}.webp`), cut);
@@ -200,7 +203,7 @@ async function colourPictures({ sync_product: product, sync_variants: variants }
   const pictures = new Map();
   for (const variant of variants.filter((entry) => !entry.is_ignored && entry.color)) {
     if (pictures.has(variant.color)) continue;
-    const kept = await savePicture(pictureOf(product.name, variant), `${product.id}-${slugOf(variant.color)}`, `"${product.name}" in ${variant.color}`);
+    const kept = await savePicture(pictureOf(product.name, variant), `${product.id}-${slugOf(variant.color)}`, `"${product.name}" in ${variant.color}`, shelfOf(product.name) === 'Stickers');
     // Kept even when there is none, so the next variant in this colour is not asked for again.
     pictures.set(variant.color, kept);
   }
@@ -250,7 +253,7 @@ async function main() {
   for (const entry of listed.filter((product) => !product.is_ignored)) {
     const detail = await printful(`/store/products/${entry.id}`);
     const flat = shelfOf(detail.sync_product.name) === 'Stickers' ? designOf(detail.sync_variants.find((variant) => !variant.is_ignored) ?? {}) : null;
-    const picture = await savePicture(flat ?? detail.sync_product.thumbnail_url, String(detail.sync_product.id), `"${detail.sync_product.name}"`);
+    const picture = await savePicture(flat ?? detail.sync_product.thumbnail_url, String(detail.sync_product.id), `"${detail.sync_product.name}"`, flat !== null);
     products.push(
       toCatalogProduct(detail, picture, {
         blank: await blankOf(printful, detail, blanks),

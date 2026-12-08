@@ -106,3 +106,104 @@ export async function cutOut(bytes) {
   const cut = await picture.png().toBuffer();
   return sharp(cut).resize({ width: LARGEST, height: LARGEST, fit: 'inside', withoutEnlargement: true }).webp({ quality: 88 }).toBuffer();
 }
+
+/** The white of the vinyl a sticker is cut from, a touch warm so it sits with the site's paper. */
+const VINYL = { r: 255, g: 253, b: 248 };
+/** How wide the white edge is, as a share of the picture's longer side. */
+const EDGE_SHARE = 0.022;
+/** An outline lighter than this already reads as the sticker's own white edge. */
+const LIGHT = 205;
+
+/**
+ * Gives a picture of a sticker the white edge the real one has.
+ *
+ * A die-cut sticker is printed on white vinyl and cut a little outside its
+ * artwork, so there is a rim of white all round it. The picture kept here is
+ * the artwork with its ground taken off, and for a design with a dark outline
+ * that rim went with the ground: it showed as the bare drawing, and the
+ * shadow the shop lays under a sticker could hardly be seen against it.
+ *
+ * A design whose own outline is already light (it was drawn with its edge)
+ * is left as it is.
+ *
+ * @param {Buffer} bytes a picture with its ground gone, as cutOut leaves it
+ * @returns {Promise<Buffer>} the same as a WebP, with the rim if it had none
+ */
+export async function withEdge(bytes) {
+  const { data, info } = await sharp(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width, height } = info;
+  const solid = (x, y) => x >= 0 && y >= 0 && x < width && y < height && data[(y * width + x) * 4 + 3] > 128;
+
+  // The outline is every solid pixel with nothing beside it. How light it is says whether the edge is there already.
+  const lights = [];
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      if (!solid(x, y) || (solid(x - 1, y) && solid(x + 1, y) && solid(x, y - 1) && solid(x, y + 1))) continue;
+      // A few pixels in from the outline, past where it fades into nothing.
+      const inward = [
+        [x + 4, y],
+        [x - 4, y],
+        [x, y + 4],
+        [x, y - 4],
+      ].find(([px, py]) => solid(px, py) && solid(px + (px - x) / 4, py + (py - y) / 4));
+      if (!inward) continue;
+      const i = (inward[1] * width + inward[0]) * 4;
+      lights.push((data[i] + data[i + 1] + data[i + 2]) / 3);
+    }
+  }
+  if (lights.length === 0) return bytes;
+  lights.sort((one, other) => one - other);
+  if (lights[Math.floor(lights.length / 2)] >= LIGHT) return bytes;
+
+  // The rim is the drawing's own shape grown outward: its alpha, blurred, and made hard again a rim's width out.
+  const rim = Math.max(4, Math.round(Math.max(width, height) * EDGE_SHARE));
+  const pad = rim * 2;
+  const wide = width + pad * 2;
+  const tall = height + pad * 2;
+  const shape = Buffer.alloc(wide * tall);
+  for (let y = 0; y < height; y += 1) for (let x = 0; x < width; x += 1) shape[(y + pad) * wide + x + pad] = data[(y * width + x) * 4 + 3];
+  const blurred = await sharp(shape, { raw: { width: wide, height: tall, channels: 1 } })
+    .blur(rim * 0.75)
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  // However many channels it comes back with, the first is the shape.
+  const soft = (at) => blurred.data[at * blurred.info.channels];
+  const out = Buffer.alloc(wide * tall * 4);
+  for (let y = 0; y < tall; y += 1) {
+    for (let x = 0; x < wide; x += 1) {
+      const at = y * wide + x;
+      // A blurred edge is half there at the edge itself and about a tenth there one rim out. A short ramp keeps the cut smooth.
+      const vinyl = Math.max(0, Math.min(1, (soft(at) / 255 - 0.07) / 0.06));
+      const inside = x >= pad && y >= pad && x < pad + width && y < pad + height;
+      const from = inside ? ((y - pad) * width + (x - pad)) * 4 : -1;
+      const ink = inside ? data[from + 3] / 255 : 0;
+      const to = at * 4;
+      out[to] = Math.round((inside ? data[from] : 0) * ink + VINYL.r * (1 - ink));
+      out[to + 1] = Math.round((inside ? data[from + 1] : 0) * ink + VINYL.g * (1 - ink));
+      out[to + 2] = Math.round((inside ? data[from + 2] : 0) * ink + VINYL.b * (1 - ink));
+      out[to + 3] = Math.round(255 * Math.max(ink, vinyl));
+    }
+  }
+  // Cut back to the sticker itself with a sliver of room, as cutOut leaves any small thing: the room made for the
+  // rim to grow into would otherwise show it smaller than a sticker that came with its edge.
+  let left = wide;
+  let right = -1;
+  let top = tall;
+  let bottom = -1;
+  for (let y = 0; y < tall; y += 1) {
+    for (let x = 0; x < wide; x += 1) {
+      if (out[(y * wide + x) * 4 + 3] < 8) continue;
+      if (x < left) left = x;
+      if (x > right) right = x;
+      if (y < top) top = y;
+      if (y > bottom) bottom = y;
+    }
+  }
+  const room = Math.round(Math.max(right - left, bottom - top) * 0.02);
+  const whole = await sharp(out, { raw: { width: wide, height: tall, channels: 4 } })
+    .extract({ left, top, width: right - left + 1, height: bottom - top + 1 })
+    .extend({ top: room, bottom: room, left: room, right: room, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .png()
+    .toBuffer();
+  return sharp(whole).resize({ width: LARGEST, height: LARGEST, fit: 'inside', withoutEnlargement: true }).webp({ quality: 88 }).toBuffer();
+}

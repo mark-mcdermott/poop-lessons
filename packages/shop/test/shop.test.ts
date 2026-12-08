@@ -10,6 +10,7 @@ import {
   formatPrice,
   priceCart,
   shopIsOpen,
+  sizesOffered,
   subtotalCents,
   type ShopCatalog,
 } from '../src';
@@ -236,5 +237,27 @@ describe('one card for one thing in several sizes', () => {
       ['4″×4″', 600],
       ['5″×5″', 650],
     ]);
+  });
+});
+
+describe('the sizes a page lists', () => {
+  const point = 'Sizes: 2″ × 2″ (5.1 × 5.1 cm), 3″ × 3″ (7.6 × 7.6 cm), 4″ × 4″ (10.2 × 10.2 cm), 5″ × 5″ (12.7 × 12.7 cm), 6″ × 6″ (15.2 × 15.2 cm)';
+
+  it('are the ones the product is sold in, and no others', () => {
+    expect(sizesOffered(point, ['2″×2″', '3″×3″', '4″×4″', '5″×5″'])).toBe('Sizes: 2″ × 2″ (5.1 × 5.1 cm), 3″ × 3″ (7.6 × 7.6 cm), 4″ × 4″ (10.2 × 10.2 cm), 5″ × 5″ (12.7 × 12.7 cm)');
+    expect(sizesOffered(point, ['4″×4″'])).toBe('Sizes: 4″ × 4″ (10.2 × 10.2 cm)');
+  });
+
+  it('leaves alone what is not a list of sizes, or one it cannot match', () => {
+    expect(sizesOffered('Vinyl with matte finish', ['2″×2″'])).toBe('Vinyl with matte finish');
+    expect(sizesOffered(point, ['S', 'M'])).toBe(point);
+  });
+
+  it('lists no size of any sticker in the shop that cannot be bought', () => {
+    for (const product of SHOP.products.filter((each) => each.category === 'Stickers')) {
+      const sold = product.variants.map((variant) => variant.size ?? '');
+      const points = (product.description ?? '').split('\n').map((line) => sizesOffered(line.replace(/^[•\-*]\s*/, ''), sold));
+      expect(points.join(' ')).not.toContain('6″');
+    }
   });
 });

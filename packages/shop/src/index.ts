@@ -237,3 +237,27 @@ export function formatPrice(cents: number): string {
     cents / 100,
   );
 }
+
+/** A size as it is compared: "2″ × 2″" and "2″×2″" are one. */
+const plainSize = (size: string) => size.replace(/\s+/g, '').toLowerCase();
+
+/**
+ * One of the points Printful makes about a blank, with any list of sizes in it
+ * cut down to the sizes this product is sold in. The blank comes in every size
+ * its maker cuts; a product is offered in the ones its owner chose, and a page
+ * that lists a size nobody can pick is promising what the shop will not send.
+ *
+ * Only a point that begins "Sizes:" is touched, and only if something of the
+ * list is left: one whose sizes are written some other way is shown as it came.
+ */
+export function sizesOffered(point: string, sizes: string[]): string {
+  const listed = /^(Sizes?:\s*)(.+)$/i.exec(point);
+  if (!listed) return point;
+  const sold = new Set(sizes.map(plainSize));
+  const kept = listed[2]!.split(/,\s*/).filter((entry) => {
+    // "2″ × 2″ (5.1 × 5.1 cm)": the size is what comes before the bracket.
+    const size = plainSize(entry.split('(')[0]!);
+    return sold.has(size);
+  });
+  return kept.length > 0 ? `${listed[1]}${kept.join(', ')}` : point;
+}
