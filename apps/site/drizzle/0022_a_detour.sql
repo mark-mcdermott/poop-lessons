@@ -1,0 +1,1 @@
+ALTER TABLE "courses" ADD COLUMN "detour" boolean DEFAULT false NOT NULL;

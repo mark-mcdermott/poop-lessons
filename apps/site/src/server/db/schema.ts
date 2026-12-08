@@ -119,6 +119,13 @@ export const course = pgTable(
     scope: text('scope'),
     /** How this course's lessons are written, chosen when it was started. Null follows the account's own choice. */
     depth: text('depth').$type<Depth>(),
+    /**
+     * True for a detour: one short lesson on a term met in the middle of another lesson, taken there and then and
+     * come back from. It is kept as a course of one lesson so that everything a lesson has (its text, its questions,
+     * its review cards) works for it unchanged, but it is not one of the reader's courses: it is not listed with
+     * them, not counted against how many they may have, and finishing it finishes no course.
+     */
+    detour: boolean('detour').notNull().default(false),
     /** True for a course that was started again another way. The first such change costs its reader nothing; a second is a new course like any other. */
     restarted: boolean('restarted').notNull().default(false),
     /** Which model wrote the outline. */

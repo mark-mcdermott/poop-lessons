@@ -46,6 +46,10 @@ export function LessonPage({ me, refresh }: Account) {
   const id = useQuery('lesson');
   // Come to from the list of things to go through again: it opens at its first sheet, not its last.
   const fromTheTop = useQuery('again') !== null;
+  // The lesson a detour was taken from, to go back to. It is only ever used as the name of a lesson in a link: the
+  // server decides whether that lesson is this reader's when the link is followed.
+  const cameFrom = useQuery('back');
+  const back = cameFrom && /^[0-9a-f-]{36}$/i.test(cameFrom) ? `/learn/?lesson=${cameFrom}` : null;
   const [lesson, setLesson] = useState<LessonView | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** True when the lesson was refused because a guest has had a guest's lessons for the day: the way on is an account. */
@@ -286,7 +290,16 @@ export function LessonPage({ me, refresh }: Account) {
   // The lessons either side of this one. A phone's lesson is a long way from top to bottom, so the same two links
   // stand at both ends of it. Going back to a lesson that is finished changes nothing about this one.
   const hops = (where: 'top' | 'foot') =>
-    lesson.previousLessonId || lesson.nextLessonId ? (
+    // A detour has no lessons either side of it. Its one way on is back to the lesson it was taken from.
+    lesson.detour ? (
+      back && (
+        <nav className="lesson-hops" data-where={where} aria-label="Back to your lesson">
+          <a href={back}>
+            <span aria-hidden="true">&larr;</span> Back to your lesson
+          </a>
+        </nav>
+      )
+    ) : lesson.previousLessonId || lesson.nextLessonId ? (
       <nav className="lesson-hops" data-where={where} aria-label={where === 'top' ? 'Other lessons in this course' : 'Other lessons in this course, again'}>
         {lesson.previousLessonId ? (
           <a href={`/learn/?lesson=${lesson.previousLessonId}`} aria-label={`Back to lesson ${lesson.position}`}>
@@ -307,9 +320,13 @@ export function LessonPage({ me, refresh }: Account) {
     <>
       {hops('top')}
     <header className="stack page-head" style={{ '--gap': '0.4rem' } as React.CSSProperties}>
-      <p className="note">
-        <a href={`/course/?id=${lesson.courseId}`}>{lesson.courseTitle}</a>, <span className="together">lesson {lesson.position + 1} of {lesson.lessonsTotal}</span>
-      </p>
+      {lesson.detour ? (
+        <p className="note">A quick detour</p>
+      ) : (
+        <p className="note">
+          <a href={`/course/?id=${lesson.courseId}`}>{lesson.courseTitle}</a>, <span className="together">lesson {lesson.position + 1} of {lesson.lessonsTotal}</span>
+        </p>
+      )}
       <h1 style={{ fontSize: 'clamp(1.5rem, 5vw, 2rem)' }}>{lesson.title}</h1>
       {/* A course starts with nothing asked. How it was written is said here, on its first lesson, with a way to change it. */}
       {!lesson.completed && <WrittenLine lesson={lesson} />}
@@ -413,7 +430,12 @@ export function LessonPage({ me, refresh }: Account) {
           <LessonFeedbackBox lessonId={lesson.id} before={lesson.feedback} admin={me?.admin === true} />
           {/* Carrying on is on the right, where "Next" has been all lesson. Where the two do not fit on a line it goes on top. */}
           <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap-reverse' }}>
-            {done.nextLessonId ? (
+            {lesson.detour ? (
+              // The detour is done: the one thing to do next is go back to what was being read.
+              <a className="button" href={back ?? '/dashboard/'}>
+                {back ? 'Back to your lesson' : 'Back to your courses'}
+              </a>
+            ) : done.nextLessonId ? (
               <>
                 <a className="button quiet" href="/dashboard/">
                   That is enough for now

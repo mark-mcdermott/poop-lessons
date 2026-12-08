@@ -17,6 +17,7 @@ import {
   type CourseSummary,
   type CourseView,
   type CreateCourseRequest,
+  type DetourRequest,
   type RestartCourseRequest,
   type Depth,
   type Difficulty,
@@ -97,7 +98,8 @@ async function loadCourses(userId: number, only?: string): Promise<CourseView[]>
   const rows = await db
     .select()
     .from(course)
-    .where(only ? and(eq(course.userId, userId), eq(course.uuid, only)) : eq(course.userId, userId))
+    // A detour is not one of somebody's courses: it is found when asked for by name and never listed or counted with them.
+    .where(only ? and(eq(course.userId, userId), eq(course.uuid, only)) : and(eq(course.userId, userId), eq(course.detour, false)))
     .orderBy(desc(course.updatedAt), desc(course.id));
   if (rows.length === 0) return [];
   const ids = rows.map((row) => row.id);
@@ -240,6 +242,70 @@ export async function createCourse(
   const first = lessons.find((entry) => entry.position === 0);
   if (first) afterResponse(ensureWritten(first.id), 'Writing a first lesson');
   return summarise(saved, lessons, new Map());
+}
+
+// ---- A detour ------------------------------------------------------------------------
+
+/** How a term is found in a lesson's text: as the words of a link to "term". */
+const marksTerm = (body: string, term: string) => body.toLowerCase().includes(`[${term.toLowerCase()}](term `);
+
+/**
+ * Begins one short lesson on a term met in a lesson, for somebody who cannot
+ * follow the lesson without it, and says which lesson that is. They read it
+ * and come back to where they were.
+ *
+ * The term has to be one the lesson itself marks as a term. That keeps a
+ * detour about the lesson it left, and means this cannot be used to have a
+ * lesson written on anything at all without the plan that would refuse it.
+ *
+ * It is a course of one lesson, flagged so it is never listed or counted as
+ * one. A reader who asks for the same term again, from any lesson, is given
+ * the one they have. Nothing is counted here: the lesson is counted where
+ * every lesson is, when its writing begins.
+ */
+export async function startDetour(account: SignedInUser, lessonUuid: string, asked: DetourRequest): Promise<{ lessonId: string }> {
+  if (!getWriter()) throw new Refused('no_writer', 'Lessons cannot be written yet: the site has no model key.', 503);
+  const { lesson: from, course: parent } = await ownedLesson(account, lessonUuid);
+  const db = await getDb();
+  const parts = await db.select({ body: segment.body }).from(segment).where(eq(segment.lessonId, from.id));
+  const term = asked.term.trim();
+  if (!parts.some((part) => marksTerm(part.body, term))) throw new Refused('not_found', 'That is not a term in this lesson.', 404);
+
+  const had = await db
+    .select({ lessonUuid: lesson.uuid })
+    .from(course)
+    .innerJoin(lesson, eq(lesson.courseId, course.id))
+    .where(and(eq(course.userId, account.id), eq(course.detour, true), sql`lower(${course.topic}) = ${term.toLowerCase()}`))
+    .orderBy(asc(course.id))
+    .limit(1);
+  if (had[0]) return { lessonId: had[0].lessonUuid };
+
+  const [saved] = await db
+    .insert(course)
+    .values({
+      userId: account.id,
+      topic: term,
+      title: term.charAt(0).toUpperCase() + term.slice(1),
+      // A detour is short whatever its reader's courses are: it is an aside, and the lesson they left is waiting.
+      depth: 'quick',
+      difficulty: 'beginner',
+      subject: parent.subject,
+      detour: true,
+    })
+    .returning();
+  if (!saved) throw new Error('The detour was not saved.');
+  const [made] = await db
+    .insert(lesson)
+    .values({
+      courseId: saved.id,
+      position: 0,
+      title: saved.title,
+      aim: `Say what ${term} is, plainly and from the ground up, for somebody who met the term in the middle of a lesson in "${parent.title}" and could not follow without it. It is one short lesson and the whole of what they will read on it: when it ends they should be able to go back and carry on.`,
+    })
+    .returning();
+  if (!made) throw new Error('The detour was not saved.');
+  afterResponse(ensureWritten(made.id), 'Writing a detour');
+  return { lessonId: made.uuid };
 }
 
 // ---- Writing a lesson ---------------------------------------------------------------
@@ -583,9 +649,10 @@ export async function getLessonView(account: SignedInUser, lessonUuid: string, r
     courseTitle: parent.title,
     scope: row.position === 0 ? parent.scope : null,
     // Said with the first lesson while nothing is finished: the one moment the course can still be started again another way.
-    written: row.position === 0 && completed.size === 0 ? { difficulty: parent.difficulty, depth: parent.depth ?? (await depthOf(account.id)) } : null,
+    written: row.position === 0 && completed.size === 0 && !parent.detour ? { difficulty: parent.difficulty, depth: parent.depth ?? (await depthOf(account.id)) } : null,
     position: row.position,
     lessonsTotal: siblings.length,
+    detour: parent.detour,
     previousLessonId: before?.uuid ?? null,
     // The next lesson is open only once this one is finished, so that is the only time the way to it is given.
     nextLessonId: after && completed.has(row.id) ? after.uuid : null,

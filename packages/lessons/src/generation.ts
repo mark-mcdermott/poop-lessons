@@ -552,6 +552,7 @@ const TERM_GUIDANCE = [
   '- The line is one plain sentence of at most 30 words, with no quotation marks inside it. It stands in for the explanation in parentheses, so do not also explain the term in the sentence.',
   '- Only for something that could be a course of its own: a field, a method, an event, a person, a thing with a name. Never for an ordinary word, never for what this lesson is itself explaining (that is taught in full and set in bold), and never for a word to be heard.',
   '- At most three in a lesson, each the first time the term appears.',
+  '- A term the lesson STANDS ON is different from a term in passing. If the reader could not follow this lesson without knowing what it is (a neural network in a lesson on transformers, a gene in a lesson on CRISPR), the one line is not enough and the rule above is turned round: explain it in the text itself, in a plain sentence or two with an example, the first time it appears, as you would to somebody who has never met it. It may still be a link to "term" as well, so they can read more. Never let the understanding of a lesson rest on a line the reader has to touch to see.',
 ];
 
 // Two things a page of words cannot do: say a word aloud, and show a thing

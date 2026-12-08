@@ -57,6 +57,12 @@ export interface LessonWait {
 }
 
 /** How long a line on what a kept topic is may be. */
+/** The longest a term can be for a detour to be asked for on it. A term is a name, not a sentence. */
+export const DETOUR_TERM_MAX_LENGTH = 80;
+/** Asking for a quick lesson on a term met in a lesson. The term must be one that lesson marks as a term. */
+export const detourRequestSchema = z.object({ term: z.string().trim().min(1).max(DETOUR_TERM_MAX_LENGTH) });
+export type DetourRequest = z.infer<typeof detourRequestSchema>;
+
 export const LIST_NOTE_MAX_LENGTH = 300;
 /** How many things one account may have put by at a time. A list longer than this is not being read. */
 export const LIST_LIMIT = 60;
@@ -217,6 +223,8 @@ export interface LessonView {
   courseTitle: string;
   position: number;
   lessonsTotal: number;
+  /** True for a detour: one short lesson on a term met in another lesson. It has no course round it to show. */
+  detour: boolean;
   /** The lesson before this one in its course, to step back to. Null for the first. */
   previousLessonId: string | null;
   /** The lesson after this one, once this one is finished and so the next is open. Null until then, and for the last. */

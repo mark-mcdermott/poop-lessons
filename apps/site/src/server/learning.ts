@@ -96,7 +96,8 @@ export async function learnerStats(userId: number): Promise<LearnerStats & { xp:
     .select({ courseId: lesson.courseId })
     .from(lesson)
     .innerJoin(course, eq(course.id, lesson.courseId))
-    .where(eq(course.userId, userId));
+    // A detour's lesson counts as a lesson read. It is not a course, so finishing it finishes none.
+    .where(and(eq(course.userId, userId), eq(course.detour, false)));
   const size = new Map<number, number>();
   for (const { courseId } of sizes) size.set(courseId, (size.get(courseId) ?? 0) + 1);
   const finished = new Map<number, number>();
@@ -153,7 +154,8 @@ export async function completeLesson(account: SignedInUser, lessonUuid: string, 
     .where(eq(lesson.courseId, parent.id))
     .orderBy(asc(lesson.position));
   const next = siblings.find((entry) => entry.position === row.position + 1);
-  const completion = { score, correct, total: ids.length, nextLessonId: next?.uuid ?? null, courseFinished: !next };
+  // A detour has no next lesson and is no course: finishing it is not finishing one.
+  const completion = { score, correct, total: ids.length, nextLessonId: next?.uuid ?? null, courseFinished: !next && !parent.detour };
 
   if (!first) {
     // Read through again: if it was on the list to come back to, it has been.

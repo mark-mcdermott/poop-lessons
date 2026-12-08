@@ -5172,7 +5172,7 @@ html[data-theme='dark'] :is(
   .tag[data-tone='next'],
   .prose .watch-link,
   .prose .callout[data-kind='try'],
-  .term-keep:not(:disabled),
+  .term-keep:not(:disabled, .quiet),
   .say-button,
   .d-stack li:first-child,
   .d-number,
@@ -5272,4 +5272,19 @@ main.stack > .lesson-hops[data-where='top'] + .page-head {
   height: auto;
   margin-inline: auto;
   font-family: var(--font-sans);
+}
+
+/* On a term's card: the quick lesson first, since it is the way to carry on, and under it a word on what it is. */
+.term-detour {
+  display: grid;
+  justify-items: start;
+  gap: 0.3rem;
+  margin-top: 0.2rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 2px dashed var(--color-crease);
+}
+
+/* With the quick lesson above it, keeping a term for later is the quieter of the two. */
+.term-keep.quiet {
+  background: var(--color-paper);
 }

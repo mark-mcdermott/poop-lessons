@@ -20,6 +20,12 @@ export function Term({ means, name, children }: { means: string; name: string; c
   const [open, setOpen] = useState(false);
   const [kept, setKept] = useState<'no' | 'keeping' | 'yes'>('no');
   const [trouble, setTrouble] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  // A detour is offered from a lesson, about a term of that lesson, and not from inside another detour: one aside
+  // at a time, so the way back is always to the lesson that was being read.
+  const asked = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search);
+  const lessonId = asked?.get('lesson') ?? null;
+  const mayDetour = lessonId !== null && !asked?.has('back');
   const [where, setWhere] = useState<{ top: number; left: number; width: number } | null>(null);
   const word = useRef<HTMLButtonElement>(null);
   const card = useRef<HTMLSpanElement>(null);
@@ -74,6 +80,20 @@ export function Term({ means, name, children }: { means: string; name: string; c
     }
   }
 
+  /** One short lesson on this term, now: it is begun, and the page goes to it with the way back in its address. */
+  async function detour() {
+    if (!lessonId) return;
+    setLeaving(true);
+    setTrouble(null);
+    try {
+      const { lessonId: to } = await api.post<{ lessonId: string }>(`/api/lessons/${lessonId}/detour`, { term: name });
+      window.location.assign(`/learn/?lesson=${to}&back=${lessonId}`);
+    } catch (thrown) {
+      setLeaving(false);
+      setTrouble(said(thrown));
+    }
+  }
+
   return (
     <span className="term">
       <button type="button" className="term-word" ref={word} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
@@ -83,8 +103,16 @@ export function Term({ means, name, children }: { means: string; name: string; c
         <span className="term-card" id={id} ref={card} role="group" aria-label={name} style={where ? { top: where.top, left: where.left, width: where.width } : { visibility: 'hidden' }}>
           <b>{name}</b>
           <span className="term-means">{means}</span>
+          {mayDetour && (
+            <span className="term-detour">
+              <button type="button" className="term-keep" onClick={detour} disabled={leaving}>
+                {leaving ? 'One moment' : 'Quick lesson on this'}
+              </button>
+              <span className="term-said">One short lesson, then straight back here.</span>
+            </span>
+          )}
           <span className="term-ways">
-            <button type="button" className="term-keep" onClick={keep} disabled={kept !== 'no'}>
+            <button type="button" className={mayDetour ? 'term-keep quiet' : 'term-keep'} onClick={keep} disabled={kept !== 'no'}>
               {kept === 'yes' ? 'On your list ✓' : 'Save for later'}
             </button>
             <a href={`https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(name)}`} target="_blank" rel="noopener noreferrer">
