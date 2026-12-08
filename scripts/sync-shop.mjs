@@ -133,7 +133,8 @@ export function toCatalogProduct({ sync_product: product, sync_variants: variant
       }
       const parts = [colours.size > 1 ? variant.color : null, variant.size].filter(Boolean);
       const colourCode = blankVariants.get(variant.variant_id)?.color_code;
-      const picture = variant.color ? more.pictures?.get(variant.color) : null;
+      // A variant's own picture first (a sticker may have artwork of its own at each size), then its colour's.
+      const picture = more.pictures?.get(String(variant.id)) ?? (variant.color ? more.pictures?.get(variant.color) : null);
       return {
         id: String(variant.id),
         catalogVariantId: variant.variant_id,
@@ -201,9 +202,26 @@ async function savePicture(url, name, what, sticker = false) {
 /** A picture for each colour a product comes in: the mock-up of the first variant in that colour. */
 async function colourPictures({ sync_product: product, sync_variants: variants }) {
   const pictures = new Map();
+  const sticker = shelfOf(product.name) === 'Stickers';
+  // A sticker's picture is its artwork, and its sizes need not share one: a small one may drop lettering that
+  // would not be read at that size. So a sticker is kept a picture for each artwork it has, and every variant is
+  // told which is its own. The first keeps the name the colour's picture always had.
+  const byDesign = new Map();
   for (const variant of variants.filter((entry) => !entry.is_ignored && entry.color)) {
+    const from = pictureOf(product.name, variant);
+    if (sticker && from) {
+      if (!byDesign.has(from)) {
+        const first = byDesign.size === 0;
+        const name = first ? `${product.id}-${slugOf(variant.color)}` : `${product.id}-${slugOf(variant.color)}-${slugOf(variant.size ?? String(variant.id))}`;
+        byDesign.set(from, await savePicture(from, name, `"${product.name}" at ${variant.size ?? variant.color}`, true));
+      }
+      const kept = byDesign.get(from);
+      if (kept) pictures.set(String(variant.id), kept);
+      if (!pictures.has(variant.color)) pictures.set(variant.color, kept);
+      continue;
+    }
     if (pictures.has(variant.color)) continue;
-    const kept = await savePicture(pictureOf(product.name, variant), `${product.id}-${slugOf(variant.color)}`, `"${product.name}" in ${variant.color}`, shelfOf(product.name) === 'Stickers');
+    const kept = await savePicture(from, `${product.id}-${slugOf(variant.color)}`, `"${product.name}" in ${variant.color}`, sticker);
     // Kept even when there is none, so the next variant in this colour is not asked for again.
     pictures.set(variant.color, kept);
   }

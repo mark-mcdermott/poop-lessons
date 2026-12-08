@@ -109,6 +109,15 @@ describe('reading a product from Printful', () => {
     expect(product.variants[1]).not.toHaveProperty('colorCode');
   });
 
+  it('gives a variant its own picture where it has one, over its colour's', () => {
+    const pictures = new Map([
+      ['Bone', '/shop/494200338-bone.png'],
+      ['2', '/shop/494200338-bone-m.png'],
+    ]);
+    const product = toCatalogProduct(detail, null, { pictures });
+    expect(product.variants.map((variant) => variant.image)).toEqual(['/shop/494200338-bone.png', '/shop/494200338-bone-m.png']);
+  });
+
   it('reads a size guide as Printful measured it, for the sizes on sale only', () => {
     const answer = {
       size_tables: [
