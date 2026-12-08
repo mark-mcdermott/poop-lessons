@@ -46,4 +46,11 @@ describe('the second look is a fresh look', () => {
     expect(asked).toContain('Too short.');
     expect(asked.match(/<\/answer>/g)).toHaveLength(1);
   });
+
+  it('is told never to ask for what an answer already says, and to set no homework over a right one', () => {
+    const told = buildGradingSystemPrompt();
+    expect(told).toContain('NEVER tell the learner to state, mention or add something their answer already says');
+    expect(told).toContain('A typo, a wrong word ending or a slip of the thumb');
+    expect(told).toContain('do not set them homework');
+  });
 });
