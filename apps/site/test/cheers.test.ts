@@ -26,8 +26,8 @@ describe('what is said over an answer', () => {
     expect([...CHEERS, ...MISSES, ...TWISTS].filter((said) => curse.test(said))).toEqual([]);
   });
 
-  it('keeps each short enough to be a heading', () => {
-    expect([...CHEERS, ...MISSES, ...TWISTS].filter((said) => said.length > 42)).toEqual([]);
+  it('keeps each short enough to be a heading of two lines on a phone, and no more', () => {
+    expect([...CHEERS, ...MISSES, ...TWISTS].filter((said) => said.length > 30)).toEqual([]);
   });
 
   it('picks from the right list', () => {
