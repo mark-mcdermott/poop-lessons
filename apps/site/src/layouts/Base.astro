@@ -1,4 +1,5 @@
 ---
+import Analytics from '@vercel/analytics/astro';
 import '../styles/global.css';
 
 interface Props {
@@ -8,6 +9,10 @@ interface Props {
 
 const { title, description } = Astro.props;
 const base = import.meta.env.BASE_URL;
+// Visits are counted by Vercel, so only a build made on Vercel carries the counter: not a laptop, not a test, and not
+// the phone apps, whose pages are files inside the app with nowhere to send a count. This is a fact about where the
+// site was built, like the adapter in astro.config, and not a setting a request reads.
+const counted = Boolean(process.env.VERCEL) && !import.meta.env.PUBLIC_API_ORIGIN;
 ---
 
 <!doctype html>
@@ -52,5 +57,30 @@ const base = import.meta.env.BASE_URL;
         if (JSON.parse(localStorage.getItem('pooplessons.me'))) document.querySelector('.masthead.checking')?.classList.add('in');
       } catch {}
     </script>
+    {
+      counted && (
+        <>
+          {/*
+            A visit is counted with the page's path and nothing after it. What follows the question mark can name a
+            lesson, a course or a colour picked in the shop, and a count of visits has no use for any of it, so it is
+            cut off here, in the browser, before anything is sent. The counter looks for this function by this name.
+          */}
+          <script is:inline>
+            function webAnalyticsBeforeSend(event) {
+              try {
+                var url = new URL(event.url);
+                url.search = '';
+                url.hash = '';
+                event.url = url.toString();
+              } catch (e) {
+                return null;
+              }
+              return event;
+            }
+          </script>
+          <Analytics />
+        </>
+      )
+    }
   </body>
 </html>
