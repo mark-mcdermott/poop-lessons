@@ -87,7 +87,10 @@ pnpm build
 - `/about/` and `/policies/` carry no motto in either edition: they are the
   pages a store listing links to.
 - Words on a page are the learner's words: lesson, course, review. Buttons
-  say what they do. The bathroom jokes are few, and never in a lesson. A
+  say what they do. The bathroom jokes are few, and never in a lesson.
+  What is said over a right or a wrong answer (`client/cheers.ts`) is the
+  site's own voice and may be silly, with a bathroom pun here and there, but
+  never unkind: it laughs at the miss, not at the person. A
   lesson may use a rude example where its subject really has one (the
   swear word with the sound being taught): that is the subject's humor,
   not the site's.
