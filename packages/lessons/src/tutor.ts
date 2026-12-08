@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { HOUSE_ENGLISH } from './generation';
+import { HOUSE_ENGLISH, UNSCORED_KINDS, type SegmentKind } from './generation';
 
 // The tutor: questions answered about the segment on the screen. The prompt
 // and the contract are here; the call to a model is the server's. From
@@ -58,3 +58,30 @@ export function buildTutorSystemPrompt(context: TutorContext, mode: TutorMode): 
     `\n--- LESSON TEXT ---\n${context.segmentBody}\n--- END ---`,
   ].join(' ');
 }
+
+/**
+ * What the way in to the tutor says under a part of a lesson. It fits what has
+ * just happened there, so it reads as an offer made at the right moment and
+ * not as the same sign on every page: "Stuck?" only speaks to somebody who is
+ * confused, and a good many questions come from curiosity. `missed` is whether
+ * an answer given on this part was not the right one.
+ */
+export function tutorInvite(kind: SegmentKind, missed: boolean): string {
+  // A guess is never marked, so a guess that was off is a surprise and not a mistake.
+  if (missed) return UNSCORED_KINDS.includes(kind) ? 'Surprised? Ask the tutor why' : 'Not sure why? Ask the tutor';
+  switch (kind) {
+    case 'hook':
+      return 'Curious about something? Ask the tutor';
+    case 'mechanism':
+      return 'Want it explained another way?';
+    case 'reveal':
+      return 'Have a follow-up question?';
+    case 'apply':
+      return 'Want another example?';
+    default:
+      return 'Stuck? Ask the tutor';
+  }
+}
+
+/** The same for a lesson read as one chapter, where the tutor is asked about the whole of it. */
+export const CHAPTER_TUTOR_INVITE = 'Have a question about this lesson?';

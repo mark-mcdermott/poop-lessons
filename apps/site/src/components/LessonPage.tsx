@@ -1,4 +1,5 @@
 import type { AnswerResult, LessonCompletion, LessonView, LessonWait, SegmentKind } from '@pooplessons/lessons';
+import { CHAPTER_TUTOR_INVITE, tutorInvite } from '@pooplessons/lessons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError, said } from '../client/api';
 import { LESSON_DONE } from '../brand';
@@ -477,13 +478,13 @@ export function LessonPage({ me, refresh }: Account) {
               <TutorPanel key={first.id} segmentId={first.id} free={freeTutor} />
             </section>
           ) : (
-            <button type="button" className="tutor-ask slip" aria-label="Stuck? Ask the tutor about this lesson" title="Stuck? Ask the tutor" onClick={() => setTutor(true)}>
+            <button type="button" className="tutor-ask slip" onClick={() => setTutor(true)}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="9" />
                 <circle cx="12" cy="12" r="3.6" />
                 <path d="M5.7 5.7l3.7 3.7M14.6 14.6l3.7 3.7M18.3 5.7l-3.7 3.7M9.4 14.6l-3.7 3.7" />
               </svg>
-              <span>Stuck? Ask the tutor about this lesson</span>
+              <span>{CHAPTER_TUTOR_INVITE}</span>
             </button>
           ))}
       </main>
@@ -580,14 +581,14 @@ export function LessonPage({ me, refresh }: Account) {
               <TutorPanel key={segment.id} segmentId={segment.id} free={freeTutor} />
             </section>
           ) : (
-            // Said in words on the first part of a lesson. After that the lifebelt alone is enough, and stays out of the way.
-            <button type="button" className={at === 0 ? 'tutor-ask slip' : 'tutor-ask'} aria-label="Stuck? Ask the tutor about this part" title="Stuck? Ask the tutor" onClick={() => setTutor(true)}>
+            // Said in words under every part, and in words that fit the part: what is offered after a surprise is not what is offered after an explanation.
+            <button type="button" className="tutor-ask slip" onClick={() => setTutor(true)}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="9" />
                 <circle cx="12" cy="12" r="3.6" />
                 <path d="M5.7 5.7l3.7 3.7M14.6 14.6l3.7 3.7M18.3 5.7l-3.7 3.7M9.4 14.6l-3.7 3.7" />
               </svg>
-              {at === 0 && <span>Stuck? Ask the tutor about this part</span>}
+              <span>{tutorInvite(segment.kind, segment.questions.some((question) => results[question.id]?.correct === false))}</span>
             </button>
           )
         ) : // Nothing where the tutor is kept for Pro alone (no free questions are set): a line about it under every part read as an advert.
