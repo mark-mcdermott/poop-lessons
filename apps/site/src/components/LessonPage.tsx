@@ -304,14 +304,15 @@ export function LessonPage({ me, refresh }: Account) {
       <nav className="lesson-hops" data-where={where} aria-label={where === 'top' ? 'Other lessons in this course' : 'Other lessons in this course, again'}>
         {lesson.previousLessonId ? (
           <a href={`/learn/?lesson=${lesson.previousLessonId}`} aria-label={`Back to lesson ${lesson.position}`}>
-            <span aria-hidden="true">&larr;</span> Lesson {lesson.position}
+            <span aria-hidden="true">&larr;</span> {where === 'top' ? 'Back' : `Lesson ${lesson.position}`}
           </a>
         ) : (
-          <span />
+          // At the foot an empty place keeps "on" at the right. At the top they sit together at the right anyway.
+          where === 'foot' && <span />
         )}
         {lesson.nextLessonId && (
           <a href={`/learn/?lesson=${lesson.nextLessonId}`} aria-label={`On to lesson ${lesson.position + 2}`}>
-            Lesson {lesson.position + 2} <span aria-hidden="true">&rarr;</span>
+            {where === 'top' ? 'Next' : `Lesson ${lesson.position + 2}`} <span aria-hidden="true">&rarr;</span>
           </a>
         )}
       </nav>
@@ -319,19 +320,29 @@ export function LessonPage({ me, refresh }: Account) {
 
   const heading = (
     <>
-      {hops('top')}
     <header className="stack page-head" style={{ '--gap': '0.4rem' } as React.CSSProperties}>
-      {/* Which lesson this is, and across from it the timer: small, and out of the way of the reading. */}
+      {/* Two short lines, each with one thing at each end: the course and the timer, then which lesson this is and the
+          way to the ones either side. Kept apart like this they read at a glance on a narrow screen. */}
       <div className="head-row">
         {lesson.detour ? (
           <p className="note">A quick detour</p>
         ) : (
           <p className="note">
-            <a href={`/course/?id=${lesson.courseId}`}>{lesson.courseTitle}</a>, <span className="together">lesson {lesson.position + 1} of {lesson.lessonsTotal}</span>
+            <a href={`/course/?id=${lesson.courseId}`}>{lesson.courseTitle}</a>
           </p>
         )}
         {lesson.status === 'ready' && <SittingTimer />}
       </div>
+      {(!lesson.detour || back) && (
+        <div className="head-row">
+          {!lesson.detour && (
+            <p className="note together">
+              Lesson {lesson.position + 1} of {lesson.lessonsTotal}
+            </p>
+          )}
+          {hops('top')}
+        </div>
+      )}
       <h1 style={{ fontSize: 'clamp(1.5rem, 5vw, 2rem)' }}>{lesson.title}</h1>
       {/* A course starts with nothing asked. How it was written is said here, on its first lesson, with a way to change it. */}
       {!lesson.completed && <WrittenLine lesson={lesson} />}
