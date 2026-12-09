@@ -1,5 +1,7 @@
 import type { CourseSummary } from '@pooplessons/lessons';
-import { useKept } from '../client/kept';
+import { useState } from 'react';
+import { api, said } from '../client/api';
+import { forgetKept, useKept } from '../client/kept';
 import type { Account } from '../client/useMe';
 import { StartCourse } from './StartCourse';
 
@@ -9,6 +11,25 @@ export function CoursesPage(account: Account) {
   // What was listed last time shows at once; the fresh list replaces it when it arrives.
   const { data, error } = useKept<{ courses: CourseSummary[] }>('/api/courses');
   const courses = data?.courses ?? (error ? [] : null);
+
+  const [removing, setRemoving] = useState<string | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+
+  // The same question the course's own page asks, since what goes is the same: the course and what was learned in it.
+  async function remove(course: CourseSummary) {
+    if (!window.confirm(`Remove "${course.title}" and everything you have learned in it? This cannot be undone.`)) return;
+    setRemoving(course.id);
+    setFailed(null);
+    try {
+      await api.remove(`/api/courses/${course.id}`);
+      // The lists that had this course in them are out of date now, and so is the count of courses under way.
+      forgetKept();
+      window.location.reload();
+    } catch (thrown) {
+      setFailed(said(thrown));
+      setRemoving(null);
+    }
+  }
 
   if (!me) return null;
   const none = courses !== null && courses.length === 0;
@@ -60,12 +81,22 @@ export function CoursesPage(account: Account) {
                     &rsaquo;
                   </span>
                 </a>
-                <a className="row-more note" href={`/course/?id=${course.id}`}>
-                  All lessons
-                </a>
+                <span className="row-ends">
+                  <a className="row-more note" href={`/course/?id=${course.id}`}>
+                    All lessons
+                  </a>
+                  <button type="button" className="row-more note" aria-label={`Remove ${course.title}`} onClick={() => remove(course)} disabled={removing !== null}>
+                    {removing === course.id ? 'Removing' : 'Remove'}
+                  </button>
+                </span>
               </li>
             ))}
           </ul>
+          {failed && (
+            <p className="said" data-tone="bad" role="alert">
+              {failed}
+            </p>
+          )}
         </section>
       )}
 
