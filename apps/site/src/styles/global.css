@@ -5256,13 +5256,11 @@ html[data-theme='dark'] :is(
   margin-block: -0.35rem;
 }
 
-/* At the top they belong to the heading under them, so they stand close to it and not a whole gap away. */
-.lesson-hops[data-where='top'] + .page-head {
-  margin-top: 0.7rem;
-}
-
-main.stack > .lesson-hops[data-where='top'] + .page-head {
-  margin-top: calc(0.7rem - var(--gap, 1rem));
+/* At the top they share a line with "Lesson 2 of 8", at its far end and no bigger than it. */
+.head-row .lesson-hops {
+  flex: none;
+  gap: 1.1rem;
+  font-size: 0.9rem;
 }
 
 /* Words in a row with arrows between them. It is drawn at its own size and only ever made smaller, to fit. */
