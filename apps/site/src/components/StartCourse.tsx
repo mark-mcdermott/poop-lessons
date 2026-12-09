@@ -1,4 +1,4 @@
-import { DEFAULT_DEPTH, DEPTHS, TOPIC_MAX_LENGTH, type CourseView, type Depth, type Difficulty } from '@pooplessons/lessons';
+import { DEFAULT_DEPTH, DEPTHS, type CourseView, type Depth, type Difficulty } from '@pooplessons/lessons';
 import { useEffect, useState, type SubmitEvent, useRef } from 'react';
 import { api, ApiError, said } from '../client/api';
 import { beginAsGuest } from '../client/guest';
@@ -9,6 +9,7 @@ import { focusTopic, START } from '../client/start';
 import { timeZoneHere } from '../client/useMe';
 import { writtenFor } from '../client/written';
 import { AuthForm } from './AuthForm';
+import { tidyTopic, TopicBox } from './TopicBox';
 import { WaitBar } from './WaitBar';
 
 /** The topic the box suggests, and takes if nothing is typed. */
@@ -106,7 +107,17 @@ export function StartCourse({
   const [busyNetwork, setBusyNetwork] = useState(false);
   /** Whether the box in front of the page is showing: it is while a course is being planned, or something is wanted. */
   const [showing, setShowing] = useState(false);
-  const topicBox = useRef<HTMLInputElement>(null);
+  const topicBox = useRef<HTMLTextAreaElement>(null);
+  // Changing the topic while its course is being planned. The plan cannot be called back once it is asked for, so
+  // the change waits for it: the course that comes back is started again on the topic that was meant, which costs
+  // its reader nothing more. `made` is that course once it is here; `settle` is told what was decided.
+  const [amending, setAmending] = useState(false);
+  const [amended, setAmended] = useState('');
+  const amendBox = useRef<HTMLTextAreaElement>(null);
+  const amendingNow = useRef(false);
+  const wanted = useRef<string | null>(null);
+  const settle = useRef<((topic: string | null) => void) | null>(null);
+  const made = useRef<CourseView | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const pressedOutside = useRef(false);
   // Set when a topic is waiting for an account: once there is one, the course is planned.
@@ -163,14 +174,18 @@ export function StartCourse({
     void start(asked);
   }
 
+  /** What was decided about the topic while its course was being planned: another topic, or null to keep it. */
+  const decided = (): Promise<string | null> => (amendingNow.current ? new Promise((resolve) => (settle.current = resolve)) : Promise.resolve(wanted.current));
+
   /** Plans a course on a topic, or first asks for somewhere to keep it. */
   async function start(given: string) {
-    const asked = given.trim();
+    const asked = tidyTopic(given);
     setTopic(asked);
     setError(null);
     setWantsAccount(false);
     setShowing(true);
     setBusy(true);
+    wanted.current = null;
     // With no account, begin as a guest if that is open: the course is planned straight away and the account can
     // come later, or never. If it is not open, or the server would not have it, an account is asked for.
     // The page is not told there is somebody here now: it would go off to their dashboard, and the course is still
@@ -185,16 +200,55 @@ export function StartCourse({
       return;
     }
     try {
-      const { course } = await api.post<{ course: CourseView }>('/api/courses', { topic: asked, difficulty, depth, timeZone: timeZoneHere() ?? undefined });
+      // A course planned on the wrong topic and not yet left behind is started again on the right one, not added to.
+      let course = made.current;
+      let on = made.current?.topic ?? asked;
+      if (!course) {
+        ({ course } = await api.post<{ course: CourseView }>('/api/courses', { topic: asked, difficulty, depth, timeZone: timeZoneHere() ?? undefined }));
+        made.current = course;
+        on = asked;
+      }
+      // The topic may have been changed while that was planned, or be about to be: wait to hear which.
+      const instead = made.current && on !== asked ? asked : await decided();
+      if (instead && instead !== on) {
+        setTopic(instead);
+        ({ course } = await api.post<{ course: CourseView }>(`/api/courses/${course.id}/restart`, { difficulty, depth, topic: instead }));
+        made.current = course;
+      }
       window.localStorage.removeItem(PENDING);
       window.localStorage.removeItem(PENDING_DEPTH);
       // The list of courses kept in this browser does not have the new one in it.
       forgetKept();
       window.location.assign(`/learn/?lesson=${course.nextLessonId}`);
     } catch (thrown) {
+      // Nothing was planned and the topic is being changed: what failed was the topic they no longer want.
+      if (!made.current && amendingNow.current) {
+        const instead = await decided();
+        if (instead) return start(instead);
+      }
       setError(thrown instanceof Error ? thrown : new Error(said(thrown)));
       setBusy(false);
     }
+  }
+
+  /** While the plan is on its way: open the box to put the topic right. */
+  function amend() {
+    amendingNow.current = true;
+    setAmended(topic);
+    setAmending(true);
+    window.setTimeout(() => amendBox.current?.focus(), 0);
+  }
+
+  /** The topic was put right, or left as it was (null). Whatever is waiting on that is told. */
+  function settleOn(instead: string | null) {
+    const tidy = instead === null ? null : tidyTopic(instead);
+    const changed = tidy !== null && tidy.length >= 2 && tidy !== topic ? tidy : null;
+    amendingNow.current = false;
+    wanted.current = changed;
+    setAmending(false);
+    if (changed) setTopic(changed);
+    settle.current?.(changed);
+    settle.current = null;
   }
 
   function changeTopic() {
@@ -203,6 +257,8 @@ export function StartCourse({
     setWantsAccount(false);
     setError(null);
     setShowing(false);
+    // A course that was planned and then given up on in this box stays in their courses, where it can be removed.
+    made.current = null;
     topicBox.current?.focus();
   }
 
@@ -213,15 +269,7 @@ export function StartCourse({
   return (
     <>
       <form className="topic-bar" onSubmit={ask} hidden={bare}>
-        <input
-          className="topic-input"
-          ref={topicBox}
-          value={topic}
-          onChange={(event) => setTopic(event.target.value)}
-          maxLength={TOPIC_MAX_LENGTH}
-          placeholder={IN_THE_BOX}
-          aria-label="What do you want to learn?"
-        />
+        <TopicBox box={topicBox} value={topic} onChange={setTopic} onEnter={() => (document.activeElement as HTMLElement | null)?.closest('form')?.requestSubmit()} placeholder={IN_THE_BOX} label="What do you want to learn?" />
         <button className="arrow" type="submit" aria-label="Start learning" disabled={busy}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M4 12h15M13 6l6 6-6 6" />
@@ -240,7 +288,7 @@ export function StartCourse({
               void onLater(kept).then(() => setTopic(''));
             }}
           >
-            Save &ldquo;{topic.trim()}&rdquo; for later
+            Save &ldquo;{topic.trim().length > 60 ? `${topic.trim().slice(0, 57)}...` : topic.trim()}&rdquo; for later
           </button>
         </p>
       )}
@@ -297,6 +345,35 @@ export function StartCourse({
               <p className="note" style={{ textAlign: 'center', margin: 0 }}>
                 {writtenFor(difficulty, depth)} You can change that when it opens.
               </p>
+            )}
+            {/* Sent too soon, or mangled by a phone's spelling: it can be put right now, while the plan is on its way. */}
+            {busy && !amending && (
+              <p className="note" style={{ textAlign: 'center', margin: 0 }}>
+                Not what you meant?{' '}
+                <button type="button" className="textlink" onClick={amend}>
+                  Change the topic
+                </button>
+              </p>
+            )}
+            {busy && amending && (
+              <form
+                className="stack amend"
+                style={{ '--gap': '0.7rem' } as React.CSSProperties}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  settleOn(amended);
+                }}
+              >
+                <TopicBox box={amendBox} value={amended} onChange={setAmended} onEnter={() => settleOn(amended)} label="What you meant to ask for" />
+                <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+                  <button className="button sunny" type="submit" disabled={tidyTopic(amended).length < 2}>
+                    Use this instead
+                  </button>
+                  <button className="button quiet" type="button" onClick={() => settleOn(null)}>
+                    Leave it as it was
+                  </button>
+                </div>
+              </form>
             )}
             {error && (
               <p className="said" data-tone="bad" role="alert">

@@ -188,7 +188,7 @@ describe('a course started with nothing asked', () => {
     expect(await getMe(who)).toMatchObject({ knows: 'beginner', depth: 'fuller' });
     const made = await createCourse(who, { topic: 'bread', difficulty: 'beginner' }, 'free', 'here');
     const first = await written(who, made.lessons[0]!.id);
-    expect(first.written).toEqual({ difficulty: 'beginner', depth: 'fuller' });
+    expect(first.written).toEqual({ difficulty: 'beginner', depth: 'fuller', topic: 'bread' });
     const db = await getDb();
     const [row] = await db.select().from(lesson).where(eq(lesson.uuid, first.id));
     await db.insert(lessonProgress).values({ userId: who.id, lessonId: row!.id, score: 100 });
@@ -206,13 +206,23 @@ describe('a course started with nothing asked', () => {
     await written(who, made.lessons[0]!.id);
     const again = await restartCourse(who, made.id, { difficulty: 'advanced', depth: 'fuller' }, 'free', 'here');
     const first = await written(who, again.lessons[0]!.id);
-    expect(first.written).toEqual({ difficulty: 'advanced', depth: 'fuller' });
+    expect(first.written).toEqual({ difficulty: 'advanced', depth: 'fuller', topic: 'bread' });
     // One course, the new one: the old went with its lesson.
     const kept = await listCourses(who);
     expect(kept.map((one) => [one.id, one.topic, one.difficulty])).toEqual([[again.id, 'bread', 'advanced']]);
     // Changing their mind a second time is a new course like any other, and today's is used.
     await expect(restartCourse(who, again.id, { difficulty: 'beginner', depth: 'quick' }, 'free', 'here')).rejects.toMatchObject({ code: 'guest_limit' });
     expect(await listCourses(who)).toHaveLength(1);
+  });
+
+  it('can have its topic put right in the same way, and that is not a second course either', async () => {
+    await setGuestLimits({ ...OPEN, coursesPerDay: 1, coursesPerIpPerDay: 1 });
+    const { who } = await begin('203.0.113.77');
+    const made = await createCourse(who, { topic: 'bred', difficulty: 'beginner' }, 'free', 'here');
+    const again = await restartCourse(who, made.id, { difficulty: 'beginner', depth: 'fuller', topic: 'How bread rises' }, 'free', 'here');
+    // One course, on what was meant: the mistyped one is gone.
+    expect((await listCourses(who)).map((one) => [one.id, one.topic])).toEqual([[again.id, 'How bread rises']]);
+    expect((await written(who, again.lessons[0]!.id)).written).toMatchObject({ topic: 'How bread rises' });
   });
 
   it('cannot be started again once a lesson is finished, or by anybody but its reader', async () => {

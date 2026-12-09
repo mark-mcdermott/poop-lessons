@@ -27,7 +27,11 @@ export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
 };
 
 /** The longest topic taken. It is one line somebody typed, not an essay. */
-export const TOPIC_MAX_LENGTH = 120;
+/**
+ * The longest a topic may be. Most are four words. This is room for the one that needs saying at length: the subject
+ * and what its reader wants from it, in their own words. The plan gives it a short title either way.
+ */
+export const TOPIC_MAX_LENGTH = 500;
 
 // ---- What a lesson is made of -------------------------------------------------
 
@@ -443,6 +447,7 @@ export function buildOutlinePrompt(request: OutlineRequest): string {
     'Teach what somebody who typed this topic most likely wants to come away with. For a practical topic (a skill, how to make or do something, ways to earn or save) that means things they can actually do, shown with real examples. Do NOT spend a lesson on what the topic\'s name means, or on drawing a line around what does and does not "count" as it.',
     'For each lesson give a "title" (short, specific and plain: what the lesson is about, never a pun or a teaser, never "Introduction") and an "aim": one sentence saying what the reader will be able to explain or do afterward.',
     'Also give the course a "title" (the topic, tidied into a few words) and a "blurb" (one plain sentence on what the course covers).',
+    'The topic may run to several sentences: a subject, and what the reader wants from it (what to dwell on, what to leave out, what they know already). Plan the course they describe, and follow what they ask for where it can be taught. The "title" is still the SUBJECT in a few words, eight at most, and never their sentences repeated back.',
     `And a "subject": the one of these it best comes under, exactly as written: ${SUBJECTS.join(', ')}. Use "general" only when none of the others fits.`,
     ...ONE_SITTING_GUIDANCE,
     ...(request.units ? [UNITS_GUIDANCE[request.units]] : []),

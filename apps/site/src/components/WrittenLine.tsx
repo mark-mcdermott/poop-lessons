@@ -4,6 +4,7 @@ import { api, said } from '../client/api';
 import { forgetKept } from '../client/kept';
 import { writtenFor } from '../client/written';
 import { LEVEL_MEANS, Pick } from './StartCourse';
+import { tidyTopic, TopicBox } from './TopicBox';
 
 /**
  * A quiet line on a course's first lesson saying how the course was written,
@@ -17,6 +18,8 @@ export function WrittenLine({ lesson }: { lesson: LessonView }) {
   const [open, setOpen] = useState(false);
   const [difficulty, setDifficulty] = useState<Difficulty>(was?.difficulty ?? 'beginner');
   const [depth, setDepth] = useState<Depth>(was?.depth ?? DEFAULT_DEPTH);
+  const [topic, setTopic] = useState(was?.topic ?? '');
+  const topicBox = useRef<HTMLTextAreaElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -29,13 +32,15 @@ export function WrittenLine({ lesson }: { lesson: LessonView }) {
   }, [open]);
 
   if (!was) return null;
-  const same = difficulty === was.difficulty && depth === was.depth;
+  const asked = tidyTopic(topic);
+  // Nothing to do until something differs. A topic too short to be one cannot be sent.
+  const same = (difficulty === was.difficulty && depth === was.depth && asked === was.topic) || asked.length < 2;
 
   async function again() {
     setBusy(true);
     setError(null);
     try {
-      const { course } = await api.post<{ course: CourseView }>(`/api/courses/${lesson.courseId}/restart`, { difficulty, depth });
+      const { course } = await api.post<{ course: CourseView }>(`/api/courses/${lesson.courseId}/restart`, { difficulty, depth, ...(asked !== was?.topic ? { topic: asked } : {}) });
       // The course this browser remembers is gone, and a new one stands in its place.
       forgetKept();
       window.location.assign(`/learn/?lesson=${course.nextLessonId}`);
@@ -53,7 +58,7 @@ export function WrittenLine({ lesson }: { lesson: LessonView }) {
           Change
         </button>
       </p>
-      <dialog className="ask" ref={dialog} aria-label="Change how this course is written" onCancel={(event) => busy && event.preventDefault()} onClose={() => !busy && setOpen(false)}>
+      <dialog className="ask" ref={dialog} aria-label="Change this course" onCancel={(event) => busy && event.preventDefault()} onClose={() => !busy && setOpen(false)}>
         {!busy && (
           <button type="button" className="ask-shut" aria-label="Close" onClick={() => setOpen(false)}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
@@ -62,7 +67,11 @@ export function WrittenLine({ lesson }: { lesson: LessonView }) {
           </button>
         )}
         <div className="stack" style={{ '--gap': '1.3rem' } as React.CSSProperties}>
-          <h2 className="form-title">Write it another way</h2>
+          <h2 className="form-title">Change this course</h2>
+          <label className="pick" style={{ display: 'grid', gap: '0.5rem' }}>
+            <span className="legend">What you asked for</span>
+            <TopicBox box={topicBox} value={topic} onChange={setTopic} label="What you asked for" disabled={busy} />
+          </label>
           <Pick title="How much of this do you know already?" choices={DIFFICULTIES} label={DIFFICULTY_LABEL} means={LEVEL_MEANS} value={difficulty} busy={busy} onPick={setDifficulty} />
           <Pick title="How should the lessons read?" choices={DEPTHS} label={DEPTH_LABEL} means={DEPTH_MEANS} value={depth} busy={busy} onPick={setDepth} />
           {error && (
@@ -77,7 +86,7 @@ export function WrittenLine({ lesson }: { lesson: LessonView }) {
           ) : (
             <>
               <button className="button sunny" type="button" disabled={same} onClick={() => void again()}>
-                Start it again this way
+                Start it again like this
               </button>
               <p className="note" style={{ margin: 0 }}>
                 The course is planned again from the start, and this lesson is written again. To have every new course start this way, say so in{' '}

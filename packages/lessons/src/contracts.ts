@@ -22,7 +22,12 @@ export const createCourseRequestSchema = z.object({
 });
 
 /** Starting a course again, written another way: for how much its reader knows, and how they like to read. */
-export const restartCourseRequestSchema = z.object({ difficulty: z.enum(DIFFICULTIES), depth: z.enum(DEPTHS) });
+export const restartCourseRequestSchema = z.object({
+  difficulty: z.enum(DIFFICULTIES),
+  depth: z.enum(DEPTHS),
+  /** The topic put another way, for somebody who mistyped it or sent it too soon. Left out, the course keeps the one it had. */
+  topic: z.string().trim().min(2).max(TOPIC_MAX_LENGTH).optional(),
+});
 export type RestartCourseRequest = z.infer<typeof restartCourseRequestSchema>;
 
 /** What an account can choose about its lessons. */
@@ -244,7 +249,7 @@ export interface LessonView {
    * How the course is written, given with its first lesson while nothing in the course is finished: the one moment
    * it can still be started again another way. Null from then on.
    */
-  written: { difficulty: Difficulty; depth: Depth } | null;
+  written: { difficulty: Difficulty; depth: Depth; topic: string } | null;
   /** Said to the learner when this lesson was pitched up or down from the last answers. */
   pacingReason: string | null;
   /** Why the lesson was not written, when it was not and the reader runs the site. Null to anybody else. */

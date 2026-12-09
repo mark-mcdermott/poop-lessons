@@ -7,7 +7,7 @@ export const START = '#start';
  * left as it was, and lit for a moment so it is seen. It says whether there was a box to go to.
  */
 export function focusTopic(): boolean {
-  const box = document.querySelector<HTMLInputElement>('.topic-bar:not([hidden]) .topic-input');
+  const box = document.querySelector<HTMLTextAreaElement>('.topic-bar:not([hidden]) .topic-input');
   if (!box) return false;
   // The page moves only if the box is not all in sight. Where it is, it and its arrow stay exactly where they are.
   const place = box.getBoundingClientRect();

@@ -379,7 +379,8 @@ const RESTART_WINDOW_MS = 10 * 60 * 1000;
  * Starts a course again from its plan, pitched and written another way: for
  * somebody who took what was offered and then thought better of it. Only
  * while nothing in it is finished, since after that there is something to
- * lose. The topic is the one they typed.
+ * lose. The topic is the one they typed, unless they give it again: a slip
+ * of the thumb is put right the same way.
  */
 export async function restartCourse(account: SignedInUser, courseUuid: string, asked: RestartCourseRequest, tier: Tier, address: string | null = null): Promise<CourseView> {
   const db = await getDb();
@@ -392,7 +393,8 @@ export async function restartCourse(account: SignedInUser, courseUuid: string, a
     .where(and(eq(lesson.courseId, old.id), eq(lessonProgress.userId, account.id)))
     .limit(1);
   if (done) throw new Refused('too_late', 'You have finished a lesson in this course, so it stays as it is. Start a new course to have it written another way.', 409);
-  return createCourse(account, { topic: old.topic, difficulty: asked.difficulty, depth: asked.depth }, tier, address, old);
+  // The topic too, when it is given: a slip of the thumb or a thought finished too late is put right the same way.
+  return createCourse(account, { topic: asked.topic ?? old.topic, difficulty: asked.difficulty, depth: asked.depth }, tier, address, old);
 }
 
 /** How much of a new topic an account usually knows already: what a new course starts out pitched at. */
@@ -649,7 +651,7 @@ export async function getLessonView(account: SignedInUser, lessonUuid: string, r
     courseTitle: parent.title,
     scope: row.position === 0 ? parent.scope : null,
     // Said with the first lesson while nothing is finished: the one moment the course can still be started again another way.
-    written: row.position === 0 && completed.size === 0 && !parent.detour ? { difficulty: parent.difficulty, depth: parent.depth ?? (await depthOf(account.id)) } : null,
+    written: row.position === 0 && completed.size === 0 && !parent.detour ? { difficulty: parent.difficulty, depth: parent.depth ?? (await depthOf(account.id)), topic: parent.topic } : null,
     position: row.position,
     lessonsTotal: siblings.length,
     detour: parent.detour,

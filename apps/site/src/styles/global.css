@@ -5288,3 +5288,50 @@ main.stack > .lesson-hops[data-where='top'] + .page-head {
 .term-keep.quiet {
   background: var(--color-paper);
 }
+
+/* ---- A topic box that grows ------------------------------------------------ */
+
+/* The box and, when there is something to say about its room, a line under it. */
+.topic-box {
+  display: grid;
+  gap: 0.35rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* One line until more is typed, then as tall as what is in it, up to about four lines. It is sized by the page as it is typed in. */
+textarea.topic-input {
+  display: block;
+  resize: none;
+  overflow-y: auto;
+  line-height: 1.3;
+  max-height: calc(1.3em * 4.2 + 1.9rem + 4px);
+  /* A long word, or an address pasted in, breaks and does not push the box wide. */
+  overflow-wrap: anywhere;
+}
+
+/* The arrow keeps the height of one line and stays at the top, beside where the typing began, however tall the box grows. */
+.topic-bar {
+  align-items: flex-start;
+}
+
+.topic-bar .arrow {
+  height: calc(clamp(1.15rem, 2.7vw, 1.5rem) * 1.3 + 1.9rem + 4px);
+}
+
+.topic-left {
+  margin: 0;
+  text-align: left;
+}
+
+/* In a box in front of the page it is a field among others, not the front page's one big question. */
+.ask .topic-input {
+  font-size: 1.05rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 14px;
+  max-height: calc(1.3em * 6.2 + 1.4rem + 4px);
+}
+
+.ask .legend {
+  font-weight: 700;
+}
