@@ -13,6 +13,7 @@ import { Question, type Given } from './Question';
 import { StartCourse } from './StartCourse';
 import { TutorPanel, type FreeTutor } from './TutorPanel';
 import { WaitBar } from './WaitBar';
+import { SittingTimer } from './SittingTimer';
 import { WrittenLine } from './WrittenLine';
 
 /** How often the page asks after a lesson that is still being written. */
@@ -320,13 +321,17 @@ export function LessonPage({ me, refresh }: Account) {
     <>
       {hops('top')}
     <header className="stack page-head" style={{ '--gap': '0.4rem' } as React.CSSProperties}>
-      {lesson.detour ? (
-        <p className="note">A quick detour</p>
-      ) : (
-        <p className="note">
-          <a href={`/course/?id=${lesson.courseId}`}>{lesson.courseTitle}</a>, <span className="together">lesson {lesson.position + 1} of {lesson.lessonsTotal}</span>
-        </p>
-      )}
+      {/* Which lesson this is, and across from it the timer: small, and out of the way of the reading. */}
+      <div className="head-row">
+        {lesson.detour ? (
+          <p className="note">A quick detour</p>
+        ) : (
+          <p className="note">
+            <a href={`/course/?id=${lesson.courseId}`}>{lesson.courseTitle}</a>, <span className="together">lesson {lesson.position + 1} of {lesson.lessonsTotal}</span>
+          </p>
+        )}
+        {lesson.status === 'ready' && <SittingTimer />}
+      </div>
       <h1 style={{ fontSize: 'clamp(1.5rem, 5vw, 2rem)' }}>{lesson.title}</h1>
       {/* A course starts with nothing asked. How it was written is said here, on its first lesson, with a way to change it. */}
       {!lesson.completed && <WrittenLine lesson={lesson} />}

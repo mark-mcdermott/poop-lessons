@@ -5335,3 +5335,179 @@ textarea.topic-input {
 .ask .legend {
   font-weight: 700;
 }
+
+/* A lesson's first line: which lesson it is, and across from it the timer. */
+.head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.head-row > .note {
+  margin: 0;
+  min-width: 0;
+}
+
+/* The sitting timer: a ring that fills, small enough to forget about until it is wanted. */
+.sitting {
+  position: relative;
+  flex: none;
+}
+
+.sitting-button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  /* A thumb's worth of button round a small ring, without pushing the lines near it apart. */
+  margin: -0.65rem -0.5rem -0.65rem 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--color-soft);
+  cursor: pointer;
+}
+
+.sitting-button:hover,
+.sitting[data-open='true'] .sitting-button {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.sitting-button circle,
+.sitting-button path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sitting-hands {
+  stroke-width: 2;
+}
+
+.sitting[data-on='true'] .sitting-button .sitting-track {
+  opacity: 0.3;
+}
+
+.sitting-button .sitting-gone {
+  stroke: var(--color-ink);
+  transition: stroke-dasharray 1s linear;
+}
+
+.sitting[data-over='true'] .sitting-button .sitting-gone {
+  stroke: var(--color-tick);
+}
+
+.sitting-sheet {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.9rem);
+  right: -0.5rem;
+  box-sizing: border-box;
+  width: 17rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.85rem 0.85rem;
+  background: var(--color-paper);
+  border: 2.5px solid var(--color-ink);
+  border-radius: 14px;
+  box-shadow: 0 6px 0 rgb(57 36 23 / 0.16);
+  color: var(--color-ink);
+  font-size: 1rem;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.sitting-sheet[hidden] {
+  display: none;
+}
+
+.page-head .sitting-title {
+  margin: 0 0 0.5rem;
+  font-weight: 800;
+}
+
+.sitting-lengths {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.35rem;
+}
+
+.sitting-lengths button {
+  padding: 0.5rem 0;
+  border: 2px solid var(--color-ink);
+  border-radius: 10px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sitting-lengths button[aria-pressed='true'] {
+  background: var(--color-yellow);
+  color: var(--color-on-bright);
+}
+
+.page-head .sitting-word {
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+  color: var(--color-soft);
+}
+
+/* Time is up: said along the bottom of the screen, clear of whatever is being read or typed. */
+.sitting-up {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  box-sizing: border-box;
+  width: min(34rem, calc(100vw - 2rem));
+  padding: 0.85rem 1rem;
+  background: var(--color-paper);
+  border: 2.5px solid var(--color-ink);
+  border-radius: 14px;
+  box-shadow: 0 6px 0 rgb(57 36 23 / 0.16);
+  color: var(--color-ink);
+  font-size: 1rem;
+}
+
+.page-head .sitting-up p {
+  margin: 0 0 0.65rem;
+  font-weight: 700;
+}
+
+.sitting-up > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sitting-up .button {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+/* With room to spare it sits in the corner, clear of the lesson and its buttons. */
+@media (min-width: 64rem) {
+  .sitting-up {
+    left: auto;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    translate: none;
+    width: 21rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sitting-button .sitting-gone {
+    transition: none;
+  }
+}
