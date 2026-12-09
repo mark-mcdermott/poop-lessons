@@ -1032,13 +1032,39 @@ body > main {
   white-space: nowrap;
 }
 
+/* What can be done with a course besides opening it: see all of it, or remove it. */
+.row-ends {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+button.row-more {
+  background: none;
+  color: var(--color-soft);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button.row-more:hover {
+  color: var(--color-ink);
+}
+
+button.row-more:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
 @media (max-width: 719px) {
   .course-rows.long li {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .row-more {
+  .row-ends {
     justify-self: end;
+  }
+
+  .row-more {
     padding-top: 0 !important;
   }
 }
