@@ -22,6 +22,7 @@
     "db:generate": "pnpm --filter @pooplessons/site db:generate",
     "db:migrate": "pnpm --filter @pooplessons/site db:migrate",
     "fake:shop": "node scripts/fake-shop.mjs",
+    "sample:course": "vitest run --config vitest.sample.config.ts",
     "shop:sync": "node scripts/sync-shop.mjs",
     "shop:webhook": "node scripts/register-printful-webhook.mjs",
     "check:clean": "node scripts/check-clean.mjs",
