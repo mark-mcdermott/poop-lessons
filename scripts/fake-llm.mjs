@@ -112,7 +112,7 @@ function lesson(prompt) {
       {
         title: 'One example, start to finish',
         type: 'mechanism',
-        body: `Take a single, ordinary case of ${course}.\n\nFirst there is a starting state. Then one thing changes. That change causes the next thing, and only then does the effect you can see turn up.\n\n> This is filler from the fake model. A real model writes a real explanation here.\n\nThe order matters: *cause, then effect*. Swap them and the story stops making sense.\n\n> **The obvious question:** So what happens if nothing changes? Nothing does. This is filler from the fake model: a real one asks what a newcomer would ask, and answers it straight.\n\n> **Weird but true:** The fake model has no true stories to tell. A real one tells one that is on the record, and says how it is known.`,
+        body: `Take a single, ordinary case of ${course}.\n\nFirst there is a starting state. Then one thing changes. That change causes the next thing, and only then does the effect you can see turn up.\n\n> This is filler from the fake model. A real model writes a real explanation here.\n\nThe order matters: *cause, then effect*. Swap them and the story stops making sense.${asides(prompt)}`,
         questions: [],
       },
       { title: 'Your guess', type: 'predict', body: 'Now change the starting state and leave everything else alone.', questions: [mcq('What happens to the effect?', 'It changes, because its cause changed')] },
@@ -159,6 +159,13 @@ function suggestions(prompt) {
   const studied = [...prompt.matchAll(/^- (.+?) \(asked for as/gm)].map((found) => found[1]);
   const made = studied.flatMap((title) => [`More ${title.toLowerCase()}`, `${title} in practice`, `Beyond ${title.toLowerCase()}`]);
   return { topics: made.slice(0, 8) };
+}
+
+/** The two asides the prompt points this lesson at, as boxes of filler, so the boxes change from lesson to lesson here as they do for real. */
+function asides(prompt) {
+  const pointed = /reach first for "([^"]+)" and "([^"]+)"/.exec(prompt);
+  const kinds = pointed ? [pointed[1], pointed[2]] : ['The obvious question', 'Weird but true'];
+  return kinds.map((kind) => `\n\n> **${kind}:** This is filler from the fake model. A real one writes a true "${kind.toLowerCase()}" box here.`).join('');
 }
 
 function reply(body) {

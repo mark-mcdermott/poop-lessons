@@ -23,6 +23,13 @@ const CALLOUTS: [RegExp, string][] = [
   // The two asides: what a newcomer would ask at that point, and the true thing worth repeating.
   [/^\s*the obvious question\b/i, 'question'],
   [/^\s*weird but true\b/i, 'weird'],
+  // The other asides. Each has a colour of its own, so a course's lessons do not all look alike.
+  [/^\s*common mix-?up\b/i, 'mixup'],
+  [/^\s*in plain words\b/i, 'plain'],
+  [/^\s*picture this\b/i, 'picture'],
+  [/^\s*where you(['’]ve| have) seen it\b/i, 'seen'],
+  [/^\s*who figured (this|it) out\b/i, 'who'],
+  [/^\s*by the numbers\b/i, 'numbers'],
   // Something for the reader to do then and there, with nothing but themselves.
   [/^\s*try (it|this)\b/i, 'try'],
   // Something to go and see or hear: its words are what to look for, and the box has a way to look.

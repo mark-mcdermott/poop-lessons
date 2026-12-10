@@ -37,6 +37,13 @@
   --color-butter-edge: #e9c46c;
   --color-butter-hover: #f6dc9c;
   --color-sky-wash: #e4eefb;
+  /* The other asides' boxes: pale enough to read on, and each plainly its own. */
+  --color-lilac-wash: #ebe3fa;
+  --color-peach-wash: #fde3c8;
+  --color-teal-wash: #d3efee;
+  --color-rose-wash: #fbdde8;
+  --color-sand-wash: #efe6d2;
+  --color-lime-wash: #e6f2c4;
   --color-flash: #fff0bd;
   --color-tick: #1c8a3e;
   --color-blank: rgb(255 255 255 / 0.75);
@@ -2408,6 +2415,31 @@ a.outline-row:hover h3 {
 
 .prose .callout[data-kind='weird'] {
   background: var(--color-butter-deep);
+}
+
+/* The other asides, a colour each. */
+.prose .callout[data-kind='mixup'] {
+  background: var(--color-rose-wash);
+}
+
+.prose .callout[data-kind='plain'] {
+  background: var(--color-sand-wash);
+}
+
+.prose .callout[data-kind='picture'] {
+  background: var(--color-lilac-wash);
+}
+
+.prose .callout[data-kind='seen'] {
+  background: var(--color-teal-wash);
+}
+
+.prose .callout[data-kind='who'] {
+  background: var(--color-peach-wash);
+}
+
+.prose .callout[data-kind='numbers'] {
+  background: var(--color-lime-wash);
 }
 
 /* Something to go and see or hear, with the way to find it under it. */
@@ -5179,6 +5211,12 @@ html[data-theme='dark'] {
   --color-butter-edge: #8a6f2a;
   --color-butter-hover: #63511f;
   --color-sky-wash: #24344a;
+  --color-lilac-wash: #352a52;
+  --color-peach-wash: #55351a;
+  --color-teal-wash: #173f40;
+  --color-rose-wash: #4c2436;
+  --color-sand-wash: #3f3828;
+  --color-lime-wash: #33421a;
   --color-flash: #6b5a22;
   --color-tick: #74d6a8;
   --color-blank: rgb(255 255 255 / 0.14);

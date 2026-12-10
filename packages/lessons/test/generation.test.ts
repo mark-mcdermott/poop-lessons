@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ASIDES,
+  asidesFor,
   buildAppealSystemPrompt,
   buildGradingSystemPrompt,
   buildLessonPrompt,
@@ -408,8 +410,35 @@ describe('a lesson answers what was asked, for an adult, and leaves something wo
       expect(prompt).toContain('NEVER invent one');
       expect(prompt).toContain('no puns, no wordplay, no teasers');
     }
-    expect(lesson(1)).toContain('Never more than one of each.');
-    expect(lesson(1, 'deep')).toContain('Never more than two of each.');
+    expect(lesson(1)).toContain('Never more than one of any one kind.');
+    expect(lesson(1, 'deep')).toContain('Never more than two of any one kind.');
+  });
+
+  it('offers eight kinds of aside, each with its name as the box opens', () => {
+    expect(ASIDES).toHaveLength(8);
+    for (const aside of ASIDES) expect(lesson(1)).toContain(`"> **${aside.name}:** ..."`);
+  });
+
+  it('points each lesson of a course at a different pair of asides', () => {
+    const pairs = [0, 1, 2, 3].map((position) => asidesFor('How black holes work', position));
+    // Four lessons running use all eight kinds between them, so no two lessons side by side share one.
+    expect(new Set(pairs.flat()).size).toBe(8);
+    expect(asidesFor('How black holes work', 4)).toEqual(pairs[0]);
+    for (const [first, second] of pairs) {
+      expect(first).not.toBe(second);
+      expect(ASIDES.map((aside) => aside.name)).toEqual(expect.arrayContaining([first, second]));
+    }
+  });
+
+  it('does not open every course on the same pair', () => {
+    const openings = ['How black holes work', 'How tides work', 'The French Revolution', 'Sourdough', 'Jazz harmony', 'How vaccines work'].map((course) => asidesFor(course, 0)[0]);
+    expect(new Set(openings).size).toBeGreaterThan(1);
+  });
+
+  it('tells the writer which pair this lesson is pointed at, and lets it take another that fits better', () => {
+    const [first, second] = asidesFor('How earthquakes happen', 1);
+    expect(lesson(1)).toContain(`reach first for "${first}" and "${second}"`);
+    expect(lesson(1)).toContain('Do not force one.');
   });
 });
 

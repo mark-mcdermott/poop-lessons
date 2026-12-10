@@ -504,20 +504,46 @@ const FORMAT_GUIDANCE = [
   '- A word or phrase in another language is set in *italics* every time it appears (or as a word to be heard, below, which the page italicizes), with its meaning after it in parentheses, not in italics, the first time: *ils parlent* (they speak). So is a letter, a spelling or a sound being talked about as such: the ending *-ent*, the spellings *au* and *eau*. Do not put these in quotation marks. English words are never italicized for emphasis.',
   '- A calculation, a formula or a line of worked figures goes on lines of its own in a fenced block marked math, in plain characters (×, ÷, →, ≈, ², superscripts), never LaTeX. It is set large and apart. Say in the sentence before it what it is, and in the sentence after what it shows. Numbers the reader only reads in passing stay in the sentence.',
   '  ```math\n  0.5 × 2 + 1.0 × 3 = 4\n  ```',
-  '- A callout is a quotation block that opens with its kind in bold: "> **Key idea:** ...", "> **Example:** ..." or "> **Note:** ...". It is set in a colored box at the side of the argument. Use one for the sentence a reader should leave with, for a short concrete case, or for a caution; at most two of these in a lesson, and never to repeat what the paragraph beside it says. The two asides, "> **The obvious question:** ..." and "> **Weird but true:** ...", are callouts too and are counted apart, as are a "> **Try it:** ..." and a "> **Watch:** ..." or "> **Listen:** ...".',
+  '- A callout is a quotation block that opens with its kind in bold: "> **Key idea:** ...", "> **Example:** ..." or "> **Note:** ...". It is set in a colored box at the side of the argument. Use one for the sentence a reader should leave with, for a short concrete case, or for a caution; at most two of these in a lesson, and never to repeat what the paragraph beside it says. The asides (below), such as "> **The obvious question:** ..." and "> **Weird but true:** ...", are callouts too and are counted apart, as are a "> **Try it:** ..." and a "> **Watch:** ..." or "> **Listen:** ...".',
 ];
 
 // What makes a lesson worth repeating to somebody. A clear explanation is
 // forgotten by the evening; the river that ran backward is told at dinner. So
-// every lesson carries at least one aside of these two kinds, set in a box of
-// its own. Both have to be TRUE, which is the whole risk of asking a model for
-// marvels: hence the rule that one it is not sure of is left out.
-const ASIDE_GUIDANCE = (most: string) => [
-  'Two kinds of aside make a lesson worth repeating. Each is a callout (see how a body is set out), placed straight after the paragraph that earns it:',
-  '- "> **The obvious question:** ..." The question somebody new to this would really ask at that point, in the words they would use ("So what is it expanding into?", "Can anyone predict one?"). Then the straight answer in two to four sentences. When the true answer is that nobody knows, or that the question does not quite make sense, say exactly that and say why: it is often the most interesting thing in the lesson.',
-  '- "> **Weird but true:** ..." One real, specific, well-documented thing about this subject that a reader would repeat to a friend that evening: an event, a person, a figure, with its name, place and date. Say how it is known ("eyewitnesses reported", "according to her own diary", "NASA estimated"), and say so when the record is disputed. Prefer what the usual short account of the subject leaves out. Tell it dry: the fact is the joke, and at most one wry clause may follow it.',
-  `- Every lesson has at least one of the two, and one with the room has both. ${most}`,
-  '- NEVER invent one. If you are not certain a story is true and on the record, do not tell it: use an obvious question instead, which needs no anecdote. A made-up marvel is the worst thing a lesson here can contain.',
+// every lesson carries asides, each set in a box of its own. There are eight
+// kinds, and a lesson is pointed at two of them by where it comes in its
+// course, so that a course does not show the same two boxes eight times over:
+// the mix changing is part of what keeps a reader awake. Several kinds state
+// facts, which is the whole risk of asking a model for marvels: hence the rule
+// that one it is not sure of is left out.
+export const ASIDES = [
+  { name: 'The obvious question', says: 'The question somebody new to this would really ask at that point, in the words they would use ("So what is it expanding into?", "Can anyone predict one?"). Then the straight answer in two to four sentences. When the true answer is that nobody knows, or that the question does not quite make sense, say exactly that and say why: it is often the most interesting thing in the lesson.' },
+  { name: 'Weird but true', says: 'One real, specific, well-documented thing about this subject that a reader would repeat to a friend that evening: an event, a person, a figure, with its name, place and date. Say how it is known ("eyewitnesses reported", "according to her own diary", "NASA estimated"), and say so when the record is disputed. Prefer what the usual short account of the subject leaves out. Tell it dry: the fact is the joke, and at most one wry clause may follow it.' },
+  { name: 'Common mix-up', says: 'The thing people most often get wrong about what was just explained: the two things they confuse, or the belief that sounds right and is not. Say the wrong version plainly, then what is true and how to tell them apart, in two to four sentences.' },
+  { name: 'In plain words', says: 'The hardest paragraph of the lesson said again as one or two everyday sentences, as you would say it to a friend across a table. No new terms and no new claims: the same thing, plainer. It goes straight after the paragraph it restates.' },
+  { name: 'Picture this', says: 'One picture for the mind that makes the idea stick: an everyday scene or object that behaves the way the idea does. Two to four sentences, and say where the picture stops being true if it would mislead.' },
+  { name: "Where you've seen it", says: "Somewhere the reader has already met this without knowing its name: in a kitchen, on a phone, on a road, in a song they know. Name the ordinary thing and say what is going on in it, in two to four sentences." },
+  { name: 'Who figured this out', says: 'The person or people behind the idea, in two or three sentences: who, when, where, and the one detail about how it happened that is worth knowing. Real names and dates only, and say so when credit is shared or disputed.' },
+  { name: 'By the numbers', says: 'One figure that gives the scale of the thing, with what it is measured in and who measured or estimated it, and a comparison that makes it mean something ("about the mass of four million Suns"). One number, not a list.' },
+] as const;
+
+/**
+ * The two kinds of aside a lesson is pointed at first, by where it comes in its course. Each lesson takes the
+ * next two from the list, starting from a place that the course's name sets, so one course does not open as
+ * every other does and no two lessons that follow each other are pointed at the same pair.
+ */
+export function asidesFor(course: string, position: number): [string, string] {
+  let start = 0;
+  for (const letter of course) start = (start * 31 + letter.codePointAt(0)!) % ASIDES.length;
+  const at = (start + position * 2) % ASIDES.length;
+  return [ASIDES[at]!.name, ASIDES[(at + 1) % ASIDES.length]!.name];
+}
+
+const ASIDE_GUIDANCE = (most: string, first: [string, string]) => [
+  'Asides make a lesson worth repeating. Each is a callout (see how a body is set out) that opens with its kind in bold, placed straight after the paragraph that earns it. There are eight kinds:',
+  ...ASIDES.map((aside) => `- "> **${aside.name}:** ..." ${aside.says}`),
+  `- Every lesson has two asides of different kinds, and one with the room has three. ${most}`,
+  `- For THIS lesson, reach first for "${first[0]}" and "${first[1]}": a course is livelier when its lessons do not all carry the same boxes. If one of them has nothing true and worth saying about this lesson's material, use another kind from the list in its place. Do not force one.`,
+  '- NEVER invent one. A story, a person, a date or a figure that you are not certain is true and on the record is left out: use a kind that needs no such fact (the obvious question, in plain words, picture this, common mix-up) instead. A made-up marvel is the worst thing a lesson here can contain.',
 ];
 
 // What a reader gets from a person and not from a reference book. Somebody who
@@ -527,8 +553,8 @@ const ASIDE_GUIDANCE = (most: string) => [
 // exactly where a model makes things up, so the rule about truth is as hard
 // here as it is for the asides.
 const INSIDER_GUIDANCE = [
-  'Write as somebody who knows this subject from the inside and has watched people learn it: a good tour guide, or the teaching assistant whose office hours are always full. That shows as a few remarks only such a person would make, in the run of the prose and not in a box:',
-  '- Where people go wrong: the mistake nearly every newcomer makes, and what it looks or sounds like ("English speakers reach for their own r here, and it is the first thing a French listener notices").',
+  'Write as somebody who knows this subject from the inside and has watched people learn it: a good tour guide, or the teaching assistant whose office hours are always full. That shows as a few remarks only such a person would make, in the run of the prose:',
+  '- Where people go wrong: the mistake nearly every newcomer makes, and what it looks or sounds like ("English speakers reach for their own r here, and it is the first thing a French listener notices"). If the lesson has a "Common mix-up" box, that box says it and the prose does not say it again.',
   '- What those who do this really do where it differs from the textbook, what is hard even for them, and how it is usually taught or picked up.',
   '- What it is like: how it feels, sounds or looks when it is right, put in terms of something the reader already knows.',
   '- Two or three such remarks in a lesson, each where it helps the idea land. They are plain statements, never chat or encouragement ("Don\'t worry!", "Fun fact:", "Believe it or not").',
@@ -653,7 +679,7 @@ export function buildLessonPrompt(request: LessonRequest): string {
     ...(sitting.format === 'chapter' ? CHAPTER_GUIDANCE : ROLE_GUIDANCE),
     ...(request.position === 0 ? FIRST_LESSON_GUIDANCE : []),
     `- ${sitting.voice}`,
-    ...ASIDE_GUIDANCE(sitting.format === 'chapter' ? 'Never more than two of each.' : 'Never more than one of each.'),
+    ...ASIDE_GUIDANCE(sitting.format === 'chapter' ? 'Never more than two of any one kind.' : 'Never more than one of any one kind.', asidesFor(request.course, request.position)),
     ...INSIDER_GUIDANCE,
     ...COACHING_GUIDANCE,
     ...HEAR_AND_WATCH_GUIDANCE,
