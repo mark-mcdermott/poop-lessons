@@ -8,8 +8,12 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 const set = (name: string): string | undefined => process.env[name] || undefined;
 
-export const ANTHROPIC_API_KEY = set('ANTHROPIC_API_KEY');
-export const ANTHROPIC_API_URL = set('ANTHROPIC_API_URL');
+// A developer's .env often points the site at the pretend model, so the site can be tried with no key and nothing
+// spent. A sample is only worth reading from the real thing, so that setting is not followed here: the sampler
+// calls Anthropic itself unless SAMPLE_API_URL says otherwise. And it takes SAMPLE_ANTHROPIC_API_KEY first, so a
+// real key can sit in .env for this alone while the site on the same machine goes on using the pretend one.
+export const ANTHROPIC_API_KEY = set('SAMPLE_ANTHROPIC_API_KEY') ?? set('ANTHROPIC_API_KEY');
+export const ANTHROPIC_API_URL = set('SAMPLE_API_URL');
 export const OPENAI_API_KEY = set('OPENAI_API_KEY');
 export const OPENAI_API_URL = set('OPENAI_API_URL');
 export const LESSON_MODEL = set('LESSON_MODEL');
