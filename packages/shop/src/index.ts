@@ -261,3 +261,25 @@ export function sizesOffered(point: string, sizes: string[]): string {
   });
   return kept.length > 0 ? `${listed[1]}${kept.join(', ')}` : point;
 }
+
+/** Whether a colour, as its hex code, is a light one: nearer white than black to the eye. One with no code is not counted as light. */
+export function isLightColour(code: string | null | undefined): boolean {
+  const hex = /^#?([0-9a-f]{6})$/i.exec(code?.trim() ?? '')?.[1];
+  if (!hex) return false;
+  const [red, green, blue] = [0, 2, 4].map((at) => {
+    const part = parseInt(hex.slice(at, at + 2), 16) / 255;
+    return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue > 0.4;
+}
+
+/**
+ * Whether a maker's note belongs on the page for the colour chosen. The maker writes one note for a blank in all
+ * its colours, and a warning that a thin fabric is see-through "in lighter colors" is true of the white shirt and
+ * only puzzling on the black one. So a note that is about light colours is shown for a light colour and left out
+ * for a dark one. Any other note is about every colour, and so is every note on a thing of one colour.
+ */
+export function noteApplies(note: string, colourCode: string | null | undefined): boolean {
+  if (!/\b(lighter|light|pale)[- ](colou?rs?|shades?)\b/i.test(note)) return true;
+  return colourCode ? isLightColour(colourCode) : true;
+}

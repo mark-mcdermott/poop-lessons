@@ -1,4 +1,4 @@
-import { formatPrice, sizesOffered, type ShopAnswer, type SizeTable } from '@pooplessons/shop';
+import { formatPrice, noteApplies, sizesOffered, type ShopAnswer, type SizeTable } from '@pooplessons/shop';
 import { useRef, useState } from 'react';
 import { said } from '../client/api';
 import { cart, useCart } from '../client/cart';
@@ -164,6 +164,8 @@ function Detail({
   // The blank's maker lists every size it cuts. The page lists the ones this product is sold in.
   const sold = [...new Set(product.variants.map((variant) => variant.size).filter((size): size is string => Boolean(size)))];
   if (about) about.points = about.points.map((point) => sizesOffered(point, sold));
+  // A warning about light colours is shown with a light colour chosen, and not with a dark one.
+  if (about) about.notes = about.notes.filter((note) => noteApplies(note, choice.colour?.code));
   const pictures = [...new Set([choice.image, ...extras].filter((picture): picture is string => Boolean(picture)))];
   const big = shown && extras.includes(shown) ? shown : choice.image;
   const sized = choice.sizes.length > 1;

@@ -8,6 +8,8 @@ import {
   findVariant,
   foldSizes,
   formatPrice,
+  isLightColour,
+  noteApplies,
   priceCart,
   shopIsOpen,
   sizesOffered,
@@ -268,5 +270,35 @@ describe('the sizes a page lists', () => {
       const points = (product.description ?? '').split('\n').map((line) => sizesOffered(line.replace(/^[•\-*]\s*/, ''), sold));
       expect(points.join(' ')).not.toContain('6″');
     }
+  });
+});
+
+describe("a maker's note about light colours", () => {
+  const sheer = 'The fabric is slightly sheer and may appear see-through, especially in lighter colors or under certain lighting conditions.';
+
+  it('knows a light colour from a dark one', () => {
+    expect(isLightColour('#ffffff')).toBe(true);
+    expect(isLightColour('#e7d4c0')).toBe(true);
+    expect(isLightColour('#cececc')).toBe(true);
+    expect(isLightColour('#0c0c0c')).toBe(false);
+    expect(isLightColour('#212642')).toBe(false);
+    expect(isLightColour(null)).toBe(false);
+    expect(isLightColour('cream')).toBe(false);
+  });
+
+  it('is shown for a light colour and left out for a dark one', () => {
+    expect(noteApplies(sheer, '#ffffff')).toBe(true);
+    expect(noteApplies(sheer, '#e7d4c0')).toBe(true);
+    expect(noteApplies(sheer, '#0c0c0c')).toBe(false);
+    expect(noteApplies(sheer, '#212642')).toBe(false);
+  });
+
+  it('is shown on a thing of one colour, which has no other to compare with', () => {
+    expect(noteApplies(sheer, null)).toBe(true);
+  });
+
+  it('leaves every other note where it is, whatever the colour', () => {
+    expect(noteApplies('This product runs small. Consider ordering a size up.', '#0c0c0c')).toBe(true);
+    expect(noteApplies('A light jacket for cool evenings.', '#0c0c0c')).toBe(true);
   });
 });
