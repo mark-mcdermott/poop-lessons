@@ -14,3 +14,6 @@ coverage/
 .env.*
 !.env.example
 .data/
+
+# What `pnpm sample:course` writes: lessons to read and what they cost. Made again whenever wanted.
+samples/
