@@ -48,6 +48,10 @@ export const guestLimitsSchema = z.object({
   freeTutorPerDay: z.number().int().min(0).max(100),
   /** The same for a guest, who has given no address and so is given less. */
   guestTutorPerDay: z.number().int().min(0).max(100),
+  /** Words or phrases of a lesson a free account may look up in a day. Each is a small question to a model. */
+  freeDefinesPerDay: z.number().int().min(0).max(500),
+  /** The same for a guest. */
+  guestDefinesPerDay: z.number().int().min(0).max(500),
 });
 
 export type GuestLimits = z.infer<typeof guestLimitsSchema>;
@@ -69,6 +73,8 @@ export const DEFAULT_GUEST_LIMITS: GuestLimits = {
   idleDays: 30,
   freeTutorPerDay: 3,
   guestTutorPerDay: 1,
+  freeDefinesPerDay: 20,
+  guestDefinesPerDay: 5,
 };
 
 /** What was kept, made whole: anything missing or not a sensible number is the default, so a bad edit cannot open the doors. */

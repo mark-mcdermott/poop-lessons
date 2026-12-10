@@ -1,6 +1,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import type { CourseView } from '@pooplessons/lessons';
 import { api, said } from '../client/api';
-import { freshen } from '../client/kept';
+import { forgetKept, freshen } from '../client/kept';
+import { timeZoneHere, useMe } from '../client/useMe';
 
 /** How wide the card is where there is room for it. */
 const CARD_WIDTH = 352;
@@ -18,14 +20,6 @@ const CARD_WIDTH = 352;
  */
 export function Term({ means, name, children }: { means: string; name: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const [kept, setKept] = useState<'no' | 'keeping' | 'yes'>('no');
-  const [trouble, setTrouble] = useState<string | null>(null);
-  const [leaving, setLeaving] = useState(false);
-  // A detour is offered from a lesson, about a term of that lesson, and not from inside another detour: one aside
-  // at a time, so the way back is always to the lesson that was being read.
-  const asked = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search);
-  const lessonId = asked?.get('lesson') ?? null;
-  const mayDetour = lessonId !== null && !asked?.has('back');
   const [where, setWhere] = useState<{ top: number; left: number; width: number } | null>(null);
   const word = useRef<HTMLButtonElement>(null);
   const card = useRef<HTMLSpanElement>(null);
@@ -66,6 +60,40 @@ export function Term({ means, name, children }: { means: string; name: string; c
     };
   }, [open]);
 
+  return (
+    <span className="term">
+      <button type="button" className="term-word" ref={word} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+        {children}
+      </button>
+      {open && (
+        <span className="term-card" id={id} ref={card} role="group" aria-label={name} style={where ? { top: where.top, left: where.left, width: where.width } : { visibility: 'hidden' }}>
+          <TermWays name={name} means={means} />
+        </span>
+      )}
+    </span>
+  );
+}
+
+/**
+ * What a card about some words of a lesson holds: what they are called, what they mean, and the ways on from
+ * there. It is the same whether the lesson's writer marked the words as a term or the reader marked them and
+ * asked: a short lesson on them and straight back, a whole course on them, keeping them for another day, or
+ * looking them up elsewhere.
+ */
+export function TermWays({ name, means }: { name: string; means: string }) {
+  const { me } = useMe();
+  const [kept, setKept] = useState<'no' | 'keeping' | 'yes'>('no');
+  const [trouble, setTrouble] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState<'detour' | 'course' | null>(null);
+  // A detour is offered from a lesson, about something in that lesson, and not from inside another detour: one aside
+  // at a time, so the way back is always to the lesson that was being read.
+  const asked = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search);
+  const lessonId = asked?.get('lesson') ?? null;
+  const mayDetour = lessonId !== null && !asked?.has('back');
+  // Somebody with as many courses under way as their plan allows cannot start another. They are told so here,
+  // before they press, with what would let them: it is kinder than a refusal after.
+  const full = Boolean(me && me.courseLimit !== null && me.coursesUnderWay >= me.courseLimit);
+
   async function keep() {
     setKept('keeping');
     setTrouble(null);
@@ -80,49 +108,84 @@ export function Term({ means, name, children }: { means: string; name: string; c
     }
   }
 
-  /** One short lesson on this term, now: it is begun, and the page goes to it with the way back in its address. */
+  /** One short lesson on this, now: it is begun, and the page goes to it with the way back in its address. */
   async function detour() {
     if (!lessonId) return;
-    setLeaving(true);
+    setLeaving('detour');
     setTrouble(null);
     try {
       const { lessonId: to } = await api.post<{ lessonId: string }>(`/api/lessons/${lessonId}/detour`, { term: name });
       window.location.assign(`/learn/?lesson=${to}&back=${lessonId}`);
     } catch (thrown) {
-      setLeaving(false);
+      setLeaving(null);
+      setTrouble(said(thrown));
+    }
+  }
+
+  /** A whole course on this, begun now and pitched as this reader's courses usually are. The lesson being read keeps its place. */
+  async function course() {
+    setLeaving('course');
+    setTrouble(null);
+    try {
+      const { course: made } = await api.post<{ course: CourseView }>('/api/courses', { topic: name, difficulty: me?.knows ?? 'beginner', timeZone: timeZoneHere() ?? undefined });
+      forgetKept();
+      window.location.assign(made.nextLessonId ? `/learn/?lesson=${made.nextLessonId}` : `/course/?id=${made.id}`);
+    } catch (thrown) {
+      setLeaving(null);
       setTrouble(said(thrown));
     }
   }
 
   return (
-    <span className="term">
-      <button type="button" className="term-word" ref={word} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
-        {children}
-      </button>
-      {open && (
-        <span className="term-card" id={id} ref={card} role="group" aria-label={name} style={where ? { top: where.top, left: where.left, width: where.width } : { visibility: 'hidden' }}>
-          <b>{name}</b>
-          <span className="term-means">{means}</span>
-          {mayDetour && (
-            <span className="term-detour">
-              <button type="button" className="term-keep" onClick={detour} disabled={leaving}>
-                {leaving ? 'One moment' : 'Quick lesson on this'}
-              </button>
-              <span className="term-said">One short lesson, then straight back here.</span>
-            </span>
-          )}
-          <span className="term-ways">
-            <button type="button" className={mayDetour ? 'term-keep quiet' : 'term-keep'} onClick={keep} disabled={kept !== 'no'}>
-              {kept === 'yes' ? 'On your list ✓' : 'Save for later'}
+    <>
+      <b>{name}</b>
+      <span className="term-means">{means}</span>
+      <span className="term-detour">
+        {mayDetour && (
+          <span className="term-way">
+            <button type="button" className="term-keep" onClick={detour} disabled={leaving !== null}>
+              {leaving === 'detour' ? 'One moment' : 'Quick lesson on this'}
             </button>
-            <a href={`https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(name)}`} target="_blank" rel="noopener noreferrer">
-              Wikipedia<span aria-hidden="true"> ↗</span>
-            </a>
+            <span className="term-said">One short lesson, then straight back here.</span>
           </span>
-          {kept === 'yes' && <span className="term-said">It is on your dashboard, ready to start a course on whenever you like.</span>}
-          {trouble && <span className="term-said">{trouble}</span>}
-        </span>
-      )}
-    </span>
+        )}
+        {me && (
+          <span className="term-way">
+            <button type="button" className={mayDetour ? 'term-keep quiet' : 'term-keep'} onClick={course} disabled={leaving !== null || full}>
+              {leaving === 'course' ? 'One moment' : 'Start a course on this'}
+            </button>
+            <span className="term-said">
+              {full ? (
+                me.guest ? (
+                  <>
+                    You have as many courses going as you can without an account. <a href="/login/">Make a free one</a> for more, or save this for later.
+                  </>
+                ) : (
+                  <>
+                    You have {me.courseLimit} courses going, which is as many as a free account has at once. {me.billingOpen ? <a href="/pricing/">Pro has no limit</a> : 'Finish or remove one'}, or save this for later.
+                  </>
+                )
+              ) : me.tier === 'pro' || !me.billingOpen ? (
+                'A whole course of its own. This lesson keeps its place.'
+              ) : (
+                <>
+                  A whole course of its own. This lesson keeps its place. <a href="/pricing/">On Pro</a> you can have as many going as you like.
+                </>
+              )}
+            </span>
+          </span>
+        )}
+      </span>
+      <span className="term-ways">
+        <button type="button" className="term-keep quiet" onClick={keep} disabled={kept !== 'no'}>
+          {kept === 'yes' ? 'On your list ✓' : 'Save for later'}
+        </button>
+        <a href={`https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(name)}`} target="_blank" rel="noopener noreferrer">
+          Wikipedia<span aria-hidden="true"> ↗</span>
+        </a>
+      </span>
+      {kept === 'yes' && <span className="term-said">It is on your dashboard, ready to start a course on whenever you like.</span>}
+      {trouble && <span className="term-said">{trouble}</span>}
+    </>
   );
 }

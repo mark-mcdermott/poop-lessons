@@ -13,6 +13,7 @@ import { Question, type Given } from './Question';
 import { StartCourse } from './StartCourse';
 import { TutorPanel, type FreeTutor } from './TutorPanel';
 import { WaitBar } from './WaitBar';
+import { Lookup } from './Lookup';
 import { SittingTimer } from './SittingTimer';
 import { WrittenLine } from './WrittenLine';
 
@@ -332,6 +333,8 @@ export function LessonPage({ me, refresh }: Account) {
           </p>
         )}
         {lesson.status === 'ready' && <SittingTimer />}
+        {/* Any words of the lesson can be marked and asked about. It draws nothing until some are. */}
+        {lesson.status === 'ready' && <Lookup lessonId={lesson.id} />}
       </div>
       {(!lesson.detour || back) && (
         <div className="head-row">

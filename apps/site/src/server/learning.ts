@@ -5,6 +5,7 @@ import {
   evaluateBadges,
   courseLimitFor,
   tutorPerDayFor,
+  definesPerDayFor,
   lessonScore,
   levelProgress,
   liveStreak,
@@ -216,6 +217,7 @@ export async function getMe(account: SignedInUser, now: Date = new Date()): Prom
     // For a guest, buying has a switch of its own.
     billingOpen: billingOpen() && (!account.guest || (await guestLimits()).proOpen),
     tutorPerDay: tutorPerDayFor(tier, account.guest, await guestLimits()),
+    definesPerDay: definesPerDayFor(tier, account.guest, await guestLimits()),
     plan: await planDatesOf(account.id),
     hasPassword: await hasPassword(account.id),
     admin: isAdmin(account),

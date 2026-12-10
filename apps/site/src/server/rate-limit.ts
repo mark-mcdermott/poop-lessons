@@ -26,6 +26,7 @@ export const SITE_RATE_RULES = {
   // Named anew when it stopped counting the page's waiting, so nobody is held to a count made the old way.
   '/site/lesson/written': { window: 60 * 60, max: 40 },
   '/site/tutor/user': { window: 10 * 60, max: 30 },
+  '/site/define/user': { window: 10 * 60, max: 40 },
   '/site/appeal/user': { window: 60 * 60, max: 30 },
   '/site/avatar/user': { window: 60 * 60, max: 20 },
   // Guests are counted by the day, against limits that are kept in the database and can change. The limit here is

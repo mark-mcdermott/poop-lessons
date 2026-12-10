@@ -29,6 +29,8 @@ const FIELDS: { name: Exclude<keyof GuestLimits, 'open' | 'proOpen'>; label: str
   { name: 'idleDays', label: 'Days away before a guest who bought nothing is cleared out' },
   { name: 'freeTutorPerDay', label: 'Tutor questions a free account may ask in a day (0 keeps the tutor for Pro)' },
   { name: 'guestTutorPerDay', label: 'Tutor questions a guest may ask in a day' },
+  { name: 'freeDefinesPerDay', label: 'Words a free account may look up in a lesson in a day' },
+  { name: 'guestDefinesPerDay', label: 'Words a guest may look up in a lesson in a day' },
 ];
 
 const dollars = (cents: number) => `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

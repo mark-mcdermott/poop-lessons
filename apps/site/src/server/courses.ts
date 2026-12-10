@@ -4,6 +4,7 @@ import {
   courseProgressPct,
   DEFAULT_DEPTH,
   courseLimitFor,
+  passageRound,
   FREE_COURSE_LIMIT,
   subjectOf,
   mayStartCourse,
@@ -269,7 +270,10 @@ export async function startDetour(account: SignedInUser, lessonUuid: string, ask
   const db = await getDb();
   const parts = await db.select({ body: segment.body }).from(segment).where(eq(segment.lessonId, from.id));
   const term = asked.term.trim();
-  if (!parts.some((part) => marksTerm(part.body, term))) throw new Refused('not_found', 'That is not a term in this lesson.', 404);
+  // A detour is on something the lesson says: a term its writer marked, or any words of it that the reader marked
+  // and looked up. Either way it has to be in the lesson, so a detour cannot be had on anything at all.
+  const bodies = parts.map((part) => part.body);
+  if (!bodies.some((body) => marksTerm(body, term)) && !passageRound(bodies, term)) throw new Refused('not_found', 'That is not in this lesson.', 404);
 
   const had = await db
     .select({ lessonUuid: lesson.uuid })

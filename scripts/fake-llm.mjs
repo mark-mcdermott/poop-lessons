@@ -170,6 +170,11 @@ function reply(body) {
   }
   if (/^Plan a short course/.test(prompt)) return JSON.stringify(outline(prompt));
   if (/^You are writing lesson/.test(prompt)) return JSON.stringify(/SECTION OF A TEXTBOOK/.test(prompt) ? chapter(prompt) : lesson(prompt));
+  // A look-up: a line that says it is filler, with the phrase in it so the page can be seen to show what was asked.
+  if (/what a word or phrase means/.test(body.system ?? '')) {
+    const phrase = /Phrase to explain: (.+)$/m.exec(prompt)?.[1] ?? 'that';
+    return `Filler from the fake model: what "${phrase}" means as this passage uses it, in a sentence or two of plain words.`;
+  }
   if (/second marker/.test(body.system ?? '')) return JSON.stringify(secondLook(prompt));
   if (/marker/.test(body.system ?? '')) return JSON.stringify(grade(prompt));
   return 'I am the fake tutor, so this is filler. A real one would answer from the lesson text. What part of it would you say in your own words first?';

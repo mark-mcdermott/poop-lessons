@@ -354,6 +354,8 @@ export interface Me {
   billingOpen: boolean;
   /** Questions this account may put to the tutor in a day: null for as many as it likes (Pro), nought for none. */
   tutorPerDay: number | null;
+  /** Words or phrases of a lesson this account may look up in a day: null for as many as it likes (Pro), nought for none. */
+  definesPerDay: number | null;
   /** For somebody on Pro: when the plan next renews, or, once they have cancelled, when it ends. One or the other, or neither. */
   plan: { renewsAt: string | null; endsAt: string | null };
   /** Whether the account has a password. One made by a link alone has none, and is asked to confirm things another way. */
