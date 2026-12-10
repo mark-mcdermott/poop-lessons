@@ -4,7 +4,8 @@
 //
 //   TOPIC="How black holes work" pnpm sample:course
 //
-// It uses the site's own writer and prompts, with the model key in apps/site/.env, and touches no database. What
+// It uses the site's own writer and prompts and touches no database. The key is SAMPLE_ANTHROPIC_API_KEY in
+// apps/site/.env, or ANTHROPIC_API_KEY if there is no such line, and it always asks Anthropic itself. What
 // it cannot copy is a reader: on the site a later lesson is told how the last answers went, and here nobody has
 // answered anything, so every lesson is written as for somebody keeping pace. What comes out goes in samples/.
 
@@ -46,8 +47,11 @@ const doing = new AsyncLocalStorage<{ course: string; what: string }>();
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
   const started = Date.now();
-  const response = await realFetch(input, init);
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  // A call that never reached anybody says only "fetch failed". Where it was going and why is what is needed to mend it.
+  const response = await realFetch(input, init).catch((error: Error & { cause?: { code?: string; message?: string } }) => {
+    throw new Error(`Nothing answered at ${new URL(url).origin} (${error.cause?.code ?? error.cause?.message ?? error.message}).`);
+  });
   if (!/\/v1\/(messages|chat\/completions)$/.test(url) || typeof init?.body !== 'string') return response;
   const asked = JSON.parse(init.body) as { model?: string };
   const label = doing.getStore() ?? { course: '?', what: '?' };
@@ -88,7 +92,7 @@ interface Written {
 /** One course, start to finish, the way the site writes it: the plan, then each lesson told what the ones before it taught. */
 async function writeCourse(topic: string, tier: Tier, difficulty: Difficulty, depth: Depth): Promise<Written> {
   const made = getWriter(tier, depth);
-  if (!made) throw new Error('There is no model key. Put ANTHROPIC_API_KEY in apps/site/.env.');
+  if (!made) throw new Error('There is no model key. Put SAMPLE_ANTHROPIC_API_KEY in apps/site/.env.');
   const name = `${difficulty}-${depth}`;
   const course: Written = { difficulty, depth, model: made.model, outline: null, lessons: [], failures: [] };
 
@@ -217,8 +221,8 @@ it('writes a topic as a course in every level and depth, and counts what it cost
   const pool = [...STARTER_TOPICS, ...WILDCARD_TOPICS];
   const topic = process.env.TOPIC?.trim() || pool[Math.floor(Math.random() * pool.length)]!;
   const tier: Tier = process.env.TIER === 'pro' ? 'pro' : 'free';
-  expect(getWriter(tier), 'There is no model key. Put ANTHROPIC_API_KEY in apps/site/.env.').not.toBeNull();
-  console.log(`Writing "${topic}" nine ways on the ${tier} plan. This takes a while.`);
+  expect(getWriter(tier), 'There is no model key. Put SAMPLE_ANTHROPIC_API_KEY in apps/site/.env.').not.toBeNull();
+  console.log(`Writing "${topic}" nine ways on the ${tier} plan, asking ${process.env.SAMPLE_API_URL || 'Anthropic'}. This takes a while.`);
 
   const started = Date.now();
   const pairs = DIFFICULTIES.flatMap((difficulty) => DEPTHS.map((depth) => ({ difficulty, depth })));
