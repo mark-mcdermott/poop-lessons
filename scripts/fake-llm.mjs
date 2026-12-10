@@ -175,6 +175,12 @@ function reply(body) {
     const phrase = /Phrase to explain: (.+)$/m.exec(prompt)?.[1] ?? 'that';
     return `Filler from the fake model: what "${phrase}" means as this passage uses it, in a sentence or two of plain words.`;
   }
+  // A formula's symbols: its letters, each with a line of filler, so the page can be seen to list them.
+  if (/each symbol in a formula/.test(body.system ?? '')) {
+    const formula = prompt.split('Formula:\n')[1] ?? '';
+    const letters = [...new Set(formula.match(/[A-Za-z]+(?:_[A-Za-z0-9]+)?/g) ?? ['x'])].slice(0, 6);
+    return JSON.stringify({ symbols: letters.map((symbol) => ({ symbol, means: `filler from the fake model for what ${symbol} stands for here` })) });
+  }
   if (/second marker/.test(body.system ?? '')) return JSON.stringify(secondLook(prompt));
   if (/marker/.test(body.system ?? '')) return JSON.stringify(grade(prompt));
   return 'I am the fake tutor, so this is filler. A real one would answer from the lesson text. What part of it would you say in your own words first?';

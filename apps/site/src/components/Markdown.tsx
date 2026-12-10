@@ -4,6 +4,7 @@ import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Diagram } from './Diagram';
 import { SayWord } from './SayWord';
+import { MathBlock } from './MathBlock';
 import { Term } from './Term';
 
 /** The words in a piece of what was rendered, with the markup taken off. */
@@ -76,15 +77,7 @@ export function Markdown({ children }: { children: string }) {
               // One that cannot be drawn is left out: the words around it were written to stand without it.
               return diagram ? <Diagram diagram={diagram} /> : null;
             }
-            if (/\blanguage-math\b/.test(kind)) {
-              return (
-                <div className="display-math">
-                  {text.split('\n').map((line, index) => (
-                    <div key={index}>{line.trim()}</div>
-                  ))}
-                </div>
-              );
-            }
+            if (/\blanguage-math\b/.test(kind)) return <MathBlock text={text} />;
             return <pre>{inside}</pre>;
           },
           blockquote({ children: inside }) {

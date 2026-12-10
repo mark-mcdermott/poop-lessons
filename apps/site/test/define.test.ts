@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createCourse, getLessonView, startDetour } from '../src/server/courses';
 import { getDb } from '../src/server/db';
 import { user } from '../src/server/db/schema';
-import { defineInLesson, useDefineModel } from '../src/server/define';
+import { defineInLesson, explainMath, useDefineModel } from '../src/server/define';
 import { setGuestLimits } from '../src/server/guests';
 import { getMe } from '../src/server/learning';
 import type { SignedInUser } from '../src/server/session';
@@ -20,7 +20,7 @@ const writer: LessonWriter = {
     estMinutes: 3,
     takeaway: 'It.',
     segments: [
-      { title: 'How', type: 'mechanism', body: 'When the fuel runs out, the **core** falls past the [event horizon](term "the edge of no return").', questions: [] },
+      { title: 'How', type: 'mechanism', body: 'When the fuel runs out, the **core** falls past the [event horizon](term "the edge of no return").\n\n```math\nr_s = 2GM / c²\n```\n\nThat is the radius of the horizon.', questions: [] },
       { title: 'Check', type: 'check', body: '', questions: [{ type: 'mcq', prompt: 'First?', options: ['no', 'yes'], correctIndex: 1, explanation: 'Because.' }] },
     ],
   }),
@@ -28,6 +28,7 @@ const writer: LessonWriter = {
 
 let asked: string[] = [];
 let broken = false;
+let symbolsSaid = '';
 
 async function addUser(email: string, guest = false): Promise<SignedInUser> {
   const db = await getDb();
@@ -62,6 +63,7 @@ beforeAll(() => {
     complete: async (request) => {
       if (broken) throw new Error('down');
       asked.push(request.messages.at(-1)!.content);
+      if (/each symbol in a formula/.test(request.system ?? '')) return symbolsSaid;
       return 'The **centre** of the star.';
     },
   });
@@ -74,6 +76,7 @@ afterAll(() => {
 beforeEach(async () => {
   asked = [];
   broken = false;
+  symbolsSaid = 'Here you go: {"symbols":[{"symbol":"r_s","means":"the radius of the horizon"},{"symbol":"G","means":"the gravitational constant"}]}';
   await setGuestLimits({ ...DEFAULT_GUEST_LIMITS, open: true, freeDefinesPerDay: 2, guestDefinesPerDay: 1 });
 });
 
@@ -130,5 +133,31 @@ describe('looking up words of a lesson', () => {
     expect((await startDetour(who, lessonId, { term: 'core' })).lessonId).toBeTruthy();
     expect((await startDetour(who, lessonId, { term: 'event horizon' })).lessonId).toBeTruthy();
     expect(await refusal(startDetour(who, lessonId, { term: 'stock market' }))).toBe('not_found');
+  });
+
+  it("says what a formula's symbols stand for, counted with the day's look-ups", async () => {
+    const who = await addUser('define-math@example.com');
+    const lessonId = await lessonOf(who);
+    expect(await explainMath(who, lessonId, { math: ' r_s = 2GM / c² ' })).toEqual({
+      symbols: [
+        { symbol: 'r_s', means: 'the radius of the horizon' },
+        { symbol: 'G', means: 'the gravitational constant' },
+      ],
+      left: 1,
+    });
+    // The model was shown what the lesson says round the formula.
+    expect(asked[0]).toContain('That is the radius of the horizon.');
+    expect((await defineInLesson(who, lessonId, { text: 'core' })).left).toBe(0);
+    expect(await refusal(explainMath(who, lessonId, { math: 'r_s = 2GM / c²' }))).toBe('define_spent');
+  });
+
+  it('will not explain a formula the lesson does not have, and spends nothing on an answer it cannot read', async () => {
+    const who = await addUser('define-math-other@example.com');
+    const lessonId = await lessonOf(who);
+    expect(await refusal(explainMath(who, lessonId, { math: 'E = mc²' }))).toBe('not_found');
+    symbolsSaid = 'I would rather not.';
+    expect(await refusal(explainMath(who, lessonId, { math: 'r_s = 2GM / c²' }))).toBe('define_failed');
+    symbolsSaid = '{"symbols":[{"symbol":"c","means":"the speed of light"}]}';
+    expect((await explainMath(who, lessonId, { math: 'r_s = 2GM / c²' })).left).toBe(1);
   });
 });

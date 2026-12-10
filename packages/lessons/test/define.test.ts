@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { asRead, buildDefinePrompt, definesPerDayFor, lookupOf, passageRound, tidyMeaning } from '../src/define';
+import { asRead, buildDefinePrompt, buildMathPrompt, definesPerDayFor, lookupOf, mathParts, passageRound, passageRoundMath, readMathSymbols, tidyMeaning } from '../src/define';
 
 describe('looking up any words of a lesson', () => {
   it('tidies what was marked into something to look up', () => {
@@ -56,5 +56,60 @@ describe('looking up any words of a lesson', () => {
     const long = tidyMeaning(`${'A sentence that goes on for a while. '.repeat(20)}`);
     expect(long.length).toBeLessThanOrEqual(400);
     expect(long.endsWith('.')).toBe(true);
+  });
+});
+
+describe("a formula's symbols", () => {
+  it('lowers what follows an underscore and raises what follows a caret', () => {
+    expect(mathParts('r_s = 2GM / c²')).toEqual([
+      { text: 'r', set: 'plain' },
+      { text: 's', set: 'sub' },
+      { text: ' = 2GM / c²', set: 'plain' },
+    ]);
+    expect(mathParts('E_{kin} = m v^2 / 2')).toEqual([
+      { text: 'E', set: 'plain' },
+      { text: 'kin', set: 'sub' },
+      { text: ' = m v', set: 'plain' },
+      { text: '2', set: 'sup' },
+      { text: ' / 2', set: 'plain' },
+    ]);
+    expect(mathParts('x^{n+1}')).toEqual([
+      { text: 'x', set: 'plain' },
+      { text: 'n+1', set: 'sup' },
+    ]);
+  });
+
+  it('leaves alone a line with nothing to raise or lower, and a mark that follows nothing', () => {
+    expect(mathParts('0.5 × 2 + 1.0 × 3 = 4')).toEqual([{ text: '0.5 × 2 + 1.0 × 3 = 4', set: 'plain' }]);
+    expect(mathParts('_ = blank')).toEqual([{ text: '_ = blank', set: 'plain' }]);
+    expect(mathParts('a _ b')).toEqual([{ text: 'a _ b', set: 'plain' }]);
+  });
+
+  const body = 'Its characteristic radius is the **Schwarzschild radius**.\n\n```math\nr_s = 2GM / c² ≈ 2.95 km × (M / M⊙)\n```\n\nThe formula gives the horizon radius of a non-rotating hole of mass M.';
+
+  it('finds the writing round a formula the lesson sets apart', () => {
+    const passage = passageRoundMath([body], '  r_s = 2GM / c²  ≈ 2.95 km × (M / M⊙) ');
+    expect(passage).toContain('Its characteristic radius is the Schwarzschild radius.');
+    expect(passage).toContain('horizon radius of a non-rotating hole of mass M');
+  });
+
+  it('has nothing for a formula the lesson does not have', () => {
+    expect(passageRoundMath([body], 'E = mc²')).toBeNull();
+    expect(passageRoundMath([body], 'Schwarzschild radius')).toBeNull();
+    expect(passageRoundMath([body], '   ')).toBeNull();
+  });
+
+  it('asks for each symbol as the passage uses it, as JSON', () => {
+    const { system, user } = buildMathPrompt({ course: 'Black holes', lesson: 'The horizon', passage: 'Round it.', math: 'r_s = 2GM / c²' });
+    expect(system).toContain('JSON only');
+    expect(system).toContain('not for you');
+    expect(user).toContain('r_s = 2GM / c²');
+  });
+
+  it('reads the symbols out of what the model sent, fenced or not', () => {
+    expect(readMathSymbols('```json\n{"symbols":[{"symbol":"G","means":"the **gravitational** constant"}]}\n```')).toEqual([{ symbol: 'G', means: 'the gravitational constant' }]);
+    expect(readMathSymbols('I cannot say.')).toBeNull();
+    expect(readMathSymbols('{"symbols":[]}')).toBeNull();
+    expect(readMathSymbols('{"symbols":"c"}')).toBeNull();
   });
 });
