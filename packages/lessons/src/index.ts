@@ -13,3 +13,4 @@ export * from './guests';
 export * from './starters';
 export * from './units';
 export * from './sitting';
+export * from './samples';

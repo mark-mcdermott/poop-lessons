@@ -348,7 +348,8 @@ async function recentAnswers(courseId: number, userId: number): Promise<{ answer
   return { answers: recent.length, accuracy: accuracyPct(recent.filter((entry) => entry.correct).length, recent.length) };
 }
 
-async function saveLesson(lessonId: number, written: GeneratedLesson): Promise<void> {
+/** Keeps a written lesson's parts and questions under its row. The row itself is marked ready by whoever calls. */
+export async function saveLesson(lessonId: number, written: GeneratedLesson): Promise<void> {
   const db = await getDb();
   const segments = await db
     .insert(segment)

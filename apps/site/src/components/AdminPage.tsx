@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import type { Account } from '../client/useMe';
 import { GuestLimitsForm, MovePurchaseForm } from './GuestLimitsForm';
+import { SampleCoursesForm } from './SampleCoursesForm';
 
 /**
  * What whoever runs the site can see and set. Nobody else is shown it: they
@@ -35,6 +36,13 @@ export function AdminPage({ me }: Account) {
         <p>
           What people have said about their lessons is on <a href="/feedback/">Lesson feedback</a>.
         </p>
+      </section>
+      <section className="sheet stack">
+        <h2>Sampled courses</h2>
+        <p>
+          Puts the courses that <code>pnpm sample:course</code> wrote into your account, to take them here as a learner would. They are yours alone, and they count as courses under way until you remove them.
+        </p>
+        <SampleCoursesForm />
       </section>
     </main>
   );
