@@ -1,5 +1,6 @@
 import {
   formatPrice,
+  listPrice,
   priceCart,
   subtotalCents,
   type Address,
@@ -69,6 +70,7 @@ function Product({ product }: { product: ShopProduct }) {
   const warmed = useRef(false);
   if (!choice) return null;
   const url = productUrl(product, choice.colour?.name);
+  const listed = listPrice(product);
 
   // The other colours' pictures are fetched once somebody shows an interest, so a dot pressed changes the picture at once.
   function warm() {
@@ -83,18 +85,23 @@ function Product({ product }: { product: ShopProduct }) {
         {choice.image ? <img src={choice.image} alt="" width={800} height={800} loading="lazy" /> : <span className="product-blank" />}
       </a>
       <div className="product-words">
-        <div>
-          <h3>
-            <a href={url}>{product.name}</a>
-          </h3>
-          <p className="price">{formatPrice(choice.priceCents)}</p>
+        <h3>
+          <a href={url}>{product.name}</a>
+        </h3>
+        {/* The price at one end and the colours at the other, on a row of their own at the foot of the card, so
+            the name has the card's whole width and nothing is squeezed beside it. */}
+        <div className="product-foot">
+          <p className="price">
+            {listed.from && <span className="price-from">From </span>}
+            {formatPrice(listed.cents)}
+          </p>
+          {/* Only the dots here: each says its colour's name to a screen reader, and the product's own page spells it out. */}
+          {choice.colours.length > 1 && (
+            <div className="product-colours">
+              <Swatches choice={choice} />
+            </div>
+          )}
         </div>
-        {/* Only the dots here: each says its colour's name to a screen reader, and the product's own page spells it out. */}
-        {choice.colours.length > 1 && (
-          <div className="product-colours">
-            <Swatches choice={choice} />
-          </div>
-        )}
       </div>
     </li>
   );

@@ -3466,7 +3466,8 @@ a.outline-row:hover h3 {
   position: relative;
   flex: 1 0 auto;
   background: var(--color-paper);
-  padding-bottom: 3.4rem;
+  /* Clear air between the last row of cards and the footer's scallops: more where there is room for it. */
+  padding-bottom: clamp(3.4rem, 6vw, 5rem);
 }
 
 /* The footer's clouds come up out of the cream, with nothing between, and say nothing about lessons here. */
@@ -3602,7 +3603,9 @@ body:has(.shop-floor) .footer .small-print {
 }
 
 .shelves button {
-  padding: 0.3rem 0.85rem;
+  /* Big enough to read and to press without aiming. */
+  min-height: 2.5rem;
+  padding: 0.45rem 1.1rem;
   border: 1.5px solid var(--color-ink);
   border-radius: 8px;
   background: transparent;
@@ -3670,24 +3673,24 @@ body:has(.shop-floor) .footer .small-print {
   border-radius: 16px;
 }
 
-/* On a card the square picture is framed wide, the same way for every colour, with its room kept before it loads. */
+/* On a card the picture is shown whole, with a little room round it, in a frame of one shape for every product:
+   a tall bag and a wide mug are both seen top to bottom, and nothing is cut off or stretched. */
 .product-pic img,
 .product-pic .product-blank {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   height: auto;
-  aspect-ratio: 5 / 3.3;
-  object-fit: cover;
-  object-position: center 28%;
+  aspect-ratio: 5 / 3.6;
+  padding: 0.7rem;
+  object-fit: contain;
+  object-position: center;
 }
 
 /* A sticker is shown whole, with room round it and a little shadow under it, as if it lay on the card. */
 .product.flat .product-pic img {
-  aspect-ratio: 5 / 2.9;
-  object-fit: contain;
-  object-position: center;
-  /* Nearly the panel's whole height: just room for its shadow. */
-  padding: 0.45rem 0.45rem 0.6rem;
+  /* A little more room than a garment has, and its shadow under it. */
+  padding: 1.1rem 1.1rem 1.3rem;
   filter: drop-shadow(0 3px 4px rgb(57 36 23 / 0.22));
 }
 
@@ -3715,33 +3718,33 @@ body:has(.shop-floor) .footer .small-print {
   background: var(--color-tile);
 }
 
-/* The name and price on the left, the colours on the right, as on a label. Where there is not the width, the colours go under. */
+/* Under the picture: the name with the card's whole width, then the price and the colours on one row at the foot. */
 .product-words {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0.5rem;
+  padding: 1.1rem 1rem 0.3rem;
+}
+
+/* The price to the left and the colours to the right. With no room for both, the colours go under the price. */
+.product-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.4rem 0.4rem;
-  padding: 1.1rem 1rem 0.3rem;
-}
-
-/* The words take whatever height the card has left under its picture, with the price at the foot of them: prices in
-   a row then stand on one line, whether a name beside them took one line or two. */
-.product-words {
-  flex: 1;
-}
-
-.product-words > div:first-child {
-  display: flex;
-  flex-direction: column;
-  align-self: stretch;
-  flex: 1 1 12.2rem;
+  gap: 0.3rem 0.75rem;
+  /* At the foot of the card, and as tall with no colours as with them, so the prices in a row of cards stand level. */
+  margin-top: auto;
+  min-height: 2.75rem;
 }
 
 .product h3 {
   font-size: 1.55rem;
   line-height: 1.15;
   text-wrap: balance;
+  /* Room for two lines whether the name takes one or two, so every card in a row is laid out alike. */
+  min-height: 2.3em;
 }
 
 .product h3 a {
@@ -3760,13 +3763,17 @@ body:has(.shop-floor) .footer .small-print {
 }
 
 .product .price {
-  /* At the foot of the words, and never closer to the name than this. */
-  margin-top: auto;
-  padding-top: 0.3rem;
   font-size: 1.3rem;
+  white-space: nowrap;
 }
 
-/* The colours a card's product comes in, level with the middle of its name and price. */
+/* "From", before the least a thing costs: quieter than the figure it leads to. */
+.price-from {
+  color: var(--color-soft);
+  font-size: 0.8em;
+}
+
+/* The colours a card's product comes in, across from its price. */
 .product-colours {
   display: grid;
   justify-items: end;
@@ -4628,12 +4635,7 @@ label.option {
   text-align: left;
 }
 
-/* On a phone the colours go under the name, so they and the name of the one showing start at the left with it. */
 @media (max-width: 44rem) {
-  .product-colours {
-    justify-items: start;
-  }
-
   .perks-row {
     font-size: 1.05rem;
   }

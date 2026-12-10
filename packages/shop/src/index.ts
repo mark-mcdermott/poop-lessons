@@ -283,3 +283,15 @@ export function noteApplies(note: string, colourCode: string | null | undefined)
   if (!/\b(lighter|light|pale)[- ](colou?rs?|shades?)\b/i.test(note)) return true;
   return colourCode ? isLightColour(colourCode) : true;
 }
+
+/**
+ * What a product costs, for where it is shown without a size or colour chosen. If everything of it that can be
+ * bought costs the same, that is its price. If not, it is the least of them, and `from` says so, so the card can
+ * read "From $5.50" and not promise the cheapest price for all of it.
+ */
+export function listPrice(product: ShopProduct): { cents: number; from: boolean } {
+  const forSale = product.variants.filter((variant) => !variant.unavailable);
+  const prices = (forSale.length > 0 ? forSale : product.variants).map((variant) => variant.priceCents);
+  const least = Math.min(...prices);
+  return { cents: least, from: prices.some((price) => price !== least) };
+}

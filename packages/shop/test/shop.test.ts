@@ -9,6 +9,7 @@ import {
   foldSizes,
   formatPrice,
   isLightColour,
+  listPrice,
   noteApplies,
   priceCart,
   shopIsOpen,
@@ -300,5 +301,22 @@ describe("a maker's note about light colours", () => {
   it('leaves every other note where it is, whatever the colour', () => {
     expect(noteApplies('This product runs small. Consider ordering a size up.', '#0c0c0c')).toBe(true);
     expect(noteApplies('A light jacket for cool evenings.', '#0c0c0c')).toBe(true);
+  });
+});
+
+describe('the price on a card', () => {
+  const variant = (id: string, priceCents: number, unavailable = false) => ({ id, catalogVariantId: Number(id), label: `Size ${id}`, priceCents, ...(unavailable ? { unavailable: true as const } : {}) });
+  const product = (variants: ReturnType<typeof variant>[]) => ShopProductSchema.parse({ id: '9', name: 'Thing', category: 'Stickers', image: null, variants });
+
+  it('is the one price when every size costs the same', () => {
+    expect(listPrice(product([variant('1', 2000), variant('2', 2000)]))).toEqual({ cents: 2000, from: false });
+  });
+
+  it('is the least, marked as from, when sizes differ', () => {
+    expect(listPrice(product([variant('1', 600), variant('2', 550), variant('3', 700)]))).toEqual({ cents: 550, from: true });
+  });
+
+  it('goes by what can be bought', () => {
+    expect(listPrice(product([variant('1', 400, true), variant('2', 550), variant('3', 550)]))).toEqual({ cents: 550, from: false });
   });
 });

@@ -8,6 +8,12 @@
 // white hoodie whole: its cloth is a shade off white all over, and its
 // outline is darker still.
 //
+// Some ground cannot be reached from the edge: the space inside a mug's
+// handle, or between a bag's straps. It is the same pure white, shut in by the
+// thing itself. So a patch of pure white that is shut in and is big enough to
+// be a gap, not a glint, goes as well. The shade-off-white rule still holds: a
+// white shirt has no pure white patch of any size, so it is not touched.
+//
 // A picture that is mostly empty (a sticker in the middle of a large square)
 // is also cut down to the thing itself, with a sliver of room round it. A
 // garment is left on its own canvas, so every colour of it is framed alike.
@@ -16,6 +22,8 @@ import sharp from 'sharp';
 
 /** Pure white, give or take the last digit. */
 const GROUND = 254;
+/** A shut-in patch of pure white this share of the picture or more is a gap in the thing, and goes. Smaller is a highlight on it, and stays. */
+const GAP = 0.004;
 /** Off-white enough to be the ground's edge, when it is right against ground already taken. */
 const EDGE = 236;
 /** No picture is kept wider or taller than this: the shop never shows one larger. */
@@ -57,6 +65,24 @@ export async function cutOut(bytes) {
     if (x < width - 1) take(x + 1, y);
     if (y > 0) take(x, y - 1);
     if (y < height - 1) take(x, y + 1);
+  }
+
+  // The ground that is shut in: every patch of pure white left is walked, and one big enough to be a gap goes.
+  const seen = new Uint8Array(width * height);
+  for (let start = 0; start < width * height; start += 1) {
+    if (gone[start] || seen[start] || least(start) < GROUND) continue;
+    const patch = [start];
+    seen[start] = 1;
+    for (let at = 0; at < patch.length; at += 1) {
+      const i = patch[at];
+      const x = i % width;
+      for (const next of [x > 0 ? i - 1 : -1, x < width - 1 ? i + 1 : -1, i - width, i + width]) {
+        if (next < 0 || next >= width * height || gone[next] || seen[next] || least(next) < GROUND) continue;
+        seen[next] = 1;
+        patch.push(next);
+      }
+    }
+    if (patch.length >= width * height * GAP) for (const i of patch) gone[i] = 1;
   }
 
   // Two rounds, and no more: enough for the soft edge, not enough to eat into anything.
