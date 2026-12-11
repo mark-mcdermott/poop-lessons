@@ -166,7 +166,7 @@ export function toCatalogCountries(countries) {
 const saved = new Set();
 
 /** Fetches a picture, saves it beside the site's other files under `name`, and returns its path there. Null when there is none to be had. */
-async function savePicture(url, name, what, sticker = false) {
+async function savePicture(url, name, what, sticker = false, standing = false) {
   if (!url) return null;
   // A picture that will not come is done without: the shop has the product's own to fall back on.
   const response = await fetch(url, { signal: AbortSignal.timeout(30_000) }).catch((error) => {
@@ -186,7 +186,7 @@ async function savePicture(url, name, what, sticker = false) {
   }
   // Every picture is kept the same way: its ground taken off, as a WebP. One that will not be read is done without.
   // A sticker's is also given the white edge the real one is cut with, when its artwork has none of its own.
-  const cut = await cutOut(bytes)
+  const cut = await cutOut(bytes, { shadow: standing })
     .then((picture) => (sticker ? withEdge(picture) : picture))
     .catch((error) => {
       console.warn(`sync-shop: the picture for ${what} could not be read: ${error.message}`);
@@ -203,6 +203,8 @@ async function savePicture(url, name, what, sticker = false) {
 async function colourPictures({ sync_product: product, sync_variants: variants }) {
   const pictures = new Map();
   const sticker = shelfOf(product.name) === 'Stickers';
+  // A mug is photographed standing on the ground, and its shadow there goes with the ground.
+  const standing = shelfOf(product.name) === 'Mugs';
   // A sticker's picture is its artwork, and its sizes need not share one: a small one may drop lettering that
   // would not be read at that size. So a sticker is kept a picture for each artwork it has, and every variant is
   // told which is its own. The first keeps the name the colour's picture always had.
@@ -221,7 +223,7 @@ async function colourPictures({ sync_product: product, sync_variants: variants }
       continue;
     }
     if (pictures.has(variant.color)) continue;
-    const kept = await savePicture(from, `${product.id}-${slugOf(variant.color)}`, `"${product.name}" in ${variant.color}`, sticker);
+    const kept = await savePicture(from, `${product.id}-${slugOf(variant.color)}`, `"${product.name}" in ${variant.color}`, sticker, standing);
     // Kept even when there is none, so the next variant in this colour is not asked for again.
     pictures.set(variant.color, kept);
   }
@@ -271,7 +273,7 @@ async function main() {
   for (const entry of listed.filter((product) => !product.is_ignored)) {
     const detail = await printful(`/store/products/${entry.id}`);
     const flat = shelfOf(detail.sync_product.name) === 'Stickers' ? designOf(detail.sync_variants.find((variant) => !variant.is_ignored) ?? {}) : null;
-    const picture = await savePicture(flat ?? detail.sync_product.thumbnail_url, String(detail.sync_product.id), `"${detail.sync_product.name}"`, flat !== null);
+    const picture = await savePicture(flat ?? detail.sync_product.thumbnail_url, String(detail.sync_product.id), `"${detail.sync_product.name}"`, flat !== null, shelfOf(detail.sync_product.name) === 'Mugs');
     products.push(
       toCatalogProduct(detail, picture, {
         blank: await blankOf(printful, detail, blanks),

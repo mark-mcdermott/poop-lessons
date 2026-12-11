@@ -35,7 +35,16 @@ const SMALL = 0.85;
  * @param {ArrayBuffer | Buffer} bytes a PNG, JPEG or WebP
  * @returns {Promise<Buffer>} the same picture as a WebP with its ground gone
  */
-export async function cutOut(bytes) {
+/** A shadow's pale grey: lighter than this, and with next to no colour in it. */
+const SHADOW = 238;
+const GREY = 10;
+
+/**
+ * @param bytes the picture as it came
+ * @param options `shadow: true` for a thing photographed standing on the ground, a mug say, whose soft shadow is
+ * part of the ground and goes with it. It is not for cloth: a white shirt is as pale as a shadow all over.
+ */
+export async function cutOut(bytes, { shadow = false } = {}) {
   const { data, info } = await sharp(Buffer.from(bytes)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const { width, height } = info;
   const least = (i) => (data[i * 4 + 3] < 8 ? 255 : Math.min(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]));
@@ -83,6 +92,26 @@ export async function cutOut(bytes) {
       }
     }
     if (patch.length >= width * height * GAP) for (const i of patch) gone[i] = 1;
+  }
+
+  // A shadow on the ground: the pale grey that lies against ground already gone, followed as far as it runs. A
+  // mug's own white is shut off from it by the darker line where the mug meets what it stands on.
+  if (shadow) {
+    const pale = (i) => {
+      const [red, green, blue] = [data[i * 4], data[i * 4 + 1], data[i * 4 + 2]];
+      return Math.min(red, green, blue) >= SHADOW && Math.max(red, green, blue) - Math.min(red, green, blue) <= GREY;
+    };
+    const edge = [];
+    for (let i = 0; i < width * height; i += 1) if (gone[i]) edge.push(i);
+    while (edge.length > 0) {
+      const i = edge.pop();
+      const x = i % width;
+      for (const next of [x > 0 ? i - 1 : -1, x < width - 1 ? i + 1 : -1, i - width, i + width]) {
+        if (next < 0 || next >= width * height || gone[next] || !pale(next)) continue;
+        gone[next] = 1;
+        edge.push(next);
+      }
+    }
   }
 
   // Two rounds, and no more: enough for the soft edge, not enough to eat into anything.
