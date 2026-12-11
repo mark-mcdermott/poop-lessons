@@ -1,6 +1,7 @@
 import { DEFAULT_DEPTH, DEPTHS, type CourseView, type Depth, type Difficulty } from '@pooplessons/lessons';
 import { useEffect, useState, type SubmitEvent, useRef } from 'react';
 import { api, ApiError, said } from '../client/api';
+import { wantsQuiz } from '../client/quiz';
 import { beginAsGuest } from '../client/guest';
 import { forgetKept } from '../client/kept';
 import type { Account } from '../client/useMe';
@@ -204,7 +205,7 @@ export function StartCourse({
       let course = made.current;
       let on = made.current?.topic ?? asked;
       if (!course) {
-        ({ course } = await api.post<{ course: CourseView }>('/api/courses', { topic: asked, difficulty, depth, timeZone: timeZoneHere() ?? undefined }));
+        ({ course } = await api.post<{ course: CourseView }>('/api/courses', { topic: asked, difficulty, depth, quiz: wantsQuiz(), timeZone: timeZoneHere() ?? undefined }));
         made.current = course;
         on = asked;
       }
@@ -212,7 +213,7 @@ export function StartCourse({
       const instead = made.current && on !== asked ? asked : await decided();
       if (instead && instead !== on) {
         setTopic(instead);
-        ({ course } = await api.post<{ course: CourseView }>(`/api/courses/${course.id}/restart`, { difficulty, depth, topic: instead }));
+        ({ course } = await api.post<{ course: CourseView }>(`/api/courses/${course.id}/restart`, { difficulty, depth, quiz: wantsQuiz(), topic: instead }));
         made.current = course;
       }
       window.localStorage.removeItem(PENDING);

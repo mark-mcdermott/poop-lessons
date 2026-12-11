@@ -119,6 +119,8 @@ export const course = pgTable(
     scope: text('scope'),
     /** How this course's lessons are written, chosen when it was started. Null follows the account's own choice. */
     depth: text('depth').$type<Depth>(),
+    /** Whether its lessons end in questions. False for a reader who asked for the reading alone. */
+    quiz: boolean('quiz').notNull().default(true),
     /**
      * True for a detour: one short lesson on a term met in the middle of another lesson, taken there and then and
      * come back from. It is kept as a course of one lesson so that everything a lesson has (its text, its questions,
@@ -257,6 +259,11 @@ export const lessonProgress = pgTable(
       .references(() => lesson.id, { onDelete: 'cascade' }),
     /** 0 to 100. */
     score: integer('score').notNull(),
+    /**
+     * True when the lesson was finished without being marked: its questions were skipped, or it had none. Its
+     * score then says nothing about how it went, and is left out of whatever counts scores.
+     */
+    unscored: boolean('unscored').notNull().default(false),
     completedAt: moment('completed_at').notNull().defaultNow(),
   },
   (table) => [uniqueIndex('lesson_progress_user_lesson_uq').on(table.userId, table.lessonId)],

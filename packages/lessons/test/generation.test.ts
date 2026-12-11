@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   ASIDES,
+  NO_QUIZ_GUIDANCE,
+  withoutQuestions,
   asidesFor,
   buildAppealSystemPrompt,
   buildGradingSystemPrompt,
@@ -511,3 +513,36 @@ describe('a topic said at length', () => {
   });
 });
 
+describe('a lesson for a reader who asked for no questions', () => {
+  const request = { course: 'How bread rises', difficulty: 'beginner' as const, outline: [{ title: 'Yeast', aim: 'Know what yeast does.' }], position: 0, taught: [] };
+
+  it('is asked for as reading alone, as the last word on the matter', () => {
+    const prompt = buildLessonPrompt({ ...request, quiz: false });
+    expect(prompt.endsWith(NO_QUIZ_GUIDANCE)).toBe(true);
+    expect(prompt).toContain('no segment of type "check"');
+  });
+
+  it('is asked for as it always was when nothing is said, or questions are wanted', () => {
+    expect(buildLessonPrompt(request)).not.toContain('NO QUESTIONS');
+    expect(buildLessonPrompt({ ...request, quiz: true })).not.toContain('NO QUESTIONS');
+  });
+
+  it('has any questions the writer wrote anyway taken out, and a part that was only questions with them', () => {
+    const question = { type: 'mcq' as const, prompt: 'Which?', options: ['a', 'b'], correctIndex: 0, explanation: 'Because.' };
+    const lesson = {
+      title: 'Yeast',
+      estMinutes: 3,
+      takeaway: 'Yeast makes gas.',
+      segments: [
+        { title: 'How', type: 'mechanism' as const, body: 'Yeast eats sugar.', questions: [] },
+        { title: 'Guess', type: 'predict' as const, body: 'What happens next?', questions: [question] },
+        { title: 'Check', type: 'check' as const, body: '', questions: [question, question] },
+      ],
+    };
+    const bare = withoutQuestions(lesson);
+    expect(bare.segments.map((part) => part.title)).toEqual(['How', 'Guess']);
+    expect(bare.segments.flatMap((part) => part.questions)).toEqual([]);
+    // The lesson handed in is left as it was.
+    expect(lesson.segments).toHaveLength(3);
+  });
+});

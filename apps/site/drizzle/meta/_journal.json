@@ -162,6 +162,13 @@
       "when": 1796772347708,
       "tag": "0022_a_detour",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796973004386,
+      "tag": "0023_no_questions",
+      "breakpoints": true
     }
   ]
 }

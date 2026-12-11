@@ -2,14 +2,14 @@ import type { GeneratedLesson, LessonRequest, LessonWriter } from '@pooplessons/
 import { and, eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { AVATAR_MAX_BYTES, keepAvatar, pictureKind, readAvatar, removeAvatar } from '../src/server/avatars';
-import { chooseDepth, createCourse, deleteCourse, getCourse, getLessonView, keepPlace, listCourses, tellAgain, waitFor, writeNextAhead } from '../src/server/courses';
+import { chooseDepth, createCourse, deleteCourse, getCourse, getLessonView, keepPlace, listCourses, restartCourse, tellAgain, waitFor, writeNextAhead } from '../src/server/courses';
 import { dropFromList, keepForLater, listFor } from '../src/server/list';
 import { appealAnswer } from '../src/server/appeals';
 import { getDb } from '../src/server/db';
 import { feedbackReport, saveFeedback } from '../src/server/feedback';
 import { learner as learnerTable, lesson, lessonProgress, question, reviewCard, subscription, user, xpEvent } from '../src/server/db/schema';
 import { useSecondMarker } from '../src/server/grader';
-import { completeLesson, getMe, getProgress, SETTLING_MS, submitAnswer } from '../src/server/learning';
+import { completeLesson, getMe, getProgress, learnerStats, SETTLING_MS, submitAnswer } from '../src/server/learning';
 import { getReviewQueue, gradeReview } from '../src/server/review';
 import { chooseTimeZone, touchStreak } from '../src/server/rewards';
 import type { SignedInUser } from '../src/server/session';
@@ -841,5 +841,70 @@ describe('a lesson that was not written', () => {
     useWriter({ writer, model: 'stand-in' });
     await getLessonView(chief, own, true);
     expect(await settled(chief, own)).toMatchObject({ status: 'ready', failure: null });
+  });
+
+  describe('finishing without being marked', () => {
+    /** A new learner with a course of their own, and its first lesson written. */
+    async function begin(email: string, quiz?: boolean) {
+      const who = await addUser(email);
+      const made = await createCourse(who, { topic: `Bread for ${email}`, difficulty: 'beginner', ...(quiz === undefined ? {} : { quiz }) }, 'free');
+      const lessonId = made.nextLessonId!;
+      return { who, lessonId, view: await ready(who, lessonId) };
+    }
+
+    it('will not finish a lesson unmarked unless it is asked to', async () => {
+      const { who, lessonId } = await begin('unasked@example.com');
+      // Finished with nothing answered and no word about skipping, the questions count as wrong, as they always did.
+      expect(await completeLesson(who, lessonId)).toMatchObject({ score: 0, correct: 0, total: 2, unscored: false });
+    });
+
+    it('finishes a lesson whose questions were skipped, with no score, no bonus and nothing for Review', async () => {
+      const { who, lessonId } = await begin('skipper@example.com');
+      const done = await completeLesson(who, lessonId, new Date(), { skip: true });
+      // What any finished lesson earns, and a day on the streak. No mastery bonus, and no badge for a clean sheet.
+      expect(done).toMatchObject({ unscored: true, correct: 0, total: 0, xp: 50 + 5, streakGrew: true });
+      expect(done.badges.map((badge) => badge.slug)).toEqual(['first-flush']);
+      const db = await getDb();
+      expect(await db.$count(reviewCard, eq(reviewCard.userId, who.id))).toBe(0);
+      expect((await learnerStats(who.id)).perfectLessons).toBe(0);
+    });
+
+    it('scores what was tried among itself when the rest was skipped', async () => {
+      const { who, lessonId, view } = await begin('half@example.com');
+      const first = view.segments.find((part) => part.title === 'Check')!.questions[0]!;
+      await submitAnswer(who, { questionId: first.id, selectedIndex: 1 });
+      const done = await completeLesson(who, lessonId, new Date(), { skip: true });
+      expect(done).toMatchObject({ unscored: true, correct: 1, total: 1, xp: 50 + 5 });
+      expect((await learnerStats(who.id)).perfectLessons).toBe(0);
+    });
+
+    it('takes skip as nothing when every question was answered', async () => {
+      const { who, lessonId, view } = await begin('thorough@example.com');
+      const [mcqAsked, writtenAsked] = view.segments.find((part) => part.title === 'Check')!.questions;
+      await submitAnswer(who, { questionId: mcqAsked!.id, selectedIndex: 1 });
+      await submitAnswer(who, { questionId: writtenAsked!.id, answerText: 'the yeast makes gas and gluten traps it' });
+      expect(await completeLesson(who, lessonId, new Date(), { skip: true })).toMatchObject({ unscored: false, score: 100, total: 2 });
+    });
+
+    it('writes a course asked for without questions as reading alone, and finishes its lessons unmarked', async () => {
+      const { who, lessonId, view } = await begin('reader@example.com', false);
+      // The writer was told, and what it wrote anyway was taken out: the part that was only questions is gone.
+      expect(asked.at(-1)).toMatchObject({ quiz: false });
+      expect(view.segments.flatMap((part) => part.questions)).toEqual([]);
+      expect(view.segments.map((part) => part.title)).not.toContain('Check');
+      expect(view.written).toMatchObject({ quiz: false });
+      expect(await completeLesson(who, lessonId)).toMatchObject({ unscored: true, total: 0, xp: 50 + 5 });
+      expect((await learnerStats(who.id)).perfectLessons).toBe(0);
+    });
+
+    it('keeps or changes the choice when a course is started again another way', async () => {
+      const { who, view } = await begin('changer@example.com', false);
+      const kept = await restartCourse(who, view.courseId, { difficulty: 'intermediate', depth: 'quick' }, 'free');
+      expect((await ready(who, kept.nextLessonId!)).written).toMatchObject({ quiz: false, difficulty: 'intermediate' });
+      const changed = await restartCourse(who, kept.id, { difficulty: 'intermediate', depth: 'quick', quiz: true }, 'free');
+      const again = await ready(who, changed.nextLessonId!);
+      expect(again.written).toMatchObject({ quiz: true });
+      expect(again.segments.map((part) => part.title)).toContain('Check');
+    });
   });
 });

@@ -381,6 +381,8 @@ export interface LessonRequest {
   pacing?: string;
   /** How the reader likes it written. Left out, it is the quick and plain kind. */
   depth?: Depth;
+  /** False for a reader who asked for no questions: the lesson is written as reading alone. Left out, it has them. */
+  quiz?: boolean;
   /** Which units the reader uses. Left out, nothing is said and the model chooses. */
   units?: Units;
   /** True when the reader has read this lesson once already and asked for it another way. */
@@ -690,6 +692,8 @@ export function buildLessonPrompt(request: LessonRequest): string {
     ...(sitting.format === 'chapter' ? CHAPTER_QUESTION_GUIDANCE : QUESTION_GUIDANCE),
     ...LESSON_JSON_SHAPE,
   );
+  // Last, so that it is the last word on questions.
+  if (request.quiz === false) lines.push('', NO_QUIZ_GUIDANCE);
   return lines.join('\n');
 }
 
@@ -735,4 +739,26 @@ export function scoredQuestionCount(lesson: Pick<GeneratedLesson, 'segments'>): 
 /** Words of reading in a lesson, for checking it against a sitting. */
 export function lessonWordCount(lesson: Pick<GeneratedLesson, 'segments'>): number {
   return lesson.segments.reduce((count, segment) => count + (segment.body.match(/\S+/g)?.length ?? 0), 0);
+}
+
+/**
+ * What a lesson's writer is told for a reader who asked for no questions. It comes last, after everything that
+ * asks for questions, so that it is the last word on them.
+ */
+export const NO_QUIZ_GUIDANCE = [
+  'THIS READER HAS ASKED FOR NO QUESTIONS. This overrides everything above about questions and checks:',
+  '- Give every segment an empty "questions" list, and write no segment of type "check".',
+  '- The lesson is reading alone, so it must stand without them: where a question would have made the reader stop and think, a sentence that asks them to in passing is enough.',
+  '- Everything else about the lesson is unchanged: its length, its asides, its diagrams, its takeaway.',
+].join('\n');
+
+/**
+ * A lesson with its questions taken out, for a reader who asked for none. The writer is told to write none, and
+ * this makes sure of it: a model that wrote some anyway does not get them in front of somebody who said no. A
+ * segment that was nothing but its questions goes with them.
+ */
+export function withoutQuestions(lesson: GeneratedLesson): GeneratedLesson {
+  const segments = lesson.segments.map((part) => ({ ...part, questions: [] })).filter((part) => part.body.trim() !== '' || part.type !== 'check');
+  // A lesson cannot be nothing at all: one that was only questions keeps its parts, emptied of them.
+  return { ...lesson, segments: segments.length > 0 ? segments : lesson.segments.map((part) => ({ ...part, questions: [] })) };
 }

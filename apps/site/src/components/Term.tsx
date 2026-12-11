@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import type { CourseView } from '@pooplessons/lessons';
 import { api, said } from '../client/api';
 import { forgetKept, freshen } from '../client/kept';
+import { wantsQuiz } from '../client/quiz';
 import { timeZoneHere, useMe } from '../client/useMe';
 
 /** How wide the card is where there is room for it. */
@@ -127,7 +128,7 @@ export function TermWays({ name, means }: { name: string; means: string }) {
     setLeaving('course');
     setTrouble(null);
     try {
-      const { course: made } = await api.post<{ course: CourseView }>('/api/courses', { topic: name, difficulty: me?.knows ?? 'beginner', timeZone: timeZoneHere() ?? undefined });
+      const { course: made } = await api.post<{ course: CourseView }>('/api/courses', { topic: name, difficulty: me?.knows ?? 'beginner', quiz: wantsQuiz(), timeZone: timeZoneHere() ?? undefined });
       forgetKept();
       window.location.assign(made.nextLessonId ? `/learn/?lesson=${made.nextLessonId}` : `/course/?id=${made.id}`);
     } catch (thrown) {

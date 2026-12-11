@@ -5,6 +5,7 @@ import {
   DEFAULT_DEPTH,
   courseLimitFor,
   passageRound,
+  withoutQuestions,
   FREE_COURSE_LIMIT,
   subjectOf,
   mayStartCourse,
@@ -212,6 +213,7 @@ export async function createCourse(
       scope: outline.scope || null,
       subject: outline.subject ?? subjectOf(request.topic, outline.title),
       depth,
+      quiz: request.quiz ?? true,
       difficulty: request.difficulty,
       model: made.model,
       restarted: replacing !== null,
@@ -399,7 +401,7 @@ export async function restartCourse(account: SignedInUser, courseUuid: string, a
     .limit(1);
   if (done) throw new Refused('too_late', 'You have finished a lesson in this course, so it stays as it is. Start a new course to have it written another way.', 409);
   // The topic too, when it is given: a slip of the thumb or a thought finished too late is put right the same way.
-  return createCourse(account, { topic: asked.topic ?? old.topic, difficulty: asked.difficulty, depth: asked.depth }, tier, address, old);
+  return createCourse(account, { topic: asked.topic ?? old.topic, difficulty: asked.difficulty, depth: asked.depth, quiz: asked.quiz ?? old.quiz }, tier, address, old);
 }
 
 /** How much of a new topic an account usually knows already: what a new course starts out pitched at. */
@@ -515,7 +517,7 @@ export async function ensureWritten(lessonId: number, options: WriteOptions = {}
 
     // Anything left by a writing that failed part way goes first.
     await db.delete(segment).where(eq(segment.lessonId, taken.id));
-    const written = await made.writer.lesson({
+    const asWritten = await made.writer.lesson({
       course: parent.title,
       difficulty,
       outline: outline.map((entry) => ({ title: entry.title, aim: entry.aim })),
@@ -525,7 +527,10 @@ export async function ensureWritten(lessonId: number, options: WriteOptions = {}
       depth,
       units: await unitsOf(parent.userId),
       again: taken.retold,
+      quiz: parent.quiz,
     });
+    // The writer was told to ask nothing. This makes sure a reader who said no questions is shown none.
+    const written = parent.quiz ? asWritten : withoutQuestions(asWritten);
     await saveLesson(taken.id, written);
     await db
       .update(lesson)
@@ -656,7 +661,7 @@ export async function getLessonView(account: SignedInUser, lessonUuid: string, r
     courseTitle: parent.title,
     scope: row.position === 0 ? parent.scope : null,
     // Said with the first lesson while nothing is finished: the one moment the course can still be started again another way.
-    written: row.position === 0 && completed.size === 0 && !parent.detour ? { difficulty: parent.difficulty, depth: parent.depth ?? (await depthOf(account.id)), topic: parent.topic } : null,
+    written: row.position === 0 && completed.size === 0 && !parent.detour ? { difficulty: parent.difficulty, depth: parent.depth ?? (await depthOf(account.id)), topic: parent.topic, quiz: parent.quiz } : null,
     position: row.position,
     lessonsTotal: siblings.length,
     detour: parent.detour,

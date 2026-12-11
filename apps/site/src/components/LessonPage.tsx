@@ -400,14 +400,17 @@ export function LessonPage({ me, refresh }: Account) {
         <section className="sheet stack unroll" ref={sheet} tabIndex={-1} style={{ '--gap': '1.25rem' } as React.CSSProperties}>
           <img className="segment-art done-art" src={artFor('done', lesson.position)} width={440} height={440} alt="" />
           <h2>{done.courseFinished ? 'That was the last sheet on the roll' : LESSON_DONE}</h2>
-          <p className="score">{done.score}%</p>
+          {/* A lesson finished unmarked has no score to show, and says of its questions only what was tried. */}
+          {!done.unscored && <p className="score">{done.score}%</p>}
           <dl className="facts">
-            <div>
-              <dt>Questions right</dt>
-              <dd>
-                {done.correct} of {done.total}
-              </dd>
-            </div>
+            {(!done.unscored || done.total > 0) && (
+              <div>
+                <dt>{done.unscored ? 'Right, of the ones you tried' : 'Questions right'}</dt>
+                <dd>
+                  {done.correct} of {done.total}
+                </dd>
+              </div>
+            )}
             <div>
               <dt>XP earned</dt>
               <dd>+{done.xp}</dd>
@@ -427,7 +430,13 @@ export function LessonPage({ me, refresh }: Account) {
               </span>
             </p>
           ))}
-          <p className="note">The questions you answered will come back in Review, spaced out so they stick.</p>
+          <p className="note">
+            {done.unscored && done.total === 0
+              ? 'Read and done. Nothing was marked, so nothing from this one goes to Review.'
+              : done.unscored
+                ? 'The ones you answered will come back in Review. The ones you skipped will not.'
+                : 'The questions you answered will come back in Review, spaced out so they stick.'}
+          </p>
           {/* For a lesson that did not all go in: read it once more now, put it by for another day, or have it told another way. */}
           <div className="again-box">
             <b>Want another go at this one?</b>
@@ -527,11 +536,16 @@ export function LessonPage({ me, refresh }: Account) {
               )),
             )}
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
-              <button className="button" type="button" disabled={!allAnswered || finishing} onClick={finish}>
+              <button className="button" type="button" disabled={!allAnswered || finishing} onClick={() => finish()}>
                 {finishing ? <i className="waiting" /> : null}
                 {lesson.completed ? 'See my score' : 'Finish the lesson'}
               </button>
               {!allAnswered && <span className="note">Answer them to finish.</span>}
+              {!allAnswered && (
+                <button className="textlink note" type="button" disabled={finishing} onClick={() => finish(true)}>
+                  Skip the questions
+                </button>
+              )}
             </div>
           </section>
         </article>
@@ -574,10 +588,13 @@ export function LessonPage({ me, refresh }: Account) {
     setResults((current) => ({ ...current, [questionId]: result }));
   }
 
-  async function finish() {
+  /** Finishes the lesson. With `skip`, it is finished with questions left unanswered: nothing is marked, and nothing of them goes to Review. */
+  async function finish(skip = false) {
     setFinishing(true);
     try {
-      const completion = await api.post<LessonCompletion>(`/api/lessons/${lesson!.id}/complete`);
+      // A question passed over earlier in the lesson is as skipped as one passed over at its end.
+      const passed = lesson!.segments.some((part) => part.questions.some((question) => !results[question.id]));
+      const completion = await api.post<LessonCompletion>(`/api/lessons/${lesson!.id}/complete`, skip || passed ? { skip: true } : undefined);
       setDone(completion);
       if (completion.courseFinished) setCourseDone(lesson!.courseId);
       // The dashboard, the list of courses and the progress page all just changed: have them ready. So did what
@@ -627,7 +644,7 @@ export function LessonPage({ me, refresh }: Account) {
             </button>
           )}
           {last ? (
-            <button className="button" type="button" disabled={!answered || finishing} onClick={finish}>
+            <button className="button" type="button" disabled={!answered || finishing} onClick={() => finish()}>
               {finishing ? <i className="waiting" /> : null}
               {lesson.completed ? 'See my score' : 'Finish the lesson'}
             </button>
@@ -637,6 +654,12 @@ export function LessonPage({ me, refresh }: Account) {
             </button>
           )}
           {!answered && <span className="note">Answer to carry on.</span>}
+          {/* Or not: a reader who wants the reading alone carries on without, and at the end the lesson is finished unmarked. */}
+          {!answered && (
+            <button className="textlink note" type="button" disabled={finishing} onClick={() => (last ? finish(true) : setAt(at + 1))}>
+              {last ? 'Skip the questions' : 'Skip this one'}
+            </button>
+          )}
         </div>
       </section>
       {segment.body &&

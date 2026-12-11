@@ -14,6 +14,8 @@ export const createCourseRequestSchema = z.object({
   difficulty: z.enum(DIFFICULTIES).default('beginner'),
   /** How the reader likes it written. Given, it becomes the account's choice from here on. */
   depth: z.enum(DEPTHS).optional(),
+  /** Whether the lessons should end in questions. Left out, they do. */
+  quiz: z.boolean().optional(),
   /**
    * The time zone of whoever is asking, as their browser has it. A guest's first course is asked for the moment
    * they begin, before the page has had a chance to say where they are, and the units of its lessons go by it.
@@ -25,6 +27,8 @@ export const createCourseRequestSchema = z.object({
 export const restartCourseRequestSchema = z.object({
   difficulty: z.enum(DIFFICULTIES),
   depth: z.enum(DEPTHS),
+  /** Whether the lessons should end in questions. Left out, the course keeps what it had. */
+  quiz: z.boolean().optional(),
   /** The topic put another way, for somebody who mistyped it or sent it too soon. Left out, the course keeps the one it had. */
   topic: z.string().trim().min(2).max(TOPIC_MAX_LENGTH).optional(),
 });
@@ -249,7 +253,7 @@ export interface LessonView {
    * How the course is written, given with its first lesson while nothing in the course is finished: the one moment
    * it can still be started again another way. Null from then on.
    */
-  written: { difficulty: Difficulty; depth: Depth; topic: string } | null;
+  written: { difficulty: Difficulty; depth: Depth; topic: string; quiz: boolean } | null;
   /** Said to the learner when this lesson was pitched up or down from the last answers. */
   pacingReason: string | null;
   /** Why the lesson was not written, when it was not and the reader runs the site. Null to anybody else. */
@@ -295,7 +299,12 @@ export interface LessonCompletion {
   badges: Badge[];
   nextLessonId: string | null;
   courseFinished: boolean;
+  /** True when it was finished without being marked: the questions were skipped, or there were none. The score then says nothing. */
+  unscored: boolean;
 }
+
+/** What may be sent with finishing a lesson: `skip` to finish it with questions left unanswered, by choice. */
+export const completeRequestSchema = z.object({ skip: z.boolean().optional() });
 
 export interface ReviewItem {
   cardId: string;

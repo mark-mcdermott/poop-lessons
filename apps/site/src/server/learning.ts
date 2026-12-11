@@ -6,7 +6,9 @@ import {
   courseLimitFor,
   tutorPerDayFor,
   definesPerDayFor,
+  completeRequestSchema,
   lessonScore,
+  XP,
   levelProgress,
   liveStreak,
   newlyEarned,
@@ -89,7 +91,7 @@ export async function learnerStats(userId: number): Promise<LearnerStats & { xp:
   const db = await getDb();
   const [totals] = await db.select().from(learner).where(eq(learner.userId, userId)).limit(1);
   const done = await db
-    .select({ score: lessonProgress.score, courseId: lesson.courseId })
+    .select({ score: lessonProgress.score, unscored: lessonProgress.unscored, courseId: lesson.courseId })
     .from(lessonProgress)
     .innerJoin(lesson, eq(lesson.id, lessonProgress.lessonId))
     .where(eq(lessonProgress.userId, userId));
@@ -113,7 +115,7 @@ export async function learnerStats(userId: number): Promise<LearnerStats & { xp:
     lessonsCompleted: done.length,
     coursesCompleted: [...size].filter(([courseId, lessons]) => (finished.get(courseId) ?? 0) >= lessons).length,
     bestStreak: totals?.bestStreak ?? 0,
-    perfectLessons: done.filter((entry) => entry.score === 100).length,
+    perfectLessons: done.filter((entry) => entry.score === 100 && !entry.unscored).length,
     reviewsDone: totals?.reviewsDone ?? 0,
     level: levelProgress(xp).level,
   };
@@ -125,7 +127,8 @@ export async function learnerStats(userId: number): Promise<LearnerStats & { xp:
  * time, it pays the lesson's XP and the day's streak, and the lesson after it
  * starts being written. Finishing it again changes nothing.
  */
-export async function completeLesson(account: SignedInUser, lessonUuid: string, now: Date = new Date()): Promise<LessonCompletion> {
+export async function completeLesson(account: SignedInUser, lessonUuid: string, now: Date = new Date(), given: unknown = null): Promise<LessonCompletion> {
+  const skip = completeRequestSchema.safeParse(given ?? {}).data?.skip === true;
   const db = await getDb();
   const { lesson: row, course: parent } = await ownedLesson(account, lessonUuid);
   if (row.status !== 'ready') throw new Refused('not_ready', 'That lesson is not written yet.', 409);
@@ -140,12 +143,18 @@ export async function completeLesson(account: SignedInUser, lessonUuid: string, 
     ids.length > 0
       ? await db.$count(attempt, and(eq(attempt.userId, account.id), inArray(attempt.questionId, ids), eq(attempt.correct, true)))
       : 0;
-  const score = lessonScore(correct, ids.length);
+  const answered = ids.length > 0 ? (await db.selectDistinct({ id: attempt.questionId }).from(attempt).where(and(eq(attempt.userId, account.id), inArray(attempt.questionId, ids)))).length : 0;
+  // Finished without being marked: there was nothing to mark, or the reader chose to leave questions unanswered.
+  // What was answered is still scored among itself, so the page can say "2 of 2" of the ones that were tried, but
+  // the lesson earns no bonus for it and is counted in no tally of scores.
+  const unscored = ids.length === 0 || (skip && answered < ids.length);
+  const total = unscored ? answered : ids.length;
+  const score = unscored && total === 0 ? 0 : lessonScore(correct, total);
 
   const statsBefore = await learnerStats(account.id);
   const [first] = await db
     .insert(lessonProgress)
-    .values({ userId: account.id, lessonId: row.id, score, completedAt: now })
+    .values({ userId: account.id, lessonId: row.id, score, unscored, completedAt: now })
     .onConflictDoNothing({ target: [lessonProgress.userId, lessonProgress.lessonId] })
     .returning({ id: lessonProgress.id });
 
@@ -156,7 +165,7 @@ export async function completeLesson(account: SignedInUser, lessonUuid: string, 
     .orderBy(asc(lesson.position));
   const next = siblings.find((entry) => entry.position === row.position + 1);
   // A detour has no next lesson and is no course: finishing it is not finishing one.
-  const completion = { score, correct, total: ids.length, nextLessonId: next?.uuid ?? null, courseFinished: !next && !parent.detour };
+  const completion = { score, correct, total, unscored, nextLessonId: next?.uuid ?? null, courseFinished: !next && !parent.detour };
 
   if (!first) {
     // Read through again: if it was on the list to come back to, it has been.
@@ -164,7 +173,8 @@ export async function completeLesson(account: SignedInUser, lessonUuid: string, 
     return { ...completion, xp: 0, streak: liveStreak(statsBefore.lastActiveDay, dayOf(now, statsBefore.timeZone), statsBefore.streak), streakGrew: false, badges: [] };
   }
 
-  const lessonXp = xpForLesson(score);
+  // An unmarked lesson earns what any finished lesson does, and none of what a good score adds.
+  const lessonXp = unscored ? XP.lessonBase : xpForLesson(score);
   await grantXp(account.id, 'lesson', lessonXp);
   const streak = await touchStreak(account.id, now);
   await touchCourse(parent.id);
