@@ -15,3 +15,4 @@ export * from './units';
 export * from './sitting';
 export * from './samples';
 export * from './define';
+export * from './pictures';

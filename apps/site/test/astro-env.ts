@@ -9,6 +9,7 @@ export const EMAIL_OUTBOX: string | undefined = undefined;
 export const AUTH_RATE_LIMIT: string | undefined = undefined;
 export const ANTHROPIC_API_KEY: string | undefined = undefined;
 export const ANTHROPIC_API_URL: string | undefined = undefined;
+export const WIKIPEDIA_API_URL: string | undefined = undefined;
 export const OPENAI_API_KEY: string | undefined = undefined;
 export const OPENAI_API_URL: string | undefined = undefined;
 export const LESSON_MODEL: string | undefined = undefined;

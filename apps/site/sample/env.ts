@@ -14,6 +14,8 @@ const set = (name: string): string | undefined => process.env[name] || undefined
 // real key can sit in .env for this alone while the site on the same machine goes on using the pretend one.
 export const ANTHROPIC_API_KEY = set('SAMPLE_ANTHROPIC_API_KEY') ?? set('ANTHROPIC_API_KEY');
 export const ANTHROPIC_API_URL = set('SAMPLE_API_URL');
+// A sample's pictures are looked up on Wikipedia itself, as a real lesson's are.
+export const WIKIPEDIA_API_URL = undefined;
 export const OPENAI_API_KEY = set('OPENAI_API_KEY');
 export const OPENAI_API_URL = set('OPENAI_API_URL');
 export const LESSON_MODEL = set('LESSON_MODEL');

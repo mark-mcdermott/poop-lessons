@@ -165,7 +165,9 @@ function suggestions(prompt) {
 function asides(prompt) {
   const pointed = /reach first for "([^"]+)" and "([^"]+)"/.exec(prompt);
   const kinds = pointed ? [pointed[1], pointed[2]] : ['The obvious question', 'Weird but true'];
-  return kinds.map((kind) => `\n\n> **${kind}:** This is filler from the fake model. A real one writes a true "${kind.toLowerCase()}" box here.`).join('');
+  const boxes = kinds.map((kind) => `\n\n> **${kind}:** This is filler from the fake model. A real one writes a true "${kind.toLowerCase()}" box here.`).join('');
+  // And a photo to be looked up, so the page can be seen to show one.
+  return `${boxes}\n\n> **Photo:** Messier 87 | Filler from the fake model: the first picture ever made of a black hole, in the galaxy M87.`;
 }
 
 function reply(body) {
@@ -197,6 +199,16 @@ createServer((request, response) => {
   let raw = '';
   request.on('data', (chunk) => (raw += chunk));
   request.on('end', () => {
+    // Wikipedia, for a lesson's photo, on a machine that cannot reach it: one article with one free picture,
+    // whatever was looked up. Set WIKIPEDIA_API_URL to this server's address to use it.
+    if (request.method === 'GET' && request.url?.startsWith('/w/api.php')) {
+      const asked = new URL(request.url, 'http://localhost').searchParams;
+      const pages = asked.get('prop') === 'imageinfo'
+        ? [{ imageinfo: [{ descriptionurl: 'https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87_crop_max_res.jpg', extmetadata: { Artist: { value: 'Event Horizon Telescope' }, LicenseShortName: { value: 'CC BY 4.0' }, LicenseUrl: { value: 'https://creativecommons.org/licenses/by/4.0' } } }] }]
+        : [{ title: asked.get('gsrsearch') ?? 'Messier 87', index: 1, pageimage: 'Black_hole_-_Messier_87_crop_max_res.jpg', thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Black_hole_-_Messier_87_crop_max_res.jpg/960px-Black_hole_-_Messier_87_crop_max_res.jpg', width: 960, height: 960 } }];
+      response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ query: { pages } }));
+      return;
+    }
     if (request.method !== 'POST' || request.url !== '/v1/messages') {
       response.writeHead(404, { 'content-type': 'application/json' }).end('{"error":"not found"}');
       return;

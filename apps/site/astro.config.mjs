@@ -38,6 +38,7 @@ export default defineConfig({
       SUPPORT_EMAIL: atRunTime(),
       ANTHROPIC_API_KEY: atRunTime(),
       ANTHROPIC_API_URL: atRunTime(),
+      WIKIPEDIA_API_URL: atRunTime(),
       OPENAI_API_KEY: atRunTime(),
       OPENAI_API_URL: atRunTime(),
       LESSON_MODEL: atRunTime(),

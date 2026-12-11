@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { DIAGRAM_GUIDANCE } from './diagrams';
+import { PICTURE_GUIDANCE } from './pictures';
 import { UNITS_GUIDANCE, type Units } from './units';
 
 // What the model is asked to write, and what is accepted from it.
@@ -688,6 +689,7 @@ export function buildLessonPrompt(request: LessonRequest): string {
     ...TERM_GUIDANCE,
     ...FORMAT_GUIDANCE,
     ...DIAGRAM_GUIDANCE,
+    PICTURE_GUIDANCE,
     ...(request.units ? [`- ${UNITS_GUIDANCE[request.units]}`] : []),
     ...(sitting.format === 'chapter' ? CHAPTER_QUESTION_GUIDANCE : QUESTION_GUIDANCE),
     ...LESSON_JSON_SHAPE,

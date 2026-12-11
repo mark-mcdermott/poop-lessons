@@ -6,6 +6,8 @@ import { Diagram } from './Diagram';
 import { SayWord } from './SayWord';
 import { MathBlock } from './MathBlock';
 import { Term } from './Term';
+import { readPicture } from '@pooplessons/lessons';
+import { Photo } from './Photo';
 
 /** The words in a piece of what was rendered, with the markup taken off. */
 function wordsOf(node: ReactNode): string {
@@ -85,6 +87,11 @@ export function Markdown({ children }: { children: string }) {
               return diagram ? <Diagram diagram={diagram} /> : null;
             }
             if (/\blanguage-math\b/.test(kind)) return <MathBlock text={text} />;
+            if (/\blanguage-photo\b/.test(kind)) {
+              const picture = readPicture(text);
+              // As with a diagram: one that cannot be shown is left out, and the words stand without it.
+              return picture ? <Photo picture={picture} /> : null;
+            }
             return <pre>{inside}</pre>;
           },
           blockquote({ children: inside }) {

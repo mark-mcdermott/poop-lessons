@@ -34,6 +34,7 @@ import {
 import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, ne, notExists, or, sql } from 'drizzle-orm';
 import { isAdmin } from './admin';
 import { getDb } from './db';
+import { withFoundPictures } from './pictures';
 import { chooseTimeZone } from './rewards';
 import { attempt, course, learner, lesson, lessonFeedback, lessonProgress, question, segment, lessonPlace, user } from './db/schema';
 import { isListed, topicStarted } from './list';
@@ -530,7 +531,8 @@ export async function ensureWritten(lessonId: number, options: WriteOptions = {}
       quiz: parent.quiz,
     });
     // The writer was told to ask nothing. This makes sure a reader who said no questions is shown none.
-    const written = parent.quiz ? asWritten : withoutQuestions(asWritten);
+    // And the pictures it asked for are looked up, and put in where they were found.
+    const written = await withFoundPictures(parent.quiz ? asWritten : withoutQuestions(asWritten));
     await saveLesson(taken.id, written);
     await db
       .update(lesson)
