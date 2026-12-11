@@ -9,6 +9,8 @@ import type { ShopCatalog } from '@pooplessons/shop';
 // They are kept on the server and sent with the catalog, like the products' own names, and not built into the pages.
 
 const VINYL = 'Matte vinyl that shrugs off water, scratches and sun.';
+// The sheets are another stock from the single stickers: glossy, and the maker rates them for indoors only.
+const GLOSSY = 'A glossy finish, made for indoor life: laptops, notebooks and planners.';
 
 const COPY: Record<string, string[]> = {
   'reading-professor-eco-tote-bag': [
@@ -46,11 +48,13 @@ const COPY: Record<string, string[]> = {
   'professor-poo-know-your-shit-stickers-small': ["The University's motto, with the Professor's thumbs-up, in the small cut: its lettering is set larger so it still reads at this size.", VINYL],
   'professor-poo-hobbies-sticker-sheet': [
     'Twelve Professors on one sheet, each off duty: at the easel, in the kitchen, out birdwatching, at the laptop. Proof that a scholar has a life outside the lecture hall.',
-    'Every one is cut to peel off on its own, so a single sheet covers a laptop, a notebook and a water bottle with some to spare.',
+    'Every one is cut to peel off on its own, so a single sheet covers a laptop, a notebook and a planner with some to spare.',
+    GLOSSY,
   ],
   'professor-poo-learning-sticker-sheet': [
     'Twelve Professors on one sheet, each hard at it: at the blackboard, puzzling it out, having the idea, taking a bow. One for every stage of learning something.',
     'Every one is cut to peel off on its own. Award them to yourself as you go, or to anybody who has earned one.',
+    GLOSSY,
   ],
   'academic-crest-sticker': ["The official Poop Lessons University crest, for anything that could use some academic standing: a laptop, a flask, a rival's notebook.", VINYL],
 };
