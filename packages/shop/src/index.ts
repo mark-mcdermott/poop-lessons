@@ -55,6 +55,8 @@ export const ShopProductSchema = z.object({
   description: z.string().min(1).optional(),
   /** Its measurements by size, as Printful gives them for the blank. Left out when Printful has none. */
   sizeGuide: z.array(SizeTableSchema).optional(),
+  /** The shop's own opening lines about it, in place of the maker's paragraph. Put on by the site as it answers, and not kept in the catalog. */
+  intro: z.array(z.string().min(1)).optional(),
   /** Other names its page answers to: those of products that were folded into it, so an old link still arrives. */
   alsoAt: z.array(z.string()).optional(),
   variants: z.array(ShopVariantSchema).min(1),
@@ -295,3 +297,45 @@ export function listPrice(product: ShopProduct): { cents: number; from: boolean 
   const least = Math.min(...prices);
   return { cents: least, from: prices.some((price) => price !== least) };
 }
+
+/**
+ * The points about a blank that are true of what this shop sells of it. A maker's list covers every size it makes:
+ * a mug's reads "11 oz mug dimensions…", "15 oz mug dimensions…", "20 oz mug dimensions…", and a shop that sells
+ * the 11 oz alone should not look as if the others were to be had. So a point that opens with a size is kept only
+ * if that size is sold, and a list of sizes is cut to the ones sold. Everything else is shown as it came.
+ */
+export function pointsOffered(points: string[], sizes: string[]): string[] {
+  const sold = new Set(sizes.map(plainSize));
+  // Only where the product is sold by such a size at all: a tote's "1″ wide straps" is not a size of tote.
+  const measured = [...sold].some((size) => /\d/.test(size));
+  return points
+    .filter((point) => {
+      const opens = /^(\d+(?:[.,]\d+)?\s*(?:oz|ml|cm|in|″))(?=\s|$)/i.exec(point);
+      return !opens || !measured || sold.has(plainSize(opens[1]!));
+    })
+    .map((point) => sizesOffered(point, sizes));
+}
+
+/** The shelves whose things are worn, and so fit one body and not another. */
+const WORN = new Set(['Tees', 'Hoodies', 'Sweatshirts', 'Hats']);
+
+/**
+ * Whether a shopper has to say which size before this can go in a cart. Clothes do: the first size on the list is
+ * nobody's size in particular, and one sent in it by default comes back. A sticker or a mug that comes in sizes
+ * starts on one, since any of them is the thing asked for.
+ */
+export function asksForSize(product: ShopProduct): boolean {
+  const sizes = new Set(product.variants.map((variant) => variant.size).filter(Boolean));
+  return sizes.size > 1 && WORN.has(product.category ?? '');
+}
+
+/**
+ * The size a product's page opens on, of the ones in the colour showing: none where the shopper has to say, and
+ * elsewhere the least dear that can be had, so the page opens on the price its card showed.
+ */
+export function openingSize(product: ShopProduct, inColour: ShopVariant[]): ShopVariant | null {
+  if (asksForSize(product)) return null;
+  const open = inColour.filter((variant) => !variant.unavailable);
+  return open.reduce<ShopVariant | null>((least, variant) => (least === null || variant.priceCents < least.priceCents ? variant : least), null);
+}
+

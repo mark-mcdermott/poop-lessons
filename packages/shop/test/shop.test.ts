@@ -8,7 +8,10 @@ import {
   findVariant,
   foldSizes,
   formatPrice,
+  asksForSize,
   isLightColour,
+  openingSize,
+  pointsOffered,
   listPrice,
   noteApplies,
   priceCart,
@@ -318,5 +321,46 @@ describe('the price on a card', () => {
 
   it('goes by what can be bought', () => {
     expect(listPrice(product([variant('1', 400, true), variant('2', 550), variant('3', 550)]))).toEqual({ cents: 550, from: false });
+  });
+});
+
+describe("the maker's points, for what is sold", () => {
+  const mug = ['Ceramic', '11 oz mug dimensions: 3.8″ in height', '15 oz mug dimensions: 4.7″ in height', '20 oz mug dimensions: 4.3″ in height', 'Dishwasher and microwave safe'];
+
+  it('leaves out a point about a size that is not sold', () => {
+    expect(pointsOffered(mug, ['11 oz'])).toEqual(['Ceramic', '11 oz mug dimensions: 3.8″ in height', 'Dishwasher and microwave safe']);
+    expect(pointsOffered(mug, ['11 oz', '15 oz'])).toHaveLength(4);
+  });
+
+  it('cuts a list of sizes to the ones sold', () => {
+    expect(pointsOffered(['Vinyl', 'Sizes: 2″ × 2″ (5.1 × 5.1 cm), 3″ × 3″ (7.6 × 7.6 cm), 6″ × 6″ (15.2 × 15.2 cm)'], ['2″×2″', '3″×3″'])).toEqual(['Vinyl', 'Sizes: 2″ × 2″ (5.1 × 5.1 cm), 3″ × 3″ (7.6 × 7.6 cm)']);
+  });
+
+  it('keeps a measurement that is not a size of the thing', () => {
+    const tote = ['1″ (2.5 cm) wide dual straps, 24.5″ (62.2 cm) length', '100% certified organic cotton'];
+    expect(pointsOffered(tote, ['One size'])).toEqual(tote);
+    expect(pointsOffered(['4.2 oz fabric'], ['S', 'M'])).toEqual(['4.2 oz fabric']);
+  });
+});
+
+describe('which size a page opens on', () => {
+  const variant = (id: string, size: string, priceCents: number, unavailable = false) => ({ id, catalogVariantId: Number(id), label: size, size, priceCents, ...(unavailable ? { unavailable: true as const } : {}) });
+  const product = (category: string, variants: ReturnType<typeof variant>[]) => ShopProductSchema.parse({ id: '9', name: 'Thing', category, image: null, variants });
+
+  it('asks for a size of clothes and opens on none', () => {
+    const tee = product('Tees', [variant('1', 'S', 2000), variant('2', 'M', 2000)]);
+    expect(asksForSize(tee)).toBe(true);
+    expect(openingSize(tee, tee.variants)).toBeNull();
+  });
+
+  it('does not ask where there is only one size, or the thing is not worn', () => {
+    expect(asksForSize(product('Tees', [variant('1', 'One size', 2000)]))).toBe(false);
+    expect(asksForSize(product('Stickers', [variant('1', '2″×2″', 550), variant('2', '3″×3″', 600)]))).toBe(false);
+  });
+
+  it('opens anything else on the least dear size that can be had, as its card priced it', () => {
+    const sticker = product('Stickers', [variant('1', '3″×3″', 600), variant('2', '2″×2″', 550), variant('3', '1″×1″', 400, true)]);
+    expect(openingSize(sticker, sticker.variants)?.id).toBe('2');
+    expect(listPrice(sticker).cents).toBe(550);
   });
 });

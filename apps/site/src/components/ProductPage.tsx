@@ -1,4 +1,4 @@
-import { formatPrice, noteApplies, sizesOffered, type ShopAnswer, type SizeTable } from '@pooplessons/shop';
+import { formatPrice, noteApplies, pointsOffered, type ShopAnswer, type SizeTable } from '@pooplessons/shop';
 import { useRef, useState } from 'react';
 import { said } from '../client/api';
 import { cart, useCart } from '../client/cart';
@@ -163,7 +163,10 @@ function Detail({
   const about = product.description ? readDescription(product.description) : null;
   // The blank's maker lists every size it cuts. The page lists the ones this product is sold in.
   const sold = [...new Set(product.variants.map((variant) => variant.size).filter((size): size is string => Boolean(size)))];
-  if (about) about.points = about.points.map((point) => sizesOffered(point, sold));
+  // So a mug sold in one size does not list the measurements of the two it is not sold in.
+  if (about) about.points = pointsOffered(about.points, sold);
+  // The shop's own lines about the thing stand in for the maker's paragraph. The maker's facts stay as they came.
+  const lead = product.intro ?? about?.lead ?? [];
   // A warning about light colours is shown with a light colour chosen, and not with a dark one.
   if (about) about.notes = about.notes.filter((note) => noteApplies(note, choice.colour?.code));
   const pictures = [...new Set([choice.image, ...extras].filter((picture): picture is string => Boolean(picture)))];
@@ -171,8 +174,18 @@ function Detail({
   const sized = choice.sizes.length > 1;
   const called = choice.colour ? `${product.name} in ${choice.colour.name}` : product.name;
 
+  const firstSize = useRef<HTMLDivElement>(null);
+  const zoom = useRef<HTMLDialogElement>(null);
+
   function add() {
-    if (!choice?.variant) return setAsked(true);
+    if (!choice?.variant) {
+      setAsked(true);
+      // The sizes are where the answer is: the keyboard goes to them, and the page brings them into view.
+      const sizes = firstSize.current;
+      sizes?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+      sizes?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      return;
+    }
     cart.add(choice.variant.id);
     setAsked(false);
     // The cart comes out at the side with the new thing in it, and goes back with "Continue shopping".
@@ -205,12 +218,49 @@ function Detail({
                 ))}
               </div>
             )}
-            <div className={product.category === 'Stickers' ? 'gallery-big flat' : 'gallery-big'}>{big ? <img src={big} alt={called} width={800} height={800} /> : <span className="product-blank" />}</div>
+            {big ? (
+              // The picture is a button: pressed, it is shown as large as it really is, to read a small crest by.
+              <button type="button" className={product.category === 'Stickers' ? 'gallery-big flat' : 'gallery-big'} aria-label={`Look closer at ${called}`} onClick={() => zoom.current?.showModal()}>
+                <img src={big} alt={called} width={800} height={800} />
+                <span className="gallery-closer" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                    <circle cx="10.5" cy="10.5" r="6.5" />
+                    <path d="M15.5 15.5L21 21M10.5 8v5M8 10.5h5" />
+                  </svg>
+                </span>
+              </button>
+            ) : (
+              <div className="gallery-big">
+                <span className="product-blank" />
+              </div>
+            )}
+            {big && (
+              // The browser's own kind of box: Escape shuts it, the keyboard stays in it, and it gives the keyboard back to the picture.
+              <dialog
+                className="ask closer"
+                ref={zoom}
+                aria-label={called}
+                onClick={(event) => {
+                  // A press anywhere but the close button shuts it, the picture included: there is nothing else in it to press.
+                  if (!(event.target as Element).closest('.ask-shut')) zoom.current?.close();
+                }}
+              >
+                <button type="button" className="ask-shut" aria-label="Close the picture" onClick={() => zoom.current?.close()}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
+                <img src={big} alt={called} width={800} height={800} />
+              </dialog>
+            )}
           </div>
 
           <div className="product-buy">
             <h1>{product.name}</h1>
-            <p className="price">{formatPrice(choice.priceCents)}</p>
+            <p className="price">
+              {choice.priceFrom && <span className="price-from">From </span>}
+              {formatPrice(choice.priceCents)}
+            </p>
 
             {choice.colours.length > 0 && (
               <div className="pick">
@@ -227,7 +277,7 @@ function Detail({
                   <strong>Size</strong>
                   {product.sizeGuide && product.sizeGuide.length > 0 && <SizeGuide name={product.name} tables={product.sizeGuide} />}
                 </p>
-                <div className="sizes" role="radiogroup" aria-label="Size">
+                <div className="sizes" role="radiogroup" aria-label="Size" aria-required="true" aria-invalid={asked && !choice.variant ? true : undefined} aria-describedby="size-said" ref={firstSize}>
                   {choice.sizes.map((size) => (
                     <button
                       key={size.id}
@@ -257,10 +307,14 @@ function Detail({
             <button className="button buy-wide" type="button" onClick={add}>
               <CartIcon /> Add to cart
             </button>
-            <p className="note added" role="status">
+            <p className={asked && !choice.variant ? 'note added wanting' : 'note added'} role="status" id="size-said">
               {asked && !choice.variant ? (
                 sized ? (
-                  'Choose a size first. The one you had is not to be had in this color.'
+                  choice.size ? (
+                    `Select a size. ${choice.size} is not to be had in this color.`
+                  ) : (
+                    'Select a size to add this to your cart.'
+                  )
                 ) : (
                   'That one is out of stock just now.'
                 )
@@ -281,13 +335,13 @@ function Detail({
         </div>
       </div>
 
-      {about && (about.lead.length > 0 || about.points.length > 0 || (!sized && about.notes.length > 0)) && (
+      {about && (lead.length > 0 || about.points.length > 0 || (!sized && about.notes.length > 0)) && (
         <section className="shop-floor product-details">
           <div className="wrap-wide">
-            <h2>Details</h2>
+            <h2>Product details</h2>
             <div className="details-cols">
               <div className="stack">
-                {about.lead.map((paragraph) => (
+                {lead.map((paragraph) => (
                   <p key={paragraph}>{paragraph}</p>
                 ))}
                 {!sized &&

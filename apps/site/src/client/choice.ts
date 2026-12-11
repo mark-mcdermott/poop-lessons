@@ -1,4 +1,4 @@
-import type { ShopProduct, ShopVariant } from '@pooplessons/shop';
+import { openingSize, type ShopProduct, type ShopVariant } from '@pooplessons/shop';
 import { useState } from 'react';
 
 // Choosing which one of a product: a colour, if it comes in colours, and
@@ -37,8 +37,12 @@ export interface Choice {
   /** The one that would go in the cart, or null while a size has still to be chosen. */
   variant: ShopVariant | null;
   setVariant: (id: string) => void;
-  /** What it costs: the chosen one's price, or the colour's first while none is chosen. */
+  /** What it costs: the chosen one's price, or the least in this colour while none is chosen. */
   priceCents: number;
+  /** True while none is chosen and the sizes in this colour do not all cost the same, so the price is where they start. */
+  priceFrom: boolean;
+  /** The size asked for, which may be one this colour cannot supply. Null until one is picked. */
+  size: string | null;
   /** The picture to show: the chosen size's own, the colour's, or the product's. */
   image: string | null;
 }
@@ -58,8 +62,9 @@ export function useChoice(product: ShopProduct, wanted?: string | null): Choice 
   const [colourName, setColourName] = useState<string | null>(first?.name ?? null);
   const colour = colours.find((candidate) => candidate.name === colourName) ?? null;
   const sizes = colour ? product.variants.filter((variant) => variant.color === colour.name) : product.variants;
+  // Clothes open with no size chosen, since nobody's size is the first on the list. Anything else opens on its least dear.
   const [size, setSize] = useState<string | null>(() => {
-    const open = sizes.find((variant) => !variant.unavailable);
+    const open = openingSize(product, sizes);
     return open ? sizeOf(open) : null;
   });
   if (sizes.length === 0) return null;
@@ -75,7 +80,9 @@ export function useChoice(product: ShopProduct, wanted?: string | null): Choice 
       const chosen = sizes.find((candidate) => candidate.id === id);
       if (chosen && !chosen.unavailable) setSize(sizeOf(chosen));
     },
-    priceCents: (variant ?? sizes[0]!).priceCents,
+    priceCents: variant ? variant.priceCents : Math.min(...sizes.map((candidate) => candidate.priceCents)),
+    priceFrom: !variant && new Set(sizes.map((candidate) => candidate.priceCents)).size > 1,
+    size,
     // A size may have artwork of its own (a small sticker's lettering is set larger, to be read at that size), so the chosen one's picture comes first.
     image: variant?.image ?? colour?.image ?? sizes[0]!.image ?? product.image,
   };

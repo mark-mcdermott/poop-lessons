@@ -5742,3 +5742,112 @@ textarea.topic-input {
 .math-legend dd {
   margin: 0;
 }
+
+/* ---- The product page's spacing, and a closer look at its picture ---------- */
+
+/*
+  The gaps between the parts of a product's page, the same whatever is sold: a bag with one choice to make and a
+  hoodie with two are spaced alike, and a page with fewer choices is simply shorter.
+*/
+.product-page {
+  --buy-gap: 1.5rem;
+  --buy-tight: 0.5rem;
+  --buy-note: 0.75rem;
+}
+
+.product-page .crumbs {
+  margin-top: 3rem;
+}
+
+.product-page .product-top {
+  margin: 1.5rem 0 3rem;
+}
+
+.product-buy {
+  gap: var(--buy-gap);
+  align-content: start;
+}
+
+/* The price sits close under the name it belongs to. */
+.product-buy .price {
+  margin-top: calc(var(--buy-tight) - var(--buy-gap));
+}
+
+.pick .fit-note {
+  margin-top: var(--buy-note);
+}
+
+.product-details {
+  padding-top: 3rem;
+  padding-bottom: clamp(4rem, 6vw, 5rem);
+}
+
+/* The big picture is a button, and says so with a small glass in its corner. */
+button.gallery-big {
+  position: relative;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
+}
+
+.gallery-closer {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-card);
+  color: var(--color-ink);
+}
+
+.gallery-closer svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* The picture by itself, as large as it is and no larger: stretching it would promise detail it does not have. */
+.ask.closer {
+  width: auto;
+  max-width: min(100% - 1.5rem, 800px);
+  padding: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 42%, #f6ecdf, #ecdfcd);
+  cursor: zoom-out;
+}
+
+.ask.closer img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 2rem);
+  object-fit: contain;
+}
+
+/* Sizes that have still to be chosen, once the button has been pressed without one. */
+.sizes[aria-invalid='true'] button:not(:disabled) {
+  border-color: var(--color-warn, #b3261e);
+  box-shadow: 0 0 0 2px rgb(179 38 30 / 0.18);
+}
+
+.product-buy .added.wanting {
+  color: var(--color-warn, #b3261e);
+  font-weight: 700;
+}
+
+/* With nothing to say, the line under the button takes no room, so the three benefits sit close under the button they go with. */
+.product-buy .added:empty {
+  min-height: 0;
+  height: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+/* Its empty row still has a gap either side of it, so what follows is drawn up by most of one. */
+.product-buy .added:empty + * {
+  margin-top: calc(0.25rem - var(--buy-gap));
+}
