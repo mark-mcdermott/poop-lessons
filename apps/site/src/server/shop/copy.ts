@@ -44,6 +44,14 @@ const COPY: Record<string, string[]> = {
   'professor-poo-reading-sticker': ['The Professor, nose-deep in a book. For the laptop you study on, or the one you keep meaning to.', VINYL],
   'professor-poo-know-your-shit-stickers': ["The University's motto, with the Professor's thumbs-up. Stick it wherever you do your best thinking.", VINYL],
   'professor-poo-know-your-shit-stickers-small': ["The University's motto, with the Professor's thumbs-up, in the small cut: its lettering is set larger so it still reads at this size.", VINYL],
+  'professor-poo-hobbies-sticker-sheet': [
+    'Twelve Professors on one sheet, each off duty: at the easel, in the kitchen, out birdwatching, at the laptop. Proof that a scholar has a life outside the lecture hall.',
+    'Every one is cut to peel off on its own, so a single sheet covers a laptop, a notebook and a water bottle with some to spare.',
+  ],
+  'professor-poo-learning-sticker-sheet': [
+    'Twelve Professors on one sheet, each hard at it: at the blackboard, puzzling it out, having the idea, taking a bow. One for every stage of learning something.',
+    'Every one is cut to peel off on its own. Award them to yourself as you go, or to anybody who has earned one.',
+  ],
   'academic-crest-sticker': ["The official Poop Lessons University crest, for anything that could use some academic standing: a laptop, a flask, a rival's notebook.", VINYL],
 };
 
