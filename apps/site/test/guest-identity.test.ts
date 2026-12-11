@@ -188,7 +188,7 @@ describe('a course started with nothing asked', () => {
     expect(await getMe(who)).toMatchObject({ knows: 'beginner', depth: 'fuller' });
     const made = await createCourse(who, { topic: 'bread', difficulty: 'beginner' }, 'free', 'here');
     const first = await written(who, made.lessons[0]!.id);
-    expect(first.written).toEqual({ difficulty: 'beginner', depth: 'fuller', topic: 'bread' });
+    expect(first.written).toEqual({ difficulty: 'beginner', depth: 'fuller', topic: 'bread', quiz: true });
     const db = await getDb();
     const [row] = await db.select().from(lesson).where(eq(lesson.uuid, first.id));
     await db.insert(lessonProgress).values({ userId: who.id, lessonId: row!.id, score: 100 });
@@ -206,7 +206,7 @@ describe('a course started with nothing asked', () => {
     await written(who, made.lessons[0]!.id);
     const again = await restartCourse(who, made.id, { difficulty: 'advanced', depth: 'fuller' }, 'free', 'here');
     const first = await written(who, again.lessons[0]!.id);
-    expect(first.written).toEqual({ difficulty: 'advanced', depth: 'fuller', topic: 'bread' });
+    expect(first.written).toEqual({ difficulty: 'advanced', depth: 'fuller', topic: 'bread', quiz: true });
     // One course, the new one: the old went with its lesson.
     const kept = await listCourses(who);
     expect(kept.map((one) => [one.id, one.topic, one.difficulty])).toEqual([[again.id, 'bread', 'advanced']]);
