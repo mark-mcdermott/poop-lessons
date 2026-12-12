@@ -1,7 +1,7 @@
 import type { ReviewQueue, ReviewResult } from '@pooplessons/lessons';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, said } from '../client/api';
-import { take } from '../client/kept';
+import { keep, kept, take } from '../client/kept';
 import type { Account } from '../client/useMe';
 import { Question, type Given } from './Question';
 
@@ -21,6 +21,8 @@ function whenDue(iso: string): string {
   return days === 1 ? 'tomorrow' : `in ${days} days`;
 }
 
+const PATH = '/api/review';
+
 /** Questions from finished lessons, coming back one at a time when they are due. */
 export function ReviewPage({ me, refresh }: Account) {
   const [queue, setQueue] = useState<ReviewQueue | null>(null);
@@ -29,21 +31,46 @@ export function ReviewPage({ me, refresh }: Account) {
   const [right, setRight] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
+  // The queue as the site has it now: asked for on every visit, and waited on before any answer is sent.
+  const sure = useRef<Promise<ReviewQueue> | null>(null);
+  // Whether anything has been answered this visit. Once it has, the queue on the page is not swapped under it.
+  const begun = useRef(false);
+
   const load = useCallback(() => {
+    begun.current = false;
+    setAt(0);
+    setResult(null);
     // The page before this one may have fetched the queue already; if so, and it is recent, there is no wait.
-    const ahead = take<ReviewQueue>('/api/review');
-    (ahead ? Promise.resolve(ahead) : api.get<ReviewQueue>('/api/review'))
+    const ahead = take<ReviewQueue>(PATH);
+    if (ahead) {
+      keep(PATH, ahead);
+      sure.current = Promise.resolve(ahead);
+      setQueue(ahead);
+      return;
+    }
+    // Otherwise the queue as it was last seen goes up at once, so the first question can be read while the site
+    // is asked. It is only a first guess: an old copy can hold a question already answered somewhere else, so
+    // nothing is sent on its word (see `answer`), and the true queue takes its place when it comes.
+    const last = kept<ReviewQueue>(PATH);
+    if (last && last.due.length > 0) setQueue(last);
+    else setQueue(null);
+    const asked = api.get<ReviewQueue>(PATH);
+    sure.current = asked;
+    asked
       .then((answer) => {
-        setQueue(answer);
-        setAt(0);
-        setResult(null);
+        keep(PATH, answer);
+        if (sure.current === asked && !begun.current) setQueue(answer);
       })
-      .catch((thrown) => setError(said(thrown)));
+      .catch((thrown) => {
+        if (sure.current === asked) setError(said(thrown));
+      });
   }, []);
 
+  // Asked once somebody is known to be signed in, and not again each time the masthead's numbers are refreshed.
+  const signedIn = Boolean(me);
   useEffect(() => {
-    if (me) load();
-  }, [me, load]);
+    if (signedIn) load();
+  }, [signedIn, load]);
 
   if (error) {
     return (
@@ -58,9 +85,20 @@ export function ReviewPage({ me, refresh }: Account) {
 
   async function answer(given: Given) {
     if (!item) return;
-    const marked = await api.post<ReviewResult>('/api/review', { cardId: item.cardId, ...given });
+    // The question on the page may be from an old copy of the queue. Marking one that is no longer due would
+    // count it twice, so the true queue is waited for, and the answer sent only if the question is still in it.
+    const now = await sure.current;
+    if (now && !now.due.some((card) => card.cardId === item.cardId)) {
+      setQueue(now);
+      setAt(0);
+      return;
+    }
+    begun.current = true;
+    const marked = await api.post<ReviewResult>(PATH, { cardId: item.cardId, ...given });
     setResult(marked);
     if (marked.correct) setRight((count) => count + 1);
+    // What is kept for next time is the queue without the ones done, so a visit cut short does not show them again.
+    keep(PATH, { ...queue!, due: queue!.due.slice(at + 1) });
   }
 
   async function appeal(appealId: string) {

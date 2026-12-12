@@ -27,6 +27,16 @@ function write(path: string, value: unknown): void {
   }
 }
 
+/** What was kept for `path` last time, however old. Only ever a first guess: whoever shows it asks again. */
+export function kept<T>(path: string): T | undefined {
+  return read<T>(path);
+}
+
+/** Keeps something for `path`, for a page that looks after its own copy as it goes. */
+export function keep(path: string, value: unknown): void {
+  write(path, value);
+}
+
 /** Forgets everything kept. For when who is logged in changes. */
 export function forgetKept(): void {
   try {
