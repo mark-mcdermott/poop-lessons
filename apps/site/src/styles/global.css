@@ -5247,12 +5247,12 @@ html[data-theme='dark'] :is(
   .option[data-state='picked'],
   .shelves button[aria-pressed='true'],
   .sizes button[aria-checked='true'],
-  .idea:hover,
   .check input:checked
 ) {
   /* Inside one of these the ink is the day's ink again, so its words, its quieter words and its edge are all as they are by day. */
   --color-ink: var(--color-on-bright);
   --color-soft: #6f5a4a;
+  --color-heading: var(--color-on-bright);
   color: var(--color-on-bright);
 }
 
@@ -5883,4 +5883,148 @@ button.gallery-big {
 }
 .prose .photo .photo-credit a {
   color: inherit;
+}
+
+/*
+  ---- Dark mode, the second pass: a late-night study club --------------------
+
+  The first dark mode turned the paper brown, which swallowed the Professor, who
+  is brown himself, and drew every card and button with a bright cream line, so
+  that nothing on a page was quieter than anything else. Here the surfaces are
+  all teal, a step apart from each other: the page deepest, then a card, then
+  what stands on a card. Titles are ivory, writing a shade under it, and gold is
+  kept for what is to be pressed or noticed. The Professor is the brown.
+
+  Each colour is a role. Where the site already had a name for the role, the name
+  is given the new colour; the four below are new, for roles it did not tell apart.
+*/
+html[data-theme='dark'] {
+  /* The page and the header. */
+  --color-tile: #102321;
+  /* The footer, a little deeper than the page. */
+  --color-pale: #0b1a18;
+  /* What is read on: a lesson's card, and every other card. */
+  --color-paper: #192f2c;
+  /* What stands on a card or on the page: a suggestion, a formula. */
+  --color-white: #23403b;
+  --color-card: #23403b;
+  /* Writing, and the links across the top. */
+  --color-ink: #e0ded2;
+  /* Quieter writing: a note, a placeholder. */
+  --color-soft: #a9beb5;
+  /* A line that could vanish and lose nothing: round a card, between two things. */
+  --color-crease: #42605a;
+  --color-yellow: #ffca55;
+  /* Mint: a way back to the course, a tick. */
+  --color-vacant: #70ddb0;
+  --color-tick: #70ddb0;
+
+  /* Titles: the brightest words on a page. */
+  --color-heading: #fff3de;
+  /* The shape behind the Professor on the front page. */
+  --color-hero: #1c3733;
+  /* The edge of something that is pressed or typed in, which has to be seen. */
+  --color-line: #799b91;
+  /* A suggestion with the pointer on it. */
+  --color-lift: #2d4f49;
+}
+
+html[data-theme='dark'] :where(h1, h2, h3) {
+  color: var(--color-heading);
+}
+
+/* A term in bold is what the eye looks for when it goes back over a page. */
+html[data-theme='dark'] .prose strong {
+  color: var(--color-heading);
+}
+
+/* Gold says where the keys are, on anything dark. A gold button keeps a dark gap inside its ring, or the ring would be lost against it. */
+html[data-theme='dark'] :focus-visible {
+  outline-color: var(--color-yellow);
+}
+
+html[data-theme='dark'] :is(.button:not(.danger, .quiet), .arrow, .avatar-button):focus-visible {
+  outline-offset: 3px;
+}
+
+/*
+  A card's edge is one quiet pixel. It is drawn inside the card, as a shadow, in the room the old two-pixel line
+  still takes up and no longer shows in: so nothing in the card, and nothing round it, moves by so much as a pixel.
+*/
+html[data-theme='dark'] .sheet {
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-crease);
+}
+
+/* ---- The front page ---- */
+
+html[data-theme='dark'] .hero .blob {
+  fill: var(--color-hero);
+}
+
+/* The box a topic goes in: as deep as the page, so it reads as a hollow in the shape, with an edge that can be seen and a gold ring when it is being typed in. */
+html[data-theme='dark'] .topic-input {
+  background: var(--color-tile);
+  border-color: var(--color-line);
+}
+
+html[data-theme='dark'] .topic-input::placeholder {
+  color: var(--color-soft);
+  opacity: 1;
+}
+
+html[data-theme='dark'] .topic-input:focus-visible {
+  border-color: var(--color-yellow);
+  outline: 3px solid var(--color-yellow);
+  outline-offset: 2px;
+}
+
+/* The six suggestions come after the box, so they are quieter than it: a soft fill and a line that barely shows. The line is a shadow drawn inside, as a card's is, so nothing moves. */
+html[data-theme='dark'] .pill {
+  background: var(--color-white);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-crease), 0 4px 0 rgb(0 0 0 / 0.22);
+}
+
+html[data-theme='dark'] .pill:hover {
+  background: var(--color-lift);
+}
+
+html[data-theme='dark'] .pill:active {
+  box-shadow: inset 0 0 0 1px var(--color-crease), 0 2px 0 rgb(0 0 0 / 0.22);
+}
+
+/* The same suggestions where they are offered to somebody signed in, and at the end of a lesson. */
+html[data-theme='dark'] .idea {
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-crease);
+}
+
+html[data-theme='dark'] .idea:hover {
+  background: var(--color-lift);
+}
+
+html[data-theme='dark'] :is(.pill, .idea):focus-visible {
+  outline-offset: 3px;
+}
+
+/* The links at the foot are brighter than the line under them. */
+html[data-theme='dark'] .footer .small-print {
+  color: var(--color-soft);
+}
+
+/* ---- A lesson ---- */
+
+/* The way back to the course is mint and stays underlined; which lesson this is, is gold, and never split over two lines. */
+html[data-theme='dark'] .page-head .head-row > .note a {
+  color: var(--color-vacant);
+}
+
+html[data-theme='dark'] .page-head .head-row > .note.together {
+  color: var(--color-yellow);
+}
+
+/* Something pressed that is not gold keeps an edge that can be seen. */
+html[data-theme='dark'] .tutor-ask {
+  border-color: var(--color-line);
 }

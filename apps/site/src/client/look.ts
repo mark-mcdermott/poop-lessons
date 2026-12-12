@@ -14,7 +14,7 @@ export const SIZES = [90, 100, 112.5, 125, 145] as const;
 const USUAL = 1;
 
 /** What the browser's bar is tinted, to go with the page under it. */
-const BAR = { light: '#bfe5d7', dark: '#10241f' };
+const BAR = { light: '#bfe5d7', dark: '#102321' };
 
 export interface Look {
   /** Which of `SIZES`. */
