@@ -6028,3 +6028,107 @@ html[data-theme='dark'] .page-head .head-row > .note.together {
 html[data-theme='dark'] .tutor-ask {
   border-color: var(--color-line);
 }
+
+/*
+  ---- Dark mode: the boxes at the side of a lesson's argument ------------------
+
+  By day each kind of aside is a pale wash with a dark line round it. At night
+  the washes had gone to browns and olives that sat oddly on a teal card, and the
+  line had gone to cream, which made every box the loudest thing on its page.
+
+  Now each is a deep tint of its own colour, near the card's own depth so the
+  writing in it reads as the writing round it does. What says which box it is, is
+  its label, in the bright of that colour, and an edge of one quiet pixel in the
+  middle of it, drawn inside as a card's is so that nothing moves. "Try it" is
+  left bright: it is the one box that asks something of its reader.
+*/
+html[data-theme='dark'] .prose .callout {
+  --aside-fill: #37391f;
+  --aside-edge: #7b6c2e;
+  --aside-label: #ffca55;
+  background: var(--aside-fill);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--aside-edge);
+}
+
+html[data-theme='dark'] .prose .callout > p:first-child > strong:first-child {
+  color: var(--aside-label);
+}
+
+html[data-theme='dark'] .prose .callout[data-kind='example'] {
+  --aside-fill: #1d4034;
+  --aside-edge: #3f7a62;
+  --aside-label: #70ddb0;
+}
+
+html[data-theme='dark'] .prose .callout[data-kind='note'] {
+  --aside-fill: #45292b;
+  --aside-edge: #8a4d48;
+  --aside-label: #ffa08c;
+}
+
+html[data-theme='dark'] .prose .callout[data-kind='question'] {
+  --aside-fill: #1e3a4e;
+  --aside-edge: #3f6f90;
+  --aside-label: #8ecbf5;
+}
+
+/* The thing worth repeating is still the warmest box on the page. */
+html[data-theme='dark'] .prose .callout[data-kind='weird'] {
+  --aside-fill: #4a4118;
+  --aside-edge: #a38630;
+  --aside-label: #ffd97f;
+}
+
+html[data-theme='dark'] .prose .callout[data-kind='mixup'] {
+  --aside-fill: #44283a;
+  --aside-edge: #85516d;
+  --aside-label: #f5a6ca;
+}
+
+html[data-theme='dark'] .prose .callout[data-kind='plain'] {
+  --aside-fill: #303b38;
+  --aside-edge: #67756f;
+  --aside-label: #e6dfc8;
+}
+
+html[data-theme='dark'] .prose .callout[data-kind='picture'] {
+  --aside-fill: #322f53;
+  --aside-edge: #665d9b;
+  --aside-label: #bcb0f7;
+}
+
+html[data-theme='dark'] .prose .callout[data-kind='seen'] {
+  --aside-fill: #14474d;
+  --aside-edge: #2f828a;
+  --aside-label: #80dbe0;
+}
+
+html[data-theme='dark'] .prose .callout[data-kind='who'] {
+  --aside-fill: #46302a;
+  --aside-edge: #8d5c47;
+  --aside-label: #ffb384;
+}
+
+html[data-theme='dark'] .prose .callout[data-kind='numbers'] {
+  --aside-fill: #2d3f20;
+  --aside-edge: #62813b;
+  --aside-label: #c5e27d;
+}
+
+html[data-theme='dark'] .prose .callout[data-kind='watch'] {
+  --aside-fill: var(--color-card);
+  --aside-edge: var(--color-crease);
+  --aside-label: var(--color-heading);
+}
+
+/* Bright as by day, with its own dark words, and no line round it: against a dark card it needs none. */
+html[data-theme='dark'] .prose .callout[data-kind='try'] {
+  background: var(--color-fresh);
+  box-shadow: none;
+}
+
+html[data-theme='dark'] .prose .callout[data-kind='try'] > p:first-child > strong:first-child,
+html[data-theme='dark'] .prose .callout[data-kind='try'] strong {
+  color: var(--color-on-bright);
+}
