@@ -167,7 +167,9 @@ function asides(prompt) {
   const kinds = pointed ? [pointed[1], pointed[2]] : ['The obvious question', 'Weird but true'];
   const boxes = kinds.map((kind) => `\n\n> **${kind}:** This is filler from the fake model. A real one writes a true "${kind.toLowerCase()}" box here.`).join('');
   // And a photo to be looked up, so the page can be seen to show one.
-  return `${boxes}\n\n> **Photo:** Messier 87 | Filler from the fake model: the first picture ever made of a black hole, in the galaxy M87.`;
+  // A formula with its key, where the lesson's writer is asked for one, so the page can be seen to have it ready.
+  const formula = prompt.includes('add its KEY') ? '\n\nFiller from the fake model, to show a formula:\n\n```math\nr_s = 2GM / c^2\n# r_s | the Schwarzschild radius, the size of the point of no return\n# G | the gravitational constant\n# M | the mass of the black hole\n# c | the speed of light, about 300,000 km each second\n```' : '';
+  return `${boxes}${formula}\n\n> **Photo:** Messier 87 | Filler from the fake model: the first picture ever made of a black hole, in the galaxy M87.`;
 }
 
 function reply(body) {

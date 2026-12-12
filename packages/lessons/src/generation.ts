@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { DIAGRAM_GUIDANCE } from './diagrams';
+import { MATH_KEY_GUIDANCE } from './define';
 import { PICTURE_GUIDANCE } from './pictures';
 import { UNITS_GUIDANCE, type Units } from './units';
 
@@ -507,6 +508,7 @@ const FORMAT_GUIDANCE = [
   '- A word or phrase in another language is set in *italics* every time it appears (or as a word to be heard, below, which the page italicizes), with its meaning after it in parentheses, not in italics, the first time: *ils parlent* (they speak). So is a letter, a spelling or a sound being talked about as such: the ending *-ent*, the spellings *au* and *eau*. Do not put these in quotation marks. English words are never italicized for emphasis.',
   '- A calculation, a formula or a line of worked figures goes on lines of its own in a fenced block marked math, in plain characters (×, ÷, →, ≈, ², superscripts), never LaTeX. It is set large and apart. Say in the sentence before it what it is, and in the sentence after what it shows. Numbers the reader only reads in passing stay in the sentence.',
   '  ```math\n  0.5 × 2 + 1.0 × 3 = 4\n  ```',
+  MATH_KEY_GUIDANCE,
   '- A callout is a quotation block that opens with its kind in bold: "> **Key idea:** ...", "> **Example:** ..." or "> **Note:** ...". It is set in a colored box at the side of the argument. Use one for the sentence a reader should leave with, for a short concrete case, or for a caution; at most two of these in a lesson, and never to repeat what the paragraph beside it says. The asides (below), such as "> **The obvious question:** ..." and "> **Weird but true:** ...", are callouts too and are counted apart, as are a "> **Try it:** ..." and a "> **Watch:** ..." or "> **Listen:** ...".',
 ];
 

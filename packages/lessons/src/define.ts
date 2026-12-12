@@ -123,6 +123,34 @@ export function mathParts(line: string): MathPart[] {
 
 const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
 
+// ---- A formula's key, written with it -------------------------------------------
+//
+// Asking a model what a formula's symbols mean takes a couple of seconds, on a press that ought to answer at
+// once. The lesson's writer knows what each one means as it writes the formula, so it says so there: lines
+// under the formula, each a hash, the symbol, a bar and what it stands for. The page takes those lines off the
+// formula and has the key ready before anybody asks. A formula written before this, or without them, is still
+// asked about when its question mark is pressed.
+
+const KEY_LINE = /^\s*#\s*(.+?)\s*\|\s*(.+?)\s*$/;
+
+/** A formula block as written, split into the formula itself and the key its writer gave with it (empty if none). */
+export function mathWithKey(text: string): { math: string; symbols: MathSymbol[] } {
+  const lines: string[] = [];
+  const symbols: MathSymbol[] = [];
+  for (const line of text.split('\n')) {
+    const key = KEY_LINE.exec(line);
+    if (!key) lines.push(line);
+    else if (symbols.length < 10) symbols.push({ symbol: key[1]!.replace(/[*`]/g, '').slice(0, 24), means: key[2]!.replace(/[*_`]/g, '').slice(0, 240) });
+  }
+  return { math: lines.join('\n').trim(), symbols };
+}
+
+export const MATH_KEY_GUIDANCE = [
+  '  When a math block holds letters, constants, subscripted names or signs a general reader may not know (≈, ∝, Σ, Δ), add its KEY inside the same block, under the formula: one line for each, in the order they first appear, written "# symbol | what it stands for here". The page hides these lines and shows them when the reader asks what the symbols mean, so they cost the reader nothing and must be there.',
+  '  ```math\n  r_s = 2GM / c^2\n  # r_s | the Schwarzschild radius, the size of the black hole\'s point of no return\n  # G | the gravitational constant, about 6.67 × 10⁻¹¹ in standard units\n  # M | the mass of the black hole\n  # c | the speed of light, about 300,000 km each second\n  ```',
+  '  Each meaning is plain words, 16 at most, and says what the symbol is HERE, not in general. A subscripted name such as r_s is one symbol. Leave out digits and the everyday signs + − × ÷ / = and brackets. A block of plain arithmetic, with nothing in it to explain, has no key.',
+].join('\n');
+
 /**
  * The writing round a formula in a lesson, for saying what its symbols stand for there. Null if the lesson has no
  * such formula set apart, which keeps this to the lesson as a look-up is kept to it.
@@ -132,7 +160,8 @@ export function passageRoundMath(bodies: string[], math: string, reach = 500): s
   if (!wanted) return null;
   for (const body of bodies) {
     for (const block of body.matchAll(/```math\n([\s\S]*?)```/g)) {
-      if (oneLine(block[1]!) !== wanted) continue;
+      // Asked about by the formula alone, whether or not it was written with a key.
+      if (oneLine(mathWithKey(block[1]!).math) !== wanted) continue;
       const before = asRead(body.slice(Math.max(0, block.index - reach), block.index));
       const after = asRead(body.slice(block.index + block[0].length, block.index + block[0].length + reach));
       return `${before}\n\n[the formula]\n\n${after}`.trim();

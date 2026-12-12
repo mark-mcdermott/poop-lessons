@@ -1,4 +1,4 @@
-import { mathParts, type MathLegend } from '@pooplessons/lessons';
+import { mathParts, mathWithKey, type MathLegend } from '@pooplessons/lessons';
 import { useEffect, useId, useRef, useState } from 'react';
 import { api, said } from '../client/api';
 
@@ -10,11 +10,13 @@ const told = new Map<string, MathLegend['symbols']>();
  * question mark: pressing it says what each symbol stands for, as this lesson uses it. A formula is the one place
  * where a reader can be lost by a single letter, and the sentences round it rarely stop to name them all.
  */
-export function MathBlock({ text }: { text: string }) {
-  // The symbols are asked about by lesson, so the button is only there on a lesson's own page.
+export function MathBlock({ text: written }: { text: string }) {
+  // A formula written with its key has the answer already, and gives it the moment it is asked. One without is
+  // asked about by lesson, so its button is only there on a lesson's own page.
+  const { math: text, symbols: given } = mathWithKey(written);
   const lessonId = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('lesson');
   const [open, setOpen] = useState(false);
-  const [symbols, setSymbols] = useState<MathLegend['symbols'] | null>(null);
+  const [symbols, setSymbols] = useState<MathLegend['symbols'] | null>(given.length > 0 ? given : null);
   const [asking, setAsking] = useState(false);
   const [trouble, setTrouble] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -66,7 +68,7 @@ export function MathBlock({ text }: { text: string }) {
           <div key={index}>{set(line)}</div>
         ))}
       </div>
-      {lessonId && (
+      {(lessonId || given.length > 0) && (
         <>
           <button type="button" className="math-ask" aria-expanded={open} aria-controls={id} aria-label="What the symbols mean" title="What the symbols mean" onClick={toggle}>
             ?

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { asRead, buildDefinePrompt, buildMathPrompt, definesPerDayFor, lookupOf, mathParts, passageRound, passageRoundMath, readMathSymbols, tidyMeaning } from '../src/define';
+import { asRead, buildDefinePrompt, buildMathPrompt, definesPerDayFor, lookupOf, mathParts, mathWithKey, passageRound, passageRoundMath, readMathSymbols, tidyMeaning } from '../src/define';
 
 describe('looking up any words of a lesson', () => {
   it('tidies what was marked into something to look up', () => {
@@ -111,5 +111,37 @@ describe("a formula's symbols", () => {
     expect(readMathSymbols('I cannot say.')).toBeNull();
     expect(readMathSymbols('{"symbols":[]}')).toBeNull();
     expect(readMathSymbols('{"symbols":"c"}')).toBeNull();
+  });
+});
+
+describe("a formula's key, written with it", () => {
+  const block = ['r_s = 2GM / c^2', '# r_s | the Schwarzschild radius', '#G|the **gravitational** constant', '  # c | the speed of light'].join('\n');
+
+  it('takes the key off the formula, in the order it was given', () => {
+    expect(mathWithKey(block)).toEqual({
+      math: 'r_s = 2GM / c^2',
+      symbols: [
+        { symbol: 'r_s', means: 'the Schwarzschild radius' },
+        { symbol: 'G', means: 'the gravitational constant' },
+        { symbol: 'c', means: 'the speed of light' },
+      ],
+    });
+  });
+
+  it('leaves a formula written without one as it is', () => {
+    expect(mathWithKey('0.5 × 2 + 1.0 × 3 = 4\n= 4')).toEqual({ math: '0.5 × 2 + 1.0 × 3 = 4\n= 4', symbols: [] });
+    // A hash with no bar is not a key line, and stays in the formula.
+    expect(mathWithKey('# of sides = 4').symbols).toEqual([]);
+  });
+
+  it('keeps no more than ten', () => {
+    const many = ['x = 1', ...Array.from({ length: 14 }, (_, i) => `# s${i} | symbol ${i}`)].join('\n');
+    expect(mathWithKey(many).symbols).toHaveLength(10);
+    expect(mathWithKey(many).math).toBe('x = 1');
+  });
+
+  it('still finds a formula asked about by itself in a lesson that wrote it with a key', () => {
+    const body = ['The radius is', '', '```math', block, '```', '', 'which is small.'].join('\n');
+    expect(passageRoundMath([body], 'r_s = 2GM / c^2')).toContain('[the formula]');
   });
 });

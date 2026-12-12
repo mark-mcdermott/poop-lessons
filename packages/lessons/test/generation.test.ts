@@ -546,3 +546,10 @@ describe('a lesson for a reader who asked for no questions', () => {
     expect(lesson.segments).toHaveLength(3);
   });
 });
+
+describe("what a lesson's writer is told about formulas", () => {
+  it('asks for the key to be written with the formula', () => {
+    const prompt = buildLessonPrompt({ course: 'Black holes', difficulty: 'beginner', outline: [{ title: 'One', aim: 'Explain one.' }], position: 0, taught: [] });
+    expect(JSON.stringify(prompt)).toContain('# symbol | what it stands for here');
+  });
+});
