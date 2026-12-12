@@ -2998,7 +2998,8 @@ a.outline-row:hover h3 {
   font-weight: 900;
   font-variation-settings: 'SOFT' 100, 'WONK' 0;
   font-size: clamp(3.5rem, 14vw, 6rem);
-  letter-spacing: -0.05em;
+  /* Tight, as a big number should be, but not so tight that two round figures touch: at -0.05em the 3s of "33%" did. */
+  letter-spacing: -0.01em;
   line-height: 0.9;
 }
 
