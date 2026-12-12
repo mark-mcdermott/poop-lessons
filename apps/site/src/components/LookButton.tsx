@@ -12,12 +12,21 @@ export function LookButton() {
   const [open, setOpen] = useState(false);
   const [look, setLook] = useState<Look>(USUAL_LOOK);
   const box = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  // Changing the size of the words changes the size of everything, this sheet and its buttons included, so the
+  // button just pressed would slide out from under the pointer and each press would need the pointer moved. So
+  // from the first press until the sheet is shut, it is held as it was: where it was on the screen, and the size
+  // it was, whatever the page round it does. Shut and opened again, it takes the size the page now has.
+  const [held, setHeld] = useState<{ left: number; top: number; size: number } | null>(null);
 
   // What is kept is only known in the browser, so it is read once the button is there.
   useEffect(() => setLook(readLook()), []);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setHeld(null);
+      return;
+    }
     const outside = (event: PointerEvent) => {
       if (!box.current?.contains(event.target as Node)) setOpen(false);
     };
@@ -33,9 +42,19 @@ export function LookButton() {
   }, [open]);
 
   const change = (next: Look) => {
+    if (next.size !== look.size && !held && sheet.current) {
+      const at = sheet.current.getBoundingClientRect();
+      setHeld({ left: at.left, top: at.top, size: look.size });
+    }
     setLook(next);
     keepLook(next);
   };
+
+  // Held, the sheet is pinned to the screen and drawn at the size it had: it is laid out at the page's new size,
+  // as everything is, and scaled back by as much as the page has grown or shrunk.
+  const pinned = held
+    ? ({ position: 'fixed', left: held.left, top: held.top, right: 'auto', transformOrigin: 'top left', transform: `scale(${SIZES[held.size]! / SIZES[look.size]!})` } as const)
+    : undefined;
 
   return (
     <div className="look" ref={box} data-open={open}>
@@ -44,7 +63,7 @@ export function LookButton() {
           A<small>a</small>
         </span>
       </button>
-      <div className="look-sheet" id="look-sheet" hidden={!open}>
+      <div className="look-sheet" id="look-sheet" hidden={!open} ref={sheet} style={pinned}>
         <p className="look-title" id="look-size">
           Text size
         </p>
