@@ -18,7 +18,7 @@ const QUIZ = ['yes', 'no'] as const;
 const QUIZ_LABEL = { yes: 'Yes', no: 'No, just reading' };
 const QUIZ_MEANS = {
   yes: 'A few questions to check it went in. What you miss comes back in Review.',
-  no: 'Lessons are reading alone. Nothing is marked, and nothing goes to Review.',
+  no: 'Lessons are reading alone. Nothing is marked and nothing goes to Review. Later lessons stay at the level you picked, since they adjust by your answers.',
 };
 
 export function WrittenLine({ lesson }: { lesson: LessonView }) {

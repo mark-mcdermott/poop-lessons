@@ -17,6 +17,13 @@ import { Lookup } from './Lookup';
 import { SittingTimer } from './SittingTimer';
 import { WrittenLine } from './WrittenLine';
 
+/**
+ * What skipping gives up, said where it is offered. Skipping is allowed and nothing is lost by it but this: the
+ * next lessons step up or ease off by how the last answers went (see `pacing.ts`), and with no answers they
+ * cannot, so they stay as the course was set.
+ */
+const SKIP_COSTS = 'Fine to skip. Your answers are how later lessons adjust to you, so without them they stay more general.';
+
 /** How often the page asks after a lesson that is still being written. */
 const POLL_MS = 2500;
 /** How long somebody is on a chapter before they count as reading it. */
@@ -542,9 +549,12 @@ export function LessonPage({ me, refresh }: Account) {
               </button>
               {!allAnswered && <span className="note">Answer them to finish.</span>}
               {!allAnswered && (
-                <button className="textlink note" type="button" disabled={finishing} onClick={() => finish(true)}>
-                  Skip the questions
-                </button>
+                <span className="skip">
+                  <button className="textlink note" type="button" disabled={finishing} onClick={() => finish(true)}>
+                    Skip the questions
+                  </button>
+                  <small>{SKIP_COSTS}</small>
+                </span>
               )}
             </div>
           </section>
@@ -656,9 +666,12 @@ export function LessonPage({ me, refresh }: Account) {
           {!answered && <span className="note">Answer to carry on.</span>}
           {/* Or not: a reader who wants the reading alone carries on without, and at the end the lesson is finished unmarked. */}
           {!answered && (
-            <button className="textlink note" type="button" disabled={finishing} onClick={() => (last ? finish(true) : setAt(at + 1))}>
-              {last ? 'Skip the questions' : 'Skip this one'}
-            </button>
+            <span className="skip">
+              <button className="textlink note" type="button" disabled={finishing} onClick={() => (last ? finish(true) : setAt(at + 1))}>
+                {last ? 'Skip the questions' : 'Skip this one'}
+              </button>
+              <small>{SKIP_COSTS}</small>
+            </span>
           )}
         </div>
       </section>

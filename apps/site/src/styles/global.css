@@ -6132,3 +6132,20 @@ html[data-theme='dark'] .prose .callout[data-kind='try'] > p:first-child > stron
 html[data-theme='dark'] .prose .callout[data-kind='try'] strong {
   color: var(--color-on-bright);
 }
+
+/* The way past a question sits at the far end of its row, away from the button that carries on, with a line under it on what skipping gives up. */
+.skip {
+  display: grid;
+  justify-items: end;
+  gap: 0.15rem;
+  margin-left: auto;
+  max-width: 21rem;
+  text-align: right;
+}
+
+.skip small {
+  color: var(--color-soft);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  text-wrap: balance;
+}
