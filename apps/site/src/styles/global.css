@@ -5235,6 +5235,7 @@ html[data-theme='dark'] :is(
   .choice[aria-pressed='true'],
   .choice:hover:not(:disabled),
   .marks button[aria-pressed='true'],
+  .thumbs button[aria-pressed='true'],
   .tutor-ask:hover,
   .tag[data-tone='next'],
   .prose .watch-link,
