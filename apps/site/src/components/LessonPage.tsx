@@ -1,5 +1,5 @@
-import type { AnswerResult, LessonCompletion, LessonView, LessonWait, SegmentKind } from '@pooplessons/lessons';
-import { CHAPTER_TUTOR_INVITE, tutorInvite } from '@pooplessons/lessons';
+import type { AnswerResult, LessonCompletion, LessonView, LessonWait, SceneView, SegmentKind } from '@pooplessons/lessons';
+import { CHAPTER_TUTOR_INVITE, scenePath, tutorInvite } from '@pooplessons/lessons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError, said } from '../client/api';
 import { LESSON_DONE } from '../brand';
@@ -42,6 +42,20 @@ function artFor(moment: SegmentKind | 'done', position: number): string {
   // A lesson opens by saying what it is about, so its first sheet has the professor with his book, as a sheet of
   // explaining does, and not scratching his head at a riddle.
   return moment === 'apply' || moment === 'hook' ? `/professor/moment/mechanism-${second}.webp` : `/professor/moment/${moment}-${first}.webp`;
+}
+
+/**
+ * The Professor at the head of a sheet: at something to do with the lesson, if there is such a scene, and
+ * otherwise in the pose for the moment. A scene shows something, so it is described to somebody who cannot see
+ * it; a pose is only company, and is passed over.
+ */
+function Art({ scene, src }: { scene: SceneView | null; src: string }) {
+  // A scene whose picture will not load gives way to the pose, so a sheet never opens with a broken frame.
+  const [lost, setLost] = useState(false);
+  if (scene && !lost) {
+    return <img className="segment-art scene-art" src={scenePath(scene)} width={scene.width} height={scene.height} alt={scene.alt} onError={() => setLost(true)} />;
+  }
+  return <img className="segment-art" src={src} width={440} height={440} alt="" />;
 }
 
 /** Whether two pieces of text say the same thing word for word, whatever their marks and spacing. */
@@ -522,7 +536,7 @@ export function LessonPage({ me, refresh }: Account) {
           <p className="chapter-time">About {lesson.estMinutes} minutes of reading, then {asking.reduce((count, entry) => count + entry.questions.length, 0)} questions</p>
           {reading.map((entry, index) => (
             <section key={entry.id} className="chapter-part" data-kind={entry.kind}>
-              {index === 0 && <img className="segment-art" src={artFor('mechanism', lesson.position)} width={440} height={440} alt="" />}
+              {index === 0 && <Art scene={lesson.scene} src={artFor('mechanism', lesson.position)} />}
               {entry.kind === 'apply' && <p className="wonder">Worked example</p>}
               <h2 className="segment-title">{entry.title}</h2>
               <Markdown>{entry.body}</Markdown>
@@ -634,7 +648,8 @@ export function LessonPage({ me, refresh }: Account) {
       </div>
       {at === 0 && lesson.pacingReason && <p className="said">{lesson.pacingReason}</p>}
       <section key={segment.id} className="sheet stack unroll" ref={sheet} tabIndex={-1} style={{ '--gap': '1.4rem', outline: 'none' } as React.CSSProperties}>
-        <img className="segment-art" src={artFor(segment.kind, lesson.position)} width={440} height={440} alt="" />
+        {/* A lesson opens with the Professor at something to do with it, where he has been drawn at such a thing. Every sheet after has him as that sheet's moment has always had him. */}
+        <Art scene={at === 0 ? lesson.scene : null} src={artFor(segment.kind, lesson.position)} />
         <h2 className="segment-title">{segment.title}</h2>
         {segment.body && !repeated && <Markdown>{segment.body}</Markdown>}
         {segment.questions.map((question) => (

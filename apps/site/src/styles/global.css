@@ -6188,3 +6188,15 @@ html[data-theme='dark'] .prose .callout[data-kind='try'] strong {
 .sitting-run button:hover {
   background: var(--color-crease);
 }
+
+/*
+  The Professor at something to do with the lesson. A scene has more in it than a pose (a tower, a board, a second
+  figure), so it is given more room than a pose is, and whatever shape it was drawn in: some are wide, most are
+  square. It still sits at the head of the sheet with the writing running down beside it.
+*/
+.segment-art.scene-art {
+  width: clamp(7.5rem, 36vw, 13rem);
+  max-height: 13rem;
+  object-fit: contain;
+  object-position: top right;
+}

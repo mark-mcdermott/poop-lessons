@@ -35,6 +35,7 @@ import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, ne, notExists,
 import { isAdmin } from './admin';
 import { getDb } from './db';
 import { withFoundPictures } from './pictures';
+import { sceneForLesson } from './scenes';
 import { chooseTimeZone } from './rewards';
 import { attempt, course, learner, lesson, lessonFeedback, lessonProgress, question, segment, lessonPlace, user } from './db/schema';
 import { isListed, topicStarted } from './list';
@@ -623,7 +624,7 @@ export async function getLessonView(account: SignedInUser, lessonUuid: string, r
   const db = await getDb();
   let { lesson: row, course: parent } = await ownedLesson(account, lessonUuid);
   const siblings = await db
-    .select({ id: lesson.id, uuid: lesson.uuid, position: lesson.position })
+    .select({ id: lesson.id, uuid: lesson.uuid, position: lesson.position, title: lesson.title, aim: lesson.aim })
     .from(lesson)
     .where(eq(lesson.courseId, parent.id))
     .orderBy(asc(lesson.position));
@@ -672,6 +673,12 @@ export async function getLessonView(account: SignedInUser, lessonUuid: string, r
     nextLessonId: after && completed.has(row.id) ? after.uuid : null,
     title: row.title,
     aim: row.aim,
+    // The Professor at something to do with it, if he has been drawn at any such thing.
+    scene: sceneForLesson(
+      `${parent.title} ${parent.topic}`,
+      siblings,
+      siblings.findIndex((entry) => entry.id === row.id),
+    ),
     status: row.status,
     estMinutes: row.estMinutes,
     completed: completed.has(row.id),

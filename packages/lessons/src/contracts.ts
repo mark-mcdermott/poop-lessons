@@ -3,6 +3,7 @@ import type { Badge } from './badges';
 import { DEPTHS, DIFFICULTIES, TOPIC_MAX_LENGTH, type Depth, type Difficulty, type LessonFormat, type QuestionKind, type SegmentKind, type Subject } from './generation';
 import { isTimeZone, type LevelProgress } from './learning';
 import type { Tier } from './plan';
+import type { SceneView } from './scenes';
 
 // What the page and the server say to each other. Every id here is a row's
 // uuid: a row's number never leaves the server.
@@ -240,6 +241,8 @@ export interface LessonView {
   nextLessonId: string | null;
   title: string;
   aim: string;
+  /** The Professor at something to do with this lesson, to open it with. Null where no scene fits: it opens with one of his usual poses. */
+  scene: SceneView | null;
   status: LessonStatus;
   estMinutes: number;
   /** The part the reader was last on, counted from 0, or null when they have not been in it before. */

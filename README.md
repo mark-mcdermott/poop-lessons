@@ -75,6 +75,14 @@ Merchandise, printed and sent by Printful and paid for through Stripe, as
 boombapbot's is: the code came from there. It stays shut until it has
 something to sell and both services have keys.
 
+- `pnpm scenes:add <batch.zip | folder | manifest.json> ...` takes in
+  pictures of the Professor at something, as they come from the art desk:
+  each is cut to its drawing and made small (`apps/site/public/professor/scene`),
+  and what is known of it goes into `packages/lessons/data/scenes.json`,
+  which lessons are matched against. Only a scene marked `Approved` is ever
+  shown. A manifest given alone, with no pictures, changes what is known of
+  scenes already here: that is how one is approved after review. Commit what
+  it writes.
 - `pnpm shop:sync` reads the products of the Printful store into
   `packages/shop/data/shop.json`, with a picture of each under
   `apps/site/public/shop/`. Commit what it writes. The page shows prices
