@@ -3595,36 +3595,6 @@ body:has(.shop-floor) .footer .small-print {
   stroke: var(--color-ink);
 }
 
-/* One shelf at a time, or all of them: small and squarer than the buttons that do things. */
-.shelves {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: -0.5rem;
-}
-
-.shelves button {
-  /* Big enough to read and to press without aiming. */
-  min-height: 2.5rem;
-  padding: 0.45rem 1.1rem;
-  border: 1.5px solid var(--color-ink);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--color-ink);
-  font: inherit;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.shelves button:hover {
-  background: var(--color-white);
-}
-
-.shelves button[aria-pressed='true'] {
-  background: var(--color-yellow);
-}
-
 /* Two to a row on anything wide enough for two; one to a row below that. */
 .products {
   display: grid;
@@ -5247,7 +5217,9 @@ html[data-theme='dark'] :is(
   .d-number,
   .prose .d-compare thead th,
   .option[data-state='picked'],
-  .shelves button[aria-pressed='true'],
+  .ways a[aria-current='page'],
+  .ways a:hover,
+  .tile,
   .sizes button[aria-checked='true'],
   .check input:checked
 ) {
@@ -6199,4 +6171,393 @@ html[data-theme='dark'] .prose .callout[data-kind='try'] strong {
   max-height: 13rem;
   object-fit: contain;
   object-position: top right;
+}
+
+/* ---- The shop's front page, and its collections ---------------------------------------- */
+
+/* The shop is a little wider than the other wide pages: room for two tiles, or three cards, side by side. */
+.shop .wrap-wide {
+  width: min(100% - 2rem, 68.75rem);
+}
+
+/* The front of the shop is shorter than it was: the collections are what it is for, and they should be in sight. */
+.shop {
+  --shop-wave: clamp(3.4rem, 9vw, 6.6rem);
+}
+
+.shop .shop-head {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 23rem);
+  margin-top: 1.4rem;
+}
+
+.shop .shop-head > div {
+  padding-bottom: clamp(3rem, 30vw - 13rem, 5.4rem);
+}
+
+.shop .shop-head h1 {
+  font-size: clamp(1.9rem, 8.2vw, 4.4rem);
+}
+
+.shop .shop-head img {
+  margin-bottom: -1.9rem;
+}
+
+/* On a phone the professor stays to the right of the words, and they keep to their own side of him. */
+@media (max-width: 44rem) {
+  .shop .shop-head {
+    grid-template-columns: minmax(0, 1fr) 42%;
+    gap: 0 0.5rem;
+    align-items: end;
+  }
+
+  .shop .shop-head > div {
+    padding-bottom: 1.6rem;
+  }
+
+  .shop .shop-head p {
+    margin-left: 0;
+    font-size: 1.05rem;
+  }
+
+  .shop .shop-head img {
+    width: 100%;
+    margin-top: 0;
+    margin-bottom: -0.9rem;
+  }
+}
+
+/* A collection's own page: no professor, a smaller heading, and a lower wave, so its products come sooner. */
+.shop-part {
+  --shop-wave: clamp(1.6rem, 4vw, 3rem);
+}
+
+.shop.shop-part .shop-head {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 1.2rem;
+}
+
+.shop.shop-part .shop-head > div {
+  padding-bottom: calc(var(--shop-wave) + 1.2rem);
+}
+
+.shop.shop-part .shop-head h1 {
+  font-size: clamp(2rem, 7.4vw, 3.6rem);
+  /* A long name goes to a second line whole, with its marks. */
+  flex-wrap: wrap;
+}
+
+.shop.shop-part .shop-head p {
+  margin-left: 0;
+  max-width: 40rem;
+}
+
+/* The way back to the front of the shop, above the heading. */
+.shop-back {
+  display: inline-block;
+  margin-bottom: 0.7rem;
+  padding: 0.3rem 0;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.shop-back:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* "Shop by category" at one end, and the way to everything at the other. */
+.directory {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.directory-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem 1rem;
+}
+
+.directory-top h2 {
+  font-size: clamp(1.6rem, 4.6vw, 2.1rem);
+}
+
+.directory-top a {
+  padding: 0.3rem 0;
+  font-weight: 750;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+  A collection: a card of its own colour, with its name to the left and two of its products to the right, standing
+  a little out of the bottom of it. The colours are the day's: they are the grounds of pictures, so they are the
+  same by night, with the day's ink on them.
+*/
+.tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  /* As tall as this, and taller if its words need it: nothing is cut off. */
+  min-height: 14.4rem;
+  padding: 1.75rem;
+  overflow: hidden;
+  border: 2px solid var(--color-on-bright);
+  border-radius: 24px;
+  background: var(--tint);
+  box-shadow: 0 4px rgb(57 36 23 / 0.16);
+  color: var(--color-on-bright);
+  text-decoration: none;
+}
+
+/* The words keep to the left half, clear of the pictures. */
+.tile-words {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  max-width: 50%;
+}
+
+.tile-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-weight: 900;
+  font-variation-settings: 'SOFT' 100, 'WONK' 0;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.tile-said {
+  margin: 0.55rem 0 1.3rem;
+  font-size: 1rem;
+  font-weight: 580;
+}
+
+.onward {
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  border: 2px solid var(--color-on-bright);
+  border-radius: 50%;
+  background: var(--color-yellow);
+  color: var(--color-on-bright);
+  transition: background-color 0.18s;
+}
+
+.onward svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.tile img {
+  position: absolute;
+  right: 14%;
+  bottom: -4%;
+  width: 39%;
+  height: 88%;
+  object-fit: contain;
+  rotate: -12deg;
+  filter: drop-shadow(0 5px 4px rgb(57 27 18 / 0.15));
+  transition: translate 0.18s;
+}
+
+.tile img:last-of-type:not(:first-of-type) {
+  right: -3%;
+  bottom: -2%;
+  rotate: 10deg;
+}
+
+/* Sheets are shown as sheets: white paper, the whole of each, fanned. */
+.tile-sticker-sheets img {
+  right: 19%;
+  bottom: 7%;
+  width: 26%;
+  height: 80%;
+  rotate: -8deg;
+  padding: 0.3rem;
+  box-sizing: border-box;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.tile-sticker-sheets img:last-of-type:not(:first-of-type) {
+  right: 3%;
+  bottom: 5%;
+}
+
+.tile-single-stickers img {
+  right: 18%;
+  bottom: 18%;
+  width: 30%;
+}
+
+.tile-single-stickers img:last-of-type:not(:first-of-type) {
+  right: 0;
+  bottom: -7%;
+}
+
+.tile-apparel img {
+  width: 44%;
+}
+
+/* The mug stands in front of the bag. */
+.tile-mugs-and-bags img:first-of-type {
+  right: 13%;
+  bottom: 2%;
+}
+
+.tile-mugs-and-bags img:last-of-type:not(:first-of-type) {
+  z-index: 1;
+  width: 29%;
+  bottom: -16%;
+  rotate: 6deg;
+}
+
+.tile:hover img,
+.tile:focus-visible img {
+  translate: 0 -5px;
+}
+
+.tile:hover .onward,
+.tile:focus-visible .onward {
+  background: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile img,
+  .onward {
+    transition: none;
+  }
+
+  .tile:hover img,
+  .tile:focus-visible img {
+    translate: none;
+  }
+}
+
+@media (max-width: 60rem) {
+  .tile {
+    min-height: 11.9rem;
+    padding: 1rem 1.1rem;
+  }
+}
+
+@media (max-width: 47.5rem) {
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .tile {
+    min-height: 10.3rem;
+    padding: 1.2rem;
+  }
+
+  .tile-said {
+    margin-bottom: 0.9rem;
+  }
+}
+
+/* The ways round the shop from a collection: links, small and squarer than the buttons that do things. */
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: -0.4rem;
+}
+
+.ways a {
+  display: inline-flex;
+  align-items: center;
+  /* Big enough to read and to press without aiming. */
+  min-height: 2.5rem;
+  box-sizing: border-box;
+  padding: 0.45rem 1rem;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 999px;
+  color: var(--color-ink);
+  font-size: 0.95rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.ways a:hover,
+.ways a[aria-current='page'] {
+  border-color: var(--color-on-bright);
+  background: var(--color-yellow);
+}
+
+/* Two things: two large cards. One alone is the width of one of two, and is not stretched across the page. */
+.products.pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Three or more: three to a row where there is room, then two, then one. */
+.products.trio {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.45rem;
+}
+
+.products.trio .product h3 {
+  font-size: 1.35rem;
+}
+
+@media (max-width: 60rem) {
+  .products.trio {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 44rem) {
+  .products.pair,
+  .products.trio {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.1rem;
+  }
+}
+
+/* A sheet of stickers on a card: the whole sheet, upright, as white paper on a pale ground. Gold, then sage, by turns. */
+.product.paper .product-pic {
+  position: relative;
+  aspect-ratio: 1.3;
+  background: #f4dfbc;
+}
+
+.product.paper:nth-child(even) .product-pic {
+  background: #dbe8d5;
+}
+
+/* The sheet keeps its own shape, and stands in the middle of its ground with room above and below. */
+.product.paper .product-pic img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: auto;
+  max-width: 88%;
+  height: 88%;
+  aspect-ratio: auto;
+  padding: 0.45rem;
+  border-radius: 8px;
+  background: #fff;
+  filter: drop-shadow(0 4px 5px rgb(57 36 23 / 0.2));
+}
+
+/* What is true of everything, under the things themselves, with a little air above it. */
+.shop-in > .perks-row {
+  margin-top: 0.6rem;
 }

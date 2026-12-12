@@ -1,11 +1,11 @@
-import { formatPrice, noteApplies, pointsOffered, type ShopAnswer, type SizeTable } from '@pooplessons/shop';
+import { ALL, collectionUrl, crumbOf, formatPrice, noteApplies, pointsOffered, type ShopAnswer, type SizeTable } from '@pooplessons/shop';
 import { useRef, useState } from 'react';
 import { said } from '../client/api';
 import { cart, useCart } from '../client/cart';
 import { countInCart, sizeOf, useChoice } from '../client/choice';
 import { useKept } from '../client/kept';
 import { useQuery } from '../client/useMe';
-import { CartIcon, Perks, hasShelves, Swatches } from './ShopPage';
+import { CartIcon, Perks, Swatches } from './ShopPage';
 
 /** What Printful says about a blank: a paragraph or two, then its points, then now and then a warning about the fit. */
 function readDescription(text: string): { lead: string[]; points: string[]; notes: string[] } {
@@ -136,22 +136,21 @@ export function ProductPage({ extras = [] }: { extras?: string[] }) {
       </main>
     );
   }
-  return <Detail key={product.id} product={product} extras={extras} wanted={wanted} shelved={hasShelves(shop.products)} />;
+  return <Detail key={product.id} product={product} extras={extras} wanted={wanted} />;
 }
 
 function Detail({
   product,
   extras,
   wanted,
-  shelved,
 }: {
   product: ShopAnswer['products'][number];
   extras: string[];
   wanted: string | null;
-  /** Whether the shop is showing its shelves one at a time, so there is a shelf to go back to. */
-  shelved: boolean;
 }) {
   const choice = useChoice(product, wanted);
+  // Where this page leads back to: the collection the shop itself files the product under.
+  const crumb = crumbOf(product);
   const lines = useCart();
   // A small picture pressed is shown in place of the colour's own. It stays through a change of colour only if it is
   // one of the product's other views, which are the same whatever the colour; a colour's own picture gives way to the new colour's.
@@ -197,10 +196,16 @@ function Detail({
       <div className="wrap-wide">
         <nav className="crumbs" aria-label="Where this is">
           <a href="/shop/">Shop</a>
-          {product.category && (
+          {crumb ? (
             <>
               <span aria-hidden="true">›</span>
-              {shelved ? <a href={`/shop/?shelf=${encodeURIComponent(product.category)}`}>{product.category}</a> : <span>{product.category}</span>}
+              <a href={crumb.url}>{crumb.title}</a>
+            </>
+          ) : (
+            // A thing in none of the shop's collections is found under everything.
+            <>
+              <span aria-hidden="true">›</span>
+              <a href={collectionUrl(ALL)}>Shop all</a>
             </>
           )}
           <span aria-hidden="true">›</span>

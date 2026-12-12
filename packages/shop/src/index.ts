@@ -339,3 +339,5 @@ export function openingSize(product: ShopProduct, inColour: ShopVariant[]): Shop
   return open.reduce<ShopVariant | null>((least, variant) => (least === null || variant.priceCents < least.priceCents ? variant : least), null);
 }
 
+
+export * from './collections';

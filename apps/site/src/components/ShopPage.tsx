@@ -1,8 +1,18 @@
 import {
+  ALL,
+  allLine,
+  collectionLine,
+  collectionOf,
+  collectionUrl,
   formatPrice,
   listPrice,
   priceCart,
+  shelve,
+  shopView,
   subtotalCents,
+  tileArt,
+  tileCaption,
+  type Shelved,
   type Address,
   type ShippingQuote,
   type ShopAnswer,
@@ -54,11 +64,6 @@ export function CartIcon() {
   );
 }
 
-/** Whether there is a choice of shelf to offer: there is as soon as the shop sells more than one kind of thing. */
-export function hasShelves(products: { category?: string | null }[]): boolean {
-  return new Set(products.flatMap((product) => (product.category ? [product.category] : []))).size > 1;
-}
-
 /**
  * One thing for sale, as a card: one picture, its name, its price, and the
  * colours it comes in. The picture and the name go to its own page, which is
@@ -71,6 +76,8 @@ function Product({ product }: { product: ShopProduct }) {
   if (!choice) return null;
   const url = productUrl(product, choice.colour?.name);
   const listed = listPrice(product);
+  // A sheet of stickers is shown as the sheet of paper it is, whole, on a ground of its own.
+  const sheet = collectionOf(product) === 'sticker-sheets';
 
   // The other colours' pictures are fetched once somebody shows an interest, so a dot pressed changes the picture at once.
   function warm() {
@@ -80,7 +87,7 @@ function Product({ product }: { product: ShopProduct }) {
   }
 
   return (
-    <li className={product.category === 'Stickers' ? 'product flat' : 'product'} onPointerEnter={warm} onFocus={warm}>
+    <li className={sheet ? 'product paper' : product.category === 'Stickers' ? 'product flat' : 'product'} onPointerEnter={warm} onFocus={warm}>
       <a className="product-pic" href={url} tabIndex={-1} aria-hidden="true">
         {choice.image ? <img src={choice.image} alt="" width={800} height={800} loading="lazy" /> : <span className="product-blank" />}
       </a>
@@ -104,6 +111,52 @@ function Product({ product }: { product: ShopProduct }) {
         </div>
       </div>
     </li>
+  );
+}
+
+/** The arrow in a ring that says a tile, or a way onwards, can be followed. It points the way the link goes: right. */
+function Onward() {
+  return (
+    <span className="onward" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </svg>
+    </span>
+  );
+}
+
+/**
+ * One collection on the front of the shop: its name, a few words on what is in it, and two of its products.
+ * The whole tile is one link, said once: the pictures and the arrow are only to look at.
+ */
+function Tile({ entry }: { entry: Shelved }) {
+  const art = tileArt(entry);
+  return (
+    <li>
+      <a className={`tile tile-${entry.collection.id}`} href={collectionUrl(entry.collection.id)} style={{ '--tint': entry.collection.tint } as React.CSSProperties}>
+        <span className="tile-words">
+          <span className="tile-name">{entry.collection.title}</span>
+          <span className="tile-said">{tileCaption(entry)}</span>
+          <Onward />
+        </span>
+        {art.map((picture) => (
+          <img key={picture} src={picture} alt="" width={800} height={800} />
+        ))}
+      </a>
+    </li>
+  );
+}
+
+/** The ways round the shop from a collection's page: everything, then each collection, with the one being looked at marked. */
+function Ways({ shelves, here }: { shelves: Shelved[]; here: string | null }) {
+  return (
+    <nav className="ways" aria-label="Collections">
+      {[{ id: ALL, title: 'Shop all' } as const, ...shelves.map((entry) => entry.collection)].map((way) => (
+        <a key={way.id} href={collectionUrl(way.id)} aria-current={way.id === here ? 'page' : undefined}>
+          {way.title}
+        </a>
+      ))}
+    </nav>
   );
 }
 
@@ -166,23 +219,9 @@ export function ShopPage() {
     setCheckingOut(true);
     till.current?.scrollIntoView({ block: 'start' });
   }, [going, tillShown]);
-  /** Which shelf is being looked at, or null for all of them. A product's page links here with one named. */
-  const wanted = useQuery('shelf');
-  const [shelf, setShelf] = useState<string | null>(null);
-  const choosing = hasShelves(shop?.products ?? []);
-  useEffect(() => {
-    // Only a shelf the shop has: an address naming any other shows everything.
-    if (wanted && choosing && shop?.products.some((product) => product.category === wanted)) setShelf(wanted);
-  }, [wanted, choosing, shop]);
-
-  /** Shows one shelf, or all of them, and puts that in the address so it can be shared and comes back on a reload. */
-  function show(name: string | null) {
-    setShelf(name);
-    const address = new URL(window.location.href);
-    if (name) address.searchParams.set('shelf', name);
-    else address.searchParams.delete('shelf');
-    window.history.replaceState(null, '', address);
-  }
+  // Which part of the shop the address asks for. The newer addresses name a collection; older ones named a shelf, and still work.
+  const collection = useQuery('collection');
+  const shelf = useQuery('shelf');
 
   // The order went through: the cart has done its job.
   useEffect(() => {
@@ -221,12 +260,21 @@ export function ShopPage() {
   }
   if (!shop) return <main className="wrap" aria-busy="true" />;
 
-  // Things to wear come before stickers, whatever order Printful lists them in; otherwise shelves keep the order they turn up in.
-  const shelves = [...new Set(shop.products.flatMap((product) => (product.category ? [product.category] : [])))].sort(
-    (one, other) => Number(one === 'Stickers') - Number(other === 'Stickers'),
-  );
-  // Shelf by shelf, in the order the shelves first turn up, so a row holds things of a kind and its cards are of a height.
-  const shelved = [...shop.products].sort((one, other) => shelves.indexOf(one.category ?? '') - shelves.indexOf(other.category ?? ''));
+  // What the address asks for, and the collections that have something in them: one reading of the catalog for the
+  // tiles, the lists, the counts and the ways round.
+  const shelves = shelve(shop.products);
+  const view = shopView(shop.products, { collection, shelf });
+  const front = view.kind === 'directory';
+  const heading = front ? 'The Shop' : view.kind === 'collection' ? view.collection.title : view.kind === 'shelf' ? view.name : 'Shop all';
+  const line =
+    view.kind === 'collection'
+      ? collectionLine({ collection: view.collection, products: view.products })
+      : view.kind === 'all'
+        ? allLine(view.products)
+        : view.kind === 'shelf'
+          ? `${view.products.length === 1 ? '1 design' : `${view.products.length} designs`}, printed to order.`
+          : 'Poop Lessons University gear, printed to order.';
+  const listed = front ? [] : view.products;
   const priced = priceCart(shop, lines);
   const subtotal = subtotalCents(priced);
   const pieces = priced.reduce((sum, line) => sum + line.quantity, 0);
@@ -264,17 +312,23 @@ export function ShopPage() {
   }
 
   return (
-    <main className="shop">
+    <main className={front ? 'shop' : 'shop shop-part'}>
       <header className="wrap-wide shop-head">
         <div>
+          {!front && (
+            <a className="shop-back" href="/shop/">
+              <span aria-hidden="true">←</span> The Shop
+            </a>
+          )}
           <h1>
             <Burst />
-            The Shop
+            {heading}
             <Burst />
           </h1>
-          <p>Poop Lessons University gear. Every piece is printed when you order it and sent straight to you.</p>
+          <p>{line}</p>
         </div>
-        <img src="/professor-lounging.webp" width={900} height={588} alt="" />
+        {/* The professor is on the front of the shop only: a collection's page gets to its products sooner. */}
+        {front && <img src="/professor-lounging.webp" width={900} height={588} alt="" />}
       </header>
 
       {/* From here down the page is cream, and its top edge is a wave that rises behind the professor. */}
@@ -283,8 +337,6 @@ export function ShopPage() {
           <path d="M0 160V126C12 104 40 90 78 90C112 90 128 104 160 108C196 112 214 96 252 96C292 96 308 116 346 118C392 120 410 100 452 96C500 92 520 108 562 100C604 92 618 62 660 44C700 26 730 30 770 20C830 4 900 2 950 22C984 36 992 58 1030 62C1064 66 1080 56 1110 66C1150 80 1168 108 1200 112V160Z" />
         </svg>
         <div className="wrap-wide shop-in">
-          <Perks />
-
       {gone > 0 && (
         <p className="slip" role="status">
           {gone === 1 ? 'One thing in your cart is' : `${gone} things in your cart are`} no longer for sale, so {gone === 1 ? 'it was' : 'they were'} taken out.
@@ -302,27 +354,40 @@ export function ShopPage() {
           <h2>The shelves are empty for now</h2>
           <p>Hoodies, stickers and mugs are on the way. Come back soon.</p>
         </section>
+      ) : front ? (
+        <section className="directory" aria-labelledby="by-category">
+          <div className="directory-top">
+            <h2 id="by-category">Shop by category</h2>
+            <a href={collectionUrl(ALL)}>
+              Shop all ({shop.products.length}) <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          {/* The collections, and not the products again: those are a press away, on a page of their own. */}
+          <ul className="tiles">
+            {shelves.map((entry) => (
+              <Tile key={entry.collection.id} entry={entry} />
+            ))}
+          </ul>
+        </section>
       ) : (
         <>
-          {/* A way to see one shelf at a time, as soon as there is more than one kind of thing. */}
-          {shelves.length > 1 && choosing && (
-            <div className="shelves" role="group" aria-label="Show">
-              {['All', ...shelves].map((name) => (
-                <button key={name} type="button" aria-pressed={(shelf ?? 'All') === name} onClick={() => show(name === 'All' ? null : name)}>
-                  {name}
-                </button>
-              ))}
-            </div>
+          {view.kind === 'all' && view.lost && (
+            <p className="slip" role="status">
+              The shop has no shelf by that name, so here is everything. <a href="/shop/">Back to the shop's front page</a>
+            </p>
           )}
-          <ul className="products">
-            {shelved
-              .filter((product) => !shelf || product.category === shelf)
-              .map((product) => (
-                <Product key={product.id} product={product} />
-              ))}
+          <Ways shelves={shelves} here={view.kind === 'collection' ? view.collection.id : view.kind === 'all' ? ALL : null} />
+          {/* Two things are shown large, side by side; more go three to a row. One alone keeps the width of one of two. */}
+          <ul className={listed.length <= 2 ? 'products pair' : 'products trio'}>
+            {listed.map((product) => (
+              <Product key={product.id} product={product} />
+            ))}
           </ul>
         </>
       )}
+
+      {/* What is true of everything here, under the things themselves. */}
+      <Perks />
 
       {priced.length > 0 && (
         <section className="sheet stack till" style={{ maxWidth: '44rem', '--gap': '1.4rem' } as React.CSSProperties} id="cart" ref={till}>
