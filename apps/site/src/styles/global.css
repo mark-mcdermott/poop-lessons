@@ -6151,3 +6151,40 @@ html[data-theme='dark'] .prose .callout[data-kind='try'] strong {
   line-height: 1.35;
   text-wrap: balance;
 }
+
+/* The sitting timer, paused: the ring stays where it stopped, fainter, with two bars in it. */
+.sitting-button .sitting-bars {
+  stroke-width: 2;
+}
+
+.sitting[data-paused='true'] .sitting-button .sitting-gone {
+  opacity: 0.55;
+  transition: none;
+}
+
+/* Under the lengths: how long is left, and the way to pause it or go on. */
+.sitting-run {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sitting-run button {
+  flex: none;
+  padding: 0.45rem 0.9rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 10px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sitting-run button:hover {
+  background: var(--color-crease);
+}
