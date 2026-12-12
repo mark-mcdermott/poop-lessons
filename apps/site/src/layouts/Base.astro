@@ -28,6 +28,51 @@ const counted = Boolean(process.env.VERCEL) && !import.meta.env.PUBLIC_API_ORIGI
     <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
     <title>{title}</title>
     <!--
+      A page that never comes up is loaded again, once. A phone can bring back a tab left open since before the
+      site was last changed, holding an old page that asks for scripts the site no longer has; then nothing is
+      drawn and nothing says why. Three things are watched for: a script of ours that will not load, a part of
+      the page that fails as it is fetched, and a page that has parts to draw and has drawn none of them a good
+      while later (the app says it is up by setting data-app; see components/App.tsx). It is done once and not
+      again for five minutes, kept under the same name as client/again.ts, so a page that is truly broken is not
+      loaded round and round. This is here in the page itself because the scripts are what may be missing.
+    -->
+    <script is:inline>
+      (function () {
+        function again() {
+          try {
+            if (Date.now() - Number(sessionStorage.getItem('pooplessons.again') || 0) < 300000) return false;
+            sessionStorage.setItem('pooplessons.again', String(Date.now()));
+          } catch (e) {
+            return false;
+          }
+          location.reload();
+          return true;
+        }
+        addEventListener('vite:preloadError', function (event) {
+          event.preventDefault();
+          again();
+        });
+        addEventListener(
+          'error',
+          function (event) {
+            var from = event.target;
+            if (from && from.tagName === 'SCRIPT' && from.src && from.src.indexOf(location.origin) === 0) again();
+          },
+          true,
+        );
+        setTimeout(function () {
+          if (!document.querySelector('astro-island') || document.documentElement.dataset.app === 'up') return;
+          if (navigator.onLine !== false && again()) return;
+          // Loaded again already, or offline, and still nothing: say so in the page itself, which needs no script of ours.
+          var word = document.createElement('p');
+          word.className = 'wrap';
+          word.style.cssText = 'padding-block: 3rem; font-size: 1.1rem;';
+          word.innerHTML = 'This page did not load. <a href="">Try it again</a>, or check your connection.';
+          document.body.appendChild(word);
+        }, 15000);
+      })();
+    </script>
+    <!--
       How big the words are and whether the page is dark, as this browser last chose (client/look.ts keeps it, under
       the same name and with the same sizes). It is set here, before anything is drawn, so a dark page is never light
       for a moment first and the words never jump from one size to another.

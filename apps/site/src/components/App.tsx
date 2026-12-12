@@ -3,6 +3,7 @@ import { IN_APP } from '../client/server';
 import { useMe } from '../client/useMe';
 import { AccountPage } from './AccountPage';
 import { CoursePage } from './CoursePage';
+import { Crash } from './Crash';
 import { CoursesPage } from './CoursesPage';
 import { DashboardPage } from './DashboardPage';
 import { Home } from './Home';
@@ -37,7 +38,15 @@ function pageAt(pathname: string): PageName {
   return PAGES.find((name) => name === first) ?? 'home';
 }
 
-export function App({ page: built, extras }: { page: PageName; /** More pictures of a product, for its own page. */ extras?: string[] }) {
+export function App(props: { page: PageName; /** More pictures of a product, for its own page. */ extras?: string[] }) {
+  return (
+    <Crash>
+      <Page {...props} />
+    </Crash>
+  );
+}
+
+function Page({ page: built, extras }: { page: PageName; extras?: string[] }) {
   const account = useMe();
   const page = IN_APP ? pageAt(window.location.pathname) : built;
   const shut = PRIVATE.includes(page) && account.me === null;
@@ -45,6 +54,11 @@ export function App({ page: built, extras }: { page: PageName; /** More pictures
   useEffect(() => {
     if (shut) window.location.replace('/login/');
   }, [shut]);
+
+  // Said once the page is up, for the layout's own script, which loads a page again if this is never said.
+  useEffect(() => {
+    document.documentElement.dataset.app = 'up';
+  }, []);
 
   return (
     <>

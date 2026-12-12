@@ -238,5 +238,9 @@ export function Footer() {
  */
 export function PageMasthead({ page }: { page: PageName }) {
   const { me } = useMe();
+  // Said once it is up, as the app says it on its own pages: the layout loads a page again if nothing ever does.
+  useEffect(() => {
+    document.documentElement.dataset.app = 'up';
+  }, []);
   return <Masthead me={me} page={page} />;
 }
