@@ -1,0 +1,4528 @@
+{
+  "scenes": [
+    {
+      "id": "accordion-bellows",
+      "title": "Opening accordion bellows",
+      "collection": "Music",
+      "topic": "accordion",
+      "related": [
+        "bellows",
+        "folk instruments"
+      ],
+      "metaphors": [
+        "expanding and contracting",
+        "breathing room",
+        "coordination"
+      ],
+      "brief": "Poo opens the zigzag bellows between a narrow keyboard section and a button section, holding the instrument close to his cream sweater.",
+      "approved": false,
+      "revision": 1,
+      "width": 596,
+      "height": 600
+    },
+    {
+      "id": "acoustic-strum",
+      "title": "Strumming an acoustic guitar",
+      "collection": "Music",
+      "topic": "acoustic guitar",
+      "related": [
+        "strumming",
+        "folk music"
+      ],
+      "metaphors": [
+        "steady support",
+        "keeping time",
+        "companionship"
+      ],
+      "brief": "Poo sits on a tiny stool and strums a small acoustic guitar, with faint crisp motion lines at the strings.",
+      "approved": false,
+      "revision": 1,
+      "width": 479,
+      "height": 600
+    },
+    {
+      "id": "angle-hinge",
+      "title": "Opening a hinge to a right angle",
+      "collection": "Math",
+      "topic": "right angles",
+      "related": [
+        "angles",
+        "geometry"
+      ],
+      "metaphors": [
+        "alignment",
+        "squaring up",
+        "finding a reference"
+      ],
+      "brief": "Poo matches an L-shaped carpenter square to two hinged wooden rulers opened to the same right angle.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 579
+    },
+    {
+      "id": "apology-bridge",
+      "title": "Repairing a misunderstanding",
+      "collection": "Mind & communication",
+      "topic": "apologizing",
+      "related": [
+        "repair",
+        "conflict resolution"
+      ],
+      "metaphors": [
+        "accountability",
+        "reconnection",
+        "making amends"
+      ],
+      "brief": "Poo offers a tiny joined bridge plank to another character across a shallow crack, warm rather than melodramatic.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 390
+    },
+    {
+      "id": "archaeologist",
+      "title": "Brushing off a fossil",
+      "collection": "Occupations",
+      "topic": "paleontology",
+      "related": [
+        "fossils",
+        "excavation"
+      ],
+      "metaphors": [
+        "discovery",
+        "investigation",
+        "uncovering evidence",
+        "digging deeper"
+      ],
+      "brief": "Crouch with a soft brush over a small fossil bed, one knee down.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 589
+    },
+    {
+      "id": "area-tiles",
+      "title": "Measuring area with tiles",
+      "collection": "Math",
+      "topic": "area",
+      "related": [
+        "square units",
+        "geometry"
+      ],
+      "metaphors": [
+        "covering ground",
+        "measuring systematically",
+        "counting carefully"
+      ],
+      "brief": "Poo lays the last identical square tile in a clearly rectangular patch of grid squares.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 517
+    },
+    {
+      "id": "asking-help",
+      "title": "Asking for help",
+      "collection": "Mind & communication",
+      "topic": "help-seeking",
+      "related": [
+        "communication",
+        "learning"
+      ],
+      "metaphors": [
+        "vulnerability",
+        "admitting uncertainty",
+        "support"
+      ],
+      "brief": "Poo raises a glove halfway and holds up a partly solved puzzle piece with the other, with a friendly listener.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 417
+    },
+    {
+      "id": "backup-drive",
+      "title": "Making a copy of important files",
+      "collection": "Computing",
+      "topic": "backups",
+      "related": [
+        "data recovery",
+        "file management"
+      ],
+      "metaphors": [
+        "redundancy",
+        "keeping a spare",
+        "protecting work"
+      ],
+      "brief": "Poo slips two identical paper cards into two separate clearly labeled-by-color storage cases, no text.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 419
+    },
+    {
+      "id": "baker",
+      "title": "Scoring a loaf",
+      "collection": "Occupations",
+      "topic": "baking",
+      "related": [
+        "sourdough",
+        "bread",
+        "fermentation"
+      ],
+      "metaphors": [
+        "process",
+        "craftsmanship",
+        "preparation",
+        "trusting the process"
+      ],
+      "brief": "Lean over a floured loaf, scoring a single slash before it goes into the oven.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 600
+    },
+    {
+      "id": "balance-scale",
+      "title": "Comparing weights on a scale",
+      "collection": "Science & tech",
+      "topic": "balance scale",
+      "related": [
+        "mass",
+        "measurement"
+      ],
+      "metaphors": [
+        "weighing options",
+        "balance",
+        "trade-offs"
+      ],
+      "brief": "Poo places a little brass weight onto one pan while a stone rests on the other.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 551
+    },
+    {
+      "id": "band-rehearsal",
+      "title": "Finding a groove together",
+      "collection": "Music",
+      "topic": "band rehearsal",
+      "related": [
+        "ensembles",
+        "group improvisation"
+      ],
+      "metaphors": [
+        "mutual listening",
+        "collaboration",
+        "shared timing"
+      ],
+      "brief": "Poo plays a compact keyboard while looking toward a friendly bass player, two instruments only.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 574
+    },
+    {
+      "id": "baseball-curve",
+      "title": "Throwing a curveball",
+      "collection": "Sports",
+      "topic": "baseball",
+      "related": [
+        "pitching",
+        "curveball"
+      ],
+      "metaphors": [
+        "deception",
+        "misdirection",
+        "changing expectations",
+        "surprise"
+      ],
+      "brief": "Show his fingers on the seams in an exaggerated windup.",
+      "approved": true,
+      "revision": 1,
+      "width": 555,
+      "height": 600
+    },
+    {
+      "id": "basketball-foul-shot",
+      "title": "Free throw",
+      "collection": "Sports",
+      "topic": "basketball",
+      "related": [
+        "free throw",
+        "sports physics"
+      ],
+      "metaphors": [
+        "composure",
+        "performing under pressure",
+        "deliberate practice",
+        "pre-shot routine",
+        "consistency"
+      ],
+      "brief": "Knees bent, follow-through above his head, with one ball arcing toward a hoop.",
+      "approved": true,
+      "revision": 2,
+      "width": 600,
+      "height": 598
+    },
+    {
+      "id": "beekeeping",
+      "title": "Inspecting a honeycomb",
+      "collection": "Nature",
+      "topic": "beekeeping",
+      "related": [
+        "honeycomb",
+        "pollinators"
+      ],
+      "metaphors": [
+        "cooperation",
+        "small contributions",
+        "interdependence"
+      ],
+      "brief": "Poo lifts a wooden frame showing a hexagonal honeycomb, protective veil folded back for face visibility.",
+      "approved": false,
+      "revision": 1,
+      "width": 591,
+      "height": 600
+    },
+    {
+      "id": "bill-envelopes",
+      "title": "Putting money aside for bills",
+      "collection": "Everyday skills",
+      "topic": "bill planning",
+      "related": [
+        "savings",
+        "household budget"
+      ],
+      "metaphors": [
+        "protecting essentials",
+        "allocating resources",
+        "planning ahead"
+      ],
+      "brief": "Poo places a small stack of paper bills into one of three distinct blank envelopes.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 447
+    },
+    {
+      "id": "binary",
+      "title": "Flipping binary switches",
+      "collection": "Science & tech",
+      "topic": "binary",
+      "related": [
+        "base two",
+        "computer science",
+        "bits"
+      ],
+      "metaphors": [
+        "decomposition",
+        "simplification",
+        "representation",
+        "abstraction"
+      ],
+      "brief": "Crouch beside a chunky panel of toggle switches and flip one with a glove.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 573
+    },
+    {
+      "id": "binary-search-books",
+      "title": "Searching a sorted shelf",
+      "collection": "Computing",
+      "topic": "binary search",
+      "related": [
+        "algorithms",
+        "sorted data"
+      ],
+      "metaphors": [
+        "narrowing the search",
+        "elimination",
+        "divide and conquer"
+      ],
+      "brief": "Poo checks the middle of one shallow shelf of progressively taller books before choosing which half to search.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 406
+    },
+    {
+      "id": "birdwatching",
+      "title": "Spotting a perched bird",
+      "collection": "Nature",
+      "topic": "birdwatching",
+      "related": [
+        "ornithology",
+        "binoculars"
+      ],
+      "metaphors": [
+        "patient attention",
+        "quiet observation",
+        "noticing"
+      ],
+      "brief": "Poo lifts binoculars slightly away from his glasses to watch a little tufted bird on a branch.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 588
+    },
+    {
+      "id": "boardgame-puzzle",
+      "title": "Fitting a puzzle piece",
+      "collection": "Entertainment",
+      "topic": "jigsaw puzzles",
+      "related": [
+        "puzzles",
+        "problem solving"
+      ],
+      "metaphors": [
+        "piece by piece",
+        "pattern matching",
+        "seeing the whole picture"
+      ],
+      "brief": "Poo slots a single oversized piece into the gap of a small recognizable jigsaw.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 567
+    },
+    {
+      "id": "book-repair",
+      "title": "Taping a torn book page",
+      "collection": "Everyday skills",
+      "topic": "book repair",
+      "related": [
+        "tape",
+        "care of books"
+      ],
+      "metaphors": [
+        "gentle repair",
+        "preservation",
+        "fixing small problems early"
+      ],
+      "brief": "Poo smooths a narrow clear strip over a tear in an old book, leaning close.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 600
+    },
+    {
+      "id": "brain-dump",
+      "title": "Getting ideas out of his head",
+      "collection": "Habits & learning",
+      "topic": "brain dump",
+      "related": [
+        "journaling",
+        "planning"
+      ],
+      "metaphors": [
+        "externalizing thoughts",
+        "clearing mental space",
+        "mental clutter"
+      ],
+      "brief": "Poo tips a little open box of abstract thought shapes onto a spread of blank cards.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 559
+    },
+    {
+      "id": "break-a-task",
+      "title": "Splitting a big task into steps",
+      "collection": "Habits & learning",
+      "topic": "task breakdown",
+      "related": [
+        "project planning",
+        "study skills"
+      ],
+      "metaphors": [
+        "chunking",
+        "manageable steps",
+        "reducing overwhelm"
+      ],
+      "brief": "Poo draws a line through one enormous stack of papers, with three much smaller stacks beside it.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 413
+    },
+    {
+      "id": "breathe-pause",
+      "title": "Taking one slow breath",
+      "collection": "Mind & communication",
+      "topic": "breathing exercises",
+      "related": [
+        "mindfulness",
+        "relaxation"
+      ],
+      "metaphors": [
+        "calming down",
+        "self-regulation",
+        "making space"
+      ],
+      "brief": "Poo sits upright on a low cushion with one gloved hand over his sweater, a single calm curved breath mark.",
+      "approved": false,
+      "revision": 1,
+      "width": 566,
+      "height": 600
+    },
+    {
+      "id": "budget-jars",
+      "title": "Sorting coins into jars",
+      "collection": "Everyday skills",
+      "topic": "budgeting",
+      "related": [
+        "saving",
+        "money management"
+      ],
+      "metaphors": [
+        "allocation",
+        "priorities",
+        "delayed gratification"
+      ],
+      "brief": "Poo drops one coin into an empty clear jar beside two with different piles, no writing or digits.",
+      "approved": false,
+      "revision": 1,
+      "width": 599,
+      "height": 600
+    },
+    {
+      "id": "buoyancy-float",
+      "title": "Comparing what floats and sinks",
+      "collection": "Physics",
+      "topic": "buoyancy",
+      "related": [
+        "density",
+        "floating and sinking"
+      ],
+      "metaphors": [
+        "finding what supports you",
+        "comparison",
+        "testing a prediction"
+      ],
+      "brief": "Poo crouches by a transparent tank with a cork floating on the waterline and a pebble resting on the bottom.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 524
+    },
+    {
+      "id": "calendar-buffer",
+      "title": "Leaving breathing room on a calendar",
+      "collection": "Habits & learning",
+      "topic": "time buffers",
+      "related": [
+        "scheduling",
+        "calendar"
+      ],
+      "metaphors": [
+        "margin",
+        "planning for uncertainty",
+        "flexibility"
+      ],
+      "brief": "Poo slides one yellow appointment tile sideways in a small calendar board, revealing a visibly empty square beside it.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 397
+    },
+    {
+      "id": "camera-dolly",
+      "title": "Moving a camera on a dolly",
+      "collection": "Entertainment",
+      "topic": "camera dolly",
+      "related": [
+        "cinematography",
+        "camera movement"
+      ],
+      "metaphors": [
+        "perspective in motion",
+        "controlled movement",
+        "guiding attention"
+      ],
+      "brief": "Poo pulls a compact film camera along two short parallel rails with one gloved hand, camera firmly on its platform.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 391
+    },
+    {
+      "id": "carpenter-joint",
+      "title": "Fitting a dovetail joint",
+      "collection": "Occupations",
+      "topic": "carpentry",
+      "related": [
+        "woodworking",
+        "dovetail joint"
+      ],
+      "metaphors": [
+        "joining pieces",
+        "fit",
+        "attention to detail"
+      ],
+      "brief": "Poo brings two chunky wooden boards together, interlocking tapered pins clearly visible.",
+      "approved": false,
+      "revision": 1,
+      "width": 591,
+      "height": 600
+    },
+    {
+      "id": "cell-structure",
+      "title": "Exploring a model of a cell",
+      "collection": "Biology",
+      "topic": "cells",
+      "related": [
+        "cell structure",
+        "organelles"
+      ],
+      "metaphors": [
+        "specialized roles",
+        "systems within systems",
+        "parts of a whole"
+      ],
+      "brief": "Poo points into a small simple cutaway model of a generic animal cell, no labels or technical diagrams.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 587
+    },
+    {
+      "id": "cello-solo",
+      "title": "Playing a cello phrase",
+      "collection": "Music",
+      "topic": "cello",
+      "related": [
+        "bowed strings",
+        "classical music"
+      ],
+      "metaphors": [
+        "warmth",
+        "depth",
+        "expressiveness"
+      ],
+      "brief": "Poo sits with a wooden cello braced between his shoes, bow reaching long across one string.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 583
+    },
+    {
+      "id": "ceramic-glaze",
+      "title": "Brushing glaze onto a ceramic cup",
+      "collection": "Arts & crafts",
+      "topic": "glazing ceramics",
+      "related": [
+        "pottery",
+        "surface finish"
+      ],
+      "metaphors": [
+        "finishing touches",
+        "coating",
+        "patience"
+      ],
+      "brief": "Poo carefully paints one colored band onto a ceramic cup supported by an open glove.",
+      "approved": false,
+      "revision": 1,
+      "width": 551,
+      "height": 600
+    },
+    {
+      "id": "checklist-plan",
+      "title": "Running through a checklist",
+      "collection": "Habits & learning",
+      "topic": "checklists",
+      "related": [
+        "planning",
+        "task management"
+      ],
+      "metaphors": [
+        "verification",
+        "reducing mistakes",
+        "repeatability"
+      ],
+      "brief": "Poo ticks the final box on a clipboard with three large, clean check marks and no lettering.",
+      "approved": false,
+      "revision": 1,
+      "width": 572,
+      "height": 600
+    },
+    {
+      "id": "chess-fork",
+      "title": "Setting up a knight fork",
+      "collection": "Entertainment",
+      "topic": "chess",
+      "related": [
+        "knight fork",
+        "chess tactics"
+      ],
+      "metaphors": [
+        "strategy",
+        "strategic thinking",
+        "planning ahead",
+        "decision-making",
+        "anticipation"
+      ],
+      "brief": "Lift a knight over a small chessboard with two clearly separated target pieces.",
+      "approved": true,
+      "revision": 1,
+      "width": 588,
+      "height": 600
+    },
+    {
+      "id": "choir-breath",
+      "title": "Taking a breath together",
+      "collection": "Music",
+      "topic": "choir",
+      "related": [
+        "singing",
+        "vocal technique"
+      ],
+      "metaphors": [
+        "synchronization",
+        "listening",
+        "preparing together"
+      ],
+      "brief": "Poo and one friendly singer raise simple blank music folders and take a synchronized gentle breath, both upright.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 560
+    },
+    {
+      "id": "choose-lockers",
+      "title": "Organizing a drawer with dividers",
+      "collection": "Everyday skills",
+      "topic": "decluttering",
+      "related": [
+        "organization",
+        "drawer dividers"
+      ],
+      "metaphors": [
+        "categorizing",
+        "setting boundaries",
+        "making room"
+      ],
+      "brief": "Poo places a divider into one shallow drawer next to neatly separated small utensils.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 599
+    },
+    {
+      "id": "chord-inversion",
+      "title": "Rearranging a chord",
+      "collection": "Music",
+      "topic": "chord inversions",
+      "related": [
+        "music theory",
+        "voice leading"
+      ],
+      "metaphors": [
+        "reordering the same pieces",
+        "new perspective",
+        "continuity"
+      ],
+      "brief": "Poo shifts three golden music-note tokens around above a short keyboard, same size and shape preserved.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 568
+    },
+    {
+      "id": "cinema-editor",
+      "title": "Splicing film",
+      "collection": "Entertainment",
+      "topic": "film",
+      "related": [
+        "editing",
+        "cinema",
+        "montage"
+      ],
+      "metaphors": [
+        "prioritization",
+        "editing",
+        "making trade-offs",
+        "less is more",
+        "clarity"
+      ],
+      "brief": "Inspect one short strip of film against a tiny backlit splicer.",
+      "approved": true,
+      "revision": 1,
+      "width": 555,
+      "height": 600
+    },
+    {
+      "id": "climb-boulder",
+      "title": "Reading a bouldering route",
+      "collection": "Sports",
+      "topic": "climbing",
+      "related": [
+        "bouldering",
+        "route reading"
+      ],
+      "metaphors": [
+        "persistence",
+        "breaking down a challenge",
+        "next steps",
+        "calculated risk",
+        "resourcefulness"
+      ],
+      "brief": "Hang diagonally on three colored holds and look toward the next hold.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 552
+    },
+    {
+      "id": "cloud-spotting",
+      "title": "Comparing cloud shapes",
+      "collection": "Nature",
+      "topic": "clouds",
+      "related": [
+        "cloud types",
+        "meteorology"
+      ],
+      "metaphors": [
+        "recognizing patterns",
+        "classification",
+        "paying attention"
+      ],
+      "brief": "Poo lies back in a small patch of grass and points up at contrasting fluffy and wispy cloud shapes.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 596
+    },
+    {
+      "id": "clown-juggling",
+      "title": "Keeping three balls in the air",
+      "collection": "Entertainment",
+      "topic": "juggling",
+      "related": [
+        "circus",
+        "three-ball cascade"
+      ],
+      "metaphors": [
+        "managing several things",
+        "rhythm",
+        "recovering mistakes"
+      ],
+      "brief": "Poo juggles three differently colored balls with a compact triangular motion arrangement, no costume that obscures his face.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 590
+    },
+    {
+      "id": "coding-pair",
+      "title": "Pair programming",
+      "collection": "Computing",
+      "topic": "pair programming",
+      "related": [
+        "software development",
+        "collaboration"
+      ],
+      "metaphors": [
+        "thinking together",
+        "sharing the controls",
+        "peer feedback"
+      ],
+      "brief": "Poo and a smaller friendly collaborator alternate at one compact keyboard, with one pointing at a simple diagram on screen.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 406
+    },
+    {
+      "id": "collage-layering",
+      "title": "Building a paper collage",
+      "collection": "Arts & crafts",
+      "topic": "collage",
+      "related": [
+        "cut paper",
+        "composition"
+      ],
+      "metaphors": [
+        "repurposing",
+        "combining textures",
+        "layering"
+      ],
+      "brief": "Poo repositions one torn colored scrap among a few complementary shapes on a small board.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 595
+    },
+    {
+      "id": "color-mixing",
+      "title": "Mixing paint colors",
+      "collection": "Arts & crafts",
+      "topic": "color mixing",
+      "related": [
+        "pigments",
+        "painting"
+      ],
+      "metaphors": [
+        "combining ideas",
+        "finding a middle ground",
+        "transformation"
+      ],
+      "brief": "Poo mixes a small daub of warm red and yellow paint into orange on a simple wooden palette.",
+      "approved": false,
+      "revision": 1,
+      "width": 583,
+      "height": 600
+    },
+    {
+      "id": "colosseum",
+      "title": "Exploring the Colosseum",
+      "collection": "Places",
+      "topic": "Colosseum",
+      "related": [
+        "Rome",
+        "Roman Empire",
+        "ancient Rome"
+      ],
+      "metaphors": [
+        "legacy",
+        "learning from the past",
+        "preservation",
+        "public life"
+      ],
+      "brief": "Look up from a folded map at staggered rows of Roman arches.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 594
+    },
+    {
+      "id": "comic-panels",
+      "title": "Drawing a three-panel comic",
+      "collection": "Arts & crafts",
+      "topic": "comics",
+      "related": [
+        "sequential art",
+        "visual storytelling"
+      ],
+      "metaphors": [
+        "pacing",
+        "sequence",
+        "showing a change"
+      ],
+      "brief": "Poo inks the last frame of a tiny three-panel strip showing a simple seed then sprout then flower, no text bubbles.",
+      "approved": false,
+      "revision": 1,
+      "width": 592,
+      "height": 600
+    },
+    {
+      "id": "conducting-orchestra",
+      "title": "Conducting an orchestra",
+      "collection": "Music",
+      "topic": "conducting",
+      "related": [
+        "orchestra",
+        "baton"
+      ],
+      "metaphors": [
+        "leadership",
+        "coordinating a team",
+        "bringing people together"
+      ],
+      "brief": "Poo holds one glove palm down and cues with a baton from a small riser, with a cropped music stand.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 584
+    },
+    {
+      "id": "conga-rhythm",
+      "title": "Playing a conga tone",
+      "collection": "Music",
+      "topic": "congas",
+      "related": [
+        "hand drums",
+        "Afro-Cuban music"
+      ],
+      "metaphors": [
+        "groove",
+        "repetition",
+        "conversation"
+      ],
+      "brief": "Poo draws one palm across a tall narrow conga head with the other glove ready to answer on a second drum.",
+      "approved": false,
+      "revision": 1,
+      "width": 579,
+      "height": 600
+    },
+    {
+      "id": "constellation",
+      "title": "Joining stars into a constellation",
+      "collection": "Space",
+      "topic": "constellations",
+      "related": [
+        "stars",
+        "night sky"
+      ],
+      "metaphors": [
+        "patterns",
+        "connecting the dots",
+        "meaning-making"
+      ],
+      "brief": "Poo lightly connects four large gold star icons using a short thin line, no field or night sky backdrop.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 574
+    },
+    {
+      "id": "convection-lamp",
+      "title": "Watching motion in a lava lamp",
+      "collection": "Physics",
+      "topic": "convection",
+      "related": [
+        "heat transfer",
+        "lava lamps"
+      ],
+      "metaphors": [
+        "rising and falling",
+        "circulation",
+        "slow change"
+      ],
+      "brief": "Poo peers at two large blobs inside a simple lamp with no ambient glow, one ascending and one lower.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 570
+    },
+    {
+      "id": "cricket-bat",
+      "title": "Playing a cover drive",
+      "collection": "Sports",
+      "topic": "cricket",
+      "related": [
+        "batting",
+        "cover drive"
+      ],
+      "metaphors": [
+        "seizing opportunities",
+        "judgment",
+        "decisiveness",
+        "waiting for the right moment"
+      ],
+      "brief": "Lean into a low front-foot shot past a small set of stumps.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 587
+    },
+    {
+      "id": "cycling-sprint",
+      "title": "Sprinting in the saddle",
+      "collection": "Sports",
+      "topic": "cycling",
+      "related": [
+        "road racing",
+        "bicycle"
+      ],
+      "metaphors": [
+        "endurance",
+        "pacing",
+        "forward momentum"
+      ],
+      "brief": "Poo leans over drop bars, one foot pushing hard as the wheels blur in ink lines.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 596
+    },
+    {
+      "id": "darkroom-print",
+      "title": "Developing a darkroom print",
+      "collection": "Entertainment",
+      "topic": "film photography",
+      "related": [
+        "darkroom",
+        "photo printing"
+      ],
+      "metaphors": [
+        "revealing what is hidden",
+        "waiting",
+        "discovery"
+      ],
+      "brief": "Poo uses tongs to lift a just-visible photo from a shallow tray, a small red safelight hanging nearby.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 585
+    },
+    {
+      "id": "database-drawers",
+      "title": "Storing records in drawers",
+      "collection": "Computing",
+      "topic": "databases",
+      "related": [
+        "records",
+        "data storage"
+      ],
+      "metaphors": [
+        "keeping track",
+        "structured information",
+        "retrieval"
+      ],
+      "brief": "Poo gently inserts one record card into a cabinet of evenly organized small drawers.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 578
+    },
+    {
+      "id": "deadline-cal",
+      "title": "Marking a deadline",
+      "collection": "Habits & learning",
+      "topic": "deadlines",
+      "related": [
+        "calendar",
+        "time management"
+      ],
+      "metaphors": [
+        "commitment",
+        "planning ahead",
+        "making time visible"
+      ],
+      "brief": "Poo places a gold circle around an otherwise blank square on a simple wall calendar grid.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 552
+    },
+    {
+      "id": "decision-tree",
+      "title": "Following a decision branch",
+      "collection": "Mind & communication",
+      "topic": "decision trees",
+      "related": [
+        "decision-making",
+        "planning"
+      ],
+      "metaphors": [
+        "choice",
+        "consequences",
+        "navigating uncertainty"
+      ],
+      "brief": "Poo studies a simplified paper path branching to a leaf or a star, one glove tracing the top branch.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 577
+    },
+    {
+      "id": "dissolving-salt",
+      "title": "Watching a solid dissolve",
+      "collection": "Chemistry",
+      "topic": "dissolving",
+      "related": [
+        "solutions",
+        "solubility"
+      ],
+      "metaphors": [
+        "blending",
+        "disappearing into the whole",
+        "transformation"
+      ],
+      "brief": "Poo sprinkles a few angular grains into a clear glass while stirring with a rod, avoiding any industrial imagery.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 599
+    },
+    {
+      "id": "distributions-marbles",
+      "title": "Sorting marbles by size",
+      "collection": "Math",
+      "topic": "distributions",
+      "related": [
+        "histograms",
+        "data analysis"
+      ],
+      "metaphors": [
+        "variation",
+        "seeing the spread",
+        "comparing groups"
+      ],
+      "brief": "Poo fills ordered transparent columns with identical small marbles, tallest column in the middle, showing a simple mound.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 417
+    },
+    {
+      "id": "dj-beatmatch",
+      "title": "Beatmatching two records",
+      "collection": "Entertainment",
+      "topic": "DJ",
+      "related": [
+        "beatmatching",
+        "hip-hop",
+        "turntablism",
+        "music"
+      ],
+      "metaphors": [
+        "focus",
+        "concentration",
+        "attention management",
+        "selective attention",
+        "timing",
+        "fine-tuning"
+      ],
+      "brief": "Cue a record with one glove and press a headphone cup to one ear.",
+      "approved": true,
+      "revision": 2,
+      "width": 600,
+      "height": 573
+    },
+    {
+      "id": "dna-model",
+      "title": "Building a paper double helix",
+      "collection": "Biology",
+      "topic": "DNA",
+      "related": [
+        "double helix",
+        "genetics"
+      ],
+      "metaphors": [
+        "instructions",
+        "paired pieces",
+        "information storage"
+      ],
+      "brief": "Poo holds a simple paper craft double helix made from a few paired blank colored rungs; no bases, letters, sequence data, or lab tools.",
+      "approved": false,
+      "revision": 1,
+      "width": 550,
+      "height": 600
+    },
+    {
+      "id": "drum-brushes",
+      "title": "Playing jazz brushes",
+      "collection": "Music",
+      "topic": "jazz",
+      "related": [
+        "drum brushes",
+        "snare drum"
+      ],
+      "metaphors": [
+        "subtlety",
+        "texture",
+        "listening"
+      ],
+      "brief": "Poo sweeps one brush across a snare while lifting the other, elbow tucked and eyes on the brush tip.",
+      "approved": false,
+      "revision": 1,
+      "width": 515,
+      "height": 600
+    },
+    {
+      "id": "drum-machine-step",
+      "title": "Programming a drum-machine pattern",
+      "collection": "Music",
+      "topic": "drum machines",
+      "related": [
+        "step sequencing",
+        "beat making"
+      ],
+      "metaphors": [
+        "pattern building",
+        "rhythm",
+        "structure"
+      ],
+      "brief": "Poo taps an illuminated pad on a clearly visible row of square buttons on a small vintage drum machine, no brand logos.",
+      "approved": false,
+      "revision": 1,
+      "width": 599,
+      "height": 600
+    },
+    {
+      "id": "echo-listening",
+      "title": "Reflecting something back",
+      "collection": "Mind & communication",
+      "topic": "active listening",
+      "related": [
+        "paraphrasing",
+        "communication"
+      ],
+      "metaphors": [
+        "understanding",
+        "empathy",
+        "hearing someone out"
+      ],
+      "brief": "Poo listens with open relaxed posture as two small speech bubbles share the same simple heart-shaped symbol.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 561
+    },
+    {
+      "id": "eiffel-tower",
+      "title": "Photographing the Eiffel Tower",
+      "collection": "Places",
+      "topic": "Eiffel Tower",
+      "related": [
+        "Paris",
+        "French landmarks",
+        "architecture"
+      ],
+      "metaphors": [
+        "perspective",
+        "curiosity",
+        "framing",
+        "noticing details"
+      ],
+      "brief": "Kneel with a tiny camera tilted toward an unmistakable Eiffel Tower.",
+      "approved": true,
+      "revision": 2,
+      "width": 600,
+      "height": 547
+    },
+    {
+      "id": "electric-static",
+      "title": "Exploring static electricity",
+      "collection": "Physics",
+      "topic": "static electricity",
+      "related": [
+        "electric charge",
+        "balloons"
+      ],
+      "metaphors": [
+        "invisible interaction",
+        "attraction",
+        "sticking together"
+      ],
+      "brief": "Poo moves a balloon over little paper scraps that visibly lift from a tabletop, no spark.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 581
+    },
+    {
+      "id": "electrician",
+      "title": "Checking a circuit",
+      "collection": "Occupations",
+      "topic": "electrician",
+      "related": [
+        "circuits",
+        "multimeter",
+        "electronics"
+      ],
+      "metaphors": [
+        "troubleshooting",
+        "diagnosis",
+        "testing assumptions",
+        "root cause"
+      ],
+      "brief": "Kneel alongside a simple low-voltage demo board and check it with two meter probes.",
+      "approved": true,
+      "revision": 1,
+      "width": 596,
+      "height": 600
+    },
+    {
+      "id": "embroidery-hoop",
+      "title": "Stitching an embroidery loop",
+      "collection": "Arts & crafts",
+      "topic": "embroidery",
+      "related": [
+        "needlework",
+        "hoops"
+      ],
+      "metaphors": [
+        "slow craft",
+        "small repeated details",
+        "making a pattern"
+      ],
+      "brief": "Poo pulls one gold thread through fabric in a small round hoop, simple loose plant motif.",
+      "approved": false,
+      "revision": 1,
+      "width": 532,
+      "height": 600
+    },
+    {
+      "id": "erosion-channel",
+      "title": "Testing erosion with a tray of soil",
+      "collection": "Earth science",
+      "topic": "erosion",
+      "related": [
+        "water flow",
+        "geology"
+      ],
+      "metaphors": [
+        "gradual change",
+        "wear",
+        "the path of least resistance"
+      ],
+      "brief": "Poo pours a small watering can at the top of a sloping soil tray, water cutting one distinct winding channel.",
+      "approved": false,
+      "revision": 1,
+      "width": 598,
+      "height": 600
+    },
+    {
+      "id": "escalation-dial",
+      "title": "Turning down tension",
+      "collection": "Mind & communication",
+      "topic": "de-escalation",
+      "related": [
+        "conflict",
+        "communication"
+      ],
+      "metaphors": [
+        "calm",
+        "self-control",
+        "emotional regulation"
+      ],
+      "brief": "Poo turns a simple arc dial from red toward mellow yellow, one relaxed glove resting below.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 532
+    },
+    {
+      "id": "estimation-handful",
+      "title": "Estimating a jar of buttons",
+      "collection": "Math",
+      "topic": "estimation",
+      "related": [
+        "counting",
+        "approximation"
+      ],
+      "metaphors": [
+        "educated guessing",
+        "rough sizing",
+        "calibration"
+      ],
+      "brief": "Poo compares a handful of five buttons with a clear jar full of the same buttons, a thoughtful brow above his glasses.",
+      "approved": false,
+      "revision": 1,
+      "width": 596,
+      "height": 600
+    },
+    {
+      "id": "feedback-note",
+      "title": "Taking useful feedback",
+      "collection": "Mind & communication",
+      "topic": "feedback",
+      "related": [
+        "critique",
+        "learning"
+      ],
+      "metaphors": [
+        "openness",
+        "revision",
+        "getting better"
+      ],
+      "brief": "Poo listens thoughtfully while one collaborator indicates a specific corner of a shared drawing.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 413
+    },
+    {
+      "id": "fibonacci-spiral",
+      "title": "Tracing a spiral in a shell",
+      "collection": "Math",
+      "topic": "spirals",
+      "related": [
+        "shell geometry",
+        "natural patterns"
+      ],
+      "metaphors": [
+        "patterns in nature",
+        "growing by stages",
+        "recurrence"
+      ],
+      "brief": "Poo traces the inner spiral of a large stylized cutaway shell with one gloved finger; omit numbers and formulae.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 584
+    },
+    {
+      "id": "figure-gesture",
+      "title": "Sketching a gesture pose",
+      "collection": "Arts & crafts",
+      "topic": "gesture drawing",
+      "related": [
+        "figure drawing",
+        "sketching"
+      ],
+      "metaphors": [
+        "capturing motion",
+        "looking for essentials",
+        "working quickly"
+      ],
+      "brief": "Poo makes a broad swooping line on a small sheet while studying a wooden artist's mannequin posed mid-step.",
+      "approved": false,
+      "revision": 1,
+      "width": 587,
+      "height": 600
+    },
+    {
+      "id": "film-lighting",
+      "title": "Shaping a film light",
+      "collection": "Entertainment",
+      "topic": "film lighting",
+      "related": [
+        "cinematography",
+        "soft light"
+      ],
+      "metaphors": [
+        "directing attention",
+        "setting a mood",
+        "revealing detail"
+      ],
+      "brief": "Poo adjusts the little barn doors of a studio lamp; only a crisp wedge of light lands on a tiny geometric prop.",
+      "approved": false,
+      "revision": 1,
+      "width": 598,
+      "height": 600
+    },
+    {
+      "id": "fingerstyle-guitar",
+      "title": "Picking a fingerstyle guitar pattern",
+      "collection": "Music",
+      "topic": "fingerstyle guitar",
+      "related": [
+        "guitar technique",
+        "arpeggios"
+      ],
+      "metaphors": [
+        "independent movements",
+        "coordination",
+        "combining small parts"
+      ],
+      "brief": "Poo looks down at several fingers held over different strings on a compact guitar held horizontally.",
+      "approved": false,
+      "revision": 1,
+      "width": 538,
+      "height": 600
+    },
+    {
+      "id": "florence-dome",
+      "title": "Inspecting Florence’s cathedral dome",
+      "collection": "Places",
+      "topic": "Florence Duomo",
+      "related": [
+        "Florence",
+        "Brunelleschi"
+      ],
+      "metaphors": [
+        "engineering ingenuity",
+        "support",
+        "building something lasting"
+      ],
+      "brief": "Poo studies a simple cross-section card beside the red octagonal dome and lantern.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 400
+    },
+    {
+      "id": "flute-breath",
+      "title": "Finding a flute tone",
+      "collection": "Music",
+      "topic": "flute",
+      "related": [
+        "woodwinds",
+        "breath control"
+      ],
+      "metaphors": [
+        "gentle control",
+        "directing energy",
+        "finding a balance"
+      ],
+      "brief": "Poo raises a horizontal flute toward his lips, lightly tilting his head; flute fingers and round rims visible.",
+      "approved": false,
+      "revision": 1,
+      "width": 566,
+      "height": 600
+    },
+    {
+      "id": "folding-map",
+      "title": "Orienting with a map",
+      "collection": "Everyday skills",
+      "topic": "map reading",
+      "related": [
+        "navigation",
+        "compass"
+      ],
+      "metaphors": [
+        "finding direction",
+        "making a plan",
+        "finding your bearings"
+      ],
+      "brief": "Poo stands with an unfolded simplified map in one hand and a round compass in the other.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 594
+    },
+    {
+      "id": "forest-succession",
+      "title": "Inspecting a nurse log",
+      "collection": "Nature",
+      "topic": "forest ecology",
+      "related": [
+        "nurse logs",
+        "decomposition"
+      ],
+      "metaphors": [
+        "renewal",
+        "cycles",
+        "making room for growth"
+      ],
+      "brief": "Poo crouches beside a mossy fallen log with a new seedling rooted on its top.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 391
+    },
+    {
+      "id": "fraction-orange",
+      "title": "Dividing an orange into fractions",
+      "collection": "Math",
+      "topic": "fractions",
+      "related": [
+        "equal parts",
+        "numerators"
+      ],
+      "metaphors": [
+        "sharing fairly",
+        "parts of a whole",
+        "proportions"
+      ],
+      "brief": "Poo arranges four equal orange wedges in a circle, lifting exactly one wedge to show the missing quarter.",
+      "approved": false,
+      "revision": 1,
+      "width": 568,
+      "height": 600
+    },
+    {
+      "id": "friction-ramp",
+      "title": "Comparing surfaces on a ramp",
+      "collection": "Physics",
+      "topic": "friction",
+      "related": [
+        "motion",
+        "surfaces"
+      ],
+      "metaphors": [
+        "resistance",
+        "trade-offs",
+        "testing conditions"
+      ],
+      "brief": "Poo releases matching blocks on two short parallel ramps, one visibly rough and one smooth.",
+      "approved": false,
+      "revision": 1,
+      "width": 592,
+      "height": 600
+    },
+    {
+      "id": "funk-clavinet",
+      "title": "Playing a funky clavinet riff",
+      "collection": "Music",
+      "topic": "clavinet",
+      "related": [
+        "funk keyboards",
+        "syncopation"
+      ],
+      "metaphors": [
+        "offbeat thinking",
+        "groove",
+        "unexpected accents"
+      ],
+      "brief": "Poo plays a compact vintage clavinet with one glove low and one high, knees bent like he's dancing.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 561
+    },
+    {
+      "id": "gallery-hanging",
+      "title": "Hanging a gallery picture",
+      "collection": "Arts & crafts",
+      "topic": "gallery installation",
+      "related": [
+        "hanging artwork",
+        "curation"
+      ],
+      "metaphors": [
+        "placement",
+        "presentation",
+        "creating context"
+      ],
+      "brief": "Poo levels a small framed shape on two floating wall pegs using a compact spirit level, no backdrop.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 595
+    },
+    {
+      "id": "golden-gate",
+      "title": "Sketching the Golden Gate Bridge",
+      "collection": "Places",
+      "topic": "Golden Gate Bridge",
+      "related": [
+        "San Francisco",
+        "suspension bridges"
+      ],
+      "metaphors": [
+        "connection",
+        "bridging differences",
+        "design thinking",
+        "collaboration"
+      ],
+      "brief": "Huddle in the wind with a clipboard beside the recognizable orange-red towers and cables.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 596
+    },
+    {
+      "id": "golf-putt",
+      "title": "Lining up a putt",
+      "collection": "Sports",
+      "topic": "golf",
+      "related": [
+        "putting",
+        "short game"
+      ],
+      "metaphors": [
+        "precision",
+        "reading a situation",
+        "measured action"
+      ],
+      "brief": "Poo crouches beside a golf ball and aligns his putter on a tilted little green with a cup.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 590
+    },
+    {
+      "id": "graceful-no",
+      "title": "Making a respectful boundary",
+      "collection": "Mind & communication",
+      "topic": "boundaries",
+      "related": [
+        "assertiveness",
+        "communication"
+      ],
+      "metaphors": [
+        "saying no",
+        "protecting time",
+        "self-respect"
+      ],
+      "brief": "Poo faces another small character with an open gentle stop palm, a comfortable line on the ground between them.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 391
+    },
+    {
+      "id": "graph-rise",
+      "title": "Plotting a rising trend",
+      "collection": "Math",
+      "topic": "line graphs",
+      "related": [
+        "trends",
+        "data visualization"
+      ],
+      "metaphors": [
+        "tracking progress",
+        "seeing change",
+        "trajectory"
+      ],
+      "brief": "Poo places one gold dot at the end of a rising slanted line made of four dots on a simple unlabeled Cartesian grid.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 600
+    },
+    {
+      "id": "gravity-orbit",
+      "title": "Demonstrating gravity and orbit",
+      "collection": "Space",
+      "topic": "orbits",
+      "related": [
+        "gravity",
+        "orbital motion"
+      ],
+      "metaphors": [
+        "staying in orbit",
+        "balancing tendencies",
+        "curving paths"
+      ],
+      "brief": "Poo rolls a marble along the edge of a shallow curved fabric model with a heavier sphere in the middle.",
+      "approved": false,
+      "revision": 1,
+      "width": 564,
+      "height": 600
+    },
+    {
+      "id": "great-wall",
+      "title": "Walking the Great Wall",
+      "collection": "Places",
+      "topic": "Great Wall of China",
+      "related": [
+        "China",
+        "fortifications"
+      ],
+      "metaphors": [
+        "boundaries",
+        "protection",
+        "long-term thinking",
+        "collective effort"
+      ],
+      "brief": "Walk uphill on a short crenellated segment leading to a watchtower.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 572
+    },
+    {
+      "id": "habit-stacking",
+      "title": "Stacking habits",
+      "collection": "Habits & learning",
+      "topic": "habit stacking",
+      "related": [
+        "routines",
+        "habits"
+      ],
+      "metaphors": [
+        "linking actions",
+        "building on what works",
+        "habit formation"
+      ],
+      "brief": "Poo carefully balances a mug, small running sneaker, and compact notebook on three yellow blocks.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 593
+    },
+    {
+      "id": "handbell-team",
+      "title": "Ringing one part in a handbell group",
+      "collection": "Music",
+      "topic": "handbells",
+      "related": [
+        "ensembles",
+        "music reading"
+      ],
+      "metaphors": [
+        "right place right time",
+        "interdependence",
+        "contribution"
+      ],
+      "brief": "Poo lifts one small handbell as a nearby friendly player waits with a slightly bigger bell, avoid a full scene background.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 507
+    },
+    {
+      "id": "handpan",
+      "title": "Playing a handpan",
+      "collection": "Music",
+      "topic": "handpan",
+      "related": [
+        "percussion",
+        "hand percussion"
+      ],
+      "metaphors": [
+        "responsive touch",
+        "gentleness",
+        "finding resonance"
+      ],
+      "brief": "Poo sits cross-legged and touches one dimple of a copper-colored handpan with one fingertip.",
+      "approved": false,
+      "revision": 1,
+      "width": 588,
+      "height": 600
+    },
+    {
+      "id": "harmonica-cup",
+      "title": "Cupping a harmonica",
+      "collection": "Music",
+      "topic": "harmonica",
+      "related": [
+        "blues",
+        "hand effects"
+      ],
+      "metaphors": [
+        "shaping a sound",
+        "small tools big effect",
+        "expression"
+      ],
+      "brief": "Poo holds a small harmonica to his mouth, one hand curved away to show a wah-like opening.",
+      "approved": false,
+      "revision": 1,
+      "width": 487,
+      "height": 600
+    },
+    {
+      "id": "houseplant-water",
+      "title": "Checking a plant before watering",
+      "collection": "Everyday skills",
+      "topic": "houseplants",
+      "related": [
+        "plant care",
+        "watering"
+      ],
+      "metaphors": [
+        "checking the need first",
+        "responsive care",
+        "restraint"
+      ],
+      "brief": "Poo checks soil with one gloved finger while angling a little watering can back.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 582
+    },
+    {
+      "id": "ice-hockey-save",
+      "title": "Saving a hockey shot",
+      "collection": "Sports",
+      "topic": "ice hockey",
+      "related": [
+        "goaltending",
+        "hockey"
+      ],
+      "metaphors": [
+        "reaction time",
+        "defense",
+        "protecting a boundary"
+      ],
+      "brief": "Poo drops into a butterfly save with an oversized glove, visible round glasses through a minimal open helmet.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 596
+    },
+    {
+      "id": "infinity-horizon",
+      "title": "Thinking about infinity",
+      "collection": "Math",
+      "topic": "infinity",
+      "related": [
+        "limits",
+        "mathematical concepts"
+      ],
+      "metaphors": [
+        "no end",
+        "continuity",
+        "beyond the horizon"
+      ],
+      "brief": "Poo peers through a small telescope over a path of shrinking stepping stones that extends past the simple spot-art vignette.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 591
+    },
+    {
+      "id": "input-output-machine",
+      "title": "Sending an input to a function",
+      "collection": "Computing",
+      "topic": "functions",
+      "related": [
+        "inputs and outputs",
+        "programming"
+      ],
+      "metaphors": [
+        "transformation",
+        "cause and effect",
+        "black box"
+      ],
+      "brief": "Poo feeds a plain star into a tabletop machine and an etched version of the same star emerges at the other side.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 322
+    },
+    {
+      "id": "interleaving",
+      "title": "Interleaving three skills",
+      "collection": "Habits & learning",
+      "topic": "interleaved practice",
+      "related": [
+        "learning strategies",
+        "study"
+      ],
+      "metaphors": [
+        "switching contexts",
+        "varying practice",
+        "mixing it up"
+      ],
+      "brief": "Poo weaves cards bearing a shape, simple note, and leaf in alternating order across a tiny table.",
+      "approved": false,
+      "revision": 1,
+      "width": 593,
+      "height": 600
+    },
+    {
+      "id": "internet-routing",
+      "title": "Routing a message between nodes",
+      "collection": "Computing",
+      "topic": "network routing",
+      "related": [
+        "computer networks",
+        "Internet"
+      ],
+      "metaphors": [
+        "finding a path",
+        "passing information",
+        "systems"
+      ],
+      "brief": "Poo sends a small envelope along a visible route between three circular connected nodes on a tabletop model.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 398
+    },
+    {
+      "id": "judo-throw",
+      "title": "Practicing a judo hip throw",
+      "collection": "Sports",
+      "topic": "judo",
+      "related": [
+        "grappling",
+        "martial arts"
+      ],
+      "metaphors": [
+        "balance",
+        "leverage",
+        "using momentum"
+      ],
+      "brief": "Poo in his signature sweater under an open gi gently pivots a training dummy over his hip on a small mat.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 577
+    },
+    {
+      "id": "knitting-stitches",
+      "title": "Learning to knit",
+      "collection": "Arts & crafts",
+      "topic": "knitting",
+      "related": [
+        "yarn",
+        "stitches"
+      ],
+      "metaphors": [
+        "repetition",
+        "patience",
+        "connecting threads"
+      ],
+      "brief": "Poo sits cross-legged with two knitting needles, a short piece of knit fabric and a ball of yarn.",
+      "approved": false,
+      "revision": 1,
+      "width": 565,
+      "height": 600
+    },
+    {
+      "id": "lens-aperture",
+      "title": "Looking at a camera aperture",
+      "collection": "Arts & crafts",
+      "topic": "aperture",
+      "related": [
+        "camera lenses",
+        "photography"
+      ],
+      "metaphors": [
+        "controlling what comes in",
+        "adjustment",
+        "focus"
+      ],
+      "brief": "Poo turns the ring of a large separate camera lens with visible overlapping iris blades, no written settings.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 577
+    },
+    {
+      "id": "lever-lift",
+      "title": "Lifting a stone with a lever",
+      "collection": "Physics",
+      "topic": "levers",
+      "related": [
+        "fulcrum",
+        "simple machines"
+      ],
+      "metaphors": [
+        "leverage",
+        "small effort big effect",
+        "finding the pivot"
+      ],
+      "brief": "Poo presses down at the long end of a board over a triangular pivot while its short end lifts a rounded stone.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 392
+    },
+    {
+      "id": "librarian-shelving",
+      "title": "Shelving a library book",
+      "collection": "Occupations",
+      "topic": "librarian",
+      "related": [
+        "library",
+        "book classification"
+      ],
+      "metaphors": [
+        "organization",
+        "information access",
+        "putting things in order"
+      ],
+      "brief": "Poo climbs two steps of a stool and slides a book into a narrow shelf.",
+      "approved": false,
+      "revision": 1,
+      "width": 576,
+      "height": 600
+    },
+    {
+      "id": "logic-gate-switch",
+      "title": "Testing a two-switch circuit",
+      "collection": "Computing",
+      "topic": "logic gates",
+      "related": [
+        "AND gate",
+        "digital logic"
+      ],
+      "metaphors": [
+        "both conditions needed",
+        "decision rules",
+        "combined requirements"
+      ],
+      "brief": "Poo pushes a second switch on a small educational circuit board whose wire connects two switches in series to one lit bulb.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 431
+    },
+    {
+      "id": "loop-pedal",
+      "title": "Building a loop pedal layer",
+      "collection": "Music",
+      "topic": "loop pedals",
+      "related": [
+        "live looping",
+        "overdubbing"
+      ],
+      "metaphors": [
+        "layering",
+        "building on itself",
+        "repetition"
+      ],
+      "brief": "Poo plays a guitar with one foot tapping a small two-button loop pedal, a subtle single arc connects action to pedal.",
+      "approved": false,
+      "revision": 1,
+      "width": 459,
+      "height": 600
+    },
+    {
+      "id": "loops-track",
+      "title": "Following a loop in code",
+      "collection": "Computing",
+      "topic": "loops",
+      "related": [
+        "iteration",
+        "programming"
+      ],
+      "metaphors": [
+        "repeated steps",
+        "cycles",
+        "automation"
+      ],
+      "brief": "Poo follows a short circular track of arrows on the ground, carrying one blank task card.",
+      "approved": false,
+      "revision": 1,
+      "width": 592,
+      "height": 600
+    },
+    {
+      "id": "machu-picchu",
+      "title": "Crossing the terraces at Machu Picchu",
+      "collection": "Places",
+      "topic": "Machu Picchu",
+      "related": [
+        "Peru",
+        "Inca architecture"
+      ],
+      "metaphors": [
+        "adaptation",
+        "using the landscape",
+        "resourceful design"
+      ],
+      "brief": "Poo hikes past a few distinctive Inca stone terraces, with Huayna Picchu peak centered behind.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 588
+    },
+    {
+      "id": "magic-closeup",
+      "title": "Performing a close-up card trick",
+      "collection": "Entertainment",
+      "topic": "close-up magic",
+      "related": [
+        "card magic",
+        "sleight of hand"
+      ],
+      "metaphors": [
+        "misdirection",
+        "surprise",
+        "managing attention"
+      ],
+      "brief": "Poo reveals one card from a fan held low, no legible card ranks or text.",
+      "approved": false,
+      "revision": 1,
+      "width": 587,
+      "height": 600
+    },
+    {
+      "id": "magnets-field",
+      "title": "Testing magnets",
+      "collection": "Science & tech",
+      "topic": "magnets",
+      "related": [
+        "magnetism",
+        "magnetic fields"
+      ],
+      "metaphors": [
+        "invisible forces",
+        "attraction",
+        "repulsion"
+      ],
+      "brief": "Poo holds a small horseshoe magnet above a few lifting iron filings with crisp curved field marks.",
+      "approved": false,
+      "revision": 1,
+      "width": 553,
+      "height": 600
+    },
+    {
+      "id": "meal-knife-dice",
+      "title": "Dicing a bell pepper",
+      "collection": "Everyday skills",
+      "topic": "knife skills",
+      "related": [
+        "cooking",
+        "dicing"
+      ],
+      "metaphors": [
+        "breaking things down",
+        "precision",
+        "repetition"
+      ],
+      "brief": "Poo uses a small kitchen knife on a red pepper on a clearly visible cutting board, with diced cubes beside it.",
+      "approved": false,
+      "revision": 1,
+      "width": 593,
+      "height": 600
+    },
+    {
+      "id": "meal-prep",
+      "title": "Packing lunches ahead",
+      "collection": "Everyday skills",
+      "topic": "meal prep",
+      "related": [
+        "lunch",
+        "food organization"
+      ],
+      "metaphors": [
+        "planning",
+        "batching",
+        "getting ahead"
+      ],
+      "brief": "Poo portions colorful vegetables into three reusable lunch boxes, neatly lined on a short counter.",
+      "approved": false,
+      "revision": 1,
+      "width": 580,
+      "height": 600
+    },
+    {
+      "id": "meal-recipe",
+      "title": "Checking a recipe step",
+      "collection": "Everyday skills",
+      "topic": "recipes",
+      "related": [
+        "cooking",
+        "mise en place"
+      ],
+      "metaphors": [
+        "following instructions",
+        "sequencing",
+        "preparation"
+      ],
+      "brief": "Poo reads one page of a recipe card while arranging flour, eggs and a bowl in order, no lettering.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 427
+    },
+    {
+      "id": "measuring-door",
+      "title": "Measuring a doorway",
+      "collection": "Everyday skills",
+      "topic": "tape measure",
+      "related": [
+        "home improvement",
+        "measuring"
+      ],
+      "metaphors": [
+        "checking assumptions",
+        "fit",
+        "measure twice"
+      ],
+      "brief": "Poo stretches a tape across the bottom of one miniature doorframe, kneeling at the near side.",
+      "approved": false,
+      "revision": 2,
+      "width": 600,
+      "height": 531
+    },
+    {
+      "id": "mechanic-wheel",
+      "title": "Changing a bicycle tire",
+      "collection": "Occupations",
+      "topic": "bicycle repair",
+      "related": [
+        "tire change",
+        "mechanic"
+      ],
+      "metaphors": [
+        "maintenance",
+        "self-reliance",
+        "working through a snag"
+      ],
+      "brief": "Poo holds a tire lever while working on one upside-down bike wheel. Keep the second prop minimal.",
+      "approved": false,
+      "revision": 1,
+      "width": 597,
+      "height": 600
+    },
+    {
+      "id": "merge-sort-cards",
+      "title": "Merging two sorted lists",
+      "collection": "Computing",
+      "topic": "merge sort",
+      "related": [
+        "sorting algorithms",
+        "sorted lists"
+      ],
+      "metaphors": [
+        "combining in order",
+        "organizing",
+        "systematic steps"
+      ],
+      "brief": "Poo slides two lines of cards with increasing dot counts into a middle row, no letters or numbers.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 381
+    },
+    {
+      "id": "meteorologist",
+      "title": "Tracking a weather front",
+      "collection": "Occupations",
+      "topic": "meteorology",
+      "related": [
+        "weather",
+        "cold front"
+      ],
+      "metaphors": [
+        "forecasting",
+        "uncertainty",
+        "risk assessment",
+        "recognizing patterns"
+      ],
+      "brief": "Point at the triangle edge of a simple front on a map.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 409
+    },
+    {
+      "id": "metronome-practice",
+      "title": "Practicing with a metronome",
+      "collection": "Music",
+      "topic": "metronome",
+      "related": [
+        "tempo",
+        "practice"
+      ],
+      "metaphors": [
+        "consistency",
+        "pacing",
+        "measuring progress"
+      ],
+      "brief": "Poo watches a wooden mechanical metronome cross center while tapping his raised toe.",
+      "approved": false,
+      "revision": 1,
+      "width": 586,
+      "height": 600
+    },
+    {
+      "id": "microscope-slide",
+      "title": "Looking through a microscope",
+      "collection": "Science & tech",
+      "topic": "microscope",
+      "related": [
+        "microscopy",
+        "lab skills"
+      ],
+      "metaphors": [
+        "examining evidence",
+        "zooming in",
+        "curiosity"
+      ],
+      "brief": "Poo leans into a microscope eyepiece while adjusting its focus knob with one glove; make both golden rims visible.",
+      "approved": false,
+      "revision": 1,
+      "width": 553,
+      "height": 600
+    },
+    {
+      "id": "mind-map",
+      "title": "Connecting ideas in a mind map",
+      "collection": "Habits & learning",
+      "topic": "mind mapping",
+      "related": [
+        "brainstorming",
+        "notes"
+      ],
+      "metaphors": [
+        "making connections",
+        "organizing thoughts",
+        "association"
+      ],
+      "brief": "Poo crouches by a floor sheet, drawing curved links between simple shapes radiating from a circle.",
+      "approved": false,
+      "revision": 1,
+      "width": 570,
+      "height": 600
+    },
+    {
+      "id": "mirror-symmetry",
+      "title": "Using a mirror to see symmetry",
+      "collection": "Math",
+      "topic": "symmetry",
+      "related": [
+        "reflection",
+        "geometry"
+      ],
+      "metaphors": [
+        "mirroring",
+        "balance",
+        "seeing a counterpart"
+      ],
+      "brief": "Poo holds a small upright mirror against half of a simple heart cutout so its reflection completes the shape.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 594
+    },
+    {
+      "id": "mistake-log",
+      "title": "Noting what went wrong",
+      "collection": "Habits & learning",
+      "topic": "error log",
+      "related": [
+        "reflection",
+        "learning from mistakes"
+      ],
+      "metaphors": [
+        "feedback",
+        "deliberate improvement",
+        "learning from mistakes"
+      ],
+      "brief": "Poo looks closely at a patched star on one page and writes beside it with a big pencil.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 555
+    },
+    {
+      "id": "mixing-console",
+      "title": "Balancing a mix",
+      "collection": "Music",
+      "topic": "audio mixing",
+      "related": [
+        "faders",
+        "mixing console"
+      ],
+      "metaphors": [
+        "balance",
+        "adjusting priorities",
+        "making room for each voice"
+      ],
+      "brief": "Poo centers one fader on a little three-channel desk, one glove hovering over another control.",
+      "approved": false,
+      "revision": 1,
+      "width": 559,
+      "height": 600
+    },
+    {
+      "id": "moon-phases",
+      "title": "Modeling the Moon’s phases",
+      "collection": "Science & tech",
+      "topic": "Moon",
+      "related": [
+        "moon phases",
+        "astronomy",
+        "orbit"
+      ],
+      "metaphors": [
+        "cycles",
+        "change over time",
+        "mental models",
+        "seeing another side"
+      ],
+      "brief": "Use a lamp and a small sphere to show a clear illuminated side.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 397
+    },
+    {
+      "id": "negotiation-pieces",
+      "title": "Finding room for both needs",
+      "collection": "Mind & communication",
+      "topic": "negotiation",
+      "related": [
+        "conflict resolution",
+        "compromise"
+      ],
+      "metaphors": [
+        "common ground",
+        "win-win",
+        "give and take"
+      ],
+      "brief": "Poo and a friendly small character slide two different puzzle pieces into a shared blank slot.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 378
+    },
+    {
+      "id": "neural-net-shapes",
+      "title": "Passing inputs through a neural network",
+      "collection": "Computing",
+      "topic": "neural networks",
+      "related": [
+        "machine learning",
+        "input layers"
+      ],
+      "metaphors": [
+        "transforming information",
+        "intermediate steps",
+        "learning patterns"
+      ],
+      "brief": "Poo taps an input node on a simple tabletop array of linked layers of colored nodes; avoid mathematical notation.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 401
+    },
+    {
+      "id": "open-source-patch",
+      "title": "Contributing an open-source patch",
+      "collection": "Computing",
+      "topic": "open source",
+      "related": [
+        "contributing code",
+        "software patches"
+      ],
+      "metaphors": [
+        "shared ownership",
+        "contributing",
+        "improving the commons"
+      ],
+      "brief": "Poo fits a gold substitute tile into a public-looking board of matching but differently colored friendly tiles.",
+      "approved": false,
+      "revision": 1,
+      "width": 578,
+      "height": 600
+    },
+    {
+      "id": "organ-drawbars",
+      "title": "Shaping an organ sound",
+      "collection": "Music",
+      "topic": "Hammond-style organ",
+      "related": [
+        "organ drawbars",
+        "keyboard sounds"
+      ],
+      "metaphors": [
+        "combining ingredients",
+        "adjustability",
+        "finding your tone"
+      ],
+      "brief": "Poo pulls one drawbar on a compact wood organ while holding a chord with his other glove.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 467
+    },
+    {
+      "id": "origami-crane",
+      "title": "Folding a paper crane",
+      "collection": "Arts & crafts",
+      "topic": "origami",
+      "related": [
+        "paper folding",
+        "paper crane"
+      ],
+      "metaphors": [
+        "transformation",
+        "precision",
+        "simplicity"
+      ],
+      "brief": "Poo pinches a partially folded paper crane while a crease catches the light.",
+      "approved": false,
+      "revision": 1,
+      "width": 581,
+      "height": 600
+    },
+    {
+      "id": "packing-box",
+      "title": "Packing a fragile object",
+      "collection": "Everyday skills",
+      "topic": "moving",
+      "related": [
+        "packing",
+        "fragile items"
+      ],
+      "metaphors": [
+        "protection",
+        "preparation",
+        "handling with care"
+      ],
+      "brief": "Poo gently wraps a small vase with crumpled paper and lowers it into an open moving box.",
+      "approved": false,
+      "revision": 1,
+      "width": 589,
+      "height": 600
+    },
+    {
+      "id": "packing-first-aid",
+      "title": "Organizing a first-aid kit",
+      "collection": "Everyday skills",
+      "topic": "first aid kit",
+      "related": [
+        "emergency preparedness",
+        "supplies"
+      ],
+      "metaphors": [
+        "readiness",
+        "care",
+        "preparing for the unexpected"
+      ],
+      "brief": "Poo packs a bandage roll and unopened supplies into a small plain red case, no symbol or labeling.",
+      "approved": false,
+      "revision": 1,
+      "width": 544,
+      "height": 600
+    },
+    {
+      "id": "packing-list",
+      "title": "Packing a suitcase",
+      "collection": "Everyday skills",
+      "topic": "travel packing",
+      "related": [
+        "suitcase",
+        "packing list"
+      ],
+      "metaphors": [
+        "planning",
+        "preparedness",
+        "making room"
+      ],
+      "brief": "Poo kneels on an overstuffed suitcase, tucking one neatly rolled shirt into a gap.",
+      "approved": false,
+      "revision": 1,
+      "width": 552,
+      "height": 600
+    },
+    {
+      "id": "paper-airplane",
+      "title": "Testing a paper airplane",
+      "collection": "Science & tech",
+      "topic": "paper airplanes",
+      "related": [
+        "flight",
+        "lift"
+      ],
+      "metaphors": [
+        "prototyping",
+        "experimenting",
+        "learning by doing"
+      ],
+      "brief": "Poo releases one folded plane, looking expectantly along its first short swooping arc.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 553
+    },
+    {
+      "id": "password-manager",
+      "title": "Putting keys in one lockbox",
+      "collection": "Everyday skills",
+      "topic": "password manager",
+      "related": [
+        "digital security",
+        "online accounts"
+      ],
+      "metaphors": [
+        "protecting access",
+        "organization",
+        "secure habits"
+      ],
+      "brief": "Poo places assorted small keys inside a sturdy little locked box, no hacking imagery or text.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 581
+    },
+    {
+      "id": "pendulum-swing",
+      "title": "Watching a pendulum swing",
+      "collection": "Physics",
+      "topic": "pendulums",
+      "related": [
+        "oscillation",
+        "period"
+      ],
+      "metaphors": [
+        "rhythm",
+        "returning to center",
+        "cycles"
+      ],
+      "brief": "Poo holds a stopwatch near one pendulum sweeping through a small crisp arc, no numerals.",
+      "approved": false,
+      "revision": 1,
+      "width": 593,
+      "height": 600
+    },
+    {
+      "id": "percent-shading",
+      "title": "Visualizing fifty percent",
+      "collection": "Math",
+      "topic": "percentages",
+      "related": [
+        "one half",
+        "part whole"
+      ],
+      "metaphors": [
+        "partial progress",
+        "comparing shares",
+        "proportion"
+      ],
+      "brief": "Poo colors the last cell on the left of a simple grid with four columns and four rows; precisely the left half is gold.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 591
+    },
+    {
+      "id": "perfectionism",
+      "title": "Letting a rough draft be rough",
+      "collection": "Habits & learning",
+      "topic": "perfectionism",
+      "related": [
+        "drafting",
+        "creative process"
+      ],
+      "metaphors": [
+        "good enough",
+        "letting go",
+        "starting before ready"
+      ],
+      "brief": "Poo pins an obviously imperfect little sketch to a wall using a simple gold pushpin and shrugs with a smile.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 567
+    },
+    {
+      "id": "perimeter-string",
+      "title": "Finding a perimeter with string",
+      "collection": "Math",
+      "topic": "perimeter",
+      "related": [
+        "geometry",
+        "measurement"
+      ],
+      "metaphors": [
+        "following the boundary",
+        "defining an edge",
+        "mapping limits"
+      ],
+      "brief": "Poo pulls a piece of yarn tight around all four sides of a rectangular patch of paper.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 430
+    },
+    {
+      "id": "petra",
+      "title": "Discovering Petra",
+      "collection": "Places",
+      "topic": "Petra",
+      "related": [
+        "Jordan",
+        "Treasury"
+      ],
+      "metaphors": [
+        "discovery",
+        "uncovering the past",
+        "hidden worlds"
+      ],
+      "brief": "Poo walks between narrow sandstone rock walls toward the Treasury facade carved directly into the rock.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 568
+    },
+    {
+      "id": "ph-test",
+      "title": "Comparing pH with indicators",
+      "collection": "Chemistry",
+      "topic": "pH",
+      "related": [
+        "acid and base",
+        "indicators"
+      ],
+      "metaphors": [
+        "reading a signal",
+        "classification",
+        "calibration"
+      ],
+      "brief": "Poo checks a color-changing strip against two small beakers of differently colored classroom test solutions, no labels or instructions.",
+      "approved": false,
+      "revision": 1,
+      "width": 598,
+      "height": 600
+    },
+    {
+      "id": "phone-notifications",
+      "title": "Turning off distractions",
+      "collection": "Habits & learning",
+      "topic": "notifications",
+      "related": [
+        "digital wellbeing",
+        "phone settings"
+      ],
+      "metaphors": [
+        "distraction management",
+        "intentional attention",
+        "being present"
+      ],
+      "brief": "Poo presses a simple bell with a slash on a tiny phone screen and puts it face down next to a notebook.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 581
+    },
+    {
+      "id": "photography-composition",
+      "title": "Finding a composition",
+      "collection": "Everyday skills",
+      "topic": "photography",
+      "related": [
+        "composition",
+        "viewfinder"
+      ],
+      "metaphors": [
+        "selective attention",
+        "framing",
+        "choosing what to leave out"
+      ],
+      "brief": "Poo makes a little frame with both hands around a modest vase and leaf, no camera or landmark.",
+      "approved": false,
+      "revision": 1,
+      "width": 589,
+      "height": 600
+    },
+    {
+      "id": "photosynthesis",
+      "title": "Tracing what a plant uses to grow",
+      "collection": "Biology",
+      "topic": "photosynthesis",
+      "related": [
+        "plant biology",
+        "sunlight"
+      ],
+      "metaphors": [
+        "turning resources into growth",
+        "energy conversion",
+        "interdependence"
+      ],
+      "brief": "Poo observes one seedling as stylized sun rays fall across one leaf, roots visible in a short clear pot.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 520
+    },
+    {
+      "id": "plumber-trap",
+      "title": "Inspecting a sink trap",
+      "collection": "Occupations",
+      "topic": "plumbing",
+      "related": [
+        "P-trap",
+        "pipes"
+      ],
+      "metaphors": [
+        "finding a blockage",
+        "maintenance",
+        "following a flow"
+      ],
+      "brief": "Poo kneels under a tiny sink with a wrench beside an exposed U-shaped drain trap.",
+      "approved": false,
+      "revision": 1,
+      "width": 584,
+      "height": 600
+    },
+    {
+      "id": "pottery-wheel",
+      "title": "Centering clay",
+      "collection": "Arts & crafts",
+      "topic": "pottery",
+      "related": [
+        "ceramics",
+        "wheel throwing"
+      ],
+      "metaphors": [
+        "grounding",
+        "steadiness",
+        "shaping an idea"
+      ],
+      "brief": "Seated Poo cups both hands around a spinning clay vessel on a compact pottery wheel.",
+      "approved": false,
+      "revision": 1,
+      "width": 529,
+      "height": 600
+    },
+    {
+      "id": "priorities-tray",
+      "title": "Picking one priority",
+      "collection": "Habits & learning",
+      "topic": "prioritization",
+      "related": [
+        "decision-making",
+        "time management"
+      ],
+      "metaphors": [
+        "what matters most",
+        "saying no",
+        "attention allocation"
+      ],
+      "brief": "Poo lifts one gold token out of a pile of matte brown tokens and sets it on a lone dish.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 565
+    },
+    {
+      "id": "prism-spectrum",
+      "title": "Splitting light through a prism",
+      "collection": "Science & tech",
+      "topic": "prism",
+      "related": [
+        "light spectrum",
+        "optics"
+      ],
+      "metaphors": [
+        "revealing layers",
+        "seeing what is inside",
+        "multiple perspectives"
+      ],
+      "brief": "Poo angles a transparent triangular prism between one white ray and a neatly separated rainbow.",
+      "approved": false,
+      "revision": 1,
+      "width": 591,
+      "height": 600
+    },
+    {
+      "id": "probability-bag",
+      "title": "Drawing a marble without looking",
+      "collection": "Math",
+      "topic": "probability",
+      "related": [
+        "random sampling",
+        "randomness"
+      ],
+      "metaphors": [
+        "chance",
+        "uncertainty",
+        "drawing at random"
+      ],
+      "brief": "Poo looks away while lifting a blue marble from a small cloth bag with two colors of marbles visible in its opening.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 586
+    },
+    {
+      "id": "projection-booth",
+      "title": "Threading a film projector",
+      "collection": "Entertainment",
+      "topic": "film projection",
+      "related": [
+        "cinema",
+        "projectors"
+      ],
+      "metaphors": [
+        "bringing an idea to light",
+        "behind the scenes",
+        "sequence"
+      ],
+      "brief": "Poo holds a short perforated film strip beside two small reels in a compact classic projector.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 563
+    },
+    {
+      "id": "pulley-bucket",
+      "title": "Hoisting a bucket with a pulley",
+      "collection": "Physics",
+      "topic": "pulleys",
+      "related": [
+        "simple machines",
+        "force"
+      ],
+      "metaphors": [
+        "redirecting effort",
+        "making work easier",
+        "lifting a load"
+      ],
+      "brief": "Poo pulls down on the free end of a rope passing through one anchored pulley, bucket secured at the other end.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 600
+    },
+    {
+      "id": "puppeteer",
+      "title": "Working a marionette",
+      "collection": "Entertainment",
+      "topic": "puppetry",
+      "related": [
+        "theater",
+        "marionette"
+      ],
+      "metaphors": [
+        "influence",
+        "hidden causes",
+        "coordination",
+        "systems thinking"
+      ],
+      "brief": "Hunch forward over a small wooden puppet while managing its strings.",
+      "approved": true,
+      "revision": 1,
+      "width": 576,
+      "height": 600
+    },
+    {
+      "id": "pyramids",
+      "title": "Measuring a pyramid’s shadow",
+      "collection": "Places",
+      "topic": "Giza",
+      "related": [
+        "Egypt",
+        "pyramids",
+        "ancient Egypt",
+        "geometry"
+      ],
+      "metaphors": [
+        "indirect measurement",
+        "inference",
+        "measurement",
+        "reasoning from clues"
+      ],
+      "brief": "Pull a measuring tape along a simplified shadow line beside the Great Pyramid.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 524
+    },
+    {
+      "id": "queue-tickets",
+      "title": "Serving the first item in a queue",
+      "collection": "Computing",
+      "topic": "queues",
+      "related": [
+        "data structures",
+        "first in first out"
+      ],
+      "metaphors": [
+        "waiting your turn",
+        "sequencing",
+        "processing order"
+      ],
+      "brief": "Poo picks the frontmost ticket from four anonymous colored tokens in a narrow queue rail, with each token fully visible.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 399
+    },
+    {
+      "id": "raised-garden-bed",
+      "title": "Planting a raised garden bed",
+      "collection": "Nature",
+      "topic": "gardening",
+      "related": [
+        "seedlings",
+        "raised beds"
+      ],
+      "metaphors": [
+        "growth",
+        "nurturing",
+        "investing in the future"
+      ],
+      "brief": "Poo kneels at a shallow wooden bed, carefully tucking in a small seedling.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 596
+    },
+    {
+      "id": "ratio-lemonade",
+      "title": "Mixing lemonade in a ratio",
+      "collection": "Math",
+      "topic": "ratios",
+      "related": [
+        "proportions",
+        "mixtures"
+      ],
+      "metaphors": [
+        "maintaining balance",
+        "scaling",
+        "consistency"
+      ],
+      "brief": "Poo pours from a small lemon-juice cup into a clear pitcher beside two matching water cups, no measurement numbers.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 566
+    },
+    {
+      "id": "recording-vocals",
+      "title": "Recording a vocal take",
+      "collection": "Music",
+      "topic": "vocal recording",
+      "related": [
+        "microphones",
+        "home studio"
+      ],
+      "metaphors": [
+        "finding your voice",
+        "being heard",
+        "trying another take"
+      ],
+      "brief": "Poo leans toward a suspended round microphone with pop filter, holding one folded lyric page with no visible words.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 600
+    },
+    {
+      "id": "refill-bottle",
+      "title": "Refilling a reusable water bottle",
+      "collection": "Everyday skills",
+      "topic": "hydration",
+      "related": [
+        "water bottle",
+        "reusables"
+      ],
+      "metaphors": [
+        "replenishing",
+        "habit",
+        "conservation"
+      ],
+      "brief": "Poo holds an open reusable bottle under a short tap, water stream as a single ink shape.",
+      "approved": false,
+      "revision": 1,
+      "width": 582,
+      "height": 600
+    },
+    {
+      "id": "repair-mug",
+      "title": "Mending a cracked mug",
+      "collection": "Everyday skills",
+      "topic": "ceramic repair",
+      "related": [
+        "kintsugi",
+        "repair"
+      ],
+      "metaphors": [
+        "resilience",
+        "repairing what broke",
+        "imperfection"
+      ],
+      "brief": "Poo fits a jagged mug fragment into place along a fine golden seam, with no adhesives shown.",
+      "approved": false,
+      "revision": 1,
+      "width": 550,
+      "height": 600
+    },
+    {
+      "id": "retrieval-practice",
+      "title": "Recalling an answer from memory",
+      "collection": "Habits & learning",
+      "topic": "retrieval practice",
+      "related": [
+        "active recall",
+        "study"
+      ],
+      "metaphors": [
+        "remembering",
+        "testing yourself",
+        "bringing ideas back"
+      ],
+      "brief": "Poo turns one blank card face down and pulls a single bright shape out of an airy thought bubble.",
+      "approved": false,
+      "revision": 1,
+      "width": 587,
+      "height": 600
+    },
+    {
+      "id": "robot-maze",
+      "title": "Programming a little robot",
+      "collection": "Science & tech",
+      "topic": "programming",
+      "related": [
+        "robotics",
+        "algorithms"
+      ],
+      "metaphors": [
+        "step-by-step thinking",
+        "instructions",
+        "debugging"
+      ],
+      "brief": "Poo watches a tabletop wheeled robot navigate a three-turn miniature maze.",
+      "approved": false,
+      "revision": 1,
+      "width": 593,
+      "height": 600
+    },
+    {
+      "id": "rock-layers",
+      "title": "Looking at sedimentary rock layers",
+      "collection": "Earth science",
+      "topic": "sedimentary rock",
+      "related": [
+        "geology",
+        "strata"
+      ],
+      "metaphors": [
+        "layers of history",
+        "reading evidence",
+        "time depth"
+      ],
+      "brief": "Poo follows colorful stone stripes with one finger on a small freestanding cutaway rock column.",
+      "approved": false,
+      "revision": 1,
+      "width": 599,
+      "height": 600
+    },
+    {
+      "id": "rowing-stroke",
+      "title": "Rowing in sync",
+      "collection": "Sports",
+      "topic": "rowing",
+      "related": [
+        "crew",
+        "rowing stroke"
+      ],
+      "metaphors": [
+        "rhythm",
+        "synchronization",
+        "shared effort"
+      ],
+      "brief": "Poo leans back pulling two oars on a small scull, with a tiny streak of water beneath.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 565
+    },
+    {
+      "id": "rubber-duck",
+      "title": "Talking through a problem",
+      "collection": "Habits & learning",
+      "topic": "rubber duck debugging",
+      "related": [
+        "debugging",
+        "explaining a problem"
+      ],
+      "metaphors": [
+        "thinking aloud",
+        "clarity",
+        "self-explanation"
+      ],
+      "brief": "Poo sits facing a small yellow rubber duck, emphatically pointing to a notebook as if the duck were nodding.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 399
+    },
+    {
+      "id": "sampling-a-record",
+      "title": "Sampling from a vinyl record",
+      "collection": "Music",
+      "topic": "sampling",
+      "related": [
+        "vinyl",
+        "hip-hop production"
+      ],
+      "metaphors": [
+        "reinterpretation",
+        "using a fragment",
+        "new meaning"
+      ],
+      "brief": "Poo holds an old small vinyl disc near a sampler with several square pads lit in one simple pattern.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 593
+    },
+    {
+      "id": "sax-solo",
+      "title": "Taking a saxophone solo",
+      "collection": "Music",
+      "topic": "saxophone",
+      "related": [
+        "jazz improvisation",
+        "soloing"
+      ],
+      "metaphors": [
+        "improvisation",
+        "self-expression",
+        "confidence"
+      ],
+      "brief": "Poo leans back into a sax solo, one sneaker balanced on its heel. Keep mouthpiece at his mouth.",
+      "approved": false,
+      "revision": 1,
+      "width": 566,
+      "height": 600
+    },
+    {
+      "id": "scoring-a-film",
+      "title": "Writing music to a scene",
+      "collection": "Entertainment",
+      "topic": "film scoring",
+      "related": [
+        "soundtracks",
+        "composing"
+      ],
+      "metaphors": [
+        "supporting a story",
+        "setting mood",
+        "timing"
+      ],
+      "brief": "Poo sketches a music note at a small keyboard beneath a simple frame showing a hill and tiny figure.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 562
+    },
+    {
+      "id": "screenprinting",
+      "title": "Pulling a screen-print squeegee",
+      "collection": "Arts & crafts",
+      "topic": "screen printing",
+      "related": [
+        "printmaking",
+        "squeegee"
+      ],
+      "metaphors": [
+        "replication",
+        "working in layers",
+        "making an impression"
+      ],
+      "brief": "Poo pulls a squeegee across a rectangular screen with a single graphic shape underneath.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 595
+    },
+    {
+      "id": "sew-button",
+      "title": "Sewing a button back on",
+      "collection": "Everyday skills",
+      "topic": "sewing",
+      "related": [
+        "buttons",
+        "clothing repair"
+      ],
+      "metaphors": [
+        "maintenance",
+        "mending",
+        "learning a practical skill"
+      ],
+      "brief": "Poo holds a large button in place and pulls a needle and thread through fabric, intent expression.",
+      "approved": false,
+      "revision": 1,
+      "width": 541,
+      "height": 600
+    },
+    {
+      "id": "shadow-puppets",
+      "title": "Making a shadow puppet",
+      "collection": "Entertainment",
+      "topic": "shadow puppetry",
+      "related": [
+        "puppets",
+        "light and shadow"
+      ],
+      "metaphors": [
+        "illusion",
+        "imagination",
+        "transforming simple shapes"
+      ],
+      "brief": "Poo makes a recognizable rabbit silhouette with his hands beside one small lit panel, not a full background.",
+      "approved": false,
+      "revision": 1,
+      "width": 594,
+      "height": 600
+    },
+    {
+      "id": "shaker-rhythm",
+      "title": "Keeping time with a shaker",
+      "collection": "Music",
+      "topic": "shakers",
+      "related": [
+        "percussion",
+        "keeping time"
+      ],
+      "metaphors": [
+        "supporting a group",
+        "rhythm",
+        "small steady contributions"
+      ],
+      "brief": "Poo shakes a small egg shaker in one open glove while his other hand marks a matching pulse.",
+      "approved": false,
+      "revision": 1,
+      "width": 577,
+      "height": 600
+    },
+    {
+      "id": "sharpening-pencil",
+      "title": "Sharpening a pencil",
+      "collection": "Everyday skills",
+      "topic": "pencils",
+      "related": [
+        "sharpening",
+        "study skills"
+      ],
+      "metaphors": [
+        "preparation",
+        "sharpening skills",
+        "getting started"
+      ],
+      "brief": "Poo turns a large pencil in a tiny hand sharpener, a curling shaving dropping below.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 590
+    },
+    {
+      "id": "simple-clean",
+      "title": "Wiping a counter",
+      "collection": "Everyday skills",
+      "topic": "cleaning",
+      "related": [
+        "housekeeping",
+        "surface care"
+      ],
+      "metaphors": [
+        "resetting a space",
+        "maintenance",
+        "small routines"
+      ],
+      "brief": "Poo stretches both arms across a small counter, making a clean path with a folded cloth.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 597
+    },
+    {
+      "id": "single-tab",
+      "title": "Clearing the desk for one task",
+      "collection": "Habits & learning",
+      "topic": "single-tasking",
+      "related": [
+        "deep work",
+        "distractions"
+      ],
+      "metaphors": [
+        "intentional focus",
+        "reducing friction",
+        "clearing space"
+      ],
+      "brief": "Poo sweeps three unmarked paper scraps away from a single notebook, angled view from above.",
+      "approved": false,
+      "revision": 1,
+      "width": 586,
+      "height": 600
+    },
+    {
+      "id": "ski-slalom",
+      "title": "Cutting through slalom gates",
+      "collection": "Sports",
+      "topic": "skiing",
+      "related": [
+        "slalom",
+        "winter sports"
+      ],
+      "metaphors": [
+        "agility",
+        "finding a line",
+        "rapid adjustments"
+      ],
+      "brief": "Poo carves diagonally past one bright gate, powder trailing behind his skis.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 576
+    },
+    {
+      "id": "soccer-curve",
+      "title": "Curling a free kick",
+      "collection": "Sports",
+      "topic": "soccer",
+      "related": [
+        "football",
+        "free kick",
+        "Magnus effect"
+      ],
+      "metaphors": [
+        "creative problem-solving",
+        "thinking outside the box",
+        "finding another way",
+        "working around obstacles"
+      ],
+      "brief": "Plant one foot and swing the other across his body as the ball bends around a two-player practice wall.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 578
+    },
+    {
+      "id": "solar-eclipse",
+      "title": "Viewing a solar eclipse safely",
+      "collection": "Space",
+      "topic": "solar eclipses",
+      "related": [
+        "eclipses",
+        "astronomy"
+      ],
+      "metaphors": [
+        "alignment",
+        "rare events",
+        "temporary change"
+      ],
+      "brief": "Poo watches a small pinhole projection of a crescent Sun on a white card, facing away from the Sun, both everyday glasses visible.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 599
+    },
+    {
+      "id": "solar-system-model",
+      "title": "Building a tabletop solar system",
+      "collection": "Space",
+      "topic": "solar system",
+      "related": [
+        "planets",
+        "orbit models"
+      ],
+      "metaphors": [
+        "systems",
+        "scale",
+        "ordered relationships"
+      ],
+      "brief": "Poo points at a tabletop Sun and a few different-colored orbiting planet balls; keep the model clearly representational and omit labels.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 389
+    },
+    {
+      "id": "sorting-recycling",
+      "title": "Sorting a bottle for recycling",
+      "collection": "Everyday skills",
+      "topic": "recycling",
+      "related": [
+        "waste sorting",
+        "sustainability"
+      ],
+      "metaphors": [
+        "classification",
+        "responsibility",
+        "small choices"
+      ],
+      "brief": "Poo lowers a clear bottle toward one of two plain-color bins, no symbols needed.",
+      "approved": false,
+      "revision": 1,
+      "width": 595,
+      "height": 600
+    },
+    {
+      "id": "sound-foley",
+      "title": "Making Foley footsteps",
+      "collection": "Entertainment",
+      "topic": "foley",
+      "related": [
+        "sound design",
+        "film audio"
+      ],
+      "metaphors": [
+        "resourcefulness",
+        "illusion",
+        "behind the scenes"
+      ],
+      "brief": "Poo holds two shoes by their heels and taps them onto gravel in a tiny tray beside a microphone.",
+      "approved": false,
+      "revision": 1,
+      "width": 591,
+      "height": 600
+    },
+    {
+      "id": "sound-wave-fork",
+      "title": "Listening to a tuning fork",
+      "collection": "Physics",
+      "topic": "tuning forks",
+      "related": [
+        "vibrations",
+        "sound waves"
+      ],
+      "metaphors": [
+        "resonance",
+        "finding a frequency",
+        "noticing vibrations"
+      ],
+      "brief": "Poo holds a tuning fork near his ear, its two prongs with small crisp vibration marks.",
+      "approved": false,
+      "revision": 1,
+      "width": 593,
+      "height": 600
+    },
+    {
+      "id": "space-rover",
+      "title": "Guiding a rover over a rock",
+      "collection": "Space",
+      "topic": "planetary rovers",
+      "related": [
+        "space exploration",
+        "Mars"
+      ],
+      "metaphors": [
+        "exploration",
+        "working around obstacles",
+        "remote control"
+      ],
+      "brief": "Poo holds a simple controller beside a compact six-wheel rover climbing one rounded rust-colored rock.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 547
+    },
+    {
+      "id": "spaced-cards",
+      "title": "Sorting spaced-repetition cards",
+      "collection": "Habits & learning",
+      "topic": "spaced repetition",
+      "related": [
+        "flashcards",
+        "memory"
+      ],
+      "metaphors": [
+        "spacing",
+        "remembering over time",
+        "reviewing"
+      ],
+      "brief": "Poo flips a card over three increasingly spaced dividers in a little recipe box.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 536
+    },
+    {
+      "id": "spanish-verbs",
+      "title": "Sorting verb endings",
+      "collection": "Culture & language",
+      "topic": "Spanish",
+      "related": [
+        "conjugation",
+        "verb endings",
+        "language learning"
+      ],
+      "metaphors": [
+        "pattern recognition",
+        "classification",
+        "rules and exceptions",
+        "building blocks"
+      ],
+      "brief": "Sort three visually distinct sets of letter tiles on a compact classroom easel; avoid fake text.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 556
+    },
+    {
+      "id": "spring-energy",
+      "title": "Compressing a spring",
+      "collection": "Physics",
+      "topic": "springs",
+      "related": [
+        "elastic energy",
+        "potential energy"
+      ],
+      "metaphors": [
+        "stored energy",
+        "preparing to release",
+        "elasticity"
+      ],
+      "brief": "Poo presses a broad horizontal handle against a clearly visible coiled spring held safely in a small demonstration stand.",
+      "approved": false,
+      "revision": 1,
+      "width": 587,
+      "height": 600
+    },
+    {
+      "id": "stack-plates",
+      "title": "Taking the top item from a stack",
+      "collection": "Computing",
+      "topic": "stacks",
+      "related": [
+        "data structures",
+        "last in first out"
+      ],
+      "metaphors": [
+        "last in first out",
+        "layers",
+        "order of operations"
+      ],
+      "brief": "Poo lifts the top gold plate off a neat stack of four brown plates, side view showing each rim.",
+      "approved": false,
+      "revision": 1,
+      "width": 567,
+      "height": 600
+    },
+    {
+      "id": "stage-management",
+      "title": "Giving a backstage cue",
+      "collection": "Entertainment",
+      "topic": "stage management",
+      "related": [
+        "theater cues",
+        "production"
+      ],
+      "metaphors": [
+        "coordination",
+        "quiet leadership",
+        "being ready"
+      ],
+      "brief": "Poo holds a small headset near his ear and signals with a raised finger beside a narrow stack of stage props.",
+      "approved": false,
+      "revision": 1,
+      "width": 586,
+      "height": 600
+    },
+    {
+      "id": "statue-liberty",
+      "title": "Looking up at the Statue of Liberty",
+      "collection": "Places",
+      "topic": "Statue of Liberty",
+      "related": [
+        "New York Harbor",
+        "immigration history"
+      ],
+      "metaphors": [
+        "welcome",
+        "freedom",
+        "new beginnings"
+      ],
+      "brief": "Poo looks from a tiny ferry rail toward the green torch-bearing statue, no skyline.",
+      "approved": false,
+      "revision": 1,
+      "width": 581,
+      "height": 600
+    },
+    {
+      "id": "stethoscope",
+      "title": "Listening to a heartbeat",
+      "collection": "Occupations",
+      "topic": "stethoscope",
+      "related": [
+        "nursing",
+        "heartbeat"
+      ],
+      "metaphors": [
+        "listening closely",
+        "care",
+        "checking signals"
+      ],
+      "brief": "Poo listens with a stethoscope pressed to a friendly practice mannequin, scope tubing clearly visible.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 591
+    },
+    {
+      "id": "stop-motion",
+      "title": "Animating clay",
+      "collection": "Entertainment",
+      "topic": "animation",
+      "related": [
+        "stop motion",
+        "filmmaking"
+      ],
+      "metaphors": [
+        "incremental progress",
+        "iteration",
+        "patience",
+        "small steps",
+        "attention to detail"
+      ],
+      "brief": "Move a clay figure a tiny distance while squinting at a locked-off camera.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 569
+    },
+    {
+      "id": "storyboarding",
+      "title": "Arranging storyboard panels",
+      "collection": "Entertainment",
+      "topic": "storyboards",
+      "related": [
+        "filmmaking",
+        "visual storytelling"
+      ],
+      "metaphors": [
+        "sequence",
+        "planning a story",
+        "seeing the big picture"
+      ],
+      "brief": "Poo slides three distinct small illustrated cards into a row on a short board.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 430
+    },
+    {
+      "id": "study-break",
+      "title": "Taking a study break",
+      "collection": "Habits & learning",
+      "topic": "study breaks",
+      "related": [
+        "rest",
+        "learning"
+      ],
+      "metaphors": [
+        "recovery",
+        "pausing",
+        "protecting energy"
+      ],
+      "brief": "Poo stretches both arms after closing his notebook, leaving his glasses visible.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 594
+    },
+    {
+      "id": "subtitle-sync",
+      "title": "Matching subtitles to a scene",
+      "collection": "Entertainment",
+      "topic": "subtitling",
+      "related": [
+        "captioning",
+        "accessibility"
+      ],
+      "metaphors": [
+        "clarity",
+        "timing",
+        "making meaning accessible"
+      ],
+      "brief": "Poo aligns an unlettered caption bar below a film frame on a small editing desk.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 545
+    },
+    {
+      "id": "swim-flip-turn",
+      "title": "Practicing a flip turn",
+      "collection": "Sports",
+      "topic": "swimming",
+      "related": [
+        "flip turn",
+        "freestyle"
+      ],
+      "metaphors": [
+        "changing direction",
+        "transition",
+        "resetting",
+        "adapting on the fly"
+      ],
+      "brief": "Tuck upside down by a small pool wall, feet nearly planted, with a few bubbles.",
+      "approved": true,
+      "revision": 1,
+      "width": 577,
+      "height": 600
+    },
+    {
+      "id": "sydney-opera",
+      "title": "Tracing the Sydney Opera House sails",
+      "collection": "Places",
+      "topic": "Sydney Opera House",
+      "related": [
+        "Australia",
+        "architecture"
+      ],
+      "metaphors": [
+        "imagination",
+        "form follows function",
+        "design inspiration"
+      ],
+      "brief": "Poo traces one silhouette in a notebook beside a compact cluster of white sail-like shells.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 403
+    },
+    {
+      "id": "syncopation-clap",
+      "title": "Clapping an offbeat",
+      "collection": "Music",
+      "topic": "syncopation",
+      "related": [
+        "rhythm",
+        "clapping"
+      ],
+      "metaphors": [
+        "surprise",
+        "breaking an expected pattern",
+        "offbeat timing"
+      ],
+      "brief": "Poo claps just to the side of a row of four evenly spaced beat dots with one upside accent, no lettering.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 323
+    },
+    {
+      "id": "tabla-pair",
+      "title": "Playing a tabla pair",
+      "collection": "Music",
+      "topic": "tabla",
+      "related": [
+        "hand percussion",
+        "South Asian music"
+      ],
+      "metaphors": [
+        "contrasting voices",
+        "coordination",
+        "interplay"
+      ],
+      "brief": "Poo sits cross-legged with one glove over a small wood drum and the other above a larger metal drum, black center spots on both heads.",
+      "approved": false,
+      "revision": 1,
+      "width": 584,
+      "height": 600
+    },
+    {
+      "id": "tailor-pin",
+      "title": "Pinning a hem",
+      "collection": "Occupations",
+      "topic": "tailoring",
+      "related": [
+        "sewing",
+        "hemming"
+      ],
+      "metaphors": [
+        "fine adjustment",
+        "custom fit",
+        "making it work for you"
+      ],
+      "brief": "Poo crouches and pins a fabric hem on a simple dress form, tape measure draped around his neck.",
+      "approved": false,
+      "revision": 1,
+      "width": 562,
+      "height": 600
+    },
+    {
+      "id": "taj-mahal",
+      "title": "Sketching the Taj Mahal",
+      "collection": "Places",
+      "topic": "Taj Mahal",
+      "related": [
+        "Agra",
+        "Mughal architecture"
+      ],
+      "metaphors": [
+        "symmetry",
+        "remembrance",
+        "careful observation"
+      ],
+      "brief": "Poo sits low beside a small symmetrical monument silhouette with onion dome and four slender minarets.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 389
+    },
+    {
+      "id": "tape-splice",
+      "title": "Splicing audio tape",
+      "collection": "Music",
+      "topic": "analog tape",
+      "related": [
+        "audio editing",
+        "recording history"
+      ],
+      "metaphors": [
+        "precision",
+        "joining fragments",
+        "making seamless transitions"
+      ],
+      "brief": "Poo guides a thin strip of brown audio tape across a tiny editing block near one small reel, no sharp tools shown.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 595
+    },
+    {
+      "id": "teach-it",
+      "title": "Teaching an idea back",
+      "collection": "Habits & learning",
+      "topic": "Feynman technique",
+      "related": [
+        "teach-back",
+        "learning"
+      ],
+      "metaphors": [
+        "demonstrating understanding",
+        "plain language",
+        "sharing knowledge"
+      ],
+      "brief": "Poo shows a single simple model to an attentive little student at a low table, both visibly engaged.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 370
+    },
+    {
+      "id": "tennis-serve",
+      "title": "Serving a tennis ball",
+      "collection": "Sports",
+      "topic": "tennis",
+      "related": [
+        "serve",
+        "racket sports"
+      ],
+      "metaphors": [
+        "taking initiative",
+        "building momentum",
+        "follow-through",
+        "starting strong"
+      ],
+      "brief": "Reach tall on tiptoes with racket cocked behind his head and ball above.",
+      "approved": true,
+      "revision": 1,
+      "width": 581,
+      "height": 600
+    },
+    {
+      "id": "theater-spotlight",
+      "title": "Stepping into a spotlight",
+      "collection": "Entertainment",
+      "topic": "stage acting",
+      "related": [
+        "theater",
+        "performance"
+      ],
+      "metaphors": [
+        "visibility",
+        "stage fright",
+        "finding your voice"
+      ],
+      "brief": "Poo peeks around a narrow red curtain, stepping onto one visible pool of stage light represented by simple yellow ink shapes, not glow.",
+      "approved": false,
+      "revision": 1,
+      "width": 519,
+      "height": 600
+    },
+    {
+      "id": "tidepool",
+      "title": "Looking into a tide pool",
+      "collection": "Nature",
+      "topic": "tide pools",
+      "related": [
+        "marine life",
+        "intertidal zone"
+      ],
+      "metaphors": [
+        "hidden ecosystems",
+        "looking closely",
+        "small worlds"
+      ],
+      "brief": "Poo lies on his stomach watching a starfish in one small rocky pool.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 398
+    },
+    {
+      "id": "time-estimation",
+      "title": "Estimating task time",
+      "collection": "Habits & learning",
+      "topic": "planning fallacy",
+      "related": [
+        "time estimation",
+        "task planning"
+      ],
+      "metaphors": [
+        "calibration",
+        "time awareness",
+        "setting expectations"
+      ],
+      "brief": "Poo holds two hourglasses of unequal height at eye level, with a surprised expression.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 596
+    },
+    {
+      "id": "timebox-timer",
+      "title": "Setting a work timer",
+      "collection": "Habits & learning",
+      "topic": "timeboxing",
+      "related": [
+        "Pomodoro technique",
+        "timer"
+      ],
+      "metaphors": [
+        "bounded effort",
+        "starting small",
+        "making time"
+      ],
+      "brief": "Poo twists a big kitchen timer beside one open notebook, a simple progress wedge instead of numerals.",
+      "approved": false,
+      "revision": 1,
+      "width": 587,
+      "height": 600
+    },
+    {
+      "id": "tiny-journal",
+      "title": "Writing one line in a journal",
+      "collection": "Habits & learning",
+      "topic": "journaling",
+      "related": [
+        "daily log",
+        "reflection"
+      ],
+      "metaphors": [
+        "noticing patterns",
+        "self-awareness",
+        "checking in"
+      ],
+      "brief": "Poo sits in a short wooden chair writing in a small bedside notebook, no visible text.",
+      "approved": false,
+      "revision": 1,
+      "width": 570,
+      "height": 600
+    },
+    {
+      "id": "tiny-milestone",
+      "title": "Celebrating a small milestone",
+      "collection": "Habits & learning",
+      "topic": "milestones",
+      "related": [
+        "goal setting",
+        "progress"
+      ],
+      "metaphors": [
+        "small wins",
+        "confidence",
+        "celebrating progress"
+      ],
+      "brief": "Poo plants a little ribbon flag atop the first of three tiny stone steps.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 402
+    },
+    {
+      "id": "trumpet-mute",
+      "title": "Trying a trumpet mute",
+      "collection": "Music",
+      "topic": "trumpet",
+      "related": [
+        "muted trumpet",
+        "brass"
+      ],
+      "metaphors": [
+        "reframing a voice",
+        "changing color",
+        "expressing differently"
+      ],
+      "brief": "Poo presses a simple cup mute into a trumpet bell while examining its fit, no horn branding.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 587
+    },
+    {
+      "id": "tuning-strings",
+      "title": "Tuning a guitar string",
+      "collection": "Music",
+      "topic": "guitar tuning",
+      "related": [
+        "tuning pegs",
+        "pitch"
+      ],
+      "metaphors": [
+        "calibration",
+        "adjustment",
+        "getting aligned"
+      ],
+      "brief": "Poo holds the neck close and turns one peg with a focused gaze, an unlabelled dial tuner nearby.",
+      "approved": false,
+      "revision": 1,
+      "width": 581,
+      "height": 600
+    },
+    {
+      "id": "turning-a-page",
+      "title": "Turning a piano score",
+      "collection": "Music",
+      "topic": "sheet music",
+      "related": [
+        "piano",
+        "music reading"
+      ],
+      "metaphors": [
+        "sequencing",
+        "preparation",
+        "reading ahead"
+      ],
+      "brief": "Poo plays a small piano with one glove and flips a notation page with the other.",
+      "approved": false,
+      "revision": 1,
+      "width": 581,
+      "height": 600
+    },
+    {
+      "id": "two-perspectives",
+      "title": "Seeing the other side",
+      "collection": "Mind & communication",
+      "topic": "perspective taking",
+      "related": [
+        "empathy",
+        "communication"
+      ],
+      "metaphors": [
+        "reframing",
+        "seeing both sides",
+        "different viewpoints"
+      ],
+      "brief": "Poo steps around a compact pedestal to view a small sculpted shape from a different angle.",
+      "approved": false,
+      "revision": 1,
+      "width": 561,
+      "height": 600
+    },
+    {
+      "id": "ukulele-circle",
+      "title": "Joining a ukulele circle",
+      "collection": "Music",
+      "topic": "ukulele",
+      "related": [
+        "strumming",
+        "group music"
+      ],
+      "metaphors": [
+        "participation",
+        "starting together",
+        "belonging"
+      ],
+      "brief": "Poo and one friendly player face inward with simple small ukuleles and clear distinct body language.",
+      "approved": false,
+      "revision": 1,
+      "width": 575,
+      "height": 600
+    },
+    {
+      "id": "venn-overlap",
+      "title": "Finding an overlap in a Venn diagram",
+      "collection": "Math",
+      "topic": "Venn diagrams",
+      "related": [
+        "sets",
+        "intersection"
+      ],
+      "metaphors": [
+        "common ground",
+        "shared traits",
+        "overlap"
+      ],
+      "brief": "Poo puts a gold star within the overlapping part of two big colored hoops on the floor.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 583
+    },
+    {
+      "id": "vibraphone-mallets",
+      "title": "Playing a vibraphone phrase",
+      "collection": "Music",
+      "topic": "vibraphone",
+      "related": [
+        "mallet instruments",
+        "jazz"
+      ],
+      "metaphors": [
+        "light touch",
+        "shimmer",
+        "phrasing"
+      ],
+      "brief": "Poo reaches over compact metallic bars with two soft-headed mallets at different heights, gold resonator tubes below.",
+      "approved": false,
+      "revision": 1,
+      "width": 590,
+      "height": 600
+    },
+    {
+      "id": "violin-bow",
+      "title": "Bowing a sustained violin note",
+      "collection": "Music",
+      "topic": "violin",
+      "related": [
+        "bowing",
+        "string instruments"
+      ],
+      "metaphors": [
+        "steady pressure",
+        "continuity",
+        "flow"
+      ],
+      "brief": "Poo stands at an angle holding a violin correctly under his chin and drawing a clearly separate bow across the strings.",
+      "approved": false,
+      "revision": 1,
+      "width": 599,
+      "height": 600
+    },
+    {
+      "id": "volcano-cutaway",
+      "title": "Looking inside a volcano model",
+      "collection": "Earth science",
+      "topic": "volcanoes",
+      "related": [
+        "magma",
+        "volcanology"
+      ],
+      "metaphors": [
+        "pressure building",
+        "hidden processes",
+        "release"
+      ],
+      "brief": "Poo crouches beside a simple tabletop cutaway volcano showing a red conduit and a chamber, no actual eruption or danger.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 571
+    },
+    {
+      "id": "volleyball-block",
+      "title": "Blocking a volleyball spike",
+      "collection": "Sports",
+      "topic": "volleyball",
+      "related": [
+        "blocking",
+        "team sports"
+      ],
+      "metaphors": [
+        "teamwork",
+        "anticipation",
+        "defense"
+      ],
+      "brief": "Poo springs beside a short strip of net, two hands above it, ball on the opposite side.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 547
+    },
+    {
+      "id": "walking-bass",
+      "title": "Playing a walking bass line",
+      "collection": "Music",
+      "topic": "walking bass",
+      "related": [
+        "upright bass",
+        "jazz bass"
+      ],
+      "metaphors": [
+        "steady movement",
+        "holding the groove",
+        "supporting others"
+      ],
+      "brief": "Poo braces a honey-brown upright bass and plucks a string with one forefinger, shoulders relaxed.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 585
+    },
+    {
+      "id": "washing-delicates",
+      "title": "Hand-washing a garment",
+      "collection": "Everyday skills",
+      "topic": "laundry",
+      "related": [
+        "hand washing",
+        "delicates"
+      ],
+      "metaphors": [
+        "gentle handling",
+        "maintenance",
+        "care"
+      ],
+      "brief": "Poo lifts a dripping small scarf above a shallow enamel basin, foam kept inside.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 592
+    },
+    {
+      "id": "water-cycle-model",
+      "title": "Watching droplets form in a water cycle model",
+      "collection": "Earth science",
+      "topic": "water cycle",
+      "related": [
+        "condensation",
+        "evaporation"
+      ],
+      "metaphors": [
+        "circulation",
+        "repeating systems",
+        "changing state"
+      ],
+      "brief": "Poo points at droplets on the inside of a clear covered bowl, with a small cup catching drops below.",
+      "approved": false,
+      "revision": 1,
+      "width": 597,
+      "height": 600
+    },
+    {
+      "id": "watercolor-wash",
+      "title": "Painting a watercolor wash",
+      "collection": "Arts & crafts",
+      "topic": "watercolor",
+      "related": [
+        "painting",
+        "wash technique"
+      ],
+      "metaphors": [
+        "letting go",
+        "fluidity",
+        "working with uncertainty"
+      ],
+      "brief": "Poo tips a wet brush above a sheet where translucent warm pigment blooms, isolated as spot art.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 567
+    },
+    {
+      "id": "weaving-loom",
+      "title": "Weaving a row on a loom",
+      "collection": "Arts & crafts",
+      "topic": "weaving",
+      "related": [
+        "loom",
+        "textiles"
+      ],
+      "metaphors": [
+        "interlocking ideas",
+        "making structure",
+        "patience"
+      ],
+      "brief": "Poo slides a shuttle across a small frame loom with half an orderly textile already visible.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 570
+    },
+    {
+      "id": "woodblock-print",
+      "title": "Inking a woodblock",
+      "collection": "Arts & crafts",
+      "topic": "woodblock printing",
+      "related": [
+        "relief printing",
+        "printmaking"
+      ],
+      "metaphors": [
+        "selective transfer",
+        "working in reverse",
+        "making an impression"
+      ],
+      "brief": "Poo pushes a little ink roller across a carved block bearing a simple bold leaf design.",
+      "approved": false,
+      "revision": 1,
+      "width": 594,
+      "height": 600
+    },
+    {
+      "id": "working-memory",
+      "title": "Keeping ideas in working memory",
+      "collection": "Habits & learning",
+      "topic": "working memory",
+      "related": [
+        "memory",
+        "attention"
+      ],
+      "metaphors": [
+        "limited capacity",
+        "mental load",
+        "holding an idea"
+      ],
+      "brief": "Poo holds out a small tray with four simple tokens while a fifth token teeters over the edge.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 545
+    },
+    {
+      "id": "workshop-label",
+      "title": "Organizing hardware by size",
+      "collection": "Everyday skills",
+      "topic": "workshop organization",
+      "related": [
+        "storage",
+        "hardware"
+      ],
+      "metaphors": [
+        "taxonomy",
+        "making things findable",
+        "order"
+      ],
+      "brief": "Poo sorts three sizes of washers into an organizer while holding one washer up to compare.",
+      "approved": false,
+      "revision": 1,
+      "width": 600,
+      "height": 589
+    }
+  ]
+}
