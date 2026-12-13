@@ -1,3 +1,4 @@
+import { sure } from './Sure';
 import { DIFFICULTY_LABEL, type CourseView } from '@pooplessons/lessons';
 import { useState } from 'react';
 import { api, said } from '../client/api';
@@ -14,7 +15,7 @@ export function CoursePage({ me }: Account) {
   const error = failed ?? (missing && !course ? said(missing) : null);
 
   async function remove() {
-    if (!course || !window.confirm(`Remove "${course.title}" and everything you have learned in it? This cannot be undone.`)) return;
+    if (!course || !(await sure({ title: 'Remove this course?', body: `"${course.title}" and everything you have learned in it will be gone. This cannot be undone.`, yes: 'Remove it', danger: true }))) return;
     setRemoving(true);
     try {
       await api.remove(`/api/courses/${course.id}`);

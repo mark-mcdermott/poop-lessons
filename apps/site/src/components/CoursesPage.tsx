@@ -1,3 +1,4 @@
+import { sure } from './Sure';
 import type { CourseSummary } from '@pooplessons/lessons';
 import { useState } from 'react';
 import { api, said } from '../client/api';
@@ -17,7 +18,7 @@ export function CoursesPage(account: Account) {
 
   // The same question the course's own page asks, since what goes is the same: the course and what was learned in it.
   async function remove(course: CourseSummary) {
-    if (!window.confirm(`Remove "${course.title}" and everything you have learned in it? This cannot be undone.`)) return;
+    if (!(await sure({ title: 'Remove this course?', body: `"${course.title}" and everything you have learned in it will be gone. This cannot be undone.`, yes: 'Remove it', danger: true }))) return;
     setRemoving(course.id);
     setFailed(null);
     try {

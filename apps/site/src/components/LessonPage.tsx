@@ -1,3 +1,4 @@
+import { sure } from './Sure';
 import type { AnswerResult, LessonCompletion, LessonView, LessonWait, SceneView, SegmentKind } from '@pooplessons/lessons';
 import { CHAPTER_TUTOR_INVITE, scenePath, tutorInvite } from '@pooplessons/lessons';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -208,7 +209,7 @@ export function LessonPage({ me, refresh }: Account) {
   /** Has the lesson written a second time, another way. The first telling's answers go with it, so it is asked first. */
   async function anotherWay() {
     if (!lesson || !id) return;
-    if (!window.confirm('Write this lesson again, explained a different way? It takes about half a minute. The new version has new questions; your score, XP and streak stay as they are. This can be done once per lesson.')) return;
+    if (!(await sure({ title: 'Write this lesson another way?', body: 'It takes about half a minute. The new version has new questions; your score, XP and streak stay as they are. This can be done once per lesson.', yes: 'Write it again' }))) return;
     setNotice(null);
     setDone(null);
     setResults({});

@@ -6561,3 +6561,30 @@ html[data-theme='dark'] .prose .callout[data-kind='try'] strong {
 .shop-in > .perks-row {
   margin-top: 0.6rem;
 }
+
+/* ---- A question asked before something is done that cannot be taken back --------------- */
+
+/* The same box as the site's other questions, a little narrower: it holds a sentence and two buttons. */
+.sure {
+  width: min(100% - 2rem, 26rem);
+}
+
+.sure p {
+  margin: 0;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+/* The two answers side by side, each half the box; one above the other where they would be squeezed. */
+.sure-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin-top: 0.3rem;
+}
+
+@media (max-width: 24rem) {
+  .sure-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

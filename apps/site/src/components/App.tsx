@@ -1,3 +1,4 @@
+import { Sure } from './Sure';
 import { useEffect } from 'react';
 import { IN_APP } from '../client/server';
 import { useMe } from '../client/useMe';
@@ -42,6 +43,8 @@ export function App(props: { page: PageName; /** More pictures of a product, for
   return (
     <Crash>
       <Page {...props} />
+      {/* The box that asks before anything is taken away, for whichever page needs it. */}
+      <Sure />
     </Crash>
   );
 }
