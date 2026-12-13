@@ -2,14 +2,19 @@
 // been passed for use) is written by `pnpm scenes:add` and read here, on the server only: a browser is sent the
 // one scene its lesson opens with, never the list.
 
-import { scenesFor, sceneSchema, sceneView, type Scene, type SceneLesson, type SceneView } from '@pooplessons/lessons';
+import { scenesFor, sceneSchema, sceneSubjectsSchema, sceneView, withSubjects, type Scene, type SceneLesson, type SceneView } from '@pooplessons/lessons';
 import { PROFESSOR_CAPITAL } from '../brand';
 import catalog from '../../../../packages/lessons/data/scenes.json';
+import said from '../../../../packages/lessons/data/scene-subjects.json';
 
-const SCENES: readonly Scene[] = catalog.scenes.flatMap((entry) => {
-  const read = sceneSchema.safeParse(entry);
-  return read.success ? [read.data] : [];
-});
+// What each picture came with, and with it what has since been said it suits (see `withSubjects`).
+const SCENES: readonly Scene[] = withSubjects(
+  catalog.scenes.flatMap((entry) => {
+    const read = sceneSchema.safeParse(entry);
+    return read.success ? [read.data] : [];
+  }),
+  sceneSubjectsSchema.parse(said),
+);
 
 /**
  * The scene the lesson at that place in its course opens with, or null if none fits it. It is worked out from

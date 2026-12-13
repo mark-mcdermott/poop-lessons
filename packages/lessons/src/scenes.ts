@@ -27,6 +27,17 @@ export const sceneSchema = z.object({
   width: z.number().int().positive(),
   height: z.number().int().positive(),
   revision: z.number().int().positive(),
+  /**
+   * What somebody has gone through the scene and said it suits: the subject it belongs to ("swimming", for a
+   * breaststroke kick) and others it fits. Any of these chooses the scene wherever it is named. They are kept
+   * apart from what came with the picture (data/scene-subjects.json), so bringing a batch in again leaves them be.
+   */
+  subjects: z.array(z.string()).optional(),
+  /**
+   * Names that choose the scene only when one is the whole of what a course is called: a broad field ("sports"),
+   * or a word with other meanings ("roots", "clouds") that would be wrong anywhere else.
+   */
+  whole: z.array(z.string()).optional(),
 });
 export type Scene = z.infer<typeof sceneSchema>;
 
@@ -49,9 +60,24 @@ export function sceneView(scene: Scene, who: string): SceneView {
   return { id: scene.id, width: scene.width, height: scene.height, alt: `${who}: ${scene.title.replace(/\.$/, '')}.` };
 }
 
+/** What has been said of scenes after they were drawn, by a scene's name. */
+export const sceneSubjectsSchema = z.object({ scenes: z.record(z.string(), z.object({ subjects: z.array(z.string()), whole: z.array(z.string()) })) });
+export type SceneSubjects = z.infer<typeof sceneSubjectsSchema>;
+
+/** The catalog with what has been said of each scene since put with it. A scene nobody has gone through is as it came. */
+export function withSubjects(catalog: readonly Scene[], said: SceneSubjects): Scene[] {
+  return catalog.map((scene) => {
+    const more = said.scenes[scene.id];
+    return more ? { ...scene, subjects: more.subjects, whole: more.whole } : scene;
+  });
+}
+
 // ---- Words --------------------------------------------------------------------
 
-/** The words of some text, small and plain, with a plural brought back to its singular: "Free kicks!" is ["free", "kick"]. */
+/**
+ * The words of some text, small and plain, each brought back to the word it grew from: "Free kicks!" is
+ * ["free", "kick"], and "Swimming" is ["swim"], so a scene of swimming suits a course on how to swim.
+ */
 export function sceneWords(text: string): string[] {
   return text
     .normalize('NFKD')
@@ -60,7 +86,8 @@ export function sceneWords(text: string): string[] {
     .replace(/['’]s\b/g, '')
     .split(/[^a-z0-9]+/)
     .filter((word) => word && !SMALL.has(word))
-    .map(singular);
+    .map(singular)
+    .map(doing);
 }
 
 /** Words that join others and carry nothing: without them "Chords and inversions" has "chord inversions" in it, and "The Moon and its phases" has "moon phases". */
@@ -73,12 +100,56 @@ function singular(word: string): string {
   return word;
 }
 
+/** Words that end in "ing" and are not a doing of anything: left as they are. */
+const NOT_DOING = new Set([
+  ...['evening', 'morning', 'ceiling', 'wedding', 'pudding', 'sibling', 'during', 'herring', 'earring', 'viking', 'beijing', 'nothing', 'something', 'anything', 'everything', 'lightning'],
+  // And doings whose plain word means something else as well: a lesson on the water cycle is not one on cycling,
+  // rows in a table are not rowing, a deep dive is not diving, and training a model has nothing to do with trains.
+  ...['cycling', 'rowing', 'bowling', 'curling', 'diving', 'fencing', 'bouldering', 'surveying', 'tiling', 'landscaping', 'plumbing', 'boxing', 'running'],
+  ...['putting', 'posting', 'spotting', 'acting', 'interpreting', 'training', 'weathering', 'castling', 'batting', 'pitching', 'blocking', 'carving', 'bowing', 'tuning', 'sprinting'],
+]);
+
+/** What is left of a doing whose plain word may have ended in an "e" that the "ing" took: "bak" of baking. It is marked, to be matched with care. */
+const CUT = '~';
+
+/**
+ * A doing brought back to what is done: "swimming" to "swim", "painting" to "paint". Where a letter was doubled
+ * to make it, the plain word is certain. Otherwise the plain word may have lost an "e" ("baking" is from "bake",
+ * "reading" from "read"), and with no dictionary to say which, what is left is marked and `same` allows either.
+ * A word too short to have been a doing ("king", "spring") is left alone.
+ */
+function doing(word: string): string {
+  if (!word.endsWith('ing') || NOT_DOING.has(word)) return word;
+  const stem = word.slice(0, -3);
+  if (stem.length < 3 || !/[aeiouy]/.test(stem)) return word;
+  const last = stem.at(-1)!;
+  if (last === stem.at(-2) && !'lsz'.includes(last)) return stem.slice(0, -1);
+  return `${stem}${CUT}`;
+}
+
+/** Whether two words, as `sceneWords` gives them, are the same word: "bak~" (of baking) is "bake", and "read~" is "read". */
+function same(a: string, b: string): boolean {
+  if (a === b) return true;
+  const plain = (word: string) => (word.endsWith(CUT) ? word.slice(0, -1) : null);
+  const [cutA, cutB] = [plain(a), plain(b)];
+  if (cutA !== null && cutB === null) return b === cutA || b === `${cutA}e`;
+  if (cutB !== null && cutA === null) return a === cutB || a === `${cutB}e`;
+  return false;
+}
+
 /** Whether the words of a tag are in some text, together and in order. */
 function has(text: string[], tag: string[]): boolean {
   if (tag.length === 0 || tag.length > text.length) return false;
   for (let at = 0; at <= text.length - tag.length; at += 1) {
-    if (tag.every((word, index) => text[at + index] === word)) return true;
+    if (tag.every((word, index) => same(text[at + index]!, word))) return true;
   }
+  return false;
+}
+
+/** Whether a word is one of a set, by the same reckoning: "measure" is in a set that has "measuring". */
+function among(set: ReadonlySet<string>, word: string): boolean {
+  if (set.has(word)) return true;
+  for (const other of set) if (same(other, word)) return true;
   return false;
 }
 
@@ -100,33 +171,44 @@ const LOOSE = new Set(
       'scheduling serve sets solutions storage study supplies surfaces tape timer trends',
       // And whole fields, which say what shelf a lesson is on and not what it is about.
       'music cooking painting geometry astronomy weather planets stars theater cinema',
+      // And words that are something else in another subject: square roots, cloud computing, leaf nodes, the greenhouse effect.
+      'roots leaves clouds juggling animation greenhouse interpreting hurdles squash',
     ].join(' '),
   ),
 );
 
 interface Tagged {
   scene: Scene;
-  /** The topic it shows and the many-worded topics near it: any one of these is enough. */
+  /** The topic it shows, what it has been said to suit, and the many-worded topics that came with it: any one of these is enough. */
   sure: { words: string[]; main: boolean }[];
-  /** Single words near it that mean one thing: enough, but they count for less. */
-  near: string[][];
   /** Words that only add weight. */
   loose: string[][];
   metaphors: string[][];
+  /** Names that choose it only as the whole of a course's name. */
+  whole: string[][];
 }
 
 function tagged(scene: Scene): Tagged {
-  const out: Tagged = { scene, sure: [], near: [], loose: [], metaphors: [] };
+  const out: Tagged = { scene, sure: [], loose: [], metaphors: [], whole: [] };
   const topic = sceneWords(scene.topic);
-  if (topic.length === 1 && LOOSE.has(topic[0]!)) out.loose.push(topic);
+  if (topic.length === 1 && among(LOOSE, topic[0]!)) out.loose.push(topic);
   else out.sure.push({ words: topic, main: true });
+  // Each word of a topic of several adds weight too. In a course on the guitar, the lesson called "Tuning" is the
+  // one for the scene of guitar tuning, and "Fingerstyle" the one for fingerstyle guitar.
+  if (topic.length > 1) for (const word of topic) out.loose.push([word]);
+  // What somebody went through and said it suits is taken at its word, one word or several.
+  const said = (scene.subjects ?? []).map(sceneWords).filter((words) => words.length > 0);
+  for (const words of said) out.sure.push({ words, main: false });
   for (const tag of scene.related) {
     const words = sceneWords(tag);
-    if (words.length === 0) continue;
+    if (words.length === 0 || said.some((other) => other.join(' ') === words.join(' '))) continue;
+    // A tag of several words that came with the picture is plain enough to trust. One of a single word is not:
+    // whoever drew a balance beam tagged it "balance", and a lesson on work-life balance is not about a beam.
+    // So a single word only adds weight, until somebody has said it is a subject.
     if (words.length > 1) out.sure.push({ words, main: false });
-    else if (LOOSE.has(words[0]!)) out.loose.push(words);
-    else out.near.push(words);
+    else out.loose.push(words);
   }
+  out.whole = (scene.whole ?? []).map(sceneWords).filter((words) => words.length > 0);
   // An idea is only taken from a tag of several words: "planning ahead", "root cause". One word is too easily
   // the lesson's own subject by another meaning ("attention", "strategy", "timing").
   out.metaphors = scene.metaphors.map(sceneWords).filter((words) => words.length > 1);
@@ -138,18 +220,23 @@ function tagged(scene: Scene): Tagged {
 const WHERE = { title: 1, aim: 0.6, course: 0.4 } as const;
 const SURE_MAIN = 100;
 const SURE = 80;
-const NEAR = 50;
+/** A scene whose field is the whole of what the course is called: less than any scene the course names more closely. */
+const WHOLE = 30;
 /** A loose word in a lesson's own title, for a scene something surer already points at: "The serve", in a course on tennis. */
 const LOOSE_OWN = 70;
-const LOOSE_ADDS = 10;
-/** A tag of more words is a closer fit than one of fewer: "binary search" before "binary", "film photography" before "photography". */
-const PER_WORD = 6;
+/** Small: it settles which of two like scenes, and never lifts a scene over one whose own topic is named. */
+const LOOSE_ADDS = 4;
+/** A tag of more words is a closer fit than one of fewer, whatever kind each is: "binary search" before "binary", "drum programming" before "programming". */
+const PER_WORD = 25;
 
 /** What a lesson is, to be found a scene: its title and what it sets out to do. */
 export interface SceneLesson {
   title: string;
   aim: string;
 }
+
+/** Words in a course's name that say how it is taught, not what it is about. */
+const FILLER = new Set(sceneWords('intro introduction introductory basics beginner guide learn learning how about 101 fundamentals essentials overview complete crash course all everything world understanding explained'));
 
 interface Fit {
   scene: Scene;
@@ -159,7 +246,7 @@ interface Fit {
   shared: number;
 }
 
-function fits(scenes: Tagged[], course: string[], lesson: SceneLesson): Fit[] {
+function fits(scenes: Tagged[], course: string[], core: string, lesson: SceneLesson): Fit[] {
   const title = sceneWords(lesson.title);
   const aim = sceneWords(lesson.aim);
   const out: Fit[] = [];
@@ -171,10 +258,7 @@ function fits(scenes: Tagged[], course: string[], lesson: SceneLesson): Fit[] {
       own = Math.max(own, has(title, tag.words) ? worth * WHERE.title : 0, has(aim, tag.words) ? worth * WHERE.aim : 0);
       shared = Math.max(shared, has(course, tag.words) ? worth * WHERE.course : 0);
     }
-    for (const words of entry.near) {
-      own = Math.max(own, has(title, words) ? NEAR * WHERE.title : 0, has(aim, words) ? NEAR * WHERE.aim : 0);
-      shared = Math.max(shared, has(course, words) ? NEAR * WHERE.course : 0);
-    }
+    if (entry.whole.some((words) => words.join(' ') === core)) shared = Math.max(shared, WHOLE);
     if (own + shared === 0) continue;
     // Only now do the loose words count, for a scene something surer has pointed at. One in the lesson's own
     // title makes the scene this lesson's: in a course on tennis, "The serve" is the lesson for the serve.
@@ -197,14 +281,19 @@ function fits(scenes: Tagged[], course: string[], lesson: SceneLesson): Fit[] {
 export function scenesFor(catalog: readonly Scene[], course: string, lessons: readonly SceneLesson[]): (Scene | null)[] {
   const scenes = catalog.filter((scene) => scene.approved).map(tagged);
   const courseWords = sceneWords(course);
-  const all = lessons.map((lesson) => fits(scenes, courseWords, lesson));
+  // What the course is called with the words that only say how it is taught taken off: "Sports for beginners" is "sport".
+  const core = courseWords.filter((word) => !among(FILLER, word)).join(' ');
+  const all = lessons.map((lesson) => fits(scenes, courseWords, core, lesson));
   const chosen: (Scene | null)[] = lessons.map(() => null);
   const used = new Set<string>();
 
   // Each lesson's own, best fit first across the whole course.
+  // Where two lessons want a scene equally, the one with fewer to choose from has it: "Pyramids" before "Pharaohs",
+  // which the Sphinx suits as well.
+  const choices = all.map((list) => list.filter((fit) => fit.own > 0).length);
   const wants = all
     .flatMap((list, at) => list.filter((fit) => fit.own > 0).map((fit) => ({ at, fit })))
-    .sort((a, b) => b.fit.own - a.fit.own || b.fit.shared - a.fit.shared || a.at - b.at || a.fit.scene.id.localeCompare(b.fit.scene.id));
+    .sort((a, b) => b.fit.own - a.fit.own || choices[a.at]! - choices[b.at]! || b.fit.shared - a.fit.shared || a.at - b.at || a.fit.scene.id.localeCompare(b.fit.scene.id));
   for (const { at, fit } of wants) {
     if (chosen[at] || used.has(fit.scene.id)) continue;
     chosen[at] = fit.scene;

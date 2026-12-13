@@ -83,6 +83,11 @@ something to sell and both services have keys.
   shown. A manifest given alone, with no pictures, changes what is known of
   scenes already here: that is how one is approved after review. Commit what
   it writes.
+  What a scene suits beyond its own tags (the subject it belongs to, such as
+  `swimming` for a breaststroke kick) is kept apart, in
+  `packages/lessons/data/scene-subjects.json`, by hand: a single-word tag
+  that came with a picture never chooses it alone, so a new batch is gone
+  through and given subjects there. The command says which scenes have none.
 - `pnpm shop:sync` reads the products of the Printful store into
   `packages/shop/data/shop.json`, with a picture of each under
   `apps/site/public/shop/`. Commit what it writes. The page shows prices

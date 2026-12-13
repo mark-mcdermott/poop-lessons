@@ -106,6 +106,11 @@ async function main(paths) {
   console.log(`${told.pictures} pictures made, ${told.changed} scenes brought up to date without a new picture.`);
   if (told.skipped.length > 0) console.log(`${told.skipped.length} named with no picture and not here already, left out: ${told.skipped.join(', ')}`);
   console.log(`The catalog has ${scenes.length} scenes: ${approved} approved and in use, ${scenes.length - approved} waiting to be reviewed.`);
+  // A scene nobody has gone through is found only by its own topic and by tags of several words: say so, so that it is done.
+  const saidPath = join(root, 'packages/lessons/data/scene-subjects.json');
+  const said = existsSync(saidPath) ? JSON.parse(readFileSync(saidPath, 'utf8')).scenes : {};
+  const bare = scenes.filter((scene) => !said[scene.id]);
+  if (bare.length > 0) console.log(`${bare.length} have no subjects yet in scene-subjects.json, so only their own topic finds them: ${bare.slice(0, 8).map((scene) => scene.id).join(', ')}${bare.length > 8 ? ', ...' : ''}`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
