@@ -27,7 +27,10 @@ function markedNow(): Marked | null {
   const box = selection.getRangeAt(0).getBoundingClientRect();
   if (box.width === 0 && box.height === 0) return null;
   const width = Math.min(CARD_WIDTH, document.documentElement.clientWidth - 16);
-  return { phrase, top: box.bottom + window.scrollY + 8, left: Math.max(8, Math.min(box.left + window.scrollX, document.documentElement.clientWidth - width - 8)) };
+  // A phone puts its own menu (Copy, Search and so on) by the marked words, often just under them, and it would lie over
+  // the button. So on a screen worked by finger the button stands lower, clear of that menu and of the marker's handle.
+  const gap = window.matchMedia('(pointer: coarse)').matches ? 62 : 8;
+  return { phrase, top: box.bottom + window.scrollY + gap, left: Math.max(8, Math.min(box.left + window.scrollX, document.documentElement.clientWidth - width - 8)) };
 }
 
 /**
