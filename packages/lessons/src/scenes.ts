@@ -43,9 +43,10 @@ export function scenePath(scene: Pick<Scene, 'id'>): string {
   return `/professor/scene/${scene.id}.webp`;
 }
 
-export function sceneView(scene: Scene): SceneView {
+/** `who` is what the mascot is called on the page: the site says, since this package knows no brand. */
+export function sceneView(scene: Scene, who: string): SceneView {
   // Its title says what he is doing in the fewest words ("Scoring a loaf"): the brief is written for whoever draws it.
-  return { id: scene.id, width: scene.width, height: scene.height, alt: `Professor Poo: ${scene.title.replace(/\.$/, '')}.` };
+  return { id: scene.id, width: scene.width, height: scene.height, alt: `${who}: ${scene.title.replace(/\.$/, '')}.` };
 }
 
 // ---- Words --------------------------------------------------------------------

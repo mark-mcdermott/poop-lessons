@@ -99,8 +99,8 @@ describe('a scene for each lesson', () => {
 
 describe('a scene as a page is given it', () => {
   it('says where its picture is and what it shows', () => {
-    const view = sceneView({ ...scene('baker', 'baking'), title: 'Scoring a loaf' });
-    expect(view).toEqual({ id: 'baker', width: 600, height: 600, alt: 'Professor Poo: Scoring a loaf.' });
+    const view = sceneView({ ...scene('baker', 'baking'), title: 'Scoring a loaf' }, 'The Professor');
+    expect(view).toEqual({ id: 'baker', width: 600, height: 600, alt: 'The Professor: Scoring a loaf.' });
     expect(scenePath(view)).toBe('/professor/scene/baker.webp');
   });
 });

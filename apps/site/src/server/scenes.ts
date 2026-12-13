@@ -3,6 +3,7 @@
 // one scene its lesson opens with, never the list.
 
 import { scenesFor, sceneSchema, sceneView, type Scene, type SceneLesson, type SceneView } from '@pooplessons/lessons';
+import { PROFESSOR_CAPITAL } from '../brand';
 import catalog from '../../../../packages/lessons/data/scenes.json';
 
 const SCENES: readonly Scene[] = catalog.scenes.flatMap((entry) => {
@@ -17,5 +18,5 @@ const SCENES: readonly Scene[] = catalog.scenes.flatMap((entry) => {
  */
 export function sceneForLesson(course: string, lessons: readonly SceneLesson[], position: number): SceneView | null {
   const found = scenesFor(SCENES, course, lessons)[position];
-  return found ? sceneView(found) : null;
+  return found ? sceneView(found, PROFESSOR_CAPITAL) : null;
 }

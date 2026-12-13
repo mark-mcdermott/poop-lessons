@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { formatPrice, type Address } from '@pooplessons/shop';
 import { EMAIL_FROM, EMAIL_OUTBOX, PUBLIC_SITE_URL, RESEND_API_KEY, SUPPORT_EMAIL } from 'astro:env/server';
 import { Resend } from 'resend';
+import { PROFESSOR_CAPITAL } from '../brand';
 
 /** How long a link in an email works. The emails say so, and the auth config uses it. */
 export const LINK_LIFETIME_SECONDS = 60 * 60;
@@ -177,7 +178,7 @@ export async function sendOrderEmail(order: OrderEmail): Promise<void> {
   const wait = 'Each piece is printed when it is ordered, so allow a few days before it ships.';
   const reference = `Your order is ${order.order}. Quote that if you need to ask about it.`;
   const picture = PUBLIC_SITE_URL
-    ? `<p><img src="${escapeHtml(PUBLIC_SITE_URL)}/brand/professor-poo-email.png" width="120" height="163" alt="Professor Poo" style="display:block"></p>`
+    ? `<p><img src="${escapeHtml(PUBLIC_SITE_URL)}/brand/professor-poo-email.png" width="120" height="163" alt="${escapeHtml(PROFESSOR_CAPITAL)}" style="display:block"></p>`
     : '';
   const row = ({ what, cost }: { what: string; cost: string }, bold = false) =>
     `<tr><td style="padding:6px 16px 6px 0${bold ? ';font-weight:700' : ''}">${escapeHtml(what)}</td><td align="right" style="padding:6px 0${bold ? ';font-weight:700' : ''}">${escapeHtml(cost)}</td></tr>`;

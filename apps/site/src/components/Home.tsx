@@ -1,6 +1,6 @@
 import { pickStarters, type Starter } from '@pooplessons/lessons';
 import { useEffect, useState } from 'react';
-import { MOTTO } from '../brand';
+import { MOTTO, PROFESSOR_CAPITAL } from '../brand';
 import { useKept } from '../client/kept';
 import type { Account } from '../client/useMe';
 import { Cheer } from './Mascot';
@@ -58,14 +58,14 @@ export function Home(account: Account) {
           {/* A peanut lying on its side, drawn by Mark: a round left end, a waist where the top dips and the bottom lifts, and a bigger right end. */}
           <path d="M0 336C0 251 67 177 153 157C186 149 202 119 245 83C309 30 371 2 439 2C535 2 607 72 696 72C759 72 794 46 856 46C1004 46 1127 166 1127 310C1127 465 982 582 836 582C766 582 702 558 638 558C578 558 532 587 449 587C366 587 301 552 223 513C190 496 169 488 147 488C65 475 0 419 0 336Z" />
         </svg>
-        <img className="professor" src="/brand/professor-poo.svg" width={934} height={1267} alt="Professor Poo, a cheerful poop in glasses and a varsity sweater, holding a book" />
+        <img className="professor" src="/brand/professor-poo.svg" width={934} height={1267} alt={`${PROFESSOR_CAPITAL}, a cheerful poop in glasses and a varsity sweater, holding a book`} />
         <div className="hero-words">
           <h1 className="hero-motto">
             {mottoStart} <span className="stroke">{mottoEnd}</span>
             <Cheer />
           </h1>
           <p className="hero-line">Learn anything, one sitting at a time.</p>
-          <p className="hero-copy">Pick any topic. Professor Poo turns it into bite-sized lessons and quizzes you can finish in about three minutes.</p>
+          <p className="hero-copy">Pick any topic. {PROFESSOR_CAPITAL} turns it into bite-sized lessons and quizzes you can finish in about three minutes.</p>
           <StartCourse {...account} picked={picked} />
           <ul className="perks">
             <li>

@@ -20,5 +20,14 @@ export const CLEAN: boolean = import.meta.env.PUBLIC_EDITION === 'clean';
 /** The motto, as this edition says it. */
 export const MOTTO = CLEAN ? 'Know your stuff.' : 'Know your shit.';
 
+/**
+ * What the mascot is called wherever a reader or a screen reader meets him. He goes by his title alone for now,
+ * as the shop's own words already have it. To give him a full name, change these two lines and nothing else:
+ * pictures, addresses and product slugs keep the names they have.
+ */
+export const PROFESSOR = 'the Professor';
+/** The same, where it opens a sentence or stands alone. */
+export const PROFESSOR_CAPITAL = 'The Professor';
+
 /** Said when a lesson is finished. */
 export const LESSON_DONE = CLEAN ? 'Done. Now you know your stuff.' : 'Done. Now you know your shit.';
