@@ -41,6 +41,46 @@
       "height": 600
     },
     {
+      "id": "alhambra-arches",
+      "title": "Looking through an Alhambra arch",
+      "collection": "Places",
+      "topic": "Alhambra",
+      "related": [
+        "Granada",
+        "Nasrid architecture"
+      ],
+      "metaphors": [
+        "framing",
+        "patterns within patterns",
+        "attention to ornament"
+      ],
+      "brief": "Poo peers through a clearly visible ornate horseshoe-style arch and touches a small geometric tile sample.",
+      "approved": true,
+      "revision": 1,
+      "width": 574,
+      "height": 600
+    },
+    {
+      "id": "angkor-towers",
+      "title": "Studying Angkor Wat's towers",
+      "collection": "Places",
+      "topic": "Angkor Wat",
+      "related": [
+        "Cambodia",
+        "Khmer architecture"
+      ],
+      "metaphors": [
+        "design harmony",
+        "long memory",
+        "endurance"
+      ],
+      "brief": "Poo sketches distinctive lotus-bud towers beside one reflective strip of water, no religious caricature.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 578
+    },
+    {
       "id": "angle-hinge",
       "title": "Opening a hinge to a right angle",
       "collection": "Math",
@@ -59,6 +99,46 @@
       "revision": 1,
       "width": 600,
       "height": 579
+    },
+    {
+      "id": "animal-shelter-feed",
+      "title": "Setting down a pet bowl",
+      "collection": "Occupations",
+      "topic": "animal shelter",
+      "related": [
+        "pet feeding",
+        "animal care"
+      ],
+      "metaphors": [
+        "care",
+        "reliable routines",
+        "showing up"
+      ],
+      "brief": "Poo gently places a food bowl near a friendly dog and keeps his second glove attached and visible.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 575
+    },
+    {
+      "id": "ant-trail",
+      "title": "Watching ants follow a trail",
+      "collection": "Nature",
+      "topic": "ants",
+      "related": [
+        "ant trails",
+        "social insects"
+      ],
+      "metaphors": [
+        "collective behavior",
+        "simple rules",
+        "shared work"
+      ],
+      "brief": "Poo follows a tiny single-file trail of ants carrying small crumbs on a short patch of ground.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 576
     },
     {
       "id": "apology-bridge",
@@ -81,6 +161,26 @@
       "height": 390
     },
     {
+      "id": "arborist-inspect",
+      "title": "Inspecting a tree branch",
+      "collection": "Occupations",
+      "topic": "arborist",
+      "related": [
+        "tree care",
+        "tree health"
+      ],
+      "metaphors": [
+        "maintenance",
+        "checking for signs",
+        "preventive care"
+      ],
+      "brief": "Poo studies a clearly low branch with a notebook and one hand beneath the branch, no cutting or climbing.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 590
+    },
+    {
       "id": "archaeologist",
       "title": "Brushing off a fossil",
       "collection": "Occupations",
@@ -100,6 +200,26 @@
       "revision": 1,
       "width": 600,
       "height": 589
+    },
+    {
+      "id": "architect-model",
+      "title": "Testing an architecture model",
+      "collection": "Occupations",
+      "topic": "architect",
+      "related": [
+        "architecture models",
+        "design"
+      ],
+      "metaphors": [
+        "planning before building",
+        "spatial thinking",
+        "iteration"
+      ],
+      "brief": "Poo moves one roof section on a compact scale model, with a simple shape visible underneath.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 564
     },
     {
       "id": "area-tiles",
@@ -160,6 +280,66 @@
       "revision": 1,
       "width": 600,
       "height": 419
+    },
+    {
+      "id": "badminton-overhead",
+      "title": "Hitting a badminton clear",
+      "collection": "Sports",
+      "topic": "badminton",
+      "related": [
+        "shuttlecock",
+        "overhead clear"
+      ],
+      "metaphors": [
+        "creating breathing room",
+        "resetting a rally",
+        "reach"
+      ],
+      "brief": "Poo reaches overhead with a thin racket, facing a clearly feathered shuttlecock.",
+      "approved": true,
+      "revision": 1,
+      "width": 597,
+      "height": 600
+    },
+    {
+      "id": "bagan-temples",
+      "title": "Looking over the temples of Bagan",
+      "collection": "Places",
+      "topic": "Bagan",
+      "related": [
+        "Myanmar",
+        "temple architecture"
+      ],
+      "metaphors": [
+        "legacies",
+        "many layers",
+        "seeing a whole"
+      ],
+      "brief": "Poo looks toward a few distinct warm brick temple spires, framed as simple isolated visual silhouettes.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 595
+    },
+    {
+      "id": "baggage-tag",
+      "title": "Tagging a suitcase",
+      "collection": "Occupations",
+      "topic": "baggage handling",
+      "related": [
+        "luggage tags",
+        "airport jobs"
+      ],
+      "metaphors": [
+        "tracking",
+        "handoff",
+        "lost and found"
+      ],
+      "brief": "Poo fastens a blank colored tag to the handle of a small rolling suitcase at a simple cart.",
+      "approved": true,
+      "revision": 1,
+      "width": 546,
+      "height": 600
     },
     {
       "id": "baker",
@@ -224,6 +404,46 @@
       "height": 574
     },
     {
+      "id": "barista-pour",
+      "title": "Pouring latte art",
+      "collection": "Occupations",
+      "topic": "barista",
+      "related": [
+        "coffee",
+        "latte art"
+      ],
+      "metaphors": [
+        "controlled flow",
+        "practice",
+        "finishing touch"
+      ],
+      "brief": "Poo tips a tiny steel pitcher over a coffee cup, one clean white heart forming.",
+      "approved": true,
+      "revision": 1,
+      "width": 475,
+      "height": 600
+    },
+    {
+      "id": "baseball-catcher",
+      "title": "Catching a pitch",
+      "collection": "Sports",
+      "topic": "baseball",
+      "related": [
+        "catcher",
+        "baseball mitt"
+      ],
+      "metaphors": [
+        "being ready",
+        "receiving feedback",
+        "timing"
+      ],
+      "brief": "Poo crouches behind a tiny plate, one large mitt extended toward the approaching ball, face clearly visible.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 588
+    },
+    {
       "id": "baseball-curve",
       "title": "Throwing a curveball",
       "collection": "Sports",
@@ -243,6 +463,46 @@
       "revision": 1,
       "width": 555,
       "height": 600
+    },
+    {
+      "id": "basketball-box-out",
+      "title": "Boxing out for a rebound",
+      "collection": "Sports",
+      "topic": "basketball",
+      "related": [
+        "boxing out",
+        "rebounding"
+      ],
+      "metaphors": [
+        "establishing position",
+        "anticipation",
+        "protecting space"
+      ],
+      "brief": "Poo lowers his stance between a friendly opposing player and one ball dropping by a small hoop.",
+      "approved": true,
+      "revision": 1,
+      "width": 597,
+      "height": 600
+    },
+    {
+      "id": "basketball-chest-pass",
+      "title": "Making a chest pass",
+      "collection": "Sports",
+      "topic": "basketball",
+      "related": [
+        "chest pass",
+        "team sports"
+      ],
+      "metaphors": [
+        "sharing",
+        "keeping play moving",
+        "trust"
+      ],
+      "brief": "Poo extends both hands toward a simple teammate catching a ball at chest height.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 307
     },
     {
       "id": "basketball-foul-shot",
@@ -267,6 +527,26 @@
       "height": 598
     },
     {
+      "id": "beaver-dam",
+      "title": "Looking at a beaver dam",
+      "collection": "Nature",
+      "topic": "beavers",
+      "related": [
+        "beaver dams",
+        "ecosystem engineers"
+      ],
+      "metaphors": [
+        "building together",
+        "changing your environment",
+        "resourceful design"
+      ],
+      "brief": "Poo studies a small dam silhouette with one unobtrusive beaver sitting on its bank; no water management instructions.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 568
+    },
+    {
       "id": "beekeeping",
       "title": "Inspecting a honeycomb",
       "collection": "Nature",
@@ -285,6 +565,66 @@
       "revision": 1,
       "width": 591,
       "height": 600
+    },
+    {
+      "id": "bicycle-spoke-truing",
+      "title": "Checking wheel alignment",
+      "collection": "Occupations",
+      "topic": "bicycle repair",
+      "related": [
+        "wheel truing",
+        "spokes"
+      ],
+      "metaphors": [
+        "fine-tuning",
+        "alignment",
+        "diagnosis"
+      ],
+      "brief": "Poo spins a suspended bike wheel in a small stand, watching a fixed guide near its rim, no extra hands.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 591
+    },
+    {
+      "id": "big-ben-clock",
+      "title": "Watching the Westminster clock",
+      "collection": "Places",
+      "topic": "Elizabeth Tower",
+      "related": [
+        "Big Ben",
+        "London"
+      ],
+      "metaphors": [
+        "timekeeping",
+        "punctuality",
+        "civic rhythm"
+      ],
+      "brief": "Poo holds a small pocket watch near the ornate Gothic clock tower's recognizable silhouette; no lettering.",
+      "approved": true,
+      "revision": 1,
+      "width": 593,
+      "height": 600
+    },
+    {
+      "id": "bike-frame-wrench",
+      "title": "Adjusting a saddle height",
+      "collection": "Occupations",
+      "topic": "bike mechanic",
+      "related": [
+        "bicycle fit",
+        "saddle height"
+      ],
+      "metaphors": [
+        "fit",
+        "small adjustments",
+        "comfort"
+      ],
+      "brief": "Poo raises a seat post slightly above a partially visible bike frame, one connected glove holding the saddle.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 550
     },
     {
       "id": "bill-envelopes",
@@ -349,6 +689,66 @@
       "height": 406
     },
     {
+      "id": "bird-feet-compare",
+      "title": "Comparing bird feet",
+      "collection": "Nature",
+      "topic": "bird anatomy",
+      "related": [
+        "adaptations",
+        "bird feet"
+      ],
+      "metaphors": [
+        "fit for purpose",
+        "specialization",
+        "comparison"
+      ],
+      "brief": "Poo inspects two simple cast footprints, one webbed and one clawed, beside little stylized birds.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 573
+    },
+    {
+      "id": "bird-glass-dots",
+      "title": "Adding markers to a window",
+      "collection": "Nature",
+      "topic": "bird-safe windows",
+      "related": [
+        "bird collisions",
+        "urban ecology"
+      ],
+      "metaphors": [
+        "making hazards visible",
+        "prevention",
+        "small interventions"
+      ],
+      "brief": "Poo places a single dot on a small glass window model showing several already spaced markers and one bird outside.",
+      "approved": true,
+      "revision": 1,
+      "width": 577,
+      "height": 600
+    },
+    {
+      "id": "bird-nest-observe",
+      "title": "Watching a bird nest from afar",
+      "collection": "Nature",
+      "topic": "bird nests",
+      "related": [
+        "bird behavior",
+        "wildlife observation"
+      ],
+      "metaphors": [
+        "caring at a distance",
+        "patience",
+        "respecting space"
+      ],
+      "brief": "Poo looks through low binoculars at a clearly distant nest on a single branch; never touching it.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 588
+    },
+    {
       "id": "birdwatching",
       "title": "Spotting a perched bird",
       "collection": "Nature",
@@ -367,6 +767,26 @@
       "revision": 1,
       "width": 600,
       "height": 588
+    },
+    {
+      "id": "blacksmith-shape",
+      "title": "Shaping a small iron hook",
+      "collection": "Occupations",
+      "topic": "blacksmith",
+      "related": [
+        "metalwork",
+        "anvil"
+      ],
+      "metaphors": [
+        "shaping under pressure",
+        "craftsmanship",
+        "strength"
+      ],
+      "brief": "Poo gently taps a plain curved hook atop a small anvil with a short craft hammer, no sparks or weapon.",
+      "approved": true,
+      "revision": 1,
+      "width": 569,
+      "height": 600
     },
     {
       "id": "boardgame-puzzle",
@@ -389,6 +809,26 @@
       "height": 567
     },
     {
+      "id": "bocce-lag",
+      "title": "Rolling a bocce approach",
+      "collection": "Sports",
+      "topic": "bocce",
+      "related": [
+        "precision rolling",
+        "lawn games"
+      ],
+      "metaphors": [
+        "getting close",
+        "measuring effort",
+        "patience"
+      ],
+      "brief": "Poo releases a large bocce ball toward one small target ball on a tiny soil patch.",
+      "approved": true,
+      "revision": 1,
+      "width": 581,
+      "height": 600
+    },
+    {
       "id": "book-repair",
       "title": "Taping a torn book page",
       "collection": "Everyday skills",
@@ -409,6 +849,86 @@
       "height": 600
     },
     {
+      "id": "bookbinder-press",
+      "title": "Pressing a bound book",
+      "collection": "Occupations",
+      "topic": "bookbinding",
+      "related": [
+        "book press",
+        "paper craft"
+      ],
+      "metaphors": [
+        "bringing pieces together",
+        "preservation",
+        "even pressure"
+      ],
+      "brief": "Poo turns the handle of a small vintage book press with one neat bound book inside.",
+      "approved": true,
+      "revision": 1,
+      "width": 567,
+      "height": 600
+    },
+    {
+      "id": "borobudur-stupa",
+      "title": "Walking among Borobudur stupas",
+      "collection": "Places",
+      "topic": "Borobudur",
+      "related": [
+        "Java",
+        "Indonesia"
+      ],
+      "metaphors": [
+        "quiet observation",
+        "repetition",
+        "layered journeys"
+      ],
+      "brief": "Poo walks beside two compact bell-shaped perforated stupas, one hand holding a respectful small field notebook.",
+      "approved": true,
+      "revision": 1,
+      "width": 591,
+      "height": 600
+    },
+    {
+      "id": "bouldering-spotter",
+      "title": "Spotting a climber safely",
+      "collection": "Sports",
+      "topic": "bouldering",
+      "related": [
+        "spotting",
+        "climbing safety"
+      ],
+      "metaphors": [
+        "supporting someone",
+        "staying ready",
+        "helping without taking over"
+      ],
+      "brief": "Poo watches a friendly climber on a very low hold and keeps arms open above two simple floor pads.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 554
+    },
+    {
+      "id": "bowling-release",
+      "title": "Rolling a bowling ball",
+      "collection": "Sports",
+      "topic": "bowling",
+      "related": [
+        "release",
+        "ten-pin bowling"
+      ],
+      "metaphors": [
+        "aiming",
+        "controlled momentum",
+        "follow-through"
+      ],
+      "brief": "Poo finishes in a low step having released one ball down a short stylized lane toward a pin cluster.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 508
+    },
+    {
       "id": "brain-dump",
       "title": "Getting ideas out of his head",
       "collection": "Habits & learning",
@@ -427,6 +947,26 @@
       "revision": 1,
       "width": 600,
       "height": 559
+    },
+    {
+      "id": "brandenburg-gate",
+      "title": "Studying the Brandenburg Gate",
+      "collection": "Places",
+      "topic": "Brandenburg Gate",
+      "related": [
+        "Berlin",
+        "German history"
+      ],
+      "metaphors": [
+        "crossing a threshold",
+        "reunification",
+        "civic space"
+      ],
+      "brief": "Poo pauses in front of a short colonnade topped by a stylized quadriga, quiet inquisitive pose.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 548
     },
     {
       "id": "break-a-task",
@@ -469,6 +1009,26 @@
       "height": 600
     },
     {
+      "id": "bricklayer-level",
+      "title": "Checking a brick course",
+      "collection": "Occupations",
+      "topic": "masonry",
+      "related": [
+        "bricklaying",
+        "spirit level"
+      ],
+      "metaphors": [
+        "checking your work",
+        "building in stages",
+        "alignment"
+      ],
+      "brief": "Poo rests a level on top of a brick course, eyes following its central bubble.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 571
+    },
+    {
       "id": "budget-jars",
       "title": "Sorting coins into jars",
       "collection": "Everyday skills",
@@ -507,6 +1067,86 @@
       "revision": 1,
       "width": 600,
       "height": 524
+    },
+    {
+      "id": "butcher-paper-wrap",
+      "title": "Wrapping a deli parcel",
+      "collection": "Occupations",
+      "topic": "butcher paper",
+      "related": [
+        "food wrapping",
+        "delicatessen"
+      ],
+      "metaphors": [
+        "protecting",
+        "folding neatly",
+        "preparing for handoff"
+      ],
+      "brief": "Poo wraps a clean unknown small parcel in folded paper, no knife, body, or raw food shown.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 596
+    },
+    {
+      "id": "butterfly-metamorphosis",
+      "title": "Observing a butterfly chrysalis",
+      "collection": "Nature",
+      "topic": "butterflies",
+      "related": [
+        "metamorphosis",
+        "chrysalis"
+      ],
+      "metaphors": [
+        "transformation",
+        "waiting for change",
+        "new stages"
+      ],
+      "brief": "Poo looks closely at a hanging chrysalis beside one newly emerged butterfly resting on a small leaf.",
+      "approved": true,
+      "revision": 1,
+      "width": 591,
+      "height": 600
+    },
+    {
+      "id": "cabinet-hinge",
+      "title": "Fitting a cabinet hinge",
+      "collection": "Occupations",
+      "topic": "cabinetmaking",
+      "related": [
+        "cabinet hinges",
+        "woodworking"
+      ],
+      "metaphors": [
+        "alignment",
+        "small joints",
+        "making things work smoothly"
+      ],
+      "brief": "Poo holds one small metal hinge against a miniature cabinet door, with a hand tool visibly resting on the bench.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 568
+    },
+    {
+      "id": "cactus-storage",
+      "title": "Comparing cactus and broad leaves",
+      "collection": "Nature",
+      "topic": "cacti",
+      "related": [
+        "water storage",
+        "desert adaptations"
+      ],
+      "metaphors": [
+        "resourcefulness",
+        "limiting loss",
+        "saving for later"
+      ],
+      "brief": "Poo observes a small cactus and a broad-leaf potted plant side by side, hands securely away from spines.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 593
     },
     {
       "id": "calendar-buffer",
@@ -549,6 +1189,46 @@
       "height": 391
     },
     {
+      "id": "canal-venice",
+      "title": "Taking a gondola through Venice",
+      "collection": "Places",
+      "topic": "Venice",
+      "related": [
+        "gondolas",
+        "canals"
+      ],
+      "metaphors": [
+        "finding a route",
+        "living with water",
+        "adaptation"
+      ],
+      "brief": "Poo sits in a single slender black gondola beneath a short stone canal arch.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 597
+    },
+    {
+      "id": "cappadocia-balloons",
+      "title": "Looking across Cappadocia",
+      "collection": "Places",
+      "topic": "Cappadocia",
+      "related": [
+        "Türkiye",
+        "fairy chimneys"
+      ],
+      "metaphors": [
+        "rising above",
+        "changing viewpoint",
+        "distinctive forms"
+      ],
+      "brief": "Poo stands beside two pointed rock formations, one visually separate colorful balloon floating over them.",
+      "approved": true,
+      "revision": 1,
+      "width": 593,
+      "height": 600
+    },
+    {
       "id": "carpenter-joint",
       "title": "Fitting a dovetail joint",
       "collection": "Occupations",
@@ -567,6 +1247,26 @@
       "revision": 1,
       "width": 591,
       "height": 600
+    },
+    {
+      "id": "cartographer-contours",
+      "title": "Tracing contour lines on a map",
+      "collection": "Occupations",
+      "topic": "cartographer",
+      "related": [
+        "contour maps",
+        "topography"
+      ],
+      "metaphors": [
+        "representing complexity",
+        "seeing patterns",
+        "mapping a problem"
+      ],
+      "brief": "Poo traces one of several concentric contour lines on a tilted map pinned to a short tabletop.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 573
     },
     {
       "id": "cell-structure",
@@ -629,6 +1329,26 @@
       "height": 600
     },
     {
+      "id": "ceramic-restorer",
+      "title": "Fitting a historic pottery fragment",
+      "collection": "Occupations",
+      "topic": "art restoration",
+      "related": [
+        "ceramics conservation",
+        "museum work"
+      ],
+      "metaphors": [
+        "repairing what broke",
+        "preservation",
+        "patience"
+      ],
+      "brief": "Poo gently aligns one curved fragment with a small ancient-style vase and an archival pad beneath it.",
+      "approved": true,
+      "revision": 1,
+      "width": 585,
+      "height": 600
+    },
+    {
       "id": "checklist-plan",
       "title": "Running through a checklist",
       "collection": "Habits & learning",
@@ -647,6 +1367,26 @@
       "revision": 1,
       "width": 572,
       "height": 600
+    },
+    {
+      "id": "cheesemonger-sample",
+      "title": "Comparing two cheese textures",
+      "collection": "Occupations",
+      "topic": "cheesemonger",
+      "related": [
+        "cheese",
+        "food tasting"
+      ],
+      "metaphors": [
+        "comparison",
+        "classification",
+        "noticing differences"
+      ],
+      "brief": "Poo holds one cheese wedge and studies a differently textured wedge set on a short board.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 597
     },
     {
       "id": "chess-fork",
@@ -669,6 +1409,46 @@
       "revision": 1,
       "width": 588,
       "height": 600
+    },
+    {
+      "id": "chichen-itza-steps",
+      "title": "Sketching El Castillo at Chichén Itzá",
+      "collection": "Places",
+      "topic": "Chichén Itzá",
+      "related": [
+        "El Castillo",
+        "Maya architecture"
+      ],
+      "metaphors": [
+        "symmetry",
+        "ordering",
+        "long memory"
+      ],
+      "brief": "Poo studies a square stepped pyramid with a steep central staircase and a small summit temple, no climbing.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 493
+    },
+    {
+      "id": "chocolatier-mold",
+      "title": "Filling a chocolate mold",
+      "collection": "Occupations",
+      "topic": "chocolatier",
+      "related": [
+        "chocolate molds",
+        "confectionery"
+      ],
+      "metaphors": [
+        "repeatability",
+        "precision",
+        "giving shape"
+      ],
+      "brief": "Poo tips a cup of chocolate into one shallow mold of three simple squares, no stovetop.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 586
     },
     {
       "id": "choir-breath",
@@ -731,6 +1511,26 @@
       "height": 568
     },
     {
+      "id": "christ-redeemer",
+      "title": "Viewing Christ the Redeemer from below",
+      "collection": "Places",
+      "topic": "Christ the Redeemer",
+      "related": [
+        "Rio de Janeiro",
+        "Brazil"
+      ],
+      "metaphors": [
+        "welcome",
+        "openness",
+        "looking over a city"
+      ],
+      "brief": "Poo looks up at the familiar outstretched-arms sculpture on a small pedestal, no climb.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 581
+    },
+    {
       "id": "cinema-editor",
       "title": "Splicing film",
       "collection": "Entertainment",
@@ -754,6 +1554,26 @@
       "height": 600
     },
     {
+      "id": "cinema-prop-builder",
+      "title": "Building a miniature film prop",
+      "collection": "Occupations",
+      "topic": "prop making",
+      "related": [
+        "miniatures",
+        "film production"
+      ],
+      "metaphors": [
+        "making an illusion",
+        "resourcefulness",
+        "attention to detail"
+      ],
+      "brief": "Poo paints a small wooden storefront facade beside one brush pot, no words or shop signs.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 596
+    },
+    {
       "id": "climb-boulder",
       "title": "Reading a bouldering route",
       "collection": "Sports",
@@ -774,6 +1594,46 @@
       "revision": 1,
       "width": 600,
       "height": 552
+    },
+    {
+      "id": "clockmaker-gears",
+      "title": "Inspecting a clock movement",
+      "collection": "Occupations",
+      "topic": "clock repair",
+      "related": [
+        "watchmaking",
+        "gears"
+      ],
+      "metaphors": [
+        "precision",
+        "small parts work together",
+        "hidden mechanisms"
+      ],
+      "brief": "Poo holds a small loupe away from one eye so both gold rims show, studying a handful of large interlinked gears.",
+      "approved": true,
+      "revision": 1,
+      "width": 580,
+      "height": 600
+    },
+    {
+      "id": "cloud-condensation",
+      "title": "Seeing dew on a cool bottle",
+      "collection": "Nature",
+      "topic": "condensation",
+      "related": [
+        "dew",
+        "water vapor"
+      ],
+      "metaphors": [
+        "invisible becomes visible",
+        "changing state",
+        "conditions matter"
+      ],
+      "brief": "Poo examines droplets on the outside of one cool glass bottle, clean close composition.",
+      "approved": true,
+      "revision": 1,
+      "width": 598,
+      "height": 600
     },
     {
       "id": "cloud-spotting",
@@ -814,6 +1674,46 @@
       "revision": 1,
       "width": 600,
       "height": 590
+    },
+    {
+      "id": "cn-tower-lookout",
+      "title": "Looking up at the CN Tower",
+      "collection": "Places",
+      "topic": "CN Tower",
+      "related": [
+        "Toronto",
+        "observation towers"
+      ],
+      "metaphors": [
+        "vantage point",
+        "height",
+        "seeing farther"
+      ],
+      "brief": "Poo tilts back to look toward a slender tower with a recognizably low circular observation pod relative to its antenna.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 600
+    },
+    {
+      "id": "cobbler-sole",
+      "title": "Measuring a shoe sole",
+      "collection": "Occupations",
+      "topic": "cobbler",
+      "related": [
+        "shoe repair",
+        "soles"
+      ],
+      "metaphors": [
+        "custom fit",
+        "extending useful life",
+        "repair"
+      ],
+      "brief": "Poo traces the heel edge of a shoe sole on a small leather offcut, simple cobbler bench.",
+      "approved": true,
+      "revision": 1,
+      "width": 579,
+      "height": 600
     },
     {
       "id": "coding-pair",
@@ -918,6 +1818,26 @@
       "height": 600
     },
     {
+      "id": "compost-heap",
+      "title": "Comparing compost layers",
+      "collection": "Nature",
+      "topic": "composting",
+      "related": [
+        "nutrient cycling",
+        "organic waste"
+      ],
+      "metaphors": [
+        "renewal",
+        "using what seems wasted",
+        "small inputs add up"
+      ],
+      "brief": "Poo uses a broad little trowel to lift crumbly compost next to a separate leaf just starting to break down.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 563
+    },
+    {
       "id": "conducting-orchestra",
       "title": "Conducting an orchestra",
       "collection": "Music",
@@ -998,6 +1918,66 @@
       "height": 570
     },
     {
+      "id": "cooldown-walk",
+      "title": "Cooling down after exercise",
+      "collection": "Sports",
+      "topic": "cool-down",
+      "related": [
+        "recovery",
+        "walking"
+      ],
+      "metaphors": [
+        "gradual transitions",
+        "letting effort settle",
+        "recovery"
+      ],
+      "brief": "Poo walks with shoulders relaxed beside a simple resting towel and bottle near a short length of track.",
+      "approved": true,
+      "revision": 1,
+      "width": 581,
+      "height": 600
+    },
+    {
+      "id": "coral-reef-view",
+      "title": "Observing reef life through glass",
+      "collection": "Nature",
+      "topic": "coral reefs",
+      "related": [
+        "reef ecology",
+        "marine life"
+      ],
+      "metaphors": [
+        "interdependence",
+        "diversity",
+        "shared space"
+      ],
+      "brief": "Poo leans beside an unobtrusive glass edge to see a tiny coral cluster with two differently shaped fish, no touching.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 569
+    },
+    {
+      "id": "crab-camouflage",
+      "title": "Finding a crab in sand",
+      "collection": "Nature",
+      "topic": "crabs",
+      "related": [
+        "camouflage",
+        "shore ecology"
+      ],
+      "metaphors": [
+        "blending in",
+        "looking closely",
+        "things we miss"
+      ],
+      "brief": "Poo points toward a small sand-colored crab just visible among three rounded stones.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 576
+    },
+    {
       "id": "cricket-bat",
       "title": "Playing a cover drive",
       "collection": "Sports",
@@ -1017,6 +1997,66 @@
       "revision": 1,
       "width": 600,
       "height": 587
+    },
+    {
+      "id": "cross-country-ski",
+      "title": "Gliding across packed snow",
+      "collection": "Sports",
+      "topic": "cross-country skiing",
+      "related": [
+        "ski poles",
+        "gliding"
+      ],
+      "metaphors": [
+        "efficiency",
+        "endurance",
+        "steady rhythm"
+      ],
+      "brief": "Poo extends one skinny ski and pushes one pole behind, using a small ribbon of snow only.",
+      "approved": true,
+      "revision": 1,
+      "width": 598,
+      "height": 600
+    },
+    {
+      "id": "curling-release",
+      "title": "Sliding a curling stone",
+      "collection": "Sports",
+      "topic": "curling",
+      "related": [
+        "delivery",
+        "stone"
+      ],
+      "metaphors": [
+        "placement",
+        "controlled release",
+        "working with momentum"
+      ],
+      "brief": "Poo glides in a low lunge, one glove on the stone handle and a tiny target ring far ahead.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 532
+    },
+    {
+      "id": "cycling-maintenance-check",
+      "title": "Checking a bicycle before a ride",
+      "collection": "Sports",
+      "topic": "cycling safety",
+      "related": [
+        "bike checks",
+        "cycling"
+      ],
+      "metaphors": [
+        "preflight checks",
+        "readiness",
+        "preventing problems"
+      ],
+      "brief": "Poo squeezes a brake lever at the handlebars while visually checking the front wheel, no disassembly.",
+      "approved": true,
+      "revision": 1,
+      "width": 584,
+      "height": 600
     },
     {
       "id": "cycling-sprint",
@@ -1119,6 +2159,66 @@
       "height": 577
     },
     {
+      "id": "dental-model",
+      "title": "Showing how to brush on a model",
+      "collection": "Occupations",
+      "topic": "dentist",
+      "related": [
+        "oral hygiene",
+        "tooth model"
+      ],
+      "metaphors": [
+        "prevention",
+        "routine care",
+        "gentle attention"
+      ],
+      "brief": "Poo holds an oversized toothbrush next to a small removable model set of teeth.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 569
+    },
+    {
+      "id": "disc-golf-putt",
+      "title": "Putting toward a disc golf basket",
+      "collection": "Sports",
+      "topic": "disc golf",
+      "related": [
+        "putting",
+        "flying disc"
+      ],
+      "metaphors": [
+        "focus",
+        "commitment",
+        "lining up a target"
+      ],
+      "brief": "Poo releases a disc at a clearly recognizable small basket with hanging chains.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 550
+    },
+    {
+      "id": "discus-release",
+      "title": "Releasing a discus",
+      "collection": "Sports",
+      "topic": "discus",
+      "related": [
+        "track and field",
+        "throwing events"
+      ],
+      "metaphors": [
+        "rotation",
+        "building momentum",
+        "release"
+      ],
+      "brief": "Poo shows a turning follow-through with one golden discus airborne; keep open cream eyes visible.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 595
+    },
+    {
       "id": "dissolving-salt",
       "title": "Watching a solid dissolve",
       "collection": "Chemistry",
@@ -1159,6 +2259,26 @@
       "height": 417
     },
     {
+      "id": "diving-platform",
+      "title": "Taking a poolside dive",
+      "collection": "Sports",
+      "topic": "springboard diving",
+      "related": [
+        "pool diving",
+        "water sports"
+      ],
+      "metaphors": [
+        "committing",
+        "transition",
+        "taking the plunge"
+      ],
+      "brief": "Poo springs gently from one low board toward a neat splash ellipse, arms close to his head.",
+      "approved": true,
+      "revision": 1,
+      "width": 581,
+      "height": 600
+    },
+    {
       "id": "dj-beatmatch",
       "title": "Beatmatching two records",
       "collection": "Entertainment",
@@ -1182,6 +2302,26 @@
       "revision": 2,
       "width": 600,
       "height": 573
+    },
+    {
+      "id": "djenne-mosque",
+      "title": "Sketching Djenné's earthen architecture",
+      "collection": "Places",
+      "topic": "Great Mosque of Djenné",
+      "related": [
+        "Mali",
+        "Sudano-Sahelian architecture"
+      ],
+      "metaphors": [
+        "maintenance",
+        "shared care",
+        "working with local materials"
+      ],
+      "brief": "Poo observes the earthen facade, its tapering towers and visible projecting wooden pegs, no stylized worshippers.",
+      "approved": true,
+      "revision": 1,
+      "width": 595,
+      "height": 600
     },
     {
       "id": "dna-model",
@@ -1262,6 +2402,26 @@
       "revision": 1,
       "width": 600,
       "height": 561
+    },
+    {
+      "id": "editor-proofread",
+      "title": "Proofreading a page",
+      "collection": "Occupations",
+      "topic": "proofreading",
+      "related": [
+        "editing",
+        "copyediting"
+      ],
+      "metaphors": [
+        "catching details",
+        "review",
+        "clarity"
+      ],
+      "brief": "Poo uses a red pencil to circle one geometric mark on a manuscript page with impressionistic horizontal lines.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 597
     },
     {
       "id": "eiffel-tower",
@@ -1348,6 +2508,26 @@
       "height": 600
     },
     {
+      "id": "equestrian-trot",
+      "title": "Posting at a trot",
+      "collection": "Sports",
+      "topic": "horseback riding",
+      "related": [
+        "posting trot",
+        "equestrian"
+      ],
+      "metaphors": [
+        "matching rhythm",
+        "coordination",
+        "gentle guidance"
+      ],
+      "brief": "Poo in an open riding helmet rises slightly above the saddle of a small horse, reins visibly held near both cuffs.",
+      "approved": true,
+      "revision": 1,
+      "width": 557,
+      "height": 600
+    },
+    {
       "id": "erosion-channel",
       "title": "Testing erosion with a tray of soil",
       "collection": "Earth science",
@@ -1428,6 +2608,26 @@
       "height": 413
     },
     {
+      "id": "fencing-footwork",
+      "title": "Practicing a fencing step",
+      "collection": "Sports",
+      "topic": "sport fencing",
+      "related": [
+        "footwork",
+        "balance"
+      ],
+      "metaphors": [
+        "distance management",
+        "readiness",
+        "measured advance"
+      ],
+      "brief": "Poo practices advancing alone along a tiny marked strip, holding a rounded sport foil pointed down with protective mask lifted to show his round glasses.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 547
+    },
+    {
       "id": "fibonacci-spiral",
       "title": "Tracing a spiral in a shell",
       "collection": "Math",
@@ -1465,6 +2665,26 @@
       "approved": true,
       "revision": 1,
       "width": 587,
+      "height": 600
+    },
+    {
+      "id": "figure-skating-spin",
+      "title": "Spinning on an ice skate",
+      "collection": "Sports",
+      "topic": "figure skating",
+      "related": [
+        "one-foot spin",
+        "ice skating"
+      ],
+      "metaphors": [
+        "centering",
+        "control",
+        "balance"
+      ],
+      "brief": "Poo rotates upright on one ice skate over a small arc in the ice, his gold frames unobscured.",
+      "approved": true,
+      "revision": 1,
+      "width": 550,
       "height": 600
     },
     {
@@ -1508,6 +2728,46 @@
       "height": 600
     },
     {
+      "id": "fishmonger-display",
+      "title": "Setting fish on ice",
+      "collection": "Occupations",
+      "topic": "fishmonger",
+      "related": [
+        "seafood",
+        "food storage"
+      ],
+      "metaphors": [
+        "preservation",
+        "presenting well",
+        "cold chain"
+      ],
+      "brief": "Poo arranges one stylized whole fish atop a compact tray of ice crystals, no cutting or gore.",
+      "approved": true,
+      "revision": 1,
+      "width": 583,
+      "height": 600
+    },
+    {
+      "id": "floor-tile-grout",
+      "title": "Laying tile spacers",
+      "collection": "Occupations",
+      "topic": "tiling",
+      "related": [
+        "tile spacers",
+        "flooring"
+      ],
+      "metaphors": [
+        "spacing",
+        "consistency",
+        "setting a pattern"
+      ],
+      "brief": "Poo kneels and sets one small cross-shaped spacer between a few square floor tiles.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 578
+    },
+    {
       "id": "florence-dome",
       "title": "Inspecting Florence’s cathedral dome",
       "collection": "Places",
@@ -1526,6 +2786,26 @@
       "revision": 1,
       "width": 600,
       "height": 400
+    },
+    {
+      "id": "florist-arrange",
+      "title": "Arranging flowers by height",
+      "collection": "Occupations",
+      "topic": "florist",
+      "related": [
+        "floral design",
+        "bouquet"
+      ],
+      "metaphors": [
+        "composition",
+        "finding balance",
+        "layering"
+      ],
+      "brief": "Poo holds a short flower against a vase with a few taller stems, eyes comparing their heights.",
+      "approved": true,
+      "revision": 1,
+      "width": 597,
+      "height": 600
     },
     {
       "id": "flute-breath",
@@ -1566,6 +2846,26 @@
       "revision": 1,
       "width": 600,
       "height": 594
+    },
+    {
+      "id": "forbidden-city-gate",
+      "title": "Looking through a Forbidden City gateway",
+      "collection": "Places",
+      "topic": "Forbidden City",
+      "related": [
+        "Beijing",
+        "Chinese palace architecture"
+      ],
+      "metaphors": [
+        "formal order",
+        "thresholds",
+        "symmetry"
+      ],
+      "brief": "Poo pauses before a small red palace gateway with a sweeping roof and a symmetrical opening.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 599
     },
     {
       "id": "forest-succession",
@@ -1628,6 +2928,26 @@
       "height": 600
     },
     {
+      "id": "frog-life-pond",
+      "title": "Watching tadpoles in a pond",
+      "collection": "Nature",
+      "topic": "tadpoles",
+      "related": [
+        "frog life cycle",
+        "pond ecology"
+      ],
+      "metaphors": [
+        "growth stages",
+        "transition",
+        "waiting"
+      ],
+      "brief": "Poo looks at a small window of pond water showing two tadpoles near a single floating leaf.",
+      "approved": true,
+      "revision": 1,
+      "width": 595,
+      "height": 600
+    },
+    {
       "id": "funk-clavinet",
       "title": "Playing a funky clavinet riff",
       "collection": "Music",
@@ -1648,6 +2968,26 @@
       "height": 561
     },
     {
+      "id": "fushimi-inari-path",
+      "title": "Walking between vermilion gates",
+      "collection": "Places",
+      "topic": "Fushimi Inari",
+      "related": [
+        "Kyoto",
+        "torii gates"
+      ],
+      "metaphors": [
+        "thresholds",
+        "repetition",
+        "moving through stages"
+      ],
+      "brief": "Poo walks along a short upward path between three spaced vermilion gates, with no writing or imitation characters.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 585
+    },
+    {
       "id": "gallery-hanging",
       "title": "Hanging a gallery picture",
       "collection": "Arts & crafts",
@@ -1666,6 +3006,46 @@
       "revision": 1,
       "width": 600,
       "height": 595
+    },
+    {
+      "id": "glacial-striation",
+      "title": "Examining scratches left by glaciers",
+      "collection": "Nature",
+      "topic": "glacial striations",
+      "related": [
+        "glaciers",
+        "bedrock"
+      ],
+      "metaphors": [
+        "traces",
+        "indirect evidence",
+        "slow movement"
+      ],
+      "brief": "Poo kneels near three parallel shallow grooves in a small grey slab, holding a reference sketch.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 573
+    },
+    {
+      "id": "glassblowing-studio",
+      "title": "Shaping a glass vessel",
+      "collection": "Occupations",
+      "topic": "glassblowing",
+      "related": [
+        "studio glass",
+        "glassmaking"
+      ],
+      "metaphors": [
+        "transforming material",
+        "gentle control",
+        "timing"
+      ],
+      "brief": "Poo wears his round glasses beneath a clear face shield and observes a small glass bubble on a studio stand, no procedural details.",
+      "approved": true,
+      "revision": 1,
+      "width": 592,
+      "height": 600
     },
     {
       "id": "golden-gate",
@@ -1729,6 +3109,26 @@
       "height": 391
     },
     {
+      "id": "grand-canyon-layers",
+      "title": "Reading the layers at the Grand Canyon",
+      "collection": "Places",
+      "topic": "Grand Canyon",
+      "related": [
+        "Arizona",
+        "Colorado River"
+      ],
+      "metaphors": [
+        "deep time",
+        "layers",
+        "slow change"
+      ],
+      "brief": "Poo sketches clean distinct red strata from behind an unobtrusive railing, one thin river shape below.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 494
+    },
+    {
       "id": "graph-rise",
       "title": "Plotting a rising trend",
       "collection": "Math",
@@ -1769,6 +3169,26 @@
       "height": 600
     },
     {
+      "id": "great-buddha-nara",
+      "title": "Visiting the Great Buddha in Nara",
+      "collection": "Places",
+      "topic": "Nara Great Buddha",
+      "related": [
+        "Tōdai-ji",
+        "Japan"
+      ],
+      "metaphors": [
+        "scale",
+        "reverence",
+        "quiet observation"
+      ],
+      "brief": "Poo stands at a respectful distance, quietly looking toward a compact clearly seated bronze Buddha statue model.",
+      "approved": true,
+      "revision": 1,
+      "width": 585,
+      "height": 600
+    },
+    {
       "id": "great-wall",
       "title": "Walking the Great Wall",
       "collection": "Places",
@@ -1790,6 +3210,126 @@
       "height": 572
     },
     {
+      "id": "great-zimbabwe",
+      "title": "Studying the walls at Great Zimbabwe",
+      "collection": "Places",
+      "topic": "Great Zimbabwe",
+      "related": [
+        "Zimbabwe",
+        "dry-stone walls"
+      ],
+      "metaphors": [
+        "building without mortar",
+        "legacy",
+        "craftsmanship"
+      ],
+      "brief": "Poo traces the outline of intact curving stone walls beside a small recognizable conical tower.",
+      "approved": true,
+      "revision": 1,
+      "width": 598,
+      "height": 600
+    },
+    {
+      "id": "greenhouse-worker",
+      "title": "Moving a seedling tray",
+      "collection": "Occupations",
+      "topic": "greenhouse",
+      "related": [
+        "seedling trays",
+        "horticulture"
+      ],
+      "metaphors": [
+        "nurturing",
+        "early-stage care",
+        "controlled conditions"
+      ],
+      "brief": "Poo carries a visible low seed tray by both handles beside a simple greenhouse frame section.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 565
+    },
+    {
+      "id": "grocer-produce",
+      "title": "Arranging a produce display",
+      "collection": "Occupations",
+      "topic": "grocer",
+      "related": [
+        "produce",
+        "grocery display"
+      ],
+      "metaphors": [
+        "organization",
+        "visual order",
+        "working with what you have"
+      ],
+      "brief": "Poo places a green pear among two simple organized rows of fruit with no signs or pricing.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 512
+    },
+    {
+      "id": "gymnastics-beam",
+      "title": "Balancing on a gymnastics beam",
+      "collection": "Sports",
+      "topic": "gymnastics",
+      "related": [
+        "balance beam",
+        "balance"
+      ],
+      "metaphors": [
+        "confidence",
+        "stability",
+        "slow control"
+      ],
+      "brief": "Poo walks heel-to-toe on a low practice beam, each hand fully connected and held out sideways.",
+      "approved": true,
+      "revision": 1,
+      "width": 511,
+      "height": 600
+    },
+    {
+      "id": "gymnastics-vault",
+      "title": "Springing toward a vault",
+      "collection": "Sports",
+      "topic": "gymnastics",
+      "related": [
+        "vault",
+        "springboard"
+      ],
+      "metaphors": [
+        "committing to a move",
+        "using momentum",
+        "takeoff"
+      ],
+      "brief": "Poo rises from a small springboard toward a compact padded vault, safely low in the vignette.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 579
+    },
+    {
+      "id": "ha-long-bay",
+      "title": "Watching Ha Long Bay from a boat",
+      "collection": "Places",
+      "topic": "Ha Long Bay",
+      "related": [
+        "Vietnam",
+        "karst landscapes"
+      ],
+      "metaphors": [
+        "slow shaping",
+        "exploration",
+        "seeing through layers"
+      ],
+      "brief": "Poo sits near the front of a small wooden boat looking toward two unmistakable steep limestone islands.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 548
+    },
+    {
       "id": "habit-stacking",
       "title": "Stacking habits",
       "collection": "Habits & learning",
@@ -1808,6 +3348,26 @@
       "revision": 1,
       "width": 600,
       "height": 593
+    },
+    {
+      "id": "hagia-sophia-dome",
+      "title": "Sketching Hagia Sophia's dome",
+      "collection": "Places",
+      "topic": "Hagia Sophia",
+      "related": [
+        "Istanbul",
+        "Byzantine architecture"
+      ],
+      "metaphors": [
+        "cultural layers",
+        "continuity",
+        "meeting of traditions"
+      ],
+      "brief": "Poo draws the grand central dome beside a restrained silhouette with four minarets.",
+      "approved": true,
+      "revision": 1,
+      "width": 591,
+      "height": 600
     },
     {
       "id": "handbell-team",
@@ -1870,6 +3430,46 @@
       "height": 600
     },
     {
+      "id": "hoover-dam-model",
+      "title": "Examining a Hoover Dam silhouette",
+      "collection": "Places",
+      "topic": "Hoover Dam",
+      "related": [
+        "Colorado River",
+        "arch-gravity dam"
+      ],
+      "metaphors": [
+        "holding back",
+        "managing flow",
+        "engineering"
+      ],
+      "brief": "Poo compares one compact curved concrete dam face with a clean blue water surface, no mechanical detail beyond its recognizable outline.",
+      "approved": true,
+      "revision": 1,
+      "width": 571,
+      "height": 600
+    },
+    {
+      "id": "horse-grooming",
+      "title": "Brushing a horse before riding",
+      "collection": "Sports",
+      "topic": "equestrian",
+      "related": [
+        "horse grooming",
+        "stable care"
+      ],
+      "metaphors": [
+        "care",
+        "building trust",
+        "preparation"
+      ],
+      "brief": "Poo brushes a calm pony's shoulder, both near gloves easily seen and attached.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 566
+    },
+    {
       "id": "houseplant-water",
       "title": "Checking a plant before watering",
       "collection": "Everyday skills",
@@ -1890,6 +3490,46 @@
       "height": 582
     },
     {
+      "id": "hummingbird-nectar",
+      "title": "Watching a hummingbird hover",
+      "collection": "Nature",
+      "topic": "hummingbirds",
+      "related": [
+        "nectar",
+        "pollination"
+      ],
+      "metaphors": [
+        "precision",
+        "quick response",
+        "fit for purpose"
+      ],
+      "brief": "Poo quietly looks toward a small hovering hummingbird at a red tubular flower with one clean wing motion accent.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 565
+    },
+    {
+      "id": "hurdle-stride",
+      "title": "Clearing a hurdle",
+      "collection": "Sports",
+      "topic": "hurdles",
+      "related": [
+        "track and field",
+        "stride"
+      ],
+      "metaphors": [
+        "clearing obstacles",
+        "timing",
+        "carrying momentum"
+      ],
+      "brief": "Poo's front leg reaches over one low hurdle, with his rear leg bent and both gloves visible.",
+      "approved": true,
+      "revision": 1,
+      "width": 557,
+      "height": 600
+    },
+    {
       "id": "ice-hockey-save",
       "title": "Saving a hockey shot",
       "collection": "Sports",
@@ -1908,6 +3548,26 @@
       "revision": 1,
       "width": 600,
       "height": 596
+    },
+    {
+      "id": "iguazu-falls",
+      "title": "Watching Iguaçu Falls",
+      "collection": "Places",
+      "topic": "Iguaçu Falls",
+      "related": [
+        "Iguazú Falls",
+        "waterfalls"
+      ],
+      "metaphors": [
+        "scale",
+        "many parts",
+        "flow"
+      ],
+      "brief": "Poo stands behind a small railing in front of several tiered drops pouring into one blue lower band.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 493
     },
     {
       "id": "infinity-horizon",
@@ -1990,6 +3650,86 @@
       "height": 398
     },
     {
+      "id": "interpreter-speech-bubbles",
+      "title": "Interpreting a conversation",
+      "collection": "Occupations",
+      "topic": "interpreting",
+      "related": [
+        "spoken language",
+        "communication"
+      ],
+      "metaphors": [
+        "bridging differences",
+        "making meaning accessible",
+        "listening"
+      ],
+      "brief": "Poo gestures between two friendly people and two small speech bubbles with matching symbols, no words.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 573
+    },
+    {
+      "id": "invasive-plant-id",
+      "title": "Comparing two similar plants",
+      "collection": "Nature",
+      "topic": "invasive plants",
+      "related": [
+        "plant identification",
+        "habitat"
+      ],
+      "metaphors": [
+        "distinguishing lookalikes",
+        "attention to detail",
+        "what belongs"
+      ],
+      "brief": "Poo compares two upright leaf specimens in little pots, taking care not to imply a universal removal rule.",
+      "approved": true,
+      "revision": 1,
+      "width": 583,
+      "height": 600
+    },
+    {
+      "id": "irrigation-drip",
+      "title": "Checking a garden drip line",
+      "collection": "Occupations",
+      "topic": "drip irrigation",
+      "related": [
+        "gardening",
+        "water efficiency"
+      ],
+      "metaphors": [
+        "targeted resources",
+        "conservation",
+        "measured flow"
+      ],
+      "brief": "Poo kneels near a small tube with single droplets falling beside two small plants.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 582
+    },
+    {
+      "id": "journalist-interview",
+      "title": "Recording an interview",
+      "collection": "Occupations",
+      "topic": "journalist",
+      "related": [
+        "interviewing",
+        "reporting"
+      ],
+      "metaphors": [
+        "asking good questions",
+        "listening",
+        "gathering evidence"
+      ],
+      "brief": "Poo holds a small recorder on the table and listens to one friendly person across from him.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 563
+    },
+    {
       "id": "judo-throw",
       "title": "Practicing a judo hip throw",
       "collection": "Sports",
@@ -2004,6 +3744,86 @@
         "using momentum"
       ],
       "brief": "Poo in his signature sweater under an open gi gently pivots a training dummy over his hip on a small mat.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 577
+    },
+    {
+      "id": "jump-rope",
+      "title": "Skipping rope",
+      "collection": "Sports",
+      "topic": "jump rope",
+      "related": [
+        "cardio",
+        "coordination"
+      ],
+      "metaphors": [
+        "rhythm",
+        "repetition",
+        "finding your timing"
+      ],
+      "brief": "Poo clears a single curved rope, with one handle in each glove and an unbroken line.",
+      "approved": true,
+      "revision": 1,
+      "width": 581,
+      "height": 600
+    },
+    {
+      "id": "jumping-jack",
+      "title": "Doing a jumping jack",
+      "collection": "Sports",
+      "topic": "jumping jacks",
+      "related": [
+        "warm-up",
+        "bodyweight exercise"
+      ],
+      "metaphors": [
+        "energy",
+        "repetition",
+        "warming up"
+      ],
+      "brief": "Poo spreads both sneakers and raises attached gloves into a clear star silhouette with small motion accents.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 584
+    },
+    {
+      "id": "kayak-sweep",
+      "title": "Turning a kayak with a sweep",
+      "collection": "Sports",
+      "topic": "kayaking",
+      "related": [
+        "sweep stroke",
+        "paddling"
+      ],
+      "metaphors": [
+        "changing direction",
+        "steering",
+        "using an arc"
+      ],
+      "brief": "Seated Poo sweeps a double-ended paddle in a quarter-circle of water beside his short kayak.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 597
+    },
+    {
+      "id": "kelp-forest",
+      "title": "Looking at a kelp holdfast",
+      "collection": "Nature",
+      "topic": "kelp forests",
+      "related": [
+        "holdfasts",
+        "marine habitats"
+      ],
+      "metaphors": [
+        "anchoring",
+        "flexibility",
+        "support"
+      ],
+      "brief": "Poo observes a compact clear exhibit with one visible branching kelp holdfast and fronds rising above.",
       "approved": true,
       "revision": 1,
       "width": 600,
@@ -2027,6 +3847,146 @@
       "approved": true,
       "revision": 1,
       "width": 565,
+      "height": 600
+    },
+    {
+      "id": "kyoto-garden-rake",
+      "title": "Looking closely at a Japanese rock garden",
+      "collection": "Places",
+      "topic": "Japanese rock gardens",
+      "related": [
+        "Kyoto",
+        "garden design"
+      ],
+      "metaphors": [
+        "stillness",
+        "simplicity",
+        "intentional space"
+      ],
+      "brief": "Poo observes three stones surrounded by clean parallel gravel marks in a small isolated garden vignette.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 591
+    },
+    {
+      "id": "lab-glasswash",
+      "title": "Organizing clean lab glassware",
+      "collection": "Occupations",
+      "topic": "lab technician",
+      "related": [
+        "laboratory glassware",
+        "equipment care"
+      ],
+      "metaphors": [
+        "preparation",
+        "protocol",
+        "keeping tools ready"
+      ],
+      "brief": "Poo places one empty clean beaker upside down in a rack of plainly empty glassware.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 539
+    },
+    {
+      "id": "lake-sample-clarity",
+      "title": "Comparing water clarity",
+      "collection": "Nature",
+      "topic": "water clarity",
+      "related": [
+        "turbidity",
+        "environmental monitoring"
+      ],
+      "metaphors": [
+        "evidence",
+        "visibility",
+        "comparison"
+      ],
+      "brief": "Poo holds two clear sample jars, one visibly cloudier, at the same height over a simple table.",
+      "approved": true,
+      "revision": 1,
+      "width": 577,
+      "height": 600
+    },
+    {
+      "id": "lalibela-church",
+      "title": "Looking down at the Lalibela cross-shaped church",
+      "collection": "Places",
+      "topic": "Lalibela",
+      "related": [
+        "Ethiopia",
+        "rock-hewn churches"
+      ],
+      "metaphors": [
+        "carving from a whole",
+        "subtraction",
+        "ingenuity"
+      ],
+      "brief": "Poo leans over a safe ledge above a tiny simplified rock-cut cross-shaped structure recessed in stone.",
+      "approved": true,
+      "revision": 1,
+      "width": 597,
+      "height": 600
+    },
+    {
+      "id": "landscaper-plan",
+      "title": "Setting the curve of a garden path",
+      "collection": "Occupations",
+      "topic": "landscaping",
+      "related": [
+        "garden paths",
+        "design"
+      ],
+      "metaphors": [
+        "flow",
+        "working with space",
+        "guiding movement"
+      ],
+      "brief": "Poo lays a short curved row of stepping stones around a small flower bed.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 589
+    },
+    {
+      "id": "leaf-veins",
+      "title": "Following veins on a leaf",
+      "collection": "Nature",
+      "topic": "leaves",
+      "related": [
+        "leaf veins",
+        "plants"
+      ],
+      "metaphors": [
+        "networks",
+        "hidden structure",
+        "branching paths"
+      ],
+      "brief": "Poo traces one large leaf vein with his finger while holding the leaf stem in the other attached glove.",
+      "approved": true,
+      "revision": 1,
+      "width": 580,
+      "height": 600
+    },
+    {
+      "id": "leaning-tower-pisa",
+      "title": "Tilting a notebook beside the Leaning Tower",
+      "collection": "Places",
+      "topic": "Leaning Tower of Pisa",
+      "related": [
+        "Pisa",
+        "bell towers"
+      ],
+      "metaphors": [
+        "unexpected balance",
+        "imperfection",
+        "structural stability"
+      ],
+      "brief": "Poo compares a straight ruler with the unmistakably leaning tower's stacked arcade rings.",
+      "approved": true,
+      "revision": 1,
+      "width": 587,
       "height": 600
     },
     {
@@ -2090,6 +4050,86 @@
       "height": 600
     },
     {
+      "id": "lichen-rock",
+      "title": "Looking closely at lichens",
+      "collection": "Nature",
+      "topic": "lichen",
+      "related": [
+        "symbiosis",
+        "rocks"
+      ],
+      "metaphors": [
+        "cooperation",
+        "shared survival",
+        "small worlds"
+      ],
+      "brief": "Poo leans close to a yellow-green patch on a smooth rock, light simple textures only.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 575
+    },
+    {
+      "id": "lichen-tundra",
+      "title": "Noticing low plants in the tundra",
+      "collection": "Nature",
+      "topic": "tundra",
+      "related": [
+        "alpine plants",
+        "adaptations"
+      ],
+      "metaphors": [
+        "staying close to support",
+        "adaptation",
+        "small stature"
+      ],
+      "brief": "Poo crouches to look at one low cushion plant sheltered by a small rock against crisp wind curves.",
+      "approved": true,
+      "revision": 1,
+      "width": 596,
+      "height": 600
+    },
+    {
+      "id": "light-pollution",
+      "title": "Comparing shielded and unshielded lamps",
+      "collection": "Nature",
+      "topic": "light pollution",
+      "related": [
+        "night sky",
+        "outdoor lighting"
+      ],
+      "metaphors": [
+        "limiting spillover",
+        "directing resources",
+        "protecting dark space"
+      ],
+      "brief": "Poo observes two tiny lamp models, one downward narrow light shape and one upward-spilling diagram shape, no ambient glow.",
+      "approved": true,
+      "revision": 1,
+      "width": 591,
+      "height": 600
+    },
+    {
+      "id": "lighting-electrician",
+      "title": "Testing a stage light on a bench",
+      "collection": "Occupations",
+      "topic": "lighting technician",
+      "related": [
+        "bench testing",
+        "stage lights"
+      ],
+      "metaphors": [
+        "isolating a problem",
+        "test before use",
+        "preparation"
+      ],
+      "brief": "Poo inspects a small disconnected stage light housing on a compact bench, with a simple note and no circuitry shown.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 502
+    },
+    {
       "id": "logic-gate-switch",
       "title": "Testing a two-switch circuit",
       "collection": "Computing",
@@ -2108,6 +4148,26 @@
       "revision": 1,
       "width": 600,
       "height": 431
+    },
+    {
+      "id": "long-jump",
+      "title": "Landing a long jump",
+      "collection": "Sports",
+      "topic": "long jump",
+      "related": [
+        "athletics",
+        "sand pit"
+      ],
+      "metaphors": [
+        "commitment",
+        "landing",
+        "making a leap"
+      ],
+      "brief": "Poo lands feet-first into a little sand pit with both hands forward in a stylized plume of sand.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 584
     },
     {
       "id": "loop-pedal",
@@ -2148,6 +4208,46 @@
       "revision": 1,
       "width": 592,
       "height": 600
+    },
+    {
+      "id": "luang-prabang-temple",
+      "title": "Noticing a Luang Prabang roofline",
+      "collection": "Places",
+      "topic": "Luang Prabang",
+      "related": [
+        "Laos",
+        "temple architecture"
+      ],
+      "metaphors": [
+        "quiet observation",
+        "craftsmanship",
+        "distinctive design"
+      ],
+      "brief": "Poo sketches a short golden temple pavilion with layered low-sweeping roofs.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 588
+    },
+    {
+      "id": "luthier-bridge",
+      "title": "Fitting an instrument bridge",
+      "collection": "Occupations",
+      "topic": "luthier",
+      "related": [
+        "instrument repair",
+        "guitar bridge"
+      ],
+      "metaphors": [
+        "fine adjustment",
+        "making contact",
+        "craftsmanship"
+      ],
+      "brief": "Poo compares a tiny wood bridge piece with the corresponding spot on an unmistakable acoustic guitar body.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 523
     },
     {
       "id": "machu-picchu",
@@ -2208,6 +4308,26 @@
       "revision": 1,
       "width": 553,
       "height": 600
+    },
+    {
+      "id": "mangrove-roots",
+      "title": "Watching mangrove roots hold soil",
+      "collection": "Nature",
+      "topic": "mangroves",
+      "related": [
+        "coastal ecology",
+        "root systems"
+      ],
+      "metaphors": [
+        "holding things together",
+        "protecting edges",
+        "buffering"
+      ],
+      "brief": "Poo examines a compact illustrated mangrove bank with stilt roots visible above one water line.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 526
     },
     {
       "id": "meal-knife-dice",
@@ -2391,6 +4511,26 @@
       "height": 600
     },
     {
+      "id": "milford-sound",
+      "title": "Looking up at Mitre Peak",
+      "collection": "Places",
+      "topic": "Milford Sound",
+      "related": [
+        "Piopiotahi",
+        "New Zealand"
+      ],
+      "metaphors": [
+        "scale",
+        "perspective",
+        "remoteness"
+      ],
+      "brief": "Poo in a small low boat gazes toward a steep mitre-shaped peak rising from one calm blue water band.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 573
+    },
+    {
       "id": "mind-map",
       "title": "Connecting ideas in a mind map",
       "collection": "Habits & learning",
@@ -2471,6 +4611,46 @@
       "height": 600
     },
     {
+      "id": "moai-platform",
+      "title": "Looking at the moai on Rapa Nui",
+      "collection": "Places",
+      "topic": "Rapa Nui",
+      "related": [
+        "moai",
+        "Easter Island"
+      ],
+      "metaphors": [
+        "cultural memory",
+        "engineering",
+        "respect for place"
+      ],
+      "brief": "Poo stands respectfully beside two simplified stone moai from a distance, not touching or climbing on them.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 585
+    },
+    {
+      "id": "mont-saint-michel",
+      "title": "Walking toward Mont-Saint-Michel",
+      "collection": "Places",
+      "topic": "Mont-Saint-Michel",
+      "related": [
+        "Normandy",
+        "tidal islands"
+      ],
+      "metaphors": [
+        "timing",
+        "isolation",
+        "crossing over"
+      ],
+      "brief": "Poo walks a narrow approach path toward a tiny silhouette of the piled medieval island topped with the abbey spire.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 598
+    },
+    {
       "id": "moon-phases",
       "title": "Modeling the Moon’s phases",
       "collection": "Science & tech",
@@ -2491,6 +4671,106 @@
       "revision": 1,
       "width": 600,
       "height": 397
+    },
+    {
+      "id": "mount-fuji-lookout",
+      "title": "Sketching Mount Fuji",
+      "collection": "Places",
+      "topic": "Mount Fuji",
+      "related": [
+        "Japan",
+        "volcanoes"
+      ],
+      "metaphors": [
+        "recognizable form",
+        "stillness",
+        "perspective"
+      ],
+      "brief": "Poo kneels with a small sketchbook beside a single unmistakable snow-capped conical Mount Fuji silhouette.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 544
+    },
+    {
+      "id": "mountain-weathering",
+      "title": "Seeing cracks in weathered stone",
+      "collection": "Nature",
+      "topic": "weathering",
+      "related": [
+        "rock cracks",
+        "physical geology"
+      ],
+      "metaphors": [
+        "gradual wear",
+        "small forces over time",
+        "change"
+      ],
+      "brief": "Poo carefully traces a fissure in one rounded stone while observing a tiny separate chip.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 588
+    },
+    {
+      "id": "museum-label",
+      "title": "Curating a small display",
+      "collection": "Occupations",
+      "topic": "museum curator",
+      "related": [
+        "exhibitions",
+        "collection care"
+      ],
+      "metaphors": [
+        "selecting",
+        "context",
+        "making meaning visible"
+      ],
+      "brief": "Poo moves a blank label stand next to a small artifact in an open display case.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 532
+    },
+    {
+      "id": "mushroom-forest",
+      "title": "Noticing mushrooms in a forest",
+      "collection": "Nature",
+      "topic": "mushrooms",
+      "related": [
+        "forest ecology",
+        "fungi"
+      ],
+      "metaphors": [
+        "hidden connections",
+        "renewal",
+        "looking below the surface"
+      ],
+      "brief": "Poo kneels next to a small cluster of mushrooms, looking through a hand lens, never picking or eating them.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 580
+    },
+    {
+      "id": "native-seed-packet",
+      "title": "Sorting native plant seeds",
+      "collection": "Nature",
+      "topic": "native plants",
+      "related": [
+        "restoration",
+        "seeds"
+      ],
+      "metaphors": [
+        "fit for place",
+        "starting small",
+        "deliberate choices"
+      ],
+      "brief": "Poo sorts three distinctly shaped paper-craft seeds into plain folded envelopes, no real labels or instructions.",
+      "approved": true,
+      "revision": 1,
+      "width": 597,
+      "height": 600
     },
     {
       "id": "negotiation-pieces",
@@ -2533,6 +4813,86 @@
       "height": 401
     },
     {
+      "id": "neuschwanstein",
+      "title": "Sketching Neuschwanstein Castle",
+      "collection": "Places",
+      "topic": "Neuschwanstein",
+      "related": [
+        "Bavaria",
+        "castles"
+      ],
+      "metaphors": [
+        "imagination",
+        "idealization",
+        "storytelling"
+      ],
+      "brief": "Poo draws tall pale turrets on a small clipboard while the distinctive hilltop castle rises behind.",
+      "approved": true,
+      "revision": 1,
+      "width": 577,
+      "height": 600
+    },
+    {
+      "id": "niagara-rail",
+      "title": "Feeling the spray at Niagara Falls",
+      "collection": "Places",
+      "topic": "Niagara Falls",
+      "related": [
+        "Canada and United States",
+        "waterfalls"
+      ],
+      "metaphors": [
+        "flow",
+        "shared borders",
+        "natural forces"
+      ],
+      "brief": "Poo holds his glasses steady by the rim while watching a horseshoe-shaped drop represented by a crisp blue-and-white curve.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 578
+    },
+    {
+      "id": "norwegian-fjord",
+      "title": "Looking over a Norwegian fjord",
+      "collection": "Places",
+      "topic": "Norwegian fjords",
+      "related": [
+        "glacial valleys",
+        "Norway"
+      ],
+      "metaphors": [
+        "depth",
+        "perspective",
+        "slow forces"
+      ],
+      "brief": "Poo stands at one simple cliff edge, small water ribbon between two stylized steep mountain sides.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 552
+    },
+    {
+      "id": "octopus-camouflage",
+      "title": "Noticing a hidden octopus",
+      "collection": "Nature",
+      "topic": "octopuses",
+      "related": [
+        "camouflage",
+        "cephalopods"
+      ],
+      "metaphors": [
+        "adaptation",
+        "blending in",
+        "changing expression"
+      ],
+      "brief": "Poo peers past a single rock outline at a small octopus matching its mottled brown color.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 592
+    },
+    {
       "id": "open-source-patch",
       "title": "Contributing an open-source patch",
       "collection": "Computing",
@@ -2550,6 +4910,26 @@
       "approved": true,
       "revision": 1,
       "width": 578,
+      "height": 600
+    },
+    {
+      "id": "orchard-picker",
+      "title": "Picking one ripe apple",
+      "collection": "Occupations",
+      "topic": "orchards",
+      "related": [
+        "apple picking",
+        "harvesting"
+      ],
+      "metaphors": [
+        "timing",
+        "readiness",
+        "choosing carefully"
+      ],
+      "brief": "Poo reaches to lift one ripe apple from a low branch, basket securely on the ground.",
+      "approved": true,
+      "revision": 1,
+      "width": 577,
       "height": 600
     },
     {
@@ -2573,6 +4953,26 @@
       "height": 467
     },
     {
+      "id": "orienteering-control",
+      "title": "Finding an orienteering checkpoint",
+      "collection": "Sports",
+      "topic": "orienteering",
+      "related": [
+        "navigation",
+        "map and compass"
+      ],
+      "metaphors": [
+        "following clues",
+        "confirming progress",
+        "finding your bearings"
+      ],
+      "brief": "Poo arrives at a small orange-and-white marker with a folded map at hip height.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 589
+    },
+    {
       "id": "origami-crane",
       "title": "Folding a paper crane",
       "collection": "Arts & crafts",
@@ -2591,6 +4991,46 @@
       "revision": 1,
       "width": 581,
       "height": 600
+    },
+    {
+      "id": "otter-stone",
+      "title": "Observing an otter use a stone",
+      "collection": "Nature",
+      "topic": "sea otters",
+      "related": [
+        "tool use",
+        "marine mammals"
+      ],
+      "metaphors": [
+        "resourcefulness",
+        "learning a technique",
+        "using available tools"
+      ],
+      "brief": "Poo watches a sea otter on its back holding a small shell and stone, as two isolated vignettes connected by gaze.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 571
+    },
+    {
+      "id": "owl-pellet-model",
+      "title": "Sorting bones from an owl pellet model",
+      "collection": "Nature",
+      "topic": "owls",
+      "related": [
+        "owl pellets",
+        "food webs"
+      ],
+      "metaphors": [
+        "piecing together evidence",
+        "detective work",
+        "indirect clues"
+      ],
+      "brief": "Poo examines a small tray of simple model bones and a brown pellet model, using a magnifier and no gross details.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 576
     },
     {
       "id": "packing-box",
@@ -2653,6 +5093,26 @@
       "height": 600
     },
     {
+      "id": "painter-edge",
+      "title": "Cutting in a paint edge",
+      "collection": "Occupations",
+      "topic": "house painting",
+      "related": [
+        "brushwork",
+        "edge painting"
+      ],
+      "metaphors": [
+        "careful boundaries",
+        "precision",
+        "clean transitions"
+      ],
+      "brief": "Poo uses a small angled brush on a straight edge between two paint colors, no loose drop or detached glove.",
+      "approved": true,
+      "revision": 1,
+      "width": 591,
+      "height": 600
+    },
+    {
       "id": "paper-airplane",
       "title": "Testing a paper airplane",
       "collection": "Science & tech",
@@ -2673,6 +5133,26 @@
       "height": 553
     },
     {
+      "id": "parthenon-columns",
+      "title": "Looking up at the Parthenon",
+      "collection": "Places",
+      "topic": "Parthenon",
+      "related": [
+        "Athens",
+        "ancient Greece"
+      ],
+      "metaphors": [
+        "enduring ideas",
+        "foundations",
+        "looking back"
+      ],
+      "brief": "Poo studies a row of Doric columns beside the well-known ruined pediment, holding a tiny sketch.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 571
+    },
+    {
       "id": "password-manager",
       "title": "Putting keys in one lockbox",
       "collection": "Everyday skills",
@@ -2691,6 +5171,26 @@
       "revision": 1,
       "width": 600,
       "height": 581
+    },
+    {
+      "id": "pastry-lamination",
+      "title": "Folding pastry dough",
+      "collection": "Occupations",
+      "topic": "laminated dough",
+      "related": [
+        "pastry",
+        "rolling pin"
+      ],
+      "metaphors": [
+        "layering",
+        "patient repetition",
+        "building structure"
+      ],
+      "brief": "Poo folds a single pale dough rectangle before rolling, cut edge showing several clear layers.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 589
     },
     {
       "id": "pendulum-swing",
@@ -2873,6 +5373,46 @@
       "height": 520
     },
     {
+      "id": "physio-band-demo",
+      "title": "Demonstrating a gentle rehab band",
+      "collection": "Occupations",
+      "topic": "physical therapy",
+      "related": [
+        "rehabilitation",
+        "resistance bands"
+      ],
+      "metaphors": [
+        "rebuilding gradually",
+        "encouragement",
+        "support"
+      ],
+      "brief": "Poo shows a friendly seated person a loose gold exercise band held in two gloves, no medical outcomes claimed.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 594
+    },
+    {
+      "id": "pickleball-dink",
+      "title": "Practicing a soft pickleball dink",
+      "collection": "Sports",
+      "topic": "pickleball",
+      "related": [
+        "dink",
+        "paddle sports"
+      ],
+      "metaphors": [
+        "soft touch",
+        "restraint",
+        "control"
+      ],
+      "brief": "Poo gently lifts a perforated yellow ball with a flat solid paddle over a short low net.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 403
+    },
+    {
       "id": "plumber-trap",
       "title": "Inspecting a sink trap",
       "collection": "Occupations",
@@ -2893,6 +5433,46 @@
       "height": 600
     },
     {
+      "id": "pollinator-garden",
+      "title": "Watching a bee pollinate a flower",
+      "collection": "Nature",
+      "topic": "pollination",
+      "related": [
+        "bees",
+        "flowers"
+      ],
+      "metaphors": [
+        "mutual benefit",
+        "connection",
+        "small contributions"
+      ],
+      "brief": "Poo crouches with hands visibly resting on his knees while one bee visits a large flower, no hive equipment.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 540
+    },
+    {
+      "id": "post-sort",
+      "title": "Sorting letters at a post office",
+      "collection": "Occupations",
+      "topic": "postal work",
+      "related": [
+        "mail sorting",
+        "letters"
+      ],
+      "metaphors": [
+        "routing",
+        "sorting by destination",
+        "operations"
+      ],
+      "brief": "Poo slides one blank envelope into a small grid of cubbies with three color tokens.",
+      "approved": true,
+      "revision": 1,
+      "width": 591,
+      "height": 600
+    },
+    {
       "id": "pottery-wheel",
       "title": "Centering clay",
       "collection": "Arts & crafts",
@@ -2910,6 +5490,26 @@
       "approved": true,
       "revision": 1,
       "width": 529,
+      "height": 600
+    },
+    {
+      "id": "prairie-grasses",
+      "title": "Comparing prairie grass roots",
+      "collection": "Nature",
+      "topic": "prairies",
+      "related": [
+        "native grasses",
+        "roots"
+      ],
+      "metaphors": [
+        "depth",
+        "anchoring",
+        "unseen effort"
+      ],
+      "brief": "Poo studies contrasting root lengths in two tiny glass-cutaway pots, each with a distinct grass tuft.",
+      "approved": true,
+      "revision": 1,
+      "width": 582,
       "height": 600
     },
     {
@@ -2991,6 +5591,26 @@
       "revision": 1,
       "width": 600,
       "height": 563
+    },
+    {
+      "id": "projectionist-check",
+      "title": "Checking a microfilm reader",
+      "collection": "Occupations",
+      "topic": "archive technician",
+      "related": [
+        "microfilm",
+        "research tools"
+      ],
+      "metaphors": [
+        "accessing records",
+        "preserving information",
+        "digging deeper"
+      ],
+      "brief": "Poo bends to follow a strip curling into a small illuminated Reader display with a simple icon.",
+      "approved": true,
+      "revision": 1,
+      "width": 582,
+      "height": 600
     },
     {
       "id": "pulley-bucket",
@@ -3077,6 +5697,26 @@
       "height": 399
     },
     {
+      "id": "rain-gauge",
+      "title": "Checking a rain gauge",
+      "collection": "Nature",
+      "topic": "rain gauges",
+      "related": [
+        "rainfall",
+        "weather observation"
+      ],
+      "metaphors": [
+        "measuring change",
+        "checking data",
+        "small increments"
+      ],
+      "brief": "Poo bends to eye level to observe a small rain gauge in a compact grassy stand, no legible numbers.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 534
+    },
+    {
       "id": "raised-garden-bed",
       "title": "Planting a raised garden bed",
       "collection": "Nature",
@@ -3157,6 +5797,26 @@
       "height": 600
     },
     {
+      "id": "relay-baton",
+      "title": "Passing a relay baton",
+      "collection": "Sports",
+      "topic": "relay running",
+      "related": [
+        "baton pass",
+        "track"
+      ],
+      "metaphors": [
+        "handoff",
+        "trust",
+        "shared momentum"
+      ],
+      "brief": "Poo reaches behind to receive a short baton from a friendly runner, both moving in the same direction.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 297
+    },
+    {
       "id": "repair-mug",
       "title": "Mending a cracked mug",
       "collection": "Everyday skills",
@@ -3175,6 +5835,66 @@
       "revision": 1,
       "width": 550,
       "height": 600
+    },
+    {
+      "id": "resistance-band",
+      "title": "Stretching a resistance band",
+      "collection": "Sports",
+      "topic": "resistance bands",
+      "related": [
+        "strength training",
+        "fitness"
+      ],
+      "metaphors": [
+        "tension",
+        "progressive effort",
+        "stability"
+      ],
+      "brief": "Poo gently pulls both ends of one continuous loop band apart at chest height, nowhere near his face.",
+      "approved": true,
+      "revision": 1,
+      "width": 579,
+      "height": 600
+    },
+    {
+      "id": "restaurant-plate",
+      "title": "Plating a small dish",
+      "collection": "Occupations",
+      "topic": "chef",
+      "related": [
+        "plating",
+        "food presentation"
+      ],
+      "metaphors": [
+        "presentation",
+        "balance",
+        "finishing touches"
+      ],
+      "brief": "Poo uses short tongs to place a small garnish next to two simple food elements on one plate.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 578
+    },
+    {
+      "id": "restoration-stream",
+      "title": "Studying a stream restoration model",
+      "collection": "Nature",
+      "topic": "stream restoration",
+      "related": [
+        "meanders",
+        "river habitats"
+      ],
+      "metaphors": [
+        "working with nature",
+        "restoring flow",
+        "giving space"
+      ],
+      "brief": "Poo studies a tabletop river bend with a few plants along one blue meander and a distinct clear bank.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 562
     },
     {
       "id": "retrieval-practice",
@@ -3237,6 +5957,46 @@
       "height": 600
     },
     {
+      "id": "roller-skate-stop",
+      "title": "Practicing a roller-skate stop",
+      "collection": "Sports",
+      "topic": "roller skating",
+      "related": [
+        "braking",
+        "balance"
+      ],
+      "metaphors": [
+        "slowing down",
+        "self-control",
+        "stopping deliberately"
+      ],
+      "brief": "Poo crouches with one skate angled across his line of travel, bent knees and arms open.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 562
+    },
+    {
+      "id": "root-cross-section",
+      "title": "Looking at roots in a soil window",
+      "collection": "Nature",
+      "topic": "roots",
+      "related": [
+        "plant anatomy",
+        "soil"
+      ],
+      "metaphors": [
+        "foundations",
+        "hidden support",
+        "growth beneath the surface"
+      ],
+      "brief": "Poo kneels by a compact clear soil container to watch thin roots reaching down from a tiny plant.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 592
+    },
+    {
       "id": "rowing-stroke",
       "title": "Rowing in sync",
       "collection": "Sports",
@@ -3277,6 +6037,146 @@
       "height": 399
     },
     {
+      "id": "running-start",
+      "title": "Starting a sprint",
+      "collection": "Sports",
+      "topic": "track sprint",
+      "related": [
+        "starting blocks",
+        "running"
+      ],
+      "metaphors": [
+        "quick start",
+        "preparation",
+        "commitment"
+      ],
+      "brief": "Poo springs forward out of two starting blocks with one foot still pushing, only two lane marks.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 591
+    },
+    {
+      "id": "safety-inspector",
+      "title": "Checking a workshop guard",
+      "collection": "Occupations",
+      "topic": "safety inspection",
+      "related": [
+        "workshop safety",
+        "machine guards"
+      ],
+      "metaphors": [
+        "prevention",
+        "checking assumptions",
+        "protecting others"
+      ],
+      "brief": "Poo inspects a plainly unplugged mini machine behind a clear shield with a simple checklist.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 594
+    },
+    {
+      "id": "sagrada-familia-spires",
+      "title": "Counting the Sagrada Família spires",
+      "collection": "Places",
+      "topic": "Sagrada Família",
+      "related": [
+        "Barcelona",
+        "Gaudí"
+      ],
+      "metaphors": [
+        "long projects",
+        "patience",
+        "organic design"
+      ],
+      "brief": "Poo tilts his head toward a compact group of intricate tapering spires, holding a simple notebook.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 579
+    },
+    {
+      "id": "sailboat-trim",
+      "title": "Trimming a sailboat sail",
+      "collection": "Sports",
+      "topic": "sailing",
+      "related": [
+        "sail trim",
+        "wind"
+      ],
+      "metaphors": [
+        "working with conditions",
+        "adjusting tension",
+        "catching an opportunity"
+      ],
+      "brief": "Poo sits on the rail of a small sailboat, drawing a short line to adjust one clean sail.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 563
+    },
+    {
+      "id": "salamander-under-log",
+      "title": "Spotting a salamander near a log",
+      "collection": "Nature",
+      "topic": "salamanders",
+      "related": [
+        "amphibians",
+        "woodland habitats"
+      ],
+      "metaphors": [
+        "looking in overlooked places",
+        "small habitats",
+        "careful observation"
+      ],
+      "brief": "Poo lies beside a damp log and looks toward a little spotted salamander without touching it.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 516
+    },
+    {
+      "id": "salmon-migration",
+      "title": "Seeing a salmon leap upstream",
+      "collection": "Nature",
+      "topic": "salmon migration",
+      "related": [
+        "freshwater fish",
+        "life cycles"
+      ],
+      "metaphors": [
+        "returning",
+        "upstream effort",
+        "persistence"
+      ],
+      "brief": "Poo watches one salmon arc above a small rushing ledge, standing safely beside, not in the water.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 600
+    },
+    {
+      "id": "samara-spin",
+      "title": "Watching a maple seed spin",
+      "collection": "Nature",
+      "topic": "maple samaras",
+      "related": [
+        "seed dispersal",
+        "plants"
+      ],
+      "metaphors": [
+        "movement by design",
+        "origins",
+        "carried by wind"
+      ],
+      "brief": "Poo cups a glove under a winged maple seed shown with a tight circular motion accent.",
+      "approved": true,
+      "revision": 1,
+      "width": 599,
+      "height": 600
+    },
+    {
       "id": "sampling-a-record",
       "title": "Sampling from a vinyl record",
       "collection": "Music",
@@ -3295,6 +6195,26 @@
       "revision": 1,
       "width": 600,
       "height": 593
+    },
+    {
+      "id": "sand-dune-wind",
+      "title": "Looking at ripples on a dune",
+      "collection": "Nature",
+      "topic": "sand dunes",
+      "related": [
+        "wind erosion",
+        "desert ecology"
+      ],
+      "metaphors": [
+        "slow shaping",
+        "accumulation",
+        "seeing traces"
+      ],
+      "brief": "Poo follows one clean row of tactile sand ripples with a finger, beside a compact rounded dune shape.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 547
     },
     {
       "id": "sax-solo",
@@ -3355,6 +6275,66 @@
       "revision": 1,
       "width": 600,
       "height": 595
+    },
+    {
+      "id": "sea-turtle-hatchlings",
+      "title": "Watching turtle hatchlings head to water",
+      "collection": "Nature",
+      "topic": "sea turtles",
+      "related": [
+        "hatchlings",
+        "marine conservation"
+      ],
+      "metaphors": [
+        "new beginnings",
+        "instinct",
+        "making a journey"
+      ],
+      "brief": "Poo crouches a clear distance away as two tiny turtle silhouettes head toward a short blue water line, no touching.",
+      "approved": true,
+      "revision": 1,
+      "width": 591,
+      "height": 600
+    },
+    {
+      "id": "seed-dispersal",
+      "title": "Watching a dandelion seed drift",
+      "collection": "Nature",
+      "topic": "seed dispersal",
+      "related": [
+        "dandelions",
+        "wind dispersal"
+      ],
+      "metaphors": [
+        "letting go",
+        "spreading ideas",
+        "travel"
+      ],
+      "brief": "Poo gently watches one clearly separate seed drifting away from a small round head.",
+      "approved": true,
+      "revision": 1,
+      "width": 597,
+      "height": 600
+    },
+    {
+      "id": "seoul-palace",
+      "title": "Sketching a Seoul palace roof",
+      "collection": "Places",
+      "topic": "Gyeongbokgung",
+      "related": [
+        "Seoul",
+        "Korean architecture"
+      ],
+      "metaphors": [
+        "layering",
+        "craftsmanship",
+        "preservation"
+      ],
+      "brief": "Poo draws a gently sweeping green-and-red palace pavilion roof from below; modest isolated building, no text.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 576
     },
     {
       "id": "sew-button",
@@ -3437,6 +6417,66 @@
       "height": 590
     },
     {
+      "id": "shwedagon-pagoda",
+      "title": "Looking up at Shwedagon Pagoda",
+      "collection": "Places",
+      "topic": "Shwedagon Pagoda",
+      "related": [
+        "Yangon",
+        "Myanmar"
+      ],
+      "metaphors": [
+        "devotion",
+        "landmarks",
+        "visibility"
+      ],
+      "brief": "Poo observes a tall gold bell-shaped stupa amid two very small supplementary spires, no background crowd.",
+      "approved": true,
+      "revision": 1,
+      "width": 585,
+      "height": 600
+    },
+    {
+      "id": "sigiriya-rock",
+      "title": "Looking up at Sigiriya",
+      "collection": "Places",
+      "topic": "Sigiriya",
+      "related": [
+        "Sri Lanka",
+        "rock fortress"
+      ],
+      "metaphors": [
+        "strategic location",
+        "ascent",
+        "building on a landscape"
+      ],
+      "brief": "Poo holds a trail map below the recognizable steep-sided Lion Rock rising above a few simple tree shapes.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 591
+    },
+    {
+      "id": "sign-painter-shape",
+      "title": "Painting a shop sign icon",
+      "collection": "Occupations",
+      "topic": "sign painting",
+      "related": [
+        "letterless signage",
+        "brush control"
+      ],
+      "metaphors": [
+        "visual communication",
+        "steady hand",
+        "practical art"
+      ],
+      "brief": "Poo paints one bold plain leaf icon on a little hand-painted signboard, no lettering.",
+      "approved": true,
+      "revision": 1,
+      "width": 565,
+      "height": 600
+    },
+    {
       "id": "simple-clean",
       "title": "Wiping a counter",
       "collection": "Everyday skills",
@@ -3477,6 +6517,26 @@
       "height": 600
     },
     {
+      "id": "skateboard-ollie",
+      "title": "Popping a skateboard ollie",
+      "collection": "Sports",
+      "topic": "skateboarding",
+      "related": [
+        "ollie",
+        "board sports"
+      ],
+      "metaphors": [
+        "commitment",
+        "takeoff",
+        "coordination"
+      ],
+      "brief": "Poo flexes his knees above an airborne board, front foot near the nose, with one curb beneath.",
+      "approved": true,
+      "revision": 1,
+      "width": 564,
+      "height": 600
+    },
+    {
       "id": "ski-slalom",
       "title": "Cutting through slalom gates",
       "collection": "Sports",
@@ -3495,6 +6555,66 @@
       "revision": 1,
       "width": 600,
       "height": 576
+    },
+    {
+      "id": "snail-trail",
+      "title": "Following a snail trail",
+      "collection": "Nature",
+      "topic": "snails",
+      "related": [
+        "gastropods",
+        "animal movement"
+      ],
+      "metaphors": [
+        "slow progress",
+        "leaving a trace",
+        "patience"
+      ],
+      "brief": "Poo kneels and watches a tiny snail at the head of one silver curve.",
+      "approved": true,
+      "revision": 1,
+      "width": 577,
+      "height": 600
+    },
+    {
+      "id": "snowboard-carve",
+      "title": "Carving a snowboard turn",
+      "collection": "Sports",
+      "topic": "snowboarding",
+      "related": [
+        "carving",
+        "edge control"
+      ],
+      "metaphors": [
+        "leaning in",
+        "finding a line",
+        "changing direction"
+      ],
+      "brief": "Poo lowers through a single turn with one snowboard and a small streak of snow.",
+      "approved": true,
+      "revision": 1,
+      "width": 521,
+      "height": 600
+    },
+    {
+      "id": "snowpack-layers",
+      "title": "Comparing snowpack layers",
+      "collection": "Nature",
+      "topic": "snowpack",
+      "related": [
+        "snow layers",
+        "winter ecology"
+      ],
+      "metaphors": [
+        "layers",
+        "stored resources",
+        "observing changes"
+      ],
+      "brief": "Poo points at a neat small cutaway of snow strata in a compact boxed exhibit, no hazard procedures.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 589
     },
     {
       "id": "soccer-curve",
@@ -3517,6 +6637,86 @@
       "revision": 1,
       "width": 600,
       "height": 578
+    },
+    {
+      "id": "soccer-first-touch",
+      "title": "Cushioning a soccer pass",
+      "collection": "Sports",
+      "topic": "soccer",
+      "related": [
+        "first touch",
+        "ball control"
+      ],
+      "metaphors": [
+        "softening impact",
+        "receiving well",
+        "readiness"
+      ],
+      "brief": "Poo gently receives a single rolling ball with the inside of one foot, arms relaxed and body angled.",
+      "approved": true,
+      "revision": 1,
+      "width": 594,
+      "height": 600
+    },
+    {
+      "id": "soccer-goalkeeper",
+      "title": "Saving a low soccer shot",
+      "collection": "Sports",
+      "topic": "soccer",
+      "related": [
+        "goalkeeping",
+        "low save"
+      ],
+      "metaphors": [
+        "quick reaction",
+        "attention",
+        "protecting the goal"
+      ],
+      "brief": "Poo dives sideways with two gloves reaching for one soccer ball in front of a cropped net.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 316
+    },
+    {
+      "id": "softball-underhand",
+      "title": "Pitching a softball underhand",
+      "collection": "Sports",
+      "topic": "softball",
+      "related": [
+        "underhand pitching",
+        "windmill pitch"
+      ],
+      "metaphors": [
+        "follow-through",
+        "using a full motion",
+        "rhythm"
+      ],
+      "brief": "Poo strides forward with one hand sweeping from below, releasing a yellow softball.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 450
+    },
+    {
+      "id": "soil-profile",
+      "title": "Exploring soil layers",
+      "collection": "Nature",
+      "topic": "soil horizons",
+      "related": [
+        "soil formation",
+        "earth science"
+      ],
+      "metaphors": [
+        "layers",
+        "looking below",
+        "different roles"
+      ],
+      "brief": "Poo points at one horizontal layer of a short soil model with roots at the top and stones below.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 598
     },
     {
       "id": "solar-eclipse",
@@ -3681,6 +6881,66 @@
       "height": 556
     },
     {
+      "id": "speed-skating-turn",
+      "title": "Leaning into a skating turn",
+      "collection": "Sports",
+      "topic": "speed skating",
+      "related": [
+        "cornering",
+        "ice sports"
+      ],
+      "metaphors": [
+        "commitment",
+        "momentum",
+        "pacing"
+      ],
+      "brief": "Poo crosses one skate ahead of the other through a low turn, one hand tucked by his side.",
+      "approved": true,
+      "revision": 1,
+      "width": 561,
+      "height": 600
+    },
+    {
+      "id": "sphinx-profile",
+      "title": "Sketching the Great Sphinx",
+      "collection": "Places",
+      "topic": "Great Sphinx of Giza",
+      "related": [
+        "Egypt",
+        "ancient monuments"
+      ],
+      "metaphors": [
+        "enigmas",
+        "iconic shapes",
+        "observation"
+      ],
+      "brief": "Poo sketches the profiles of the famous reclining lion body and human head, no copying an earlier pyramid composition.",
+      "approved": true,
+      "revision": 1,
+      "width": 550,
+      "height": 600
+    },
+    {
+      "id": "spiderweb-dew",
+      "title": "Spotting dew on a web",
+      "collection": "Nature",
+      "topic": "spider webs",
+      "related": [
+        "dew",
+        "arachnids"
+      ],
+      "metaphors": [
+        "delicate structure",
+        "observing details",
+        "unexpected beauty"
+      ],
+      "brief": "Poo leans toward a small geometric web with a few clearly visible dew beads, no large silhouette background.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 518
+    },
+    {
       "id": "spring-energy",
       "title": "Compressing a spring",
       "collection": "Physics",
@@ -3699,6 +6959,26 @@
       "revision": 1,
       "width": 587,
       "height": 600
+    },
+    {
+      "id": "squash-rally",
+      "title": "Hitting off the front wall",
+      "collection": "Sports",
+      "topic": "squash",
+      "related": [
+        "racket sports",
+        "wall rally"
+      ],
+      "metaphors": [
+        "rebounding",
+        "working with constraints",
+        "anticipation"
+      ],
+      "brief": "Poo swings toward one small wall segment, a dark ball shown at its bounce point.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 580
     },
     {
       "id": "stack-plates",
@@ -3721,6 +7001,26 @@
       "height": 600
     },
     {
+      "id": "stage-carpenter",
+      "title": "Fitting a stage flat",
+      "collection": "Occupations",
+      "topic": "stage carpentry",
+      "related": [
+        "theater sets",
+        "set construction"
+      ],
+      "metaphors": [
+        "making a scene",
+        "supporting others",
+        "behind the scenes"
+      ],
+      "brief": "Poo secures a short support prop to a stylized freestanding set flat, no elaborate scaffolding.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 546
+    },
+    {
       "id": "stage-management",
       "title": "Giving a backstage cue",
       "collection": "Entertainment",
@@ -3738,6 +7038,26 @@
       "approved": true,
       "revision": 1,
       "width": 586,
+      "height": 600
+    },
+    {
+      "id": "stand-up-paddleboard",
+      "title": "Paddling a stand-up board",
+      "collection": "Sports",
+      "topic": "stand-up paddleboarding",
+      "related": [
+        "paddleboarding",
+        "water sports"
+      ],
+      "metaphors": [
+        "steady direction",
+        "stability",
+        "staying centered"
+      ],
+      "brief": "Poo stands centered on a broad board and draws one single-bladed paddle through a small line of water.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
       "height": 600
     },
     {
@@ -3779,6 +7099,26 @@
       "revision": 1,
       "width": 600,
       "height": 591
+    },
+    {
+      "id": "stonehenge-lintel",
+      "title": "Examining a Stonehenge trilithon",
+      "collection": "Places",
+      "topic": "Stonehenge",
+      "related": [
+        "Wiltshire",
+        "prehistoric monuments"
+      ],
+      "metaphors": [
+        "ancient ingenuity",
+        "lasting effort",
+        "unanswered questions"
+      ],
+      "brief": "Poo measures a simple arrangement of two upright stones with a single horizontal lintel and a few distant standing stones.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 574
     },
     {
       "id": "stop-motion",
@@ -3823,6 +7163,26 @@
       "height": 430
     },
     {
+      "id": "strength-squat",
+      "title": "Practicing a bodyweight squat",
+      "collection": "Sports",
+      "topic": "squats",
+      "related": [
+        "bodyweight exercise",
+        "movement"
+      ],
+      "metaphors": [
+        "stability",
+        "building strength",
+        "controlled descent"
+      ],
+      "brief": "Poo sits into a balanced bodyweight squat with both arms extended, feet flat and no weights.",
+      "approved": true,
+      "revision": 1,
+      "width": 582,
+      "height": 600
+    },
+    {
       "id": "study-break",
       "title": "Taking a study break",
       "collection": "Habits & learning",
@@ -3863,6 +7223,66 @@
       "height": 545
     },
     {
+      "id": "surf-paddle-takeoff",
+      "title": "Standing up on a surfboard",
+      "collection": "Sports",
+      "topic": "surfing",
+      "related": [
+        "pop-up",
+        "waves"
+      ],
+      "metaphors": [
+        "rising to an opportunity",
+        "timing",
+        "finding balance"
+      ],
+      "brief": "Poo rises from a crouch on one surfboard at the edge of a simple curling wave.",
+      "approved": true,
+      "revision": 1,
+      "width": 587,
+      "height": 600
+    },
+    {
+      "id": "surveyor-level",
+      "title": "Leveling a survey tripod",
+      "collection": "Occupations",
+      "topic": "surveying",
+      "related": [
+        "tripod",
+        "land measurement"
+      ],
+      "metaphors": [
+        "establishing a baseline",
+        "precision",
+        "checking alignment"
+      ],
+      "brief": "Poo turns one tripod dial on a small optical survey instrument, the other glove steadying an attached handle.",
+      "approved": true,
+      "revision": 1,
+      "width": 567,
+      "height": 600
+    },
+    {
+      "id": "swim-breaststroke",
+      "title": "Gliding after a breaststroke kick",
+      "collection": "Sports",
+      "topic": "breaststroke",
+      "related": [
+        "swimming",
+        "glide"
+      ],
+      "metaphors": [
+        "saving effort",
+        "rhythm",
+        "coasting"
+      ],
+      "brief": "Poo reaches both hands forward in a visible underwater glide, small bubble trail and clear glasses.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 454
+    },
+    {
       "id": "swim-flip-turn",
       "title": "Practicing a flip turn",
       "collection": "Sports",
@@ -3882,6 +7302,26 @@
       "revision": 1,
       "width": 577,
       "height": 600
+    },
+    {
+      "id": "swim-freestyle",
+      "title": "Taking a side breath in freestyle",
+      "collection": "Sports",
+      "topic": "freestyle swimming",
+      "related": [
+        "front crawl",
+        "breathing"
+      ],
+      "metaphors": [
+        "timed breathing",
+        "coordination",
+        "sustained effort"
+      ],
+      "brief": "Poo turns his unobscured face sideways above one bright water line while one arm recovers from the stroke.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 503
     },
     {
       "id": "sydney-opera",
@@ -3941,6 +7381,86 @@
       "approved": true,
       "revision": 1,
       "width": 584,
+      "height": 600
+    },
+    {
+      "id": "table-mountain",
+      "title": "Looking toward Table Mountain",
+      "collection": "Places",
+      "topic": "Table Mountain",
+      "related": [
+        "Cape Town",
+        "South Africa"
+      ],
+      "metaphors": [
+        "broad perspective",
+        "steadiness",
+        "recognition"
+      ],
+      "brief": "Poo points with one attached glove toward the unmistakable flat-topped mountain silhouette.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 584
+    },
+    {
+      "id": "table-tennis-backspin",
+      "title": "Returning a table tennis ball",
+      "collection": "Sports",
+      "topic": "table tennis",
+      "related": [
+        "ping pong",
+        "backspin"
+      ],
+      "metaphors": [
+        "small adjustments",
+        "reaction",
+        "finesse"
+      ],
+      "brief": "Poo leans over one side of a cropped table, the red paddle under one tiny airborne ball.",
+      "approved": true,
+      "revision": 1,
+      "width": 561,
+      "height": 600
+    },
+    {
+      "id": "taekwondo-balance",
+      "title": "Practicing a controlled kick on a pad",
+      "collection": "Sports",
+      "topic": "taekwondo",
+      "related": [
+        "kicking pads",
+        "balance"
+      ],
+      "metaphors": [
+        "control",
+        "intentional movement",
+        "discipline"
+      ],
+      "brief": "Poo makes a controlled side kick to a standing padded target, gloves up, no opponent.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 598
+    },
+    {
+      "id": "tai-chi-flow",
+      "title": "Moving through a tai chi form",
+      "collection": "Sports",
+      "topic": "tai chi",
+      "related": [
+        "slow movement",
+        "movement practice"
+      ],
+      "metaphors": [
+        "moving deliberately",
+        "calm control",
+        "flow"
+      ],
+      "brief": "Poo shifts his weight from one leg to the other with open gently curved hands in front of his chest.",
+      "approved": true,
+      "revision": 1,
+      "width": 554,
       "height": 600
     },
     {
@@ -4024,6 +7544,26 @@
       "height": 370
     },
     {
+      "id": "temple-karnak",
+      "title": "Looking along the columns at Karnak",
+      "collection": "Places",
+      "topic": "Karnak",
+      "related": [
+        "Luxor",
+        "ancient Egypt"
+      ],
+      "metaphors": [
+        "repetition",
+        "scale",
+        "endurance"
+      ],
+      "brief": "Poo holds a book beside three compact papyrus-shaped columns and a tiny lintel, no fake writing.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 599
+    },
+    {
       "id": "tennis-serve",
       "title": "Serving a tennis ball",
       "collection": "Sports",
@@ -4043,6 +7583,46 @@
       "revision": 1,
       "width": 581,
       "height": 600
+    },
+    {
+      "id": "teotihuacan-avenue",
+      "title": "Walking the Avenue of the Dead",
+      "collection": "Places",
+      "topic": "Teotihuacan",
+      "related": [
+        "Mexico",
+        "ancient urban planning"
+      ],
+      "metaphors": [
+        "scale",
+        "urban organization",
+        "walking through history"
+      ],
+      "brief": "Poo follows a small straight avenue toward a flat-topped pyramid, looking along the clear axis.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 568
+    },
+    {
+      "id": "terracotta-warriors",
+      "title": "Examining a terracotta warrior",
+      "collection": "Places",
+      "topic": "Terracotta Army",
+      "related": [
+        "Xi'an",
+        "Qin dynasty"
+      ],
+      "metaphors": [
+        "preservation",
+        "evidence",
+        "craft at scale"
+      ],
+      "brief": "Poo studies one standing mud-brown armored statue with a notebook; no depiction of active combat.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 588
     },
     {
       "id": "theater-spotlight",
@@ -4083,6 +7663,26 @@
       "revision": 1,
       "width": 600,
       "height": 398
+    },
+    {
+      "id": "tikal-temple",
+      "title": "Looking up at a Tikal temple",
+      "collection": "Places",
+      "topic": "Tikal",
+      "related": [
+        "Guatemala",
+        "Maya city"
+      ],
+      "metaphors": [
+        "discovery",
+        "layers of history",
+        "seeing above the canopy"
+      ],
+      "brief": "Poo stands with a field notebook beside one steep tall roof-comb pyramid framed by two small tree shapes.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 574
     },
     {
       "id": "time-estimation",
@@ -4163,6 +7763,106 @@
       "revision": 1,
       "width": 600,
       "height": 402
+    },
+    {
+      "id": "tower-bridge-lift",
+      "title": "Watching Tower Bridge open",
+      "collection": "Places",
+      "topic": "Tower Bridge",
+      "related": [
+        "London",
+        "bascule bridges"
+      ],
+      "metaphors": [
+        "making space",
+        "letting through",
+        "mechanical coordination"
+      ],
+      "brief": "Poo waves from a compact riverbank as the bridge's central leaves lift between two stone towers.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 583
+    },
+    {
+      "id": "trail-running",
+      "title": "Choosing a trail-running line",
+      "collection": "Sports",
+      "topic": "trail running",
+      "related": [
+        "footwork",
+        "outdoors"
+      ],
+      "metaphors": [
+        "situational awareness",
+        "route choice",
+        "staying adaptable"
+      ],
+      "brief": "Poo carefully lands on a flat stone beside two roots on a tiny patch of trail.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 570
+    },
+    {
+      "id": "train-dispatch",
+      "title": "Checking a train dispatch board",
+      "collection": "Occupations",
+      "topic": "train dispatch",
+      "related": [
+        "rail operations",
+        "timetables"
+      ],
+      "metaphors": [
+        "coordination",
+        "sequencing",
+        "shared infrastructure"
+      ],
+      "brief": "Poo arranges a small miniature railway tile next to two lines of abstract position dots; no procedures or labels.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 575
+    },
+    {
+      "id": "translator-desk",
+      "title": "Comparing two language pages",
+      "collection": "Occupations",
+      "topic": "translator",
+      "related": [
+        "translation",
+        "multilingual work"
+      ],
+      "metaphors": [
+        "carrying meaning",
+        "bridging differences",
+        "preserving nuance"
+      ],
+      "brief": "Poo compares two blank-leaf notebooks marked only with different geometric icons and shifts a small bridge-shaped paper clip between them.",
+      "approved": true,
+      "revision": 1,
+      "width": 564,
+      "height": 600
+    },
+    {
+      "id": "tree-rings",
+      "title": "Counting growth rings",
+      "collection": "Nature",
+      "topic": "tree rings",
+      "related": [
+        "dendrochronology",
+        "tree growth"
+      ],
+      "metaphors": [
+        "time recorded",
+        "seeing the past",
+        "patterns"
+      ],
+      "brief": "Poo gently points to one growth ring on a cross-section laid on a low stump.",
+      "approved": true,
+      "revision": 1,
+      "width": 576,
+      "height": 600
     },
     {
       "id": "trumpet-mute",
@@ -4265,6 +7965,86 @@
       "height": 600
     },
     {
+      "id": "ultimate-forehand",
+      "title": "Throwing an ultimate forehand",
+      "collection": "Sports",
+      "topic": "ultimate frisbee",
+      "related": [
+        "disc sports",
+        "forehand throw"
+      ],
+      "metaphors": [
+        "wrist control",
+        "team play",
+        "finding space"
+      ],
+      "brief": "Poo flicks a single flat disc from beside his hip, one open support hand and a short trajectory accent.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 535
+    },
+    {
+      "id": "uluru-view",
+      "title": "Looking at Uluṟu from a distance",
+      "collection": "Places",
+      "topic": "Uluṟu",
+      "related": [
+        "Central Australia",
+        "sandstone monolith"
+      ],
+      "metaphors": [
+        "respecting boundaries",
+        "deep time",
+        "place"
+      ],
+      "brief": "Poo admires the rounded red monolith from a distant simple path, never depicted climbing or touching it.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 585
+    },
+    {
+      "id": "urban-heat-trees",
+      "title": "Comparing sun and shade",
+      "collection": "Nature",
+      "topic": "urban heat",
+      "related": [
+        "shade trees",
+        "microclimates"
+      ],
+      "metaphors": [
+        "small interventions",
+        "contrast",
+        "making shelter"
+      ],
+      "brief": "Poo compares two plain round thermometers beside one tiny tree shade and one sunny paving tile, no misleading numbers.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 593
+    },
+    {
+      "id": "uyuni-reflection",
+      "title": "Looking at the reflection in Salar de Uyuni",
+      "collection": "Places",
+      "topic": "Salar de Uyuni",
+      "related": [
+        "Bolivia",
+        "salt flats"
+      ],
+      "metaphors": [
+        "reflection",
+        "boundaries blurring",
+        "emptiness"
+      ],
+      "brief": "Poo crouches beside a small crisp mirror-like patch reflecting the tip of his shoe and one stylized cloud.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 587
+    },
+    {
       "id": "venn-overlap",
       "title": "Finding an overlap in a Venn diagram",
       "collection": "Math",
@@ -4285,6 +8065,46 @@
       "height": 583
     },
     {
+      "id": "verrazzano-ferry",
+      "title": "Watching a ferry pass under the Verrazzano-Narrows Bridge",
+      "collection": "Places",
+      "topic": "Verrazzano-Narrows Bridge",
+      "related": [
+        "New York Harbor",
+        "suspension bridges"
+      ],
+      "metaphors": [
+        "linking places",
+        "passing through",
+        "scale"
+      ],
+      "brief": "Poo watches a simple ferry pass under two distinct bridge towers and thin suspension lines, not the Golden Gate colors.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 571
+    },
+    {
+      "id": "vet-checkup",
+      "title": "Checking a puppy's paw",
+      "collection": "Occupations",
+      "topic": "veterinarian",
+      "related": [
+        "animal care",
+        "pet checkup"
+      ],
+      "metaphors": [
+        "care",
+        "gentle reassurance",
+        "examining evidence"
+      ],
+      "brief": "Poo examines a relaxed puppy's paw on a low padded table, puppy visibly calm.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 506
+    },
+    {
       "id": "vibraphone-mallets",
       "title": "Playing a vibraphone phrase",
       "collection": "Music",
@@ -4303,6 +8123,26 @@
       "revision": 1,
       "width": 590,
       "height": 600
+    },
+    {
+      "id": "victoria-falls-view",
+      "title": "Watching Victoria Falls",
+      "collection": "Places",
+      "topic": "Victoria Falls",
+      "related": [
+        "Mosi-oa-Tunya",
+        "Zambezi"
+      ],
+      "metaphors": [
+        "power",
+        "flow",
+        "scale"
+      ],
+      "brief": "Poo watches a wide straight white drop and a few crisp mist curves from behind a slim lookout railing.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 583
     },
     {
       "id": "violin-bow",
@@ -4363,6 +8203,26 @@
       "revision": 1,
       "width": 600,
       "height": 547
+    },
+    {
+      "id": "wadi-rum-rock",
+      "title": "Walking through Wadi Rum",
+      "collection": "Places",
+      "topic": "Wadi Rum",
+      "related": [
+        "Jordan",
+        "sandstone desert"
+      ],
+      "metaphors": [
+        "perseverance",
+        "scale",
+        "finding shade"
+      ],
+      "brief": "Poo walks past a distinctive sandstone ridge and one small rock arch carrying water, isolated rust-colored rock silhouettes.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 582
     },
     {
       "id": "walking-bass",
@@ -4445,6 +8305,46 @@
       "height": 567
     },
     {
+      "id": "watershed-model",
+      "title": "Following a watershed divide",
+      "collection": "Nature",
+      "topic": "watersheds",
+      "related": [
+        "water drainage",
+        "landforms"
+      ],
+      "metaphors": [
+        "branching outcomes",
+        "boundaries",
+        "choosing a direction"
+      ],
+      "brief": "Poo directs a small blue ribbon down one side of a tabletop ridge with two recognizable basins.",
+      "approved": true,
+      "revision": 1,
+      "width": 579,
+      "height": 600
+    },
+    {
+      "id": "weather-balloon-team",
+      "title": "Preparing a weather balloon demonstration",
+      "collection": "Occupations",
+      "topic": "weather observers",
+      "related": [
+        "weather balloons",
+        "atmosphere"
+      ],
+      "metaphors": [
+        "gathering data",
+        "seeing beyond",
+        "preparation"
+      ],
+      "brief": "Poo watches a small clean balloon model tethered to a simple instrument box, no technical release instructions.",
+      "approved": true,
+      "revision": 1,
+      "width": 524,
+      "height": 600
+    },
+    {
       "id": "weaving-loom",
       "title": "Weaving a row on a loom",
       "collection": "Arts & crafts",
@@ -4463,6 +8363,86 @@
       "revision": 1,
       "width": 600,
       "height": 570
+    },
+    {
+      "id": "wetland-reeds",
+      "title": "Watching water flow through a wetland",
+      "collection": "Nature",
+      "topic": "wetlands",
+      "related": [
+        "marshes",
+        "water filtration"
+      ],
+      "metaphors": [
+        "buffering",
+        "slowing down",
+        "natural resilience"
+      ],
+      "brief": "Poo kneels at a tiny marsh edge with a visible band of reeds and clean flow accents around stems.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 564
+    },
+    {
+      "id": "whale-fluke",
+      "title": "Watching a whale dive",
+      "collection": "Nature",
+      "topic": "whales",
+      "related": [
+        "flukes",
+        "marine mammals"
+      ],
+      "metaphors": [
+        "departing",
+        "seeing a glimpse",
+        "scale"
+      ],
+      "brief": "Poo watches a single characteristic whale tail lift from a short wave band, standing at a tiny railing.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 577
+    },
+    {
+      "id": "wildfire-regrowth",
+      "title": "Observing new growth after a fire",
+      "collection": "Nature",
+      "topic": "post-fire ecology",
+      "related": [
+        "regrowth",
+        "succession"
+      ],
+      "metaphors": [
+        "renewal",
+        "resilience",
+        "recovering gradually"
+      ],
+      "brief": "Poo observes one small green shoot beside a short dark stump; no flame, smoke, or disaster scene.",
+      "approved": true,
+      "revision": 1,
+      "width": 584,
+      "height": 600
+    },
+    {
+      "id": "wildlife-corridor",
+      "title": "Looking at a wildlife crossing model",
+      "collection": "Nature",
+      "topic": "wildlife corridors",
+      "related": [
+        "habitat connectivity",
+        "wildlife bridges"
+      ],
+      "metaphors": [
+        "bridging gaps",
+        "connection",
+        "shared space"
+      ],
+      "brief": "Poo watches two small animal icons cross a planted bridge over a quiet grey road in a compact model.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 548
     },
     {
       "id": "woodblock-print",
@@ -4523,6 +8503,26 @@
       "revision": 1,
       "width": 600,
       "height": 589
+    },
+    {
+      "id": "yoga-tree",
+      "title": "Finding a tree-pose balance",
+      "collection": "Sports",
+      "topic": "yoga",
+      "related": [
+        "tree pose",
+        "balance"
+      ],
+      "metaphors": [
+        "grounding",
+        "steady attention",
+        "equilibrium"
+      ],
+      "brief": "Poo balances on one sneaker with the other sole resting against his calf; both gloves meet gently in front of his sweater.",
+      "approved": true,
+      "revision": 1,
+      "width": 554,
+      "height": 600
     }
   ]
 }
