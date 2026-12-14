@@ -67,12 +67,15 @@ async function main(paths) {
   const catalog = new Map((existsSync(catalogPath) ? JSON.parse(readFileSync(catalogPath, 'utf8')).scenes : []).map((scene) => [scene.id, scene]));
   mkdirSync(pictureDir, { recursive: true });
   const told = { pictures: 0, changed: 0, skipped: [] };
+  /** The subjects a manifest offers for a scene, where it offers any. */
+  const offered = new Map();
 
   for (const path of paths) {
     const batch = open(path);
     try {
       for (const entry of batch.manifest.scenes ?? []) {
         const scene = sceneFrom(entry);
+        if (Array.isArray(entry.subjects) && entry.subjects.length > 0) offered.set(scene.id, entry.subjects.map(String));
         const had = catalog.get(scene.id);
         const source = batch.folder && entry.asset ? join(batch.folder, entry.asset) : null;
         if (source && existsSync(source)) {
@@ -106,9 +109,27 @@ async function main(paths) {
   console.log(`${told.pictures} pictures made, ${told.changed} scenes brought up to date without a new picture.`);
   if (told.skipped.length > 0) console.log(`${told.skipped.length} named with no picture and not here already, left out: ${told.skipped.join(', ')}`);
   console.log(`The catalog has ${scenes.length} scenes: ${approved} approved and in use, ${scenes.length - approved} waiting to be reviewed.`);
-  // A scene nobody has gone through is found only by its own topic and by tags of several words: say so, so that it is done.
+  // What each scene suits is kept in a file of its own, gone through by a person. Where a manifest offers subjects
+  // for a scene not gone through yet, the ones of several words are taken as a start: they are plain enough to
+  // trust. A subject of one word is not taken, only shown: "reflection" or "pitching" may mean something else in
+  // another lesson, and a person is to say which are safe. A scene already gone through is never changed here.
   const saidPath = join(root, 'packages/lessons/data/scene-subjects.json');
   const said = existsSync(saidPath) ? JSON.parse(readFileSync(saidPath, 'utf8')).scenes : {};
+  const several = (subject) => /[a-z0-9][\s-]+[a-z0-9]/i.test(subject.trim());
+  const begun = [];
+  const single = [];
+  for (const scene of scenes) {
+    const subjects = offered.get(scene.id);
+    if (said[scene.id] || !subjects) continue;
+    said[scene.id] = { subjects: subjects.filter(several), whole: [] };
+    begun.push(scene.id);
+    for (const subject of subjects.filter((one) => !several(one))) single.push(`${scene.id}: ${subject}`);
+  }
+  if (begun.length > 0) {
+    writeFileSync(saidPath, `${JSON.stringify({ scenes: Object.fromEntries(Object.entries(said).sort(([a], [b]) => a.localeCompare(b))) }, null, 1)}\n`);
+    console.log(`${begun.length} scenes given a start in scene-subjects.json from their manifest's subjects. Go through them.`);
+    if (single.length > 0) console.log(`Subjects of one word, not taken, to be judged by hand:\n  ${single.join('\n  ')}`);
+  }
   const bare = scenes.filter((scene) => !said[scene.id]);
   if (bare.length > 0) console.log(`${bare.length} have no subjects yet in scene-subjects.json, so only their own topic finds them: ${bare.slice(0, 8).map((scene) => scene.id).join(', ')}${bare.length > 8 ? ', ...' : ''}`);
 }

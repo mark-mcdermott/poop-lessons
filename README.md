@@ -87,7 +87,9 @@ something to sell and both services have keys.
   `swimming` for a breaststroke kick) is kept apart, in
   `packages/lessons/data/scene-subjects.json`, by hand: a single-word tag
   that came with a picture never chooses it alone, so a new batch is gone
-  through and given subjects there. The command says which scenes have none.
+  through and given subjects there. Where a manifest has `subjects` for a
+  new scene, the command takes those of several words as a start and lists
+  those of one word to be judged by hand. It says which scenes have none.
 - `pnpm shop:sync` reads the products of the Printful store into
   `packages/shop/data/shop.json`, with a picture of each under
   `apps/site/public/shop/`. Commit what it writes. The page shows prices

@@ -1,6 +1,26 @@
 {
   "scenes": [
     {
+      "id": "abacus-counting",
+      "title": "Moving beads on an abacus",
+      "collection": "History",
+      "topic": "abacus",
+      "related": [
+        "counting tools",
+        "history of mathematics"
+      ],
+      "metaphors": [
+        "externalizing memory",
+        "structured thinking",
+        "keeping count"
+      ],
+      "brief": "Poo moves one tiny bead on a compact abacus with several clearly parallel rods.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 496
+    },
+    {
       "id": "accordion-bellows",
       "title": "Opening accordion bellows",
       "collection": "Music",
@@ -41,6 +61,46 @@
       "height": 600
     },
     {
+      "id": "active-listen-notes",
+      "title": "Taking notes while listening",
+      "collection": "Communication",
+      "topic": "note-taking",
+      "related": [
+        "listening",
+        "meetings"
+      ],
+      "metaphors": [
+        "capturing what matters",
+        "attention",
+        "remembering"
+      ],
+      "brief": "Poo listens to a speaker while marking one small star on a clipboard, no fake writing.",
+      "approved": true,
+      "revision": 1,
+      "width": 565,
+      "height": 600
+    },
+    {
+      "id": "adjective-noun",
+      "title": "Pairing a description with a thing",
+      "collection": "Languages",
+      "topic": "adjectives",
+      "related": [
+        "nouns",
+        "grammar"
+      ],
+      "metaphors": [
+        "adding detail",
+        "description",
+        "making ideas specific"
+      ],
+      "brief": "Poo pairs a gold color swatch card with an apple icon card, no language text.",
+      "approved": true,
+      "revision": 1,
+      "width": 595,
+      "height": 600
+    },
+    {
       "id": "alhambra-arches",
       "title": "Looking through an Alhambra arch",
       "collection": "Places",
@@ -59,6 +119,66 @@
       "revision": 1,
       "width": 574,
       "height": 600
+    },
+    {
+      "id": "alphabet-sounds",
+      "title": "Matching a sound to a letter card",
+      "collection": "Languages",
+      "topic": "phonics",
+      "related": [
+        "letter sounds",
+        "reading"
+      ],
+      "metaphors": [
+        "matching signals",
+        "learning foundations",
+        "association"
+      ],
+      "brief": "Poo pairs a large letter M flashcard with a small speaker icon.",
+      "approved": true,
+      "revision": 1,
+      "width": 596,
+      "height": 600
+    },
+    {
+      "id": "ancient-clay-tablet",
+      "title": "Examining a clay tablet",
+      "collection": "History",
+      "topic": "clay tablets",
+      "related": [
+        "ancient records",
+        "Mesopotamia"
+      ],
+      "metaphors": [
+        "keeping a record",
+        "preservation",
+        "durability"
+      ],
+      "brief": "Poo holds an aged simple tablet with a few wedge-shaped impressions, close inspection and no written translation.",
+      "approved": true,
+      "revision": 1,
+      "width": 547,
+      "height": 600
+    },
+    {
+      "id": "ancient-road-model",
+      "title": "Looking at pieces of an old road",
+      "collection": "History",
+      "topic": "Roman roads",
+      "related": [
+        "ancient infrastructure",
+        "engineering history"
+      ],
+      "metaphors": [
+        "connections",
+        "building to last",
+        "foundations"
+      ],
+      "brief": "Poo compares different paving layers in a short cutaway model ending in flat stones.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 583
     },
     {
       "id": "angkor-towers",
@@ -220,6 +340,26 @@
       "revision": 1,
       "width": 600,
       "height": 564
+    },
+    {
+      "id": "archive-handling",
+      "title": "Opening a historical letter carefully",
+      "collection": "History",
+      "topic": "archives",
+      "related": [
+        "old letters",
+        "document conservation"
+      ],
+      "metaphors": [
+        "care",
+        "preservation",
+        "learning from the past"
+      ],
+      "brief": "Poo opens a folded letter on a small padded archival surface, no readable private text.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 593
     },
     {
       "id": "area-tiles",
@@ -1918,6 +2058,26 @@
       "height": 570
     },
     {
+      "id": "conversation-turns",
+      "title": "Taking turns in a conversation",
+      "collection": "Communication",
+      "topic": "turn-taking",
+      "related": [
+        "conversation",
+        "active listening"
+      ],
+      "metaphors": [
+        "sharing the floor",
+        "timing",
+        "reciprocity"
+      ],
+      "brief": "Poo passes a plain conversation token into the attached hand of a friendly nearby character.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 565
+    },
+    {
       "id": "cooldown-walk",
       "title": "Cooling down after exercise",
       "collection": "Sports",
@@ -2017,6 +2177,26 @@
       "revision": 1,
       "width": 598,
       "height": 600
+    },
+    {
+      "id": "cross-cultural-meal",
+      "title": "Sharing a meal across cultures",
+      "collection": "Culture & language",
+      "topic": "cultural exchange",
+      "related": [
+        "shared meals",
+        "hospitality"
+      ],
+      "metaphors": [
+        "welcome",
+        "learning from others",
+        "connection"
+      ],
+      "brief": "Poo and two small friendly guests share a couple of plain plates of different foods at a short table without caricature.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 502
     },
     {
       "id": "curling-release",
@@ -2177,6 +2357,26 @@
       "revision": 1,
       "width": 600,
       "height": 569
+    },
+    {
+      "id": "diagram-legend",
+      "title": "Using a legend to read a chart",
+      "collection": "Communication",
+      "topic": "chart legends",
+      "related": [
+        "data literacy",
+        "visual conventions"
+      ],
+      "metaphors": [
+        "decoding symbols",
+        "shared references",
+        "making sense of patterns"
+      ],
+      "brief": "Poo connects a blue circle on a chart to a matching blue circle in a tiny legend, no numbers.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 541
     },
     {
       "id": "disc-golf-putt",
@@ -2384,6 +2584,46 @@
       "height": 600
     },
     {
+      "id": "early-camera",
+      "title": "Looking at a box camera",
+      "collection": "History",
+      "topic": "early photography",
+      "related": [
+        "box cameras",
+        "history of images"
+      ],
+      "metaphors": [
+        "capturing a moment",
+        "changing how we remember",
+        "invention"
+      ],
+      "brief": "Poo observes a simple wooden box camera with a brass lens and three short tripod legs.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 542
+    },
+    {
+      "id": "early-radio-dial",
+      "title": "Tuning an early radio",
+      "collection": "History",
+      "topic": "radio history",
+      "related": [
+        "broadcasting",
+        "radio receivers"
+      ],
+      "metaphors": [
+        "finding a signal",
+        "connection",
+        "shared attention"
+      ],
+      "brief": "Poo turns one large dial on a little wood radio with a round speaker grille, no numeric markings.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 525
+    },
+    {
       "id": "echo-listening",
       "title": "Reflecting something back",
       "collection": "Mind & communication",
@@ -2586,6 +2826,46 @@
       "revision": 1,
       "width": 596,
       "height": 600
+    },
+    {
+      "id": "fact-opinion",
+      "title": "Separating facts from opinions",
+      "collection": "Communication",
+      "topic": "fact vs opinion",
+      "related": [
+        "critical reading",
+        "media literacy"
+      ],
+      "metaphors": [
+        "judgment",
+        "distinction",
+        "checking claims"
+      ],
+      "brief": "Poo compares a checked visual observation of a red apple with a picture of someone who likes that apple.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 573
+    },
+    {
+      "id": "family-tree",
+      "title": "Drawing a family tree",
+      "collection": "History",
+      "topic": "family history",
+      "related": [
+        "genealogy",
+        "family trees"
+      ],
+      "metaphors": [
+        "relationships",
+        "branches",
+        "where we come from"
+      ],
+      "brief": "Poo places three blank portrait icons on different branches of a tiny illustrated tree.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 582
     },
     {
       "id": "feedback-note",
@@ -3008,6 +3288,26 @@
       "height": 595
     },
     {
+      "id": "give-specific-praise",
+      "title": "Giving specific praise",
+      "collection": "Communication",
+      "topic": "positive feedback",
+      "related": [
+        "praise",
+        "communication"
+      ],
+      "metaphors": [
+        "noticing effort",
+        "encouragement",
+        "recognition"
+      ],
+      "brief": "Poo holds up a small gold star beside a collaborator's finished paper bird, looking directly at the work.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 593
+    },
+    {
       "id": "glacial-striation",
       "title": "Examining scratches left by glaciers",
       "collection": "Nature",
@@ -3370,6 +3670,26 @@
       "height": 600
     },
     {
+      "id": "hand-gesture-hello",
+      "title": "Waving a friendly hello",
+      "collection": "Communication",
+      "topic": "greetings",
+      "related": [
+        "nonverbal communication",
+        "gestures"
+      ],
+      "metaphors": [
+        "welcoming",
+        "first impressions",
+        "opening a conversation"
+      ],
+      "brief": "Poo waves with one obviously connected glove while one friendly character waves back.",
+      "approved": true,
+      "revision": 1,
+      "width": 593,
+      "height": 600
+    },
+    {
       "id": "handbell-team",
       "title": "Ringing one part in a handbell group",
       "collection": "Music",
@@ -3428,6 +3748,46 @@
       "revision": 1,
       "width": 487,
       "height": 600
+    },
+    {
+      "id": "headlines-filter",
+      "title": "Looking past a headline",
+      "collection": "Communication",
+      "topic": "headlines",
+      "related": [
+        "reading critically",
+        "news literacy"
+      ],
+      "metaphors": [
+        "context",
+        "looking deeper",
+        "slowing a reaction"
+      ],
+      "brief": "Poo lifts an oversized decorative top strip of a newspaper-like sheet to reveal a calm small picture beneath, no words.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 572
+    },
+    {
+      "id": "historical-map-overlays",
+      "title": "Comparing historical maps",
+      "collection": "History",
+      "topic": "historical geography",
+      "related": [
+        "maps",
+        "change over time"
+      ],
+      "metaphors": [
+        "change",
+        "looking through layers",
+        "perspective"
+      ],
+      "brief": "Poo places a clear simplified map outline over another on a compact light-colored board.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 598
     },
     {
       "id": "hoover-dam-model",
@@ -3550,6 +3910,26 @@
       "height": 596
     },
     {
+      "id": "idiom-umbrella",
+      "title": "Taking an idiom literally",
+      "collection": "Languages",
+      "topic": "idioms",
+      "related": [
+        "figurative language",
+        "metaphor"
+      ],
+      "metaphors": [
+        "literal vs intended meaning",
+        "playfulness",
+        "reframing"
+      ],
+      "brief": "Poo holds an umbrella underneath tiny falling dog and cat icons rather than real animals, a friendly visual pun.",
+      "approved": true,
+      "revision": 1,
+      "width": 553,
+      "height": 600
+    },
+    {
       "id": "iguazu-falls",
       "title": "Watching Iguaçu Falls",
       "collection": "Places",
@@ -3568,6 +3948,26 @@
       "revision": 1,
       "width": 600,
       "height": 493
+    },
+    {
+      "id": "illuminated-manuscript",
+      "title": "Adding color to a manuscript border",
+      "collection": "History",
+      "topic": "illuminated manuscripts",
+      "related": [
+        "medieval art",
+        "book history"
+      ],
+      "metaphors": [
+        "ornament",
+        "craftsmanship",
+        "finishing touches"
+      ],
+      "brief": "Poo paints a narrow gold decorative corner on a blank page border, with no fake text.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 573
     },
     {
       "id": "infinity-horizon",
@@ -3608,6 +4008,26 @@
       "revision": 1,
       "width": 600,
       "height": 322
+    },
+    {
+      "id": "instruction-sequence",
+      "title": "Ordering instructions for someone else",
+      "collection": "Communication",
+      "topic": "instruction writing",
+      "related": [
+        "sequencing",
+        "communication"
+      ],
+      "metaphors": [
+        "clarity",
+        "step-by-step thinking",
+        "making work repeatable"
+      ],
+      "brief": "Poo gives three illustrated cue cards to a friend in a clearly ordered row.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 567
     },
     {
       "id": "interleaving",
@@ -3668,6 +4088,26 @@
       "revision": 1,
       "width": 600,
       "height": 573
+    },
+    {
+      "id": "interview-prep",
+      "title": "Preparing answers for an interview",
+      "collection": "Communication",
+      "topic": "interview preparation",
+      "related": [
+        "job interviews",
+        "practice"
+      ],
+      "metaphors": [
+        "readiness",
+        "confidence",
+        "thinking ahead"
+      ],
+      "brief": "Poo practices in front of a tiny standing mirror next to three blank prompt cards.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 583
     },
     {
       "id": "invasive-plant-id",
@@ -3948,6 +4388,26 @@
       "revision": 1,
       "width": 600,
       "height": 589
+    },
+    {
+      "id": "language-immersion",
+      "title": "Learning words from objects",
+      "collection": "Languages",
+      "topic": "language immersion",
+      "related": [
+        "vocabulary",
+        "context"
+      ],
+      "metaphors": [
+        "learning by doing",
+        "context clues",
+        "association"
+      ],
+      "brief": "Poo raises a small apple while a friendly conversation partner points to a matching drawing.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 469
     },
     {
       "id": "leaf-veins",
@@ -4430,6 +4890,26 @@
       "height": 600
     },
     {
+      "id": "medieval-scribe",
+      "title": "Preparing a scribe's desk",
+      "collection": "History",
+      "topic": "manuscripts",
+      "related": [
+        "medieval scribes",
+        "scribal tools"
+      ],
+      "metaphors": [
+        "patient copying",
+        "keeping ideas alive",
+        "concentration"
+      ],
+      "brief": "Poo dips a small quill in a pot beside an illustrated page carrying only decorative marks.",
+      "approved": true,
+      "revision": 1,
+      "width": 591,
+      "height": 600
+    },
+    {
       "id": "merge-sort-cards",
       "title": "Merging two sorted lists",
       "collection": "Computing",
@@ -4448,6 +4928,26 @@
       "revision": 1,
       "width": 600,
       "height": 381
+    },
+    {
+      "id": "message-clarity",
+      "title": "Clarifying a mixed message",
+      "collection": "Communication",
+      "topic": "clarification",
+      "related": [
+        "messaging",
+        "communication"
+      ],
+      "metaphors": [
+        "making ideas clear",
+        "resolving confusion",
+        "asking for specifics"
+      ],
+      "brief": "Poo uses a small magnifier to inspect an unclear tangled speech shape alongside one clean straight line.",
+      "approved": true,
+      "revision": 1,
+      "width": 587,
+      "height": 600
     },
     {
       "id": "meteorologist",
@@ -4548,6 +5048,26 @@
       "approved": true,
       "revision": 1,
       "width": 570,
+      "height": 600
+    },
+    {
+      "id": "minimal-pair",
+      "title": "Listening for a subtle sound difference",
+      "collection": "Languages",
+      "topic": "minimal pairs",
+      "related": [
+        "pronunciation",
+        "phonetics"
+      ],
+      "metaphors": [
+        "noticing distinctions",
+        "careful listening",
+        "small differences"
+      ],
+      "brief": "Poo looks toward two gently different clean sound-wave marks above two plain cards.",
+      "approved": true,
+      "revision": 1,
+      "width": 584,
       "height": 600
     },
     {
@@ -4733,6 +5253,46 @@
       "height": 532
     },
     {
+      "id": "museum-reflection",
+      "title": "Reflecting on a museum visit",
+      "collection": "History",
+      "topic": "museum learning",
+      "related": [
+        "historical artifacts",
+        "reflection"
+      ],
+      "metaphors": [
+        "remembering what matters",
+        "connecting ideas",
+        "curiosity"
+      ],
+      "brief": "Poo writes a small shape in a pocket notebook while looking back at one simple artifact in a small display.",
+      "approved": true,
+      "revision": 1,
+      "width": 586,
+      "height": 600
+    },
+    {
+      "id": "museum-ticket",
+      "title": "Looking at a voting-history exhibit",
+      "collection": "History",
+      "topic": "voting history",
+      "related": [
+        "civic participation",
+        "democracy"
+      ],
+      "metaphors": [
+        "participation",
+        "representation",
+        "collective choices"
+      ],
+      "brief": "Poo examines a small historic ballot box model with a plain card at its slot; no parties or symbols.",
+      "approved": true,
+      "revision": 1,
+      "width": 565,
+      "height": 600
+    },
+    {
       "id": "mushroom-forest",
       "title": "Noticing mushrooms in a forest",
       "collection": "Nature",
@@ -4770,6 +5330,26 @@
       "approved": true,
       "revision": 1,
       "width": 597,
+      "height": 600
+    },
+    {
+      "id": "navigation-astrolabe",
+      "title": "Looking at an astrolabe",
+      "collection": "History",
+      "topic": "astrolabe",
+      "related": [
+        "history of navigation",
+        "scientific instruments"
+      ],
+      "metaphors": [
+        "finding direction",
+        "turning observations into knowledge",
+        "calibration"
+      ],
+      "brief": "Poo holds a gold ring instrument with a simple rotating opening, curious upward gaze.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
       "height": 600
     },
     {
@@ -4853,6 +5433,26 @@
       "height": 578
     },
     {
+      "id": "nonverbal-cues",
+      "title": "Noticing a nonverbal cue",
+      "collection": "Communication",
+      "topic": "body language",
+      "related": [
+        "facial expressions",
+        "social cues"
+      ],
+      "metaphors": [
+        "reading the room",
+        "observing",
+        "noticing details"
+      ],
+      "brief": "Poo looks attentively at one nearby character's clearly raised palm, with no assumptions implied.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 448
+    },
+    {
       "id": "norwegian-fjord",
       "title": "Looking over a Norwegian fjord",
       "collection": "Places",
@@ -4893,6 +5493,26 @@
       "height": 592
     },
     {
+      "id": "open-ended-question",
+      "title": "Asking an open-ended question",
+      "collection": "Communication",
+      "topic": "open-ended questions",
+      "related": [
+        "interview skills",
+        "conversation"
+      ],
+      "metaphors": [
+        "curiosity",
+        "making space for answers",
+        "learning from others"
+      ],
+      "brief": "Poo holds up one simple question-mark card and opens his other hand toward a friendly listener.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 581
+    },
+    {
       "id": "open-source-patch",
       "title": "Contributing an open-source patch",
       "collection": "Computing",
@@ -4911,6 +5531,26 @@
       "revision": 1,
       "width": 578,
       "height": 600
+    },
+    {
+      "id": "oral-history-recorder",
+      "title": "Recording an elder's story",
+      "collection": "History",
+      "topic": "oral history",
+      "related": [
+        "interviews",
+        "community history"
+      ],
+      "metaphors": [
+        "preserving memory",
+        "listening",
+        "learning from others"
+      ],
+      "brief": "Poo listens to one friendly older character while a tiny recorder sits between them.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 587
     },
     {
       "id": "orchard-picker",
@@ -5131,6 +5771,26 @@
       "revision": 1,
       "width": 600,
       "height": 553
+    },
+    {
+      "id": "papyrus-scroll",
+      "title": "Unrolling a papyrus scroll",
+      "collection": "History",
+      "topic": "papyrus",
+      "related": [
+        "ancient records",
+        "writing history"
+      ],
+      "metaphors": [
+        "preservation",
+        "sharing ideas",
+        "keeping records"
+      ],
+      "brief": "Poo carefully unrolls a tiny straw-colored scroll on a table with a river landscape icon, no invented script.",
+      "approved": true,
+      "revision": 1,
+      "width": 589,
+      "height": 600
     },
     {
       "id": "parthenon-columns",
@@ -5513,6 +6173,86 @@
       "height": 600
     },
     {
+      "id": "prefix-suffix",
+      "title": "Building a word from three pieces",
+      "collection": "Languages",
+      "topic": "prefixes",
+      "related": [
+        "suffixes",
+        "morphology"
+      ],
+      "metaphors": [
+        "building blocks",
+        "changing meaning",
+        "modularity"
+      ],
+      "brief": "Poo connects three differently colored lock-together tiles arranged in a row, with the middle tile larger.",
+      "approved": true,
+      "revision": 1,
+      "width": 567,
+      "height": 600
+    },
+    {
+      "id": "presentation-slide",
+      "title": "Choosing the main slide idea",
+      "collection": "Communication",
+      "topic": "presentation design",
+      "related": [
+        "slide design",
+        "visual communication"
+      ],
+      "metaphors": [
+        "simplicity",
+        "emphasis",
+        "visual hierarchy"
+      ],
+      "brief": "Poo puts one large gold shape in the center of a small blank slide board, moving other small shapes aside.",
+      "approved": true,
+      "revision": 1,
+      "width": 596,
+      "height": 600
+    },
+    {
+      "id": "primary-source",
+      "title": "Comparing an artifact and a later account",
+      "collection": "History",
+      "topic": "primary sources",
+      "related": [
+        "historical evidence",
+        "source analysis"
+      ],
+      "metaphors": [
+        "checking evidence",
+        "firsthand information",
+        "different perspectives"
+      ],
+      "brief": "Poo studies one small aged object beside a modern-looking blank book, holding a magnifier.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 585
+    },
+    {
+      "id": "printing-press-type",
+      "title": "Setting type for an early printing press",
+      "collection": "History",
+      "topic": "printing press",
+      "related": [
+        "movable type",
+        "book history"
+      ],
+      "metaphors": [
+        "scaling ideas",
+        "repeatable processes",
+        "access to knowledge"
+      ],
+      "brief": "Poo slides a neutral typographic block into a small wood press; no real legible letters.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 559
+    },
+    {
       "id": "priorities-tray",
       "title": "Picking one priority",
       "collection": "Habits & learning",
@@ -5613,6 +6353,26 @@
       "height": 600
     },
     {
+      "id": "public-speaking-cards",
+      "title": "Practicing a short talk",
+      "collection": "Communication",
+      "topic": "public speaking",
+      "related": [
+        "speech practice",
+        "presentations"
+      ],
+      "metaphors": [
+        "confidence",
+        "preparing",
+        "finding a voice"
+      ],
+      "brief": "Poo stands behind a small lectern with three blank cue cards, one obvious audience silhouette.",
+      "approved": true,
+      "revision": 1,
+      "width": 547,
+      "height": 600
+    },
+    {
       "id": "pulley-bucket",
       "title": "Hoisting a bucket with a pulley",
       "collection": "Physics",
@@ -5630,6 +6390,26 @@
       "approved": true,
       "revision": 1,
       "width": 600,
+      "height": 600
+    },
+    {
+      "id": "punctuation-pauses",
+      "title": "Reading with pauses",
+      "collection": "Languages",
+      "topic": "punctuation",
+      "related": [
+        "reading aloud",
+        "phrasing"
+      ],
+      "metaphors": [
+        "slowing down",
+        "timing",
+        "rhythm"
+      ],
+      "brief": "Poo reads from an open book beside one neat set of pause marks, no fake words.",
+      "approved": true,
+      "revision": 1,
+      "width": 505,
       "height": 600
     },
     {
@@ -5695,6 +6475,26 @@
       "revision": 1,
       "width": 600,
       "height": 399
+    },
+    {
+      "id": "railroad-time",
+      "title": "Comparing two clocks for train time",
+      "collection": "History",
+      "topic": "standard time",
+      "related": [
+        "railroads",
+        "time zones"
+      ],
+      "metaphors": [
+        "coordination",
+        "shared conventions",
+        "synchronization"
+      ],
+      "brief": "Poo holds two small clock faces with distinct hand positions near a tiny toy train.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 534
     },
     {
       "id": "rain-gauge",
@@ -6397,6 +7197,26 @@
       "height": 600
     },
     {
+      "id": "shared-whiteboard",
+      "title": "Making a shared plan visible",
+      "collection": "Communication",
+      "topic": "collaborative planning",
+      "related": [
+        "whiteboards",
+        "meetings"
+      ],
+      "metaphors": [
+        "alignment",
+        "shared understanding",
+        "coordination"
+      ],
+      "brief": "Poo and a small colleague attach two different shaped cards to one compact plain board.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 529
+    },
+    {
       "id": "sharpening-pencil",
       "title": "Sharpening a pencil",
       "collection": "Everyday skills",
@@ -6474,6 +7294,26 @@
       "approved": true,
       "revision": 1,
       "width": 565,
+      "height": 600
+    },
+    {
+      "id": "silk-road-cargo",
+      "title": "Packing examples of Silk Road trade goods",
+      "collection": "History",
+      "topic": "Silk Road",
+      "related": [
+        "trade routes",
+        "exchange"
+      ],
+      "metaphors": [
+        "connection",
+        "exchange",
+        "ideas traveling"
+      ],
+      "brief": "Poo arranges rolled fabric and a small ceramic jar next to one compact map leading between two points.",
+      "approved": true,
+      "revision": 1,
+      "width": 594,
       "height": 600
     },
     {
@@ -6816,6 +7656,26 @@
       "approved": true,
       "revision": 1,
       "width": 593,
+      "height": 600
+    },
+    {
+      "id": "source-cross-check",
+      "title": "Comparing claims across two sources",
+      "collection": "Communication",
+      "topic": "source verification",
+      "related": [
+        "media literacy",
+        "fact checking"
+      ],
+      "metaphors": [
+        "checking assumptions",
+        "not taking things at face value",
+        "corroboration"
+      ],
+      "brief": "Poo compares sun icons in two upright books on a table.",
+      "approved": true,
+      "revision": 1,
+      "width": 580,
       "height": 600
     },
     {
@@ -7364,6 +8224,26 @@
       "height": 323
     },
     {
+      "id": "synonym-choices",
+      "title": "Choosing between similar words",
+      "collection": "Languages",
+      "topic": "synonyms",
+      "related": [
+        "vocabulary",
+        "word choice"
+      ],
+      "metaphors": [
+        "nuance",
+        "weighing options",
+        "precise expression"
+      ],
+      "brief": "Poo compares two differently shaded paint chips of the same color beside two neutral blank word cards.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 578
+    },
+    {
       "id": "tabla-pair",
       "title": "Playing a tabla pair",
       "collection": "Music",
@@ -7542,6 +8422,26 @@
       "revision": 1,
       "width": 600,
       "height": 370
+    },
+    {
+      "id": "telegraph-key",
+      "title": "Examining a telegraph key",
+      "collection": "History",
+      "topic": "telegraph",
+      "related": [
+        "communication history",
+        "Morse code"
+      ],
+      "metaphors": [
+        "encoding",
+        "messages across distance",
+        "small signals"
+      ],
+      "brief": "Poo presses a small brass instrument key attached to a tiny wire, no sequence or lettering.",
+      "approved": true,
+      "revision": 1,
+      "width": 588,
+      "height": 600
     },
     {
       "id": "temple-karnak",
@@ -7725,6 +8625,26 @@
       "height": 600
     },
     {
+      "id": "timeline-cards",
+      "title": "Building a simple historical timeline",
+      "collection": "History",
+      "topic": "timelines",
+      "related": [
+        "chronology",
+        "history"
+      ],
+      "metaphors": [
+        "putting things in order",
+        "context",
+        "sequence"
+      ],
+      "brief": "Poo slides the middle of three icon cards between two already clipped on a line.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 595
+    },
+    {
       "id": "tiny-journal",
       "title": "Writing one line in a journal",
       "collection": "Habits & learning",
@@ -7823,6 +8743,26 @@
       "revision": 1,
       "width": 600,
       "height": 575
+    },
+    {
+      "id": "translation-context",
+      "title": "Using context to clarify a meaning",
+      "collection": "Languages",
+      "topic": "context clues",
+      "related": [
+        "translation",
+        "multiple meanings"
+      ],
+      "metaphors": [
+        "disambiguation",
+        "seeing the situation",
+        "choosing a meaning"
+      ],
+      "brief": "Poo tilts a small neutral blank card next to a picture of a riverbank and a picture of a coin jar.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 596
     },
     {
       "id": "translator-desk",
@@ -8065,6 +9005,26 @@
       "height": 583
     },
     {
+      "id": "verb-tense-timeline",
+      "title": "Showing past, present, and future",
+      "collection": "Languages",
+      "topic": "verb tense",
+      "related": [
+        "grammar",
+        "time expressions"
+      ],
+      "metaphors": [
+        "sequence",
+        "context over time",
+        "changing viewpoint"
+      ],
+      "brief": "Poo points at three clear vignette cards showing a seed, a sprout and a flower.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 548
+    },
+    {
       "id": "verrazzano-ferry",
       "title": "Watching a ferry pass under the Verrazzano-Narrows Bridge",
       "collection": "Places",
@@ -8163,6 +9123,26 @@
       "revision": 1,
       "width": 599,
       "height": 600
+    },
+    {
+      "id": "visual-story",
+      "title": "Explaining an idea with a drawing",
+      "collection": "Communication",
+      "topic": "visual explanation",
+      "related": [
+        "diagrams",
+        "storytelling"
+      ],
+      "metaphors": [
+        "making an idea visible",
+        "clarity",
+        "showing instead of telling"
+      ],
+      "brief": "Poo uses a gold dotted curve to link a cloud, droplet, and plant on a small panel.",
+      "approved": true,
+      "revision": 1,
+      "width": 600,
+      "height": 525
     },
     {
       "id": "volcano-cutaway",
@@ -8503,6 +9483,26 @@
       "revision": 1,
       "width": 600,
       "height": 589
+    },
+    {
+      "id": "written-tone",
+      "title": "Revising the tone of a note",
+      "collection": "Communication",
+      "topic": "tone in writing",
+      "related": [
+        "messages",
+        "revision"
+      ],
+      "metaphors": [
+        "warmth",
+        "choosing words carefully",
+        "reframing"
+      ],
+      "brief": "Professor Poo faces forward and holds one tone card in each hand, with both sleeves clearly visible. A curved arrow points from the sharp speech icon to the rounded one above a plain envelope.",
+      "approved": true,
+      "revision": 2,
+      "width": 600,
+      "height": 592
     },
     {
       "id": "yoga-tree",

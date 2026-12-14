@@ -176,6 +176,9 @@ describe('the catalog as it is', () => {
     expect(got('Learn to bake', 'Starters').every(Boolean)).toBe(true);
     expect(got('Ancient Greece', 'The city-states')).toEqual(['parthenon-columns']);
     expect(got('Sports', 'One', 'Two').every(Boolean)).toBe(true);
+    expect(got('French pronunciation', 'The French r', 'Nasal vowels')[0]).toBe('minimal-pair');
+    expect(got('The printing press', 'Gutenberg')).toEqual(['printing-press-type']);
+    expect(got('History', 'One', 'Two').every(Boolean)).toBe(true);
   });
 
   it('does not reach for a scene on a word that means something else here', () => {

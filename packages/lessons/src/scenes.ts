@@ -172,7 +172,7 @@ const LOOSE = new Set(
       // And whole fields, which say what shelf a lesson is on and not what it is about.
       'music cooking painting geometry astronomy weather planets stars theater cinema',
       // And words that are something else in another subject: square roots, cloud computing, leaf nodes, the greenhouse effect.
-      'roots leaves clouds juggling animation greenhouse interpreting hurdles squash',
+      'roots leaves clouds juggling animation greenhouse interpreting hurdles squash clarification',
     ].join(' '),
   ),
 );
